@@ -26,6 +26,7 @@ $showEstimate = $_SERVER['REQUEST_METHOD'] === 'POST';
     <a href="/#services">← Thrunox services</a>
     <section>
       <h1>E-Stamp test estimate</h1>
+      <p><a href="drafts/">Open E-Stamp drafts</a></p>
       <p>Preview pricing for one sample E-Stamp request. This sandbox uses a fixed test amount. No payment is collected or stamp issued.</p>
       <?php if ($showEstimate): ?>
         <div class="estimate">

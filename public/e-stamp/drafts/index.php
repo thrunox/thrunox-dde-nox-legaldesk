@@ -22,6 +22,8 @@ button {cursor:pointer} [role=status]{min-height:1.6em}
 <section id="editor" hidden><button id="logout">Sign out</button>
 <label>Choose a draft<select id="drafts"></select></label>
 <form id="save"><label>Draft title<input name="title" maxlength="120" required></label>
-<button>Save draft</button></form></section>
+<button>Save draft</button></form>
+<div id="pricing" hidden><button id="quote">Get test estimate for saved draft</button>
+<p id="price" aria-live="polite"></p></div></section>
 <p role="status" id="notice"></p></div><script src="drafts.js" defer></script>
 <?php endif; ?></main></body></html>

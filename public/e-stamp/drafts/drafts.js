@@ -25,9 +25,20 @@ async function request(path, method = 'GET', data) {
 function chooseDraft() {
   draftId = el('drafts').value || crypto.randomUUID();
   el('save').elements.title.value = saved.find(d => d.id === draftId)?.title || '';
+  renderPricing();
+}
+function renderPricing() {
+  const draft = saved.find(d => d.id === draftId);
+  const clean = draft && el('save').elements.title.value.trim() === draft.title;
+  el('pricing').hidden = !clean;
+  const estimate = clean && draft.estimate;
+  el('quote').hidden = !!estimate;
+  el('price').textContent = estimate
+    ? 'Test price: ' + new Intl.NumberFormat('en-IN', {style: 'currency', currency: estimate.currency, maximumFractionDigits: 0}).format(estimate.amount_minor / 100) + '. This price is for testing only.'
+    : '';
 }
 async function refresh(selected = '') {
-  const result = await request('/rest/v1/estamp_drafts?select=id,title&order=created_at.desc');
+  const result = await request('/rest/v1/estamp_drafts?select=id,title,revision,estimate&order=created_at.desc');
   if (!result.ok) throw new Error('Could not load drafts. Sign in again to retry.');
   saved = await result.json();
   el('drafts').replaceChildren(new Option('New draft', ''), ...saved.map(d => new Option(d.title, d.id)));
@@ -56,13 +67,25 @@ handle('login', 'submit', async () => {
   el('notice').textContent = 'Signed in.';
 });
 el('drafts').addEventListener('change', chooseDraft);
+el('save').elements.title.addEventListener('input', renderPricing);
+handle('quote', 'click', async () => {
+  const draft = saved.find(d => d.id === draftId);
+  if (!draft || draft.title !== el('save').elements.title.value.trim()) throw new Error('Save your changes first.');
+  const result = await request('/rest/v1/estamp_drafts?id=eq.' + draft.id + '&revision=eq.' + draft.revision, 'PATCH', {request_estimate: true});
+  if (!result.ok) throw new Error('Could not generate a test estimate. Please retry.');
+  await refresh(draft.id);
+  if (!saved.some(d => d.id === draft.id && d.revision === draft.revision && d.estimate)) {
+    throw new Error('Draft changed. Review it before requesting a new test estimate.');
+  }
+  el('notice').textContent = 'Test estimate saved.';
+});
 handle('save', 'submit', async () => {
   const title = el('save').elements.title.value.trim();
   if (!title) throw new Error('Enter a draft title.');
   const existing = saved.some(d => d.id === draftId);
   const path = '/rest/v1/estamp_drafts';
   const result = existing
-    ? await request(path + '?id=eq.' + draftId, 'PATCH', {title})
+    ? await request(path + '?id=eq.' + draftId + '&revision=eq.' + saved.find(d => d.id === draftId).revision, 'PATCH', {title})
     : await request(path, 'POST', {id: draftId, title});
   if (!result.ok && !(result.status === 409 && !existing)) throw new Error('Save failed. Please retry.');
   await refresh(draftId);

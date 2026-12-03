@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: thrunox-website-staging
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: STAGING_ADMIN_PIN
+        generateValue: true

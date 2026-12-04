@@ -3,443 +3,444 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOX LegalDesk Hub | Digital Document Execution — Thrunox Systems</title>
-  <meta name="description" content="Explore Thrunox NOX LegalDesk: try live Digital E-Stamp document preview on-device, view upcoming eSign, Combined DDE, CLM &amp; offline tools, and consult our LegalTech team.">
+  <title>NOX LegalDesk — Free Browser-Local PDF &amp; Legal Tools | Thrunox Systems LLP</title>
+  <meta name="description" content="NOX LegalDesk free on-device legal PDF workspace by Thrunox Systems LLP. Zero uploads, zero registration, self-hosted browser preflight &amp; utility catalog.">
   <link rel="icon" type="image/png" href="/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/fonts.css">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/shell.css">
   <link rel="stylesheet" href="/nox/nox.css">
 </head>
-<body class="nox-body">
+<body class="thx-app-body">
 
-  <!-- Band 1: Announcement Strip -->
-  <div class="nox-announce" role="region" aria-label="Release update">
-    <div class="nox-announce-inner">
-      <span class="nox-announce-pill">Live Staging</span>
-      <span>Digital E-Stamp browser preview &amp; private draft vault are active now.</span>
-      <a class="nox-announce-link" href="/e-stamp/">Launch E-Stamp Workbench &rarr;</a>
-    </div>
-  </div>
-
-  <!-- Band 2: Cloned Sticky Dark Navbar with Crisp White Logo Pill -->
-  <header class="nox-navbar">
-    <div class="nox-container nox-nav-inner">
-      <a class="nox-brand-link" href="/" aria-label="Back to Thrunox Systems Home">
-        <span class="nox-logo-pill">
-          <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems">
+  <!-- Shared Public Header (Zero external CDN calls — self-hosted fonts & SVG icons only) -->
+  <header class="thx-header">
+    <div class="thx-container thx-header-inner">
+      <a class="thx-brand" href="/dde/" aria-label="Thrunox DDE and NOX LegalDesk Home">
+        <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems LLP">
+        <span class="thx-brand-divider" aria-hidden="true"></span>
+        <span class="thx-product-id">
+          <span class="thx-product-name">NOX LegalDesk</span>
+          <span class="thx-product-sub">Local PDF Workspace</span>
         </span>
-        <span class="nox-brand-badge">NOX LegalDesk</span>
       </a>
 
-      <nav class="nox-nav-links" aria-label="NOX hub sections">
-        <a href="#solutions">Capabilities</a>
-        <a href="#nox-lead-card">Talk to Team</a>
-        <a href="#nox-architecture">Privacy Engine</a>
-        <a href="/">Thrunox Home</a>
+      <nav class="thx-nav" aria-label="NOX workspace navigation">
+        <a class="thx-nav-link" href="/dde/">Digital Execution</a>
+        <a class="thx-nav-link" href="/nox/" aria-current="page">Free PDF Tools</a>
+        <a class="thx-nav-link" href="/e-stamp/">E-Stamp Preview</a>
+        <a class="thx-nav-link" href="#privacy-guarantees">Privacy Boundary</a>
       </nav>
 
-      <div class="nox-nav-actions">
-        <a class="nox-nav-btn-ghost" href="/e-stamp/drafts/">Saved Drafts</a>
-        <a class="nox-nav-btn-primary" href="/e-stamp/">Free E-Stamp Preview &rarr;</a>
+      <div class="thx-nav-right">
+        <a class="thx-parent-link" href="/">&larr; Thrunox Corporate</a>
+        <a class="thx-signin-link" href="/e-stamp/drafts/">Sign In</a>
+        <a class="thx-btn thx-btn--primary" href="/e-stamp/">Start Execution</a>
       </div>
 
-      <button
-        type="button"
-        id="noxMenuToggle"
-        class="nox-menu-toggle"
-        aria-label="Toggle navigation menu"
-        aria-expanded="false"
-        aria-controls="noxMobileDrawer">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
+      <div class="thx-mobile-actions">
+        <a class="thx-btn thx-btn--primary" style="min-height:40px;padding:6px 12px;font-size:.82rem;" href="/e-stamp/">E-Stamp</a>
+        <button
+          type="button"
+          id="thxMenuBtn"
+          class="thx-menu-btn"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="thxDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+      </div>
     </div>
 
-    <div id="noxMobileDrawer" class="nox-mobile-drawer">
-      <nav class="nox-mobile-drawer-links" aria-label="Mobile NOX navigation">
-        <a href="#solutions">Live &amp; Upcoming Capabilities</a>
-        <a href="#nox-lead-card">Talk to Team</a>
-        <a href="#nox-architecture">Privacy Architecture</a>
-        <a href="/">Back to Thrunox Systems</a>
+    <div id="thxDrawer" class="thx-drawer">
+      <nav class="thx-drawer-links" aria-label="Mobile NOX navigation">
+        <a href="/dde/">Thrunox DDE Overview</a>
+        <a href="/e-stamp/"><span>Start E-Stamp Preview</span><span class="thx-badge thx-badge--live">Live Staging</span></a>
+        <a href="/e-stamp/drafts/">Sign In / Saved Drafts</a>
+        <a href="#privacy-guarantees">Privacy &amp; Device Caps</a>
+        <a href="/">Back to Thrunox Corporate Site</a>
       </nav>
-      <div class="nox-mobile-drawer-ctas">
-        <a class="nox-nav-btn-ghost" href="/e-stamp/drafts/">Saved Drafts</a>
-        <a class="nox-nav-btn-primary" href="/e-stamp/">Free E-Stamp Preview &rarr;</a>
-      </div>
     </div>
   </header>
 
-  <main>
-    <!-- Band 3: Split Hero Cloned from Melento Talk-to-Sales -->
-    <section id="nox-talk-hero" class="nox-talk-hero" aria-labelledby="nox-hero-heading">
-      <div class="nox-container nox-split-grid">
-
-        <!-- Left Column: Value Stack + Checklist + Interactive Architecture Carousel -->
-        <div>
-          <div class="nox-hero-kicker">Thrunox LegalTech &amp; Compliance Desk</div>
-          <h1 id="nox-hero-heading" class="nox-hero-title">Talk to our LegalTech &amp; Compliance team</h1>
-          <p class="nox-hero-lead">
-            Deploy local-first Digital Document Execution in stages. Inspect PDFs and preview E-Stamping live today, or schedule walkthroughs for our upcoming eSign, Combined DDE, and CLM capabilities.
-          </p>
-
-          <ul class="nox-check-list">
-            <li>
-              <span class="nox-check-icon" aria-hidden="true">&#10003;</span>
-              <span><strong>On-Device First:</strong> Client-side page rendering and SHA-256 verification stay in your browser (<code>0 bytes uploaded</code> during preview; 40 MB / 300p desktop, 15 MB / 100p mobile).</span>
-            </li>
-            <li>
-              <span class="nox-check-icon" aria-hidden="true">&#10003;</span>
-              <span><strong>Private Drafts Vault:</strong> When you choose to save progress, encrypted files store in our private Supabase <code>dde-documents</code> bucket with user-scoped RLS policies.</span>
-            </li>
-            <li>
-              <span class="nox-check-icon" aria-hidden="true">&#10003;</span>
-              <span><strong>Progressive Capability Suite:</strong> Launch Digital E-Stamp workflows immediately while registering early access for upcoming execution modules.</span>
-            </li>
-          </ul>
-
-          <!-- Left Lower Carousel (Adapted from Melento Proof Card) -->
-          <div id="noxProofCarousel" class="nox-carousel-card" aria-roledescription="carousel" aria-label="NOX LegalDesk highlights">
-            <div class="nox-carousel-header">
-              <span class="nox-carousel-tag">Live Architecture Walkthrough</span>
-              <div class="nox-carousel-controls">
-                <button type="button" id="noxPrevSlide" class="nox-arrow-btn" aria-label="Previous highlight">&lsaquo;</button>
-                <button type="button" id="noxNextSlide" class="nox-arrow-btn" aria-label="Next highlight">&rsaquo;</button>
-              </div>
-            </div>
-
-            <div class="nox-slide-viewport">
-              <article class="nox-slide is-active" data-slide-index="0">
-                <h2>Digital E-Stamp Workbench (Live Staging)</h2>
-                <p>Drop a PDF locally, calibrate Page-1 stamp positioning visually, capture state &amp; party fields, verify fee breakdown via our pricing sandbox, and sync drafts privately.</p>
-              </article>
-              <article class="nox-slide" data-slide-index="1">
-                <h2>Zero-Upload Browser Processing Guarantee</h2>
-                <p>No sensitive legal document crosses the wire during inspection or stamping calculation. Handoff triggers strictly on explicit user confirmation.</p>
-              </article>
-              <article class="nox-slide" data-slide-index="2">
-                <h2>Upcoming LegalTech Suite Modules</h2>
-                <p>Upcoming progressive releases include Aadhaar OTP &amp; DSC eSign, unified Stamp + Sign + KYC packets, Contract Lifecycle approvals, and offline NOX utilities.</p>
-              </article>
-            </div>
-
-            <div class="nox-slide-footer">
-              <div id="noxCarouselDots" class="nox-dots" role="tablist" aria-label="Carousel slide selector">
-                <button type="button" class="nox-dot is-active" aria-label="Slide 1" aria-selected="true"></button>
-                <button type="button" class="nox-dot" aria-label="Slide 2" aria-selected="false"></button>
-                <button type="button" class="nox-dot" aria-label="Slide 3" aria-selected="false"></button>
-              </div>
-              <a class="nox-slide-link" href="#solutions">View live &amp; upcoming capabilities &darr;</a>
-            </div>
-          </div>
+  <!-- Band 1: Privacy-First Hero Banner -->
+  <section class="nox-hero" aria-labelledby="nox-heading">
+    <div class="thx-container nox-hero-row">
+      <div class="nox-hero-title-group">
+        <div class="nox-title-flex">
+          <h1 id="nox-heading" class="nox-hero-title">NOX LegalDesk — Free PDF &amp; Legal Tools</h1>
+          <span class="thx-badge thx-badge--local">Free &bull; On-device &bull; No sign-in required</span>
         </div>
-
-        <!-- Right Column: Framed Consultation Card with 2x2 Grid + 5 Selectable Capability Tiles -->
-        <div id="nox-lead-card" class="nox-form-outer">
-          <div class="nox-form-inner">
-            <div class="nox-form-head">
-              <div>
-                <h2>Schedule a NOX LegalDesk Consultation</h2>
-                <p>Tell us your workflow stage and select relevant capabilities below.</p>
-              </div>
-              <span id="noxSelectedCount" class="nox-selected-count">1 selected</span>
-            </div>
-
-            <form id="noxConsultationForm" novalidate>
-              <div class="nox-form-grid">
-                <div class="nox-field">
-                  <label for="noxName">Full Name *</label>
-                  <input id="noxName" class="nox-input" type="text" name="name" autocomplete="name" required placeholder="e.g., Arjun Mehta">
-                </div>
-                <div class="nox-field">
-                  <label for="noxOrg">Organization *</label>
-                  <input id="noxOrg" class="nox-input" type="text" name="organization" autocomplete="organization" required placeholder="e.g., Apex Legal &amp; Finance">
-                </div>
-                <div class="nox-field">
-                  <label for="noxEmail">Work Email *</label>
-                  <input id="noxEmail" class="nox-input" type="email" name="email" autocomplete="email" required placeholder="name@company.com">
-                </div>
-                <div class="nox-field">
-                  <label for="noxPhone">Phone / WhatsApp</label>
-                  <div class="nox-phone-wrap">
-                    <span class="nox-phone-prefix">+91</span>
-                    <input id="noxPhone" type="tel" name="phone" autocomplete="tel" placeholder="98765 43210">
-                  </div>
-                </div>
-              </div>
-
-              <div class="nox-field nox-field-full">
-                <label for="noxNotes">How can we help with your document workflow?</label>
-                <textarea id="noxNotes" class="nox-textarea" name="message" rows="3" placeholder="Share document types, states, monthly volume, or workflow requirements..."></textarea>
-              </div>
-
-              <div>
-                <span class="nox-tiles-label">Which capabilities are you exploring?</span>
-                <div id="noxTileGrid" class="nox-tile-grid" role="group" aria-label="Capability selector">
-                  <button type="button" class="nox-tile-btn is-selected" data-tile-key="estamp" data-topic="Digital E-Stamp (Live)" aria-pressed="true">
-                    <span class="nox-tile-status nox-tile-status--live">Live</span>
-                    <span class="nox-tile-name">Digital E-Stamp</span>
-                  </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="esign" data-topic="Aadhaar & DSC eSign (Upcoming)" aria-pressed="false">
-                    <span class="nox-tile-status">Upcoming</span>
-                    <span class="nox-tile-name">Aadhaar &amp; DSC eSign</span>
-                  </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="combined" data-topic="Combined Stamp + Sign (Upcoming)" aria-pressed="false">
-                    <span class="nox-tile-status">Upcoming</span>
-                    <span class="nox-tile-name">Combined Stamp + Sign</span>
-                  </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="clm" data-topic="CLM & Approvals (Upcoming)" aria-pressed="false">
-                    <span class="nox-tile-status">Upcoming</span>
-                    <span class="nox-tile-name">CLM &amp; Approvals</span>
-                  </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="nox-offline" data-topic="Offline NOX Engine & API (Upcoming)" aria-pressed="false">
-                    <span class="nox-tile-status">Upcoming</span>
-                    <span class="nox-tile-name">NOX Engine &amp; AI</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="nox-form-actions">
-                <button type="submit" id="noxSubmitBtn" class="nox-submit-btn">
-                  Request Consultation &rarr;
-                </button>
-                <div class="nox-whatsapp-row">
-                  <a id="noxWhatsAppLink" class="nox-whatsapp-link" href="https://wa.me/919980182009" target="_blank" rel="noopener noreferrer">
-                    Connect on WhatsApp instead &rarr;
-                  </a>
-                  <p class="nox-legal-note">
-                    By submitting, you agree to our <a href="/terms-and-conditions.pdf" target="_blank" rel="noopener noreferrer">Terms</a> &amp; <a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
-                  </p>
-                </div>
-              </div>
-
-              <div id="noxFormFeedback" class="nox-form-feedback" role="status" aria-live="polite"></div>
-            </form>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Band 4: Architectural Commitment Statement -->
-    <section class="nox-quote-band" aria-label="Architectural commitment">
-      <div class="nox-container">
-        <p class="nox-quote-text">
-          &ldquo;Sensitive legal drafts shouldn&rsquo;t be uploaded to remote servers just to preview page placement or calculate statutory duty. NOX LegalDesk runs verification locally first&mdash;and transmits only when you authorize execution.&rdquo;
+        <p class="nox-hero-sub">
+          Inspect PDFs locally, compute client-side SHA-256 checksums, and prepare legal briefs right in your browser. Zero document bytes, filenames, text, or previews ever leave your device unless you explicitly authorize paid execution.
         </p>
-        <div class="nox-quote-attrib">Thrunox Systems · Privacy-First LegalTech Engineering</div>
       </div>
-    </section>
 
-    <!-- Band 5: Capabilities Hub (Live & Upcoming) -->
-    <section id="solutions" class="nox-milestones-section" aria-labelledby="nox-solutions-heading">
-      <div class="nox-container">
-        <div class="nox-section-top">
-          <div>
-            <p class="nox-section-eyebrow">Digital Document Execution Suite</p>
-            <h2 id="nox-solutions-heading" class="nox-section-title">What is live now &amp; what unlocks next</h2>
+      <div class="nox-hero-caps thx-tabular" aria-label="Configurable browser processing limits">
+        <div class="nox-cap-item">
+          <span>Desktop Limit</span>
+          <strong>40 MB/file &bull; 100 MB &bull; 300p</strong>
+        </div>
+        <div class="nox-cap-item">
+          <span>Mobile Limit</span>
+          <strong>15 MB/file &bull; 30 MB &bull; 100p</strong>
+        </div>
+        <div class="nox-cap-item">
+          <span>Max Source Files</span>
+          <strong>20 Desktop / 10 Mobile</strong>
+        </div>
+        <div class="nox-cap-item">
+          <span>Network Policy</span>
+          <strong>0 Bytes Transmitted</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="nox-main-band">
+    <div class="thx-container">
+
+      <!-- Band 2: Shared On-Device PDF Inspector & Preflight Workbench -->
+      <section class="nox-workbench" aria-labelledby="noxWbToolLabel">
+        <div class="nox-wb-topbar">
+          <div class="nox-wb-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span id="noxWbToolLabel">Preflight Mode: Merge PDF</span>
           </div>
-
-          <div class="nox-filter-bar" role="group" aria-label="Filter capabilities by availability">
-            <button type="button" class="nox-filter-btn" data-stage-filter="all" aria-pressed="true">All Capabilities (5)</button>
-            <button type="button" class="nox-filter-btn" data-stage-filter="live" aria-pressed="false">Live Now</button>
-            <button type="button" class="nox-filter-btn" data-stage-filter="upcoming" aria-pressed="false">Upcoming</button>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <span class="thx-badge thx-badge--local">Local Worker Engine Ready</span>
+            <button type="button" id="noxClearBtn" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;font-size:.82rem;" disabled>Cancel / Clear</button>
           </div>
         </div>
-        <p id="noxFilterStatus" class="nox-sr-only" aria-live="polite">Showing all 5 NOX LegalDesk capabilities.</p>
 
-        <!-- Highlighted Live Capability -->
-        <article id="live-estamp-card" class="nox-m1-hero">
+        <div class="nox-wb-body">
+          <!-- Left Panel: Local File Selector & Queue -->
+          <div class="nox-wb-left">
+            <div id="noxDropzone" class="nox-dropzone">
+              <p>Choose PDF files<br><span style="font-weight:500;color:var(--thx-muted);">or drag them here.</span></p>
+              <input id="noxFileInput" type="file" accept="application/pdf,.pdf" multiple class="thx-sr-only">
+              <button type="button" id="noxSelectFilesBtn" class="thx-btn thx-btn--navy" style="width:100%;">
+                Select files
+              </button>
+            </div>
+
+            <div id="noxSigWarning" class="nox-wb-status is-warning" hidden>
+              Digital signature marker detected. Free inspection leaves originals intact; editing signed PDFs will invalidate prior cryptographic signatures.
+            </div>
+
+            <ul id="noxFileList" class="nox-file-list" aria-live="polite"></ul>
+          </div>
+
+          <!-- Center Panel: Crisp PDF Aspect-Safe Preview -->
+          <div id="noxCanvasStage" class="nox-wb-center">
+            <div id="noxCanvasToolbar" class="nox-canvas-toolbar" hidden>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" id="noxPrevPage" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">&lsaquo; Prev</button>
+                <span id="noxPageIndicator" class="thx-tabular" style="font-size:.84rem;font-weight:700;padding:0 6px;">Page 1 of 1</span>
+                <button type="button" id="noxNextPage" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Next &rsaquo;</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" id="noxZoomFit" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Fit page</button>
+                <button type="button" id="noxZoomIn" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Zoom +</button>
+              </div>
+            </div>
+
+            <div id="noxEmptyCanvas" class="nox-empty-canvas">
+              <strong style="display:block;color:var(--thx-navy);margin-bottom:6px;">No local PDF loaded yet</strong>
+              Select a PDF file on the left to inspect pages, detect encryption or existing signatures, and verify SHA-256 locally without uploading.
+            </div>
+
+            <div id="noxCanvasWrap" class="nox-canvas-wrap" hidden>
+              <canvas id="noxPreviewCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Right Panel: Selected Tool Specification & Action Boundaries -->
+          <div class="nox-wb-right">
+            <div>
+              <span class="thx-badge thx-badge--upcoming" style="margin-bottom:8px;">Selected Utility Guide</span>
+              <h2 id="noxActiveToolTitle" style="margin:0 0 8px;font-size:1.12rem;color:var(--thx-navy);">Merge PDF</h2>
+              <p id="noxActiveToolSummary" style="margin:0 0 12px;font-size:.86rem;color:var(--thx-muted);">
+                Combine multiple PDF files in chosen order while keeping original files untouched.
+              </p>
+              <p id="noxActiveToolGateNote" class="nox-wb-status">
+                Preflight &amp; page inspection run locally now; interactive multi-file assembly &amp; download builder is scheduled under upcoming NOX tools rollout.
+              </p>
+            </div>
+
+            <div style="display:grid;gap:8px;">
+              <a class="thx-btn thx-btn--primary" href="/e-stamp/">Use File in E-Stamp Preview &rarr;</a>
+              <a class="thx-btn thx-btn--secondary" href="/dde/">View All Paid &amp; Free Services</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="nox-wb-footer">
+          <div id="noxCounterLine" class="nox-counter-line thx-tabular">0/20 files &bull; 0/300 pages &bull; 0.00 MB used</div>
+          <p id="noxWbStatus" class="nox-wb-status" role="status" aria-live="polite" style="margin:0;"></p>
+        </div>
+      </section>
+
+      <!-- Band 3: Searchable Approved PDF Utility Directory -->
+      <section aria-labelledby="nox-catalog-heading">
+        <div class="nox-catalog-head">
           <div>
-            <span class="nox-status-pill nox-status-pill--live">Live Staging · Active Now</span>
-            <h3>E-Stamp Document Preview, Pricing &amp; Private Drafts</h3>
-            <p class="nox-m1-desc">
-              Available immediately for live evaluation. Preview statutory stamp positioning locally in the browser, verify duty estimates against our sandbox ledger, create an account, and store drafts inside encrypted private storage.
+            <h2 id="nox-catalog-heading">Approved NOX PDF Utilities</h2>
+            <p style="margin:4px 0 0;font-size:.88rem;color:var(--thx-muted);">
+              Click any utility below to review its browser-local capabilities or test your PDF in the local preflight canvas above.
             </p>
-            <div class="nox-m1-actions">
-              <a class="nox-btn-gold" href="/e-stamp/">Open E-Stamp Preview &rarr;</a>
-              <a class="nox-btn-dark-outline" href="/e-stamp/drafts/">Open Saved Drafts</a>
-            </div>
           </div>
+          <span class="thx-badge thx-badge--local">Browser-Local Engine</span>
+        </div>
 
-          <div class="nox-m1-features">
-            <h4>Active Capabilities</h4>
-            <ul class="nox-feature-ul">
-              <li><span class="nox-dot-gold">&#9679;</span><span>On-device PDF page-1 preview &amp; SHA-256 hash generation with zero remote upload</span></li>
-              <li><span class="nox-dot-gold">&#9679;</span><span>Guided state, article, category, first/second party &amp; consideration capture</span></li>
-              <li><span class="nox-dot-gold">&#9679;</span><span>Server-validated duty breakdown via <code>pricing_sandbox.php</code> before saving</span></li>
-              <li><span class="nox-dot-gold">&#9679;</span><span>Account sign-up, password reset, WhatsApp opt-in &amp; private <code>dde-documents</code> bucket sync</span></li>
-            </ul>
+        <div class="nox-filter-row">
+          <div class="nox-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <label for="noxSearchInput" class="thx-sr-only">Filter approved tools</label>
+            <input id="noxSearchInput" type="search" placeholder="Search approved tools (merge, split, pagination, index, annexures)...">
           </div>
-        </article>
+          <button id="noxSearchReset" type="button" class="thx-btn thx-btn--secondary" hidden>Clear filter</button>
+        </div>
 
-        <!-- Upcoming Capabilities Grid -->
-        <div class="nox-upcoming-grid">
-          <article class="nox-m-card" data-stage-group="upcoming">
+        <div class="nox-tools-grid">
+          <button
+            type="button"
+            id="tool-merge"
+            class="nox-tool-btn is-selected"
+            aria-pressed="true"
+            data-tool-name="Merge PDF"
+            data-tool-summary="Multi-file selection, ordering &amp; page preview completely in browser memory without overwriting originals."
+            data-tool-status-note="Local preflight ready above; browser multi-file merge export unlocks in the upcoming core utilities release."
+            data-search="merge pdf combine join files organise documents">
             <div>
-              <div class="nox-m-card-head">
-                <span class="nox-m-code">DIGITAL SIGNATURES</span>
-                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
-              </div>
-              <h3>eSign &amp; Verified Execution Flows</h3>
-              <p>Multi-party electronic signature workflows integrated cleanly with your stamped agreement structure.</p>
-              <ul>
-                <li>Aadhaar OTP &amp; DSC token signer coordination</li>
-                <li>Sequential &amp; parallel signing invite order</li>
-                <li>Signed hash certificates &amp; immutable audit log entries</li>
-              </ul>
+              <span class="nox-tool-cat">Organise documents</span>
+              <h3>Merge PDF</h3>
+              <p>Combine multiple PDF files locally while keeping all originals untouched.</p>
             </div>
-            <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Upcoming</span>
-              <button
-                type="button"
-                class="nox-m-waitlist-btn"
-                data-select-tile="esign"
-                data-preset-note="Interested in early access for Upcoming Aadhaar & DSC eSign.">
-                Request Early Access &rarr;
-              </button>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
             </div>
+          </button>
+
+          <button
+            type="button"
+            id="tool-split"
+            class="nox-tool-btn"
+            aria-pressed="false"
+            data-tool-name="Split PDF"
+            data-tool-summary="Extract explicit page ranges or separate sections accurately with validation against out-of-range inputs."
+            data-tool-status-note="Local preflight checks page count above; range extractor unlocks in the upcoming core utilities release."
+            data-search="split pdf extract pages range divide organise documents">
+            <div>
+              <span class="nox-tool-cat">Organise documents</span>
+              <h3>Split PDF</h3>
+              <p>Extract page ranges or separate PDFs cleanly inside browser memory.</p>
+            </div>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="tool-rearrange"
+            class="nox-tool-btn"
+            aria-pressed="false"
+            data-tool-name="Rearrange Pages"
+            data-tool-summary="Drag-and-drop &amp; keyboard page ordering, rotate, delete and undo with lazy thumbnail rendering."
+            data-tool-status-note="Single-page inspection available above; three-panel thumbnail sorter unlocks in upcoming core utilities."
+            data-search="rearrange pages reorder rotate delete undo thumbnails organise documents">
+            <div>
+              <span class="nox-tool-cat">Organise documents</span>
+              <h3>Rearrange Pages</h3>
+              <p>Reorder, rotate, or delete pages with accessible keyboard move controls.</p>
+            </div>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="tool-pagination"
+            class="nox-tool-btn"
+            aria-pressed="false"
+            data-tool-name="Pagination"
+            data-tool-summary="Configure start number, placement position and index page exclusions directly before local output."
+            data-tool-status-note="Local inspection available above; pagination stamping unlocks in the upcoming legal preparation release."
+            data-search="pagination page numbering numbers header footer legal document preparation">
+            <div>
+              <span class="nox-tool-cat">Legal document preparation</span>
+              <h3>Pagination</h3>
+              <p>Apply deterministic page numbers across assembled documents locally.</p>
+            </div>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="tool-legal-index"
+            class="nox-tool-btn"
+            aria-pressed="false"
+            data-tool-name="Legal Index"
+            data-tool-summary="Editable section titles and dynamically computed page ranges in a tabular legal index preview."
+            data-tool-status-note="Unlocks in upcoming legal preparation module with stale-index safety guard."
+            data-search="legal index table of contents toc page ranges navigation">
+            <div>
+              <span class="nox-tool-cat">Index &amp; navigation</span>
+              <h3>Legal Index</h3>
+              <p>Generate editable brief indices with deterministic page range calculation.</p>
+            </div>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="tool-annexures"
+            class="nox-tool-btn"
+            aria-pressed="false"
+            data-tool-name="Annexures"
+            data-tool-summary="Alphabetical or numeric annexure numbering with divider sheets and duplicate label detection."
+            data-tool-status-note="Unlocks in the upcoming legal document preparation release."
+            data-search="annexures exhibits divider alphabetical numeric legal document preparation">
+            <div>
+              <span class="nox-tool-cat">Legal document preparation</span>
+              <h3>Annexures</h3>
+              <p>Insert alphabetical/numeric annexure labels and clean divider sheets locally.</p>
+            </div>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="tool-bookmarks"
+            class="nox-tool-btn"
+            aria-pressed="false"
+            data-tool-name="Bookmarks"
+            data-tool-summary="Editable document outline titles and destination page mapping validated for clickable reader outlines."
+            data-tool-status-note="Scheduled for upcoming release following reader outline compatibility checks."
+            data-search="bookmarks outline navigation clickable toc index">
+            <div>
+              <span class="nox-tool-cat">Index &amp; navigation</span>
+              <h3>Bookmarks</h3>
+              <p>Author clickable PDF outline destinations aligned with index entries.</p>
+            </div>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="tool-regenerate"
+            class="nox-tool-btn"
+            aria-pressed="false"
+            data-tool-name="Regenerate Index"
+            data-tool-summary="Contextual workbench action recomputing page offsets, pagination and outlines whenever pages change."
+            data-tool-status-note="Contextual action inside the assembly workbench blocking stale index exports until regenerated."
+            data-search="regenerate index refresh recalculate offsets table of contents navigation">
+            <div>
+              <span class="nox-tool-cat">Index &amp; navigation</span>
+              <h3>Regenerate Index</h3>
+              <p>Recompute numbering &amp; ranges cleanly after rearranging or inserting pages.</p>
+            </div>
+            <div class="nox-tool-foot">
+              <span class="thx-badge thx-badge--upcoming">Contextual Tool</span>
+              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
+            </div>
+          </button>
+        </div>
+
+        <div id="noxSearchEmpty" class="nox-workbench" style="padding:22px;text-align:center;" hidden>
+          <p style="margin:0 0 10px;font-weight:700;color:var(--thx-navy);">No approved utilities match your search.</p>
+          <button id="noxEmptyReset" type="button" class="thx-btn thx-btn--navy">Reset tool filter</button>
+        </div>
+      </section>
+
+      <!-- Band 4: Privacy Guarantees (§23) -->
+      <section id="privacy-guarantees" aria-labelledby="nox-priv-heading">
+        <h2 id="nox-priv-heading" style="margin:0 0 14px;font-size:1.3rem;color:var(--thx-navy);">Device-Local Privacy Boundaries</h2>
+        <div class="nox-privacy-grid">
+          <article class="nox-privacy-card">
+            <h3>Zero Uploads &amp; Zero Cloud History</h3>
+            <p>PDF files, filenames, page counts, and hashes stay exclusively inside browser memory. NOX free tools never write database rows or cloud objects.</p>
           </article>
-
-          <article class="nox-m-card" data-stage-group="upcoming">
-            <div>
-              <div class="nox-m-card-head">
-                <span class="nox-m-code">UNIFIED PACKETS</span>
-                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
-              </div>
-              <h3>Combined eSign + E-Stamp &amp; KYC</h3>
-              <p>Unified single-session legal packet execution combining statutory duty stamping, KYC checks, and execution.</p>
-              <ul>
-                <li>Single consent &amp; payment packet for stamp + sign</li>
-                <li>Optional participant KYC verification hooks</li>
-                <li>Automated execution bundle download &amp; archival</li>
-              </ul>
-            </div>
-            <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Upcoming</span>
-              <button
-                type="button"
-                class="nox-m-waitlist-btn"
-                data-select-tile="combined"
-                data-preset-note="Interested in Upcoming Combined Stamp + eSign + KYC briefing.">
-                Request Briefing &rarr;
-              </button>
-            </div>
+          <article class="nox-privacy-card">
+            <h3>No Login, Ads, or Trackers</h3>
+            <p>All fonts and PDF scripts in NOX LegalDesk are self-hosted with zero third-party ad scripts, analytics beacons, or mandatory sign-in gates.</p>
           </article>
-
-          <article class="nox-m-card" data-stage-group="upcoming">
-            <div>
-              <div class="nox-m-card-head">
-                <span class="nox-m-code">CONTRACT LIFECYCLE</span>
-                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
-              </div>
-              <h3>CLM Templates &amp; Approval Routing</h3>
-              <p>End-to-end Contract Lifecycle Management before and after stamp and signature execution.</p>
-              <ul>
-                <li>Standardized agreement templates &amp; variable autofill</li>
-                <li>Multi-level internal legal &amp; finance sign-off gates</li>
-                <li>Renewal tracking, obligation deadlines &amp; version history</li>
-              </ul>
-            </div>
-            <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Upcoming</span>
-              <button
-                type="button"
-                class="nox-m-waitlist-btn"
-                data-select-tile="clm"
-                data-preset-note="Interested in Upcoming CLM Templates & Approval Routing walkthrough.">
-                Request Walkthrough &rarr;
-              </button>
-            </div>
-          </article>
-
-          <article class="nox-m-card" data-stage-group="upcoming">
-            <div>
-              <div class="nox-m-card-head">
-                <span class="nox-m-code">OFFLINE ENGINE &amp; API</span>
-                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
-              </div>
-              <h3>Offline NOX Utilities &amp; Enterprise APIs</h3>
-              <p>Expanded privacy-first PDF utilities alongside high-volume enterprise connectors and webhook orchestration.</p>
-              <ul>
-                <li>Zero-upload Merge, Split, Protect &amp; Compress browser toolkit</li>
-                <li>ERP / CRM execution APIs &amp; real-time webhook status events</li>
-                <li>Structured clause redline insights under strict human review</li>
-              </ul>
-            </div>
-            <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Upcoming</span>
-              <button
-                type="button"
-                class="nox-m-waitlist-btn"
-                data-select-tile="nox-offline"
-                data-preset-note="Interested in Upcoming Offline NOX Toolkit & Enterprise APIs waitlist.">
-                Join Waitlist &rarr;
-              </button>
-            </div>
+          <article class="nox-privacy-card">
+            <h3>Consent-Authorized Paid Transfer</h3>
+            <p>When moving a document into E-Stamp or future paid execution, files upload only after explicit customer review and unchecked consent confirmation.</p>
           </article>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Band 6: Local-First Architecture & Guardrails -->
-    <section id="nox-architecture" class="nox-arch-section" aria-labelledby="nox-arch-heading">
-      <div class="nox-container">
-        <p class="nox-section-eyebrow">Engineering &amp; Compliance Guardrails</p>
-        <h2 id="nox-arch-heading" class="nox-section-title">Built around transparent architectural boundaries</h2>
-
-        <div class="nox-arch-grid">
-          <div class="nox-arch-card">
-            <span class="nox-arch-code">PRIVACY BOUNDARY</span>
-            <h3>Zero-Upload Local Inspection</h3>
-            <p>PDF previewing, stamp overlay positioning, and SHA-256 hashing run directly inside browser memory with 0 bytes transmitted prior to explicit draft save.</p>
-          </div>
-          <div class="nox-arch-card">
-            <span class="nox-arch-code">DEVICE ENVELOPES</span>
-            <h3>Predictable Client Limits</h3>
-            <p>Bounded browser limits prevent crashes across devices: up to <strong>40 MB / 300 pages</strong> on desktop browsers and <strong>15 MB / 100 pages</strong> on mobile devices.</p>
-          </div>
-          <div class="nox-arch-card">
-            <span class="nox-arch-code">VAULT GOVERNANCE</span>
-            <h3>Scoped Private Draft Storage</h3>
-            <p>Saved drafts stay isolated inside authenticated <code>dde-documents</code> storage backed by row-level access policies until you export or proceed.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <!-- Band 7: Footer -->
-  <footer class="nox-footer">
-    <div class="nox-container">
-      <div class="nox-footer-inner">
-        <a class="nox-brand-link" href="/" aria-label="Thrunox Systems Home">
-          <span class="nox-logo-pill">
-            <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems">
+  <footer class="thx-footer">
+    <div class="thx-container">
+      <div class="thx-footer-grid">
+        <div>
+          <span class="thx-footer-logo-pill">
+            <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems LLP">
           </span>
-          <span class="nox-brand-badge">NOX LegalDesk</span>
-        </a>
+          <p style="margin:0 0 8px;font-size:.86rem;max-width:34ch;">
+            Notions in Motion. Results in Reality. Privacy-first PDF utilities &amp; Digital Document Execution by Thrunox Systems LLP.
+          </p>
+        </div>
 
-        <div class="nox-footer-links">
-          <a href="/">Thrunox Home</a>
-          <a href="/#services">Services</a>
-          <a href="/e-stamp/">Digital E-Stamp Preview</a>
-          <a href="/e-stamp/drafts/">Saved Drafts</a>
-          <a href="/terms-and-conditions.pdf" target="_blank" rel="noopener noreferrer">Terms</a>
-          <a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <div>
+          <h3>Digital Execution</h3>
+          <ul>
+            <li><a href="/dde/">DDE Product Home</a></li>
+            <li><a href="/e-stamp/">E-Stamp Preview</a></li>
+            <li><a href="/e-stamp/drafts/">Customer Portal / Drafts</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>NOX Free Tools</h3>
+          <ul>
+            <li><a href="#tool-merge">Merge &amp; Split PDF</a></li>
+            <li><a href="#tool-rearrange">Rearrange &amp; Pagination</a></li>
+            <li><a href="#tool-legal-index">Legal Index &amp; Annexures</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Company &amp; Governance</h3>
+          <ul>
+            <li><a href="/">Thrunox Corporate Site</a></li>
+            <li><a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+            <li><a href="/terms-and-conditions.pdf" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a></li>
+            <li><a href="mailto:contact@thrunoxsystems.in">contact@thrunoxsystems.in</a></li>
+          </ul>
         </div>
       </div>
 
-      <div class="nox-footer-bottom">
-        <span>Thrunox Systems Pvt. Ltd. · Digital Compliance, Governance &amp; LegalTech Solutions</span>
-        <span>Desk: <a href="mailto:contact@thrunoxsystems.in" style="color:#f3cf8e;text-decoration:none;">contact@thrunoxsystems.in</a></span>
+      <div class="thx-footer-bottom">
+        <span>&copy; 2026 Thrunox Systems LLP. All Rights Reserved.</span>
+        <span>DPIIT Recognised Startup (DIPP291502) &bull; Local preflight processes 0 bytes on external servers.</span>
       </div>
     </div>
   </footer>
 
-  <script src="/nox/nox.js" defer></script>
+  <script src="/shared/shell.js" defer></script>
+  <script type="module" src="/nox/nox.js"></script>
 </body>
 </html>

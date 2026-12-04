@@ -1,0 +1,448 @@
+/* Thrunox DDE Action-First Landing Styles (Master Prompt v2.0 §7 & §7I) */
+
+/* Compact Navy Hero (~220-250px desktop height so Paid Services fit initial viewport) */
+.dde-hero {
+  background: linear-gradient(135deg, #0f1a22 0%, #14212b 62%, #1b3042 100%);
+  color: var(--thx-on-dark);
+  padding: clamp(22px, 2.8vw, 32px) 0;
+  border-bottom: 1px solid rgba(200, 150, 65, 0.3);
+}
+
+.dde-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(260px, 5fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.dde-hero-title {
+  margin: 0 0 8px;
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.dde-hero-sub {
+  margin: 0 0 18px;
+  font-size: clamp(0.94rem, 1.3vw, 1.04rem);
+  color: var(--thx-on-dark-muted);
+  max-width: 54ch;
+}
+
+.dde-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dde-hero-diagram {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+
+.dde-hero-diagram-caption {
+  margin: 8px 0 0;
+  font: 600 0.72rem/1.35 var(--thx-font-mono);
+  color: #cbd5e1;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+/* Section C: Four Equal Paid Service Cards (Visible in initial 1440x900 & 1280x720 viewport) */
+.dde-services {
+  background: var(--thx-surface);
+  padding: clamp(24px, 2.8vw, 34px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 16px;
+}
+
+.dde-section-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--thx-navy);
+}
+
+.dde-section-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--thx-muted);
+}
+
+.dde-services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dde-service-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--thx-navy);
+  color: #f8fafc;
+  border: 1px solid #223544;
+  border-top: 3px solid var(--thx-gold);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  transition: transform var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+
+.dde-service-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--thx-gold);
+}
+
+.dde-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dde-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(234, 196, 123, 0.14);
+  color: var(--thx-gold-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dde-service-card h3 {
+  margin: 10px 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.dde-service-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.dde-service-benefit {
+  margin-top: 8px !important;
+  font-size: 0.78rem !important;
+  color: #99f6e4 !important;
+}
+
+.dde-service-cta {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+/* Section D: Privacy Boundary Strip */
+.dde-privacy-strip {
+  background: var(--thx-teal-soft);
+  border-bottom: 1px solid #b8e0db;
+  padding: 12px 0;
+}
+
+.dde-privacy-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.dde-privacy-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--thx-navy);
+}
+
+.dde-privacy-icon {
+  color: var(--thx-teal);
+  flex-shrink: 0;
+}
+
+.dde-privacy-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Section E: NOX LegalDesk Free Tools Catalog */
+.dde-nox-section {
+  background: var(--thx-bg);
+  padding: clamp(28px, 3.5vw, 48px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-nox-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dde-nox-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dde-nox-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.dde-search-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 440px;
+}
+
+.dde-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--thx-muted);
+  pointer-events: none;
+}
+
+.dde-search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px 10px 38px;
+  border: 1px solid var(--thx-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--thx-surface);
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--thx-ink);
+}
+
+.dde-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dde-tool-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--thx-surface);
+  border: 1px solid var(--thx-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.dde-tool-card:hover {
+  border-color: var(--thx-teal);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.dde-tool-card[hidden] {
+  display: none !important;
+}
+
+.dde-tool-cat {
+  font: 700 0.68rem/1.2 var(--thx-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--thx-teal);
+}
+
+.dde-tool-card h3 {
+  margin: 6px 0 4px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--thx-navy);
+}
+
+.dde-tool-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--thx-muted);
+}
+
+.dde-tool-action {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--thx-gold-deep);
+}
+
+.dde-empty-search {
+  background: var(--thx-surface);
+  border: 1px solid var(--thx-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: center;
+}
+
+/* Section F & G: How It Works + DPIIT Recognition */
+.dde-steps-trust {
+  background: var(--thx-surface);
+  padding: clamp(28px, 4vw, 48px) 0;
+}
+
+.dde-how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.dde-how-card {
+  background: var(--thx-bg-subtle);
+  border: 1px solid var(--thx-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.dde-how-num {
+  display: inline-block;
+  font: 700 0.72rem/1.3 var(--thx-font-mono);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--thx-navy);
+  color: var(--thx-gold-btn);
+  margin-bottom: 8px;
+}
+
+.dde-how-card h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--thx-navy);
+}
+
+.dde-how-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--thx-muted);
+}
+
+.dde-trust-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: var(--thx-bg-subtle);
+  border: 1px solid var(--thx-border);
+  border-left: 4px solid var(--thx-gold);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.dde-trust-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dde-trust-left img {
+  height: 44px;
+  width: auto;
+}
+
+.dde-trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Lightweight Dialog / Modal for Limits & Upcoming Notice */
+.dde-dialog {
+  border: 1px solid var(--thx-border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  max-width: 520px;
+  width: calc(100% - 32px);
+  box-shadow: var(--shadow-overlay);
+}
+
+.dde-dialog::backdrop {
+  background: rgba(20, 33, 43, 0.55);
+}
+
+.dde-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  color: var(--thx-navy);
+}
+
+.dde-limits-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 0.88rem;
+}
+
+.dde-limits-table th,
+.dde-limits-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--thx-border);
+  text-align: left;
+}
+
+.dde-limits-table th {
+  font-weight: 700;
+  color: var(--thx-navy);
+}
+
+@media (max-width: 1024px) {
+  .dde-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dde-services-grid,
+  .dde-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dde-how-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .dde-services-grid,
+  .dde-tools-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

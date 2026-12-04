@@ -408,26 +408,15 @@ async function openWorkspace(accessToken) {
   el('notice').textContent = 'Signed in.';
 }
 
-const verifierKey = 'thrunox.estamp.google.verifier';
-function base64url(bytes) {
-  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-}
-
-handle('google', 'click', async () => {
-  const settings = await request('/auth/v1/settings');
-  if (!settings.ok) throw new Error('Google sign-in could not be checked. Try again or sign in with email.');
-  if (!(await settings.json()).external?.google) {
-    throw new Error('Google sign-in is awaiting activation. Please use your staging email and password.');
-  }
-  const verifier = base64url(crypto.getRandomValues(new Uint8Array(48)));
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-  sessionStorage.setItem(verifierKey, verifier);
-  const destination = new URL(url + '/auth/v1/authorize');
-  destination.search = new URLSearchParams({
-    provider: 'google', redirect_to: location.origin + location.pathname,
-    code_challenge: base64url(new Uint8Array(digest)), code_challenge_method: 's256'
+document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = btn.previousElementSibling;
+    if (!input) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    btn.textContent = isHidden ? 'Hide' : 'Show';
+    btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
   });
-  location.assign(destination.href);
 });
 
 async function finishAuthCallback() {
@@ -449,21 +438,11 @@ async function finishAuthCallback() {
     return;
   }
 
-  if (!params.has('code') && !params.has('error') && !fragment.has('error')) return;
-  history.replaceState(null, '', location.pathname);
   if (params.get('error') || fragment.get('error')) {
+    history.replaceState(null, '', location.pathname);
     throw new Error(params.get('error_description') || fragment.get('error_description') || 'Authentication was cancelled.');
   }
-  const verifier = sessionStorage.getItem(verifierKey);
-  sessionStorage.removeItem(verifierKey);
-  if (!verifier || !params.get('code')) throw new Error('Google sign-in was interrupted. Please try again.');
-  const result = await request('/auth/v1/token?grant_type=pkce', 'POST', {
-    auth_code: params.get('code'), code_verifier: verifier
-  });
-  if (!result.ok) throw new Error('Google sign-in expired. Please try again.');
-  await openWorkspace((await result.json()).access_token);
 }
-const finishGoogleSignIn = finishAuthCallback;
 finishAuthCallback().catch(error => { el('notice').textContent = error.message; });
 
 el('drafts').addEventListener('change', chooseDraft);

@@ -1,5 +1,6 @@
 /* Thrunox Systems LLP — E-Stamp & DDE Feature Theme
    Brand tokens: Titanium #eef0f2, Deep Navy #14212b / #192331, Crown Gold #c89641 / #eac47b / #896022 */
+@import url('/shared/fonts.css');
 *{box-sizing:border-box}
 :root{
   --thx-bg:#eef0f2;
@@ -54,8 +55,21 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:none}
 }
 .auth{max-width:620px}.auth--wide{max-width:1160px}
 .auth main{width:100%}
-#auth-gate{max-width:520px;margin-inline:auto}
-.card h1{font-size:clamp(1.85rem,4vw,2.65rem)}
+#auth-gate{width:100%}
+.card h1{font-size:clamp(1.85rem,3.2vw,2.75rem);line-height:1.12}
+.auth-split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.auth-split__left{background:var(--thx-navy);color:#f8fafc;border-radius:14px;padding:clamp(20px,3vw,28px);border:1px solid #243646;display:grid;gap:14px}
+.auth-split__left h2{margin:0;color:#ffffff;font-size:1.25rem;font-weight:800}
+.auth-split__left p{margin:0;color:#cbd5e1;font-size:.9rem;line-height:1.55}
+.auth-split__bullets{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:.86rem;color:#e2e8f0}
+.auth-split__bullets li{display:flex;gap:8px;align-items:flex-start}
+.auth-split__check{color:#5eead4;font-weight:800;flex-shrink:0}
+.auth-split__right{min-width:0}
+.pw-field{position:relative;display:flex;align-items:center}
+.pw-field input{padding-right:4.4rem}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-height:32px;padding:4px 10px;border:1px solid var(--thx-border);border-radius:6px;background:var(--thx-bg);color:var(--thx-navy);font-size:.76rem;font-weight:700;width:auto!important}
+.pw-toggle:hover{filter:none;background:#e2e7ec}
+@media(max-width:860px){.auth-split{grid-template-columns:minmax(0,1fr)}}
 
 label{display:block;font-weight:650;margin-top:.85rem;font-size:.94rem;color:var(--thx-navy)}
 input,select,textarea{

@@ -12,42 +12,60 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
 <?php if (!$ready): ?><p>Draft sign-in is awaiting staging configuration.</p>
 <?php else: ?>
 <div id="workspace" data-url="<?= htmlspecialchars(rtrim($url, '/'), ENT_QUOTES) ?>" data-key="<?= htmlspecialchars($key, ENT_QUOTES) ?>">
-<div id="auth-gate">
-  <p id="auth-intro">Sign in or create an account to save your draft, complete stamping &amp; party details, and track execution.</p>
-  <button type="button" class="secondary" id="google" style="width:100%">Continue with Google</button>
-  <div class="divider">or use email</div>
-  <div class="auth-tabs" role="tablist" aria-label="Email authentication mode">
-    <button type="button" role="tab" id="tab-signin" class="auth-tab auth-tab--active" aria-selected="true">Sign in</button>
-    <button type="button" role="tab" id="tab-signup" class="auth-tab" aria-selected="false">Create account</button>
+<div id="auth-gate" class="auth-split">
+  <aside class="auth-split__left" aria-label="Security and privacy summary">
+    <span class="privacy-pill" style="width:fit-content;margin-bottom:0;">Customer RLS Portal</span>
+    <h2>Consent-first E-Stamp workspace</h2>
+    <p>Sign in with your verified email or create an account to save stamp metadata, calculate server sandbox estimates, and track execution.</p>
+    <ul class="auth-split__bullets">
+      <li><span class="auth-split__check" aria-hidden="true">&#10003;</span><span>Free PDF inspection stays local on-device until you authorize paid submission.</span></li>
+      <li><span class="auth-split__check" aria-hidden="true">&#10003;</span><span>Drafts and final artefacts stay isolated in encrypted private storage under your account.</span></li>
+      <li><span class="auth-split__check" aria-hidden="true">&#10003;</span><span>Need free local PDF tools instead? Use NOX LegalDesk without creating an account.</span></li>
+    </ul>
+    <a class="cta secondary" href="/nox/" style="width:fit-content;font-size:.86rem;min-height:40px;padding:.55rem .95rem;">Open Free NOX Tools &rarr;</a>
+  </aside>
+
+  <div class="auth-split__right">
+    <p id="auth-intro">Sign in or create an account to save your draft, complete stamping &amp; party details, and track execution.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Email authentication mode">
+      <button type="button" role="tab" id="tab-signin" class="auth-tab auth-tab--active" aria-selected="true">Sign in</button>
+      <button type="button" role="tab" id="tab-signup" class="auth-tab" aria-selected="false">Create account</button>
+    </div>
+    <form id="login">
+      <label>Email <span style="color:#b42318">(Required)</span><input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <span style="color:#b42318">(Required)</span>
+        <div class="pw-field"><input name="password" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password">Show</button></div>
+      </label>
+      <div class="auth-aux"><button type="button" class="link-btn" id="show-recover">Forgot password?</button></div>
+      <button type="submit">Sign in</button>
+    </form>
+    <form id="signup" hidden>
+      <label>Full name <span style="color:#b42318">(Required)</span><input name="full_name" maxlength="120" autocomplete="name" placeholder="Your full name or firm name" required></label>
+      <label>Email <span style="color:#b42318">(Required)</span><input name="email" type="email" autocomplete="email" required></label>
+      <label>Password (min. 8 characters) <span style="color:#b42318">(Required)</span>
+        <div class="pw-field"><input name="password" type="password" minlength="8" autocomplete="new-password" required><button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password">Show</button></div>
+      </label>
+      <label>WhatsApp / mobile (optional, e.g. +9198XXXXXXXX)<input name="phone_e164" type="tel" maxlength="20" autocomplete="tel" placeholder="+91"></label>
+      <label class="consent-check" style="margin-bottom:.85rem">
+        <input name="whatsapp_opt_in" type="checkbox">
+        <span>Send verified payment &amp; document completion alerts on WhatsApp (no Aadhaar, OTP, or PDFs in chat).</span>
+      </label>
+      <button type="submit">Create account</button>
+    </form>
+    <form id="recover" hidden>
+      <p>Enter your registered email to receive a password reset link.</p>
+      <label>Email <span style="color:#b42318">(Required)</span><input name="email" type="email" autocomplete="email" required></label>
+      <button type="submit">Send reset link</button>
+      <div class="auth-aux" style="margin-top:.65rem"><button type="button" class="link-btn" id="back-signin">← Back to Sign in</button></div>
+    </form>
+    <form id="reset-password" hidden>
+      <p>Choose a new password for your Thrunox staging account.</p>
+      <label>New password (min. 8 characters) <span style="color:#b42318">(Required)</span>
+        <div class="pw-field"><input name="password" type="password" minlength="8" autocomplete="new-password" required><button type="button" class="pw-toggle" data-toggle-pw aria-label="Show password">Show</button></div>
+      </label>
+      <button type="submit">Update password</button>
+    </form>
   </div>
-  <form id="login">
-    <label>Email<input name="email" type="email" autocomplete="username" required></label>
-    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-    <div class="auth-aux"><button type="button" class="link-btn" id="show-recover">Forgot password?</button></div>
-    <button type="submit">Sign in</button>
-  </form>
-  <form id="signup" hidden>
-    <label>Full name<input name="full_name" maxlength="120" autocomplete="name" placeholder="Your full name or firm name" required></label>
-    <label>Email<input name="email" type="email" autocomplete="email" required></label>
-    <label>Password (min. 8 characters)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
-    <label>WhatsApp / mobile (optional, e.g. +9198XXXXXXXX)<input name="phone_e164" type="tel" maxlength="20" autocomplete="tel" placeholder="+91"></label>
-    <label class="consent-check" style="margin-bottom:.85rem">
-      <input name="whatsapp_opt_in" type="checkbox">
-      <span>Send verified payment &amp; document completion alerts on WhatsApp (no Aadhaar, OTP, or PDFs in chat).</span>
-    </label>
-    <button type="submit">Create account</button>
-  </form>
-  <form id="recover" hidden>
-    <p>Enter your registered email to receive a password reset link.</p>
-    <label>Email<input name="email" type="email" autocomplete="email" required></label>
-    <button type="submit">Send reset link</button>
-    <div class="auth-aux" style="margin-top:.65rem"><button type="button" class="link-btn" id="back-signin">← Back to Sign in</button></div>
-  </form>
-  <form id="reset-password" hidden>
-    <p>Choose a new password for your Thrunox staging account.</p>
-    <label>New password (min. 8 characters)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
-    <button type="submit">Update password</button>
-  </form>
 </div>
 <section id="editor" hidden>
   <div class="drafts-header">
@@ -92,7 +110,6 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
             <label>Execution mode
               <select name="execution_mode">
                 <option value="e_stamp">E-Stamp Only</option>
-                <option value="combined_preview">E-Stamp + E-Sign (Upcoming Preview)</option>
               </select>
             </label>
             <label>State / Jurisdiction

@@ -1,281 +1,376 @@
-(() => {
-  'use strict';
+import { getDocument, GlobalWorkerOptions, AnnotationMode } from '../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
 
-  const prefersReducedMotion =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vendorBase = new URL('../e-stamp/vendor/pdfjs-6.5.438/', import.meta.url);
+GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.js', vendorBase).href;
 
-  // 1. Mobile Navigation Drawer
-  const menuToggle = document.getElementById('noxMenuToggle');
-  const mobileDrawer = document.getElementById('noxMobileDrawer');
-  if (menuToggle && mobileDrawer) {
-    menuToggle.addEventListener('click', () => {
-      const open = mobileDrawer.classList.toggle('is-open');
-      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    mobileDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        mobileDrawer.classList.remove('is-open');
-        menuToggle.setAttribute('aria-expanded', 'false');
+const IS_MOBILE = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+const LIMITS = IS_MOBILE
+  ? { maxFileBytes: 15_000_000, maxJobBytes: 30_000_000, maxFiles: 10, maxPages: 100, label: 'Mobile' }
+  : { maxFileBytes: 40_000_000, maxJobBytes: 100_000_000, maxFiles: 20, maxPages: 300, label: 'Desktop' };
+
+const state = {
+  files: [], // [{ name, bytes, pageCount, sha256, buffer, pdfDoc, hasSig }]
+  activeFileIdx: 0,
+  activePage: 1,
+  scale: 1,
+  activeTool: 'Merge PDF',
+  processing: false,
+};
+
+const el = (id) => document.getElementById(id);
+
+function formatMB(bytes) {
+  return (bytes / 1_000_000).toFixed(2) + ' MB';
+}
+
+function setStatus(type, msg) {
+  const box = el('noxWbStatus');
+  if (!box) return;
+  box.className = 'nox-wb-status' + (type ? ` is-${type}` : '');
+  box.textContent = msg;
+}
+
+function bytesToHex(buf) {
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function hasPdfSignatureMarker(bytes) {
+  const ascii = new TextDecoder('latin1').decode(bytes);
+  return (
+    ascii.includes('/ByteRange') &&
+    (ascii.includes('/Type/Sig') ||
+      ascii.includes('/Type /Sig') ||
+      ascii.includes('/SubFilter/adbe') ||
+      ascii.includes('/SubFilter /adbe') ||
+      ascii.includes('/SubFilter/ETSI') ||
+      ascii.includes('/SubFilter /ETSI'))
+  );
+}
+
+function checkMagicPdfHeader(bytes) {
+  if (bytes.length < 5) return false;
+  return new TextDecoder().decode(bytes.subarray(0, 1024)).includes('%PDF-');
+}
+
+async function renderCurrentPage() {
+  const fileEntry = state.files[state.activeFileIdx];
+  const emptyEl = el('noxEmptyCanvas');
+  const canvasWrap = el('noxCanvasWrap');
+  const toolbar = el('noxCanvasToolbar');
+  const canvas = el('noxPreviewCanvas');
+
+  if (!fileEntry || !fileEntry.pdfDoc) {
+    if (emptyEl) emptyEl.hidden = false;
+    if (canvasWrap) canvasWrap.hidden = true;
+    if (toolbar) toolbar.hidden = true;
+    return;
+  }
+
+  if (emptyEl) emptyEl.hidden = true;
+  if (canvasWrap) canvasWrap.hidden = false;
+  if (toolbar) toolbar.hidden = false;
+
+  const page = await fileEntry.pdfDoc.getPage(state.activePage);
+  const baseVp = page.getViewport({ scale: 1 });
+  const containerW = Math.max(260, (el('noxCanvasStage')?.clientWidth || 540) - 32);
+  const fitScale = Math.min(containerW / baseVp.width, 1.5);
+  const viewport = page.getViewport({ scale: fitScale * state.scale });
+
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  const ctx = canvas.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport, annotationMode: AnnotationMode.ENABLE }).promise;
+  page.cleanup();
+
+  el('noxPageIndicator').textContent = `Page ${state.activePage} of ${fileEntry.pageCount}`;
+  el('noxPrevPage').disabled = state.activePage <= 1;
+  el('noxNextPage').disabled = state.activePage >= fileEntry.pageCount;
+}
+
+function updateSummaryUI() {
+  const listEl = el('noxFileList');
+  const totalBytes = state.files.reduce((acc, f) => acc + f.bytes, 0);
+  const totalPages = state.files.reduce((acc, f) => acc + f.pageCount, 0);
+  const anySig = state.files.some((f) => f.hasSig);
+
+  if (listEl) {
+    listEl.innerHTML = '';
+    state.files.forEach((f, idx) => {
+      const li = document.createElement('li');
+      li.className = 'nox-file-row';
+      li.innerHTML = `<strong></strong><div class="nox-file-meta"></div>`;
+      li.querySelector('strong').textContent = f.name;
+      li.querySelector('.nox-file-meta').textContent =
+        `${f.pageCount} page(s) · ${formatMB(f.bytes)} · SHA-256 ${f.sha256.slice(0, 12)}…`;
+      if (idx === state.activeFileIdx) {
+        li.style.borderColor = 'var(--thx-teal)';
+      }
+      li.addEventListener('click', () => {
+        state.activeFileIdx = idx;
+        state.activePage = 1;
+        updateSummaryUI();
+        renderCurrentPage();
       });
+      listEl.appendChild(li);
     });
   }
 
-  // 2. Cloned Left Proof / Architecture Carousel
-  const slides = Array.from(document.querySelectorAll('#noxProofCarousel .nox-slide'));
-  const dots = Array.from(document.querySelectorAll('#noxCarouselDots .nox-dot'));
-  const prevBtn = document.getElementById('noxPrevSlide');
-  const nextBtn = document.getElementById('noxNextSlide');
-  let currentSlide = 0;
-  let carouselTimer = null;
-
-  function showSlide(index) {
-    if (!slides.length) return;
-    currentSlide = (index + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.classList.toggle('is-active', i === currentSlide);
-    });
-    dots.forEach((dot, i) => {
-      const active = i === currentSlide;
-      dot.classList.toggle('is-active', active);
-      dot.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+  const counterEl = el('noxCounterLine');
+  if (counterEl) {
+    counterEl.textContent = `${state.files.length}/${LIMITS.maxFiles} files · ${totalPages}/${LIMITS.maxPages} pages · ${formatMB(totalBytes)} of ${formatMB(LIMITS.maxJobBytes)}`;
   }
 
-  function stopCarousel() {
-    if (carouselTimer) {
-      clearInterval(carouselTimer);
-      carouselTimer = null;
+  const sigWarn = el('noxSigWarning');
+  if (sigWarn) sigWarn.hidden = !anySig;
+
+  const clearBtn = el('noxClearBtn');
+  if (clearBtn) clearBtn.disabled = state.files.length === 0;
+}
+
+async function handleSelectedFiles(fileList) {
+  if (!fileList || fileList.length === 0 || state.processing) return;
+  state.processing = true;
+  setStatus('', 'Inspecting selected PDF(s) inside browser memory (0 bytes uploaded)...');
+
+  try {
+    const incoming = Array.from(fileList);
+    if (state.files.length + incoming.length > LIMITS.maxFiles) {
+      setStatus('error', `Exceeded ${LIMITS.label} limit: maximum ${LIMITS.maxFiles} PDF files per workspace session.`);
+      return;
     }
-  }
 
-  function startCarousel() {
-    stopCarousel();
-    if (prefersReducedMotion || slides.length < 2) return;
-    carouselTimer = setInterval(() => showSlide(currentSlide + 1), 5200);
-  }
+    let runningBytes = state.files.reduce((a, f) => a + f.bytes, 0);
+    let runningPages = state.files.reduce((a, f) => a + f.pageCount, 0);
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      stopCarousel();
-      showSlide(currentSlide - 1);
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      stopCarousel();
-      showSlide(currentSlide + 1);
-    });
-  }
-
-  dots.forEach((dot, idx) => {
-    dot.addEventListener('click', () => {
-      stopCarousel();
-      showSlide(idx);
-    });
-  });
-
-  const carouselEl = document.getElementById('noxProofCarousel');
-  if (carouselEl) {
-    carouselEl.addEventListener('mouseenter', stopCarousel);
-    carouselEl.addEventListener('mouseleave', startCarousel);
-    carouselEl.addEventListener('focusin', stopCarousel);
-  }
-  startCarousel();
-
-  // 3. 5-Tile Product Selector & WhatsApp Sync
-  const tileButtons = Array.from(document.querySelectorAll('#noxTileGrid .nox-tile-btn'));
-  const selectedBadge = document.getElementById('noxSelectedCount');
-  const whatsappLink = document.getElementById('noxWhatsAppLink');
-
-  function getSelectedTopics() {
-    return tileButtons
-      .filter((btn) => btn.classList.contains('is-selected'))
-      .map((btn) => btn.getAttribute('data-topic') || btn.textContent.trim());
-  }
-
-  function syncSelectionUI() {
-    const selected = getSelectedTopics();
-    if (selectedBadge) {
-      selectedBadge.textContent = selected.length
-        ? `${selected.length} selected`
-        : 'Select capabilities';
-    }
-    if (whatsappLink) {
-      const name = document.getElementById('noxName')?.value.trim() || '';
-      const org = document.getElementById('noxOrg')?.value.trim() || '';
-      const notes = document.getElementById('noxNotes')?.value.trim() || '';
-      const text = [
-        'Hello Thrunox Systems, I visited the NOX LegalDesk hub (/nox/) and would like to discuss:',
-        `Capabilities: ${selected.length ? selected.join(', ') : 'General NOX LegalDesk Consultation'}`,
-        name ? `Name: ${name}` : null,
-        org ? `Organization: ${org}` : null,
-        notes ? `Requirement: ${notes}` : null,
-      ]
-        .filter(Boolean)
-        .join('\n');
-      whatsappLink.href = `https://wa.me/919980182009?text=${encodeURIComponent(text)}`;
-    }
-  }
-
-  tileButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = !btn.classList.contains('is-selected');
-      btn.classList.toggle('is-selected', next);
-      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
-      syncSelectionUI();
-    });
-  });
-
-  ['noxName', 'noxOrg', 'noxNotes'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('input', syncSelectionUI);
-  });
-  syncSelectionUI();
-
-  // 4. Capability Filter Controls (All / Live Now / Upcoming)
-  const filterBtns = Array.from(document.querySelectorAll('[data-stage-filter]'));
-  const liveHero = document.getElementById('live-estamp-card');
-  const upcomingCards = Array.from(document.querySelectorAll('.nox-m-card[data-stage-group]'));
-  const filterStatus = document.getElementById('noxFilterStatus');
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-stage-filter') || 'all';
-      filterBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-
-      const showLive = filter === 'all' || filter === 'live';
-      const showUpcoming = filter === 'all' || filter === 'upcoming';
-
-      if (liveHero) liveHero.classList.toggle('is-hidden', !showLive);
-      upcomingCards.forEach((card) => card.classList.toggle('is-hidden', !showUpcoming));
-
-      if (filterStatus) {
-        if (filter === 'live') {
-          filterStatus.textContent = 'Showing Live Digital E-Stamp capability.';
-        } else if (filter === 'upcoming') {
-          filterStatus.textContent = 'Showing Upcoming Digital Document Execution capabilities.';
-        } else {
-          filterStatus.textContent = 'Showing all 5 NOX LegalDesk capabilities.';
-        }
+    for (const file of incoming) {
+      if (file.size > LIMITS.maxFileBytes) {
+        setStatus('error', `${file.name} exceeds ${LIMITS.label} single-file cap (${formatMB(LIMITS.maxFileBytes)}).`);
+        return;
       }
-    });
-  });
-
-  // 5. Upcoming Capability CTA -> Pre-select Matching Tile & Scroll to Consultation Card
-  const waitlistButtons = Array.from(document.querySelectorAll('[data-select-tile]'));
-  waitlistButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tileKey = btn.getAttribute('data-select-tile');
-      const presetNote = btn.getAttribute('data-preset-note') || '';
-      const targetTile = tileButtons.find((t) => t.getAttribute('data-tile-key') === tileKey);
-      if (targetTile) {
-        targetTile.classList.add('is-selected');
-        targetTile.setAttribute('aria-pressed', 'true');
-      }
-      const notesEl = document.getElementById('noxNotes');
-      if (notesEl && presetNote && !notesEl.value.includes(presetNote)) {
-        notesEl.value = notesEl.value.trim()
-          ? `${notesEl.value.trim()}\n${presetNote}`
-          : presetNote;
-      }
-      syncSelectionUI();
-
-      const leadCard = document.getElementById('nox-lead-card');
-      if (leadCard) {
-        leadCard.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-      }
-      const nameInput = document.getElementById('noxName');
-      if (nameInput) {
-        setTimeout(() => nameInput.focus({ preventScroll: true }), prefersReducedMotion ? 0 : 280);
-      }
-    });
-  });
-
-  // 6. Consultation Form Submission -> POST /api/inquiry.php
-  const form = document.getElementById('noxConsultationForm');
-  const feedbackEl = document.getElementById('noxFormFeedback');
-  const submitBtn = document.getElementById('noxSubmitBtn');
-
-  function setFeedback(type, message) {
-    if (!feedbackEl) return;
-    feedbackEl.className = `nox-form-feedback is-visible ${
-      type === 'success' ? 'is-success' : 'is-error'
-    }`;
-    feedbackEl.textContent = message;
-  }
-
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('noxName')?.value.trim() || '';
-      const org = document.getElementById('noxOrg')?.value.trim() || '';
-      const email = document.getElementById('noxEmail')?.value.trim() || '';
-      const rawPhone = document.getElementById('noxPhone')?.value.trim() || '';
-      const notes = document.getElementById('noxNotes')?.value.trim() || '';
-      const selected = getSelectedTopics();
-
-      if (!name || !email) {
-        setFeedback('error', 'Please enter your Full Name and Work Email before submitting.');
+      if (runningBytes + file.size > LIMITS.maxJobBytes) {
+        setStatus('error', `Combined files would exceed ${LIMITS.label} job cap (${formatMB(LIMITS.maxJobBytes)}).`);
         return;
       }
 
-      const origText = submitBtn ? submitBtn.textContent : 'Request Consultation →';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Submitting request...';
+      const buffer = await file.arrayBuffer();
+      const uint8 = new Uint8Array(buffer);
+      if (!checkMagicPdfHeader(uint8)) {
+        setStatus('error', `${file.name} is not a valid PDF file (%PDF header missing).`);
+        return;
       }
 
-      const interestSummary = selected.length
-        ? `NOX LegalDesk: ${selected.join(', ')}`
-        : 'NOX LegalDesk Consultation';
-      const phoneValue = rawPhone ? (rawPhone.startsWith('+') ? rawPhone : `+91 ${rawPhone}`) : 'Not provided';
-      const messageBody =
-        notes ||
-        `Consultation request from /nox/ hub regarding: ${selected.join(', ') || 'NOX LegalDesk & E-Stamp Staging'}`;
-
+      let pdfDoc;
       try {
-        const res = await fetch('/api/inquiry.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            channel: 'NOX LegalDesk Hub (/nox/)',
-            name,
-            organization: org || 'Not Specified',
-            email,
-            phone: phoneValue,
-            interest: interestSummary,
-            message: messageBody,
-            preferred_method: 'Email',
-          }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.success === false) {
-          throw new Error(data.error || 'Unable to submit inquiry right now.');
+        pdfDoc = await getDocument({
+          data: uint8.slice(),
+          stopAtErrors: true,
+          enableXfa: false,
+          isEvalSupported: false,
+          cMapUrl: new URL('cmaps/', vendorBase).href,
+          cMapPacked: true,
+          standardFontDataUrl: new URL('standard_fonts/', vendorBase).href,
+          wasmUrl: new URL('wasm/', vendorBase).href,
+          iccUrl: new URL('iccs/', vendorBase).href,
+          maxImageSize: 32_000_000,
+        }).promise;
+        const metadata = await pdfDoc.getMetadata();
+        if (metadata?.info?.EncryptFilterName) {
+          await pdfDoc.destroy();
+          setStatus('error', `${file.name} is encrypted. Decrypt locally before loading.`);
+          return;
         }
-
-        setFeedback(
-          'success',
-          `Thank you, ${name}. Your NOX LegalDesk inquiry (${selected.join(', ') || 'General'}) has been logged cleanly for contact@thrunoxsystems.in.`
-        );
-        form.reset();
-        tileButtons.forEach((btn, idx) => {
-          const keepFirst = idx === 0;
-          btn.classList.toggle('is-selected', keepFirst);
-          btn.setAttribute('aria-pressed', keepFirst ? 'true' : 'false');
-        });
-        syncSelectionUI();
       } catch (err) {
-        setFeedback(
-          'error',
-          `${err.message || 'Submission issue.'} You can also connect immediately via the WhatsApp link below or email contact@thrunoxsystems.in.`
-        );
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = origText;
-        }
+        const msg = (err && err.name === 'PasswordException')
+          ? `${file.name} is password-encrypted. Decrypt locally before loading.`
+          : `Could not parse ${file.name} locally (${err?.message || 'malformed PDF'}).`;
+        setStatus('error', msg);
+        return;
       }
-    });
+
+      if (runningPages + pdfDoc.numPages > LIMITS.maxPages) {
+        await pdfDoc.destroy();
+        setStatus('error', `Total pages would exceed ${LIMITS.label} cap (${LIMITS.maxPages} pages max).`);
+        return;
+      }
+
+      const hashBuf = await crypto.subtle.digest('SHA-256', uint8);
+      const sha256 = bytesToHex(hashBuf);
+      const hasSig = hasPdfSignatureMarker(uint8);
+
+      state.files.push({
+        name: file.name,
+        bytes: file.size,
+        pageCount: pdfDoc.numPages,
+        sha256,
+        pdfDoc,
+        hasSig,
+      });
+      runningBytes += file.size;
+      runningPages += pdfDoc.numPages;
+    }
+
+    state.activeFileIdx = Math.max(0, state.files.length - 1);
+    state.activePage = 1;
+    state.scale = 1;
+    updateSummaryUI();
+    await renderCurrentPage();
+    setStatus('success', `Loaded cleanly on-device (${state.files.length} file(s) ready · 0 bytes uploaded).`);
+  } finally {
+    state.processing = false;
   }
-})();
+}
+
+async function clearWorkspace() {
+  for (const f of state.files) {
+    try {
+      await f.pdfDoc?.destroy();
+    } catch {
+      // ignore cleanup error
+    }
+  }
+  state.files = [];
+  state.activeFileIdx = 0;
+  state.activePage = 1;
+  state.scale = 1;
+  const inputEl = el('noxFileInput');
+  if (inputEl) inputEl.value = '';
+  const canvas = el('noxPreviewCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx?.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  updateSummaryUI();
+  await renderCurrentPage();
+  setStatus('', 'Workspace cleared from browser memory. Original files remain untouched.');
+}
+
+// Tool selector + P0 search filter
+const toolButtons = Array.from(document.querySelectorAll('.nox-tool-btn'));
+function selectToolCard(btn) {
+  if (!btn) return;
+  toolButtons.forEach((b) => {
+    const on = b === btn;
+    b.classList.toggle('is-selected', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  state.activeTool = btn.getAttribute('data-tool-name') || 'Merge PDF';
+  const desc = btn.getAttribute('data-tool-summary') || '';
+  const note = btn.getAttribute('data-tool-status-note') || '';
+  if (el('noxActiveToolTitle')) el('noxActiveToolTitle').textContent = state.activeTool;
+  if (el('noxActiveToolSummary')) el('noxActiveToolSummary').textContent = desc;
+  if (el('noxActiveToolGateNote')) el('noxActiveToolGateNote').textContent = note;
+  if (el('noxWbToolLabel')) el('noxWbToolLabel').textContent = `Preflight Mode: ${state.activeTool}`;
+}
+
+toolButtons.forEach((btn) => btn.addEventListener('click', () => selectToolCard(btn)));
+
+// Deep link selection (#tool-merge, etc.)
+if (window.location.hash) {
+  const match = toolButtons.find((b) => `#${b.id}` === window.location.hash);
+  if (match) selectToolCard(match);
+}
+
+const searchInput = el('noxSearchInput');
+const searchReset = el('noxSearchReset');
+const searchEmpty = el('noxSearchEmpty');
+const emptyReset = el('noxEmptyReset');
+
+function filterTools() {
+  if (!searchInput) return;
+  const q = searchInput.value.trim().toLowerCase();
+  let visible = 0;
+  toolButtons.forEach((b) => {
+    const hay = (b.getAttribute('data-search') || '').toLowerCase();
+    const match = !q || hay.includes(q);
+    b.hidden = !match;
+    if (match) visible++;
+  });
+  if (searchReset) searchReset.hidden = !q;
+  if (searchEmpty) searchEmpty.hidden = visible > 0;
+}
+
+if (searchInput) searchInput.addEventListener('input', filterTools);
+if (searchReset) {
+  searchReset.addEventListener('click', () => {
+    searchInput.value = '';
+    filterTools();
+    searchInput.focus();
+  });
+}
+if (emptyReset) {
+  emptyReset.addEventListener('click', () => {
+    searchInput.value = '';
+    filterTools();
+    searchInput.focus();
+  });
+}
+
+// File input, drag-and-drop & canvas controls
+const fileInput = el('noxFileInput');
+const selectBtn = el('noxSelectFilesBtn');
+const dropzone = el('noxDropzone');
+
+if (selectBtn && fileInput) {
+  selectBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => handleSelectedFiles(e.target.files));
+}
+
+if (dropzone) {
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('is-dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('is-dragover');
+    });
+  });
+  dropzone.addEventListener('drop', (e) => {
+    handleSelectedFiles(e.dataTransfer?.files);
+  });
+}
+
+if (el('noxPrevPage')) {
+  el('noxPrevPage').addEventListener('click', () => {
+    if (state.activePage > 1) {
+      state.activePage--;
+      renderCurrentPage();
+    }
+  });
+}
+
+if (el('noxNextPage')) {
+  el('noxNextPage').addEventListener('click', () => {
+    const maxP = state.files[state.activeFileIdx]?.pageCount || 1;
+    if (state.activePage < maxP) {
+      state.activePage++;
+      renderCurrentPage();
+    }
+  });
+}
+
+if (el('noxZoomIn')) {
+  el('noxZoomIn').addEventListener('click', () => {
+    state.scale = Math.min(2, +(state.scale + 0.2).toFixed(1));
+    renderCurrentPage();
+  });
+}
+
+if (el('noxZoomFit')) {
+  el('noxZoomFit').addEventListener('click', () => {
+    state.scale = 1;
+    renderCurrentPage();
+  });
+}
+
+if (el('noxClearBtn')) {
+  el('noxClearBtn').addEventListener('click', clearWorkspace);
+}
+
+updateSummaryUI();
+setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIMITS.maxFileBytes)}/file, ${LIMITS.maxPages} pages.`);

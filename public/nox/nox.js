@@ -83,7 +83,7 @@
   }
   startCarousel();
 
-  // 3. 5-Tile Product / Milestone Selector & WhatsApp Sync
+  // 3. 5-Tile Product Selector & WhatsApp Sync
   const tileButtons = Array.from(document.querySelectorAll('#noxTileGrid .nox-tile-btn'));
   const selectedBadge = document.getElementById('noxSelectedCount');
   const whatsappLink = document.getElementById('noxWhatsAppLink');
@@ -133,36 +133,36 @@
   });
   syncSelectionUI();
 
-  // 4. Milestone Filter Controls (All / Live M1 / Upcoming M2-M5)
-  const filterBtns = Array.from(document.querySelectorAll('[data-milestone-filter]'));
-  const m1Hero = document.getElementById('milestone-1-card');
-  const upcomingCards = Array.from(document.querySelectorAll('.nox-m-card[data-milestone-group]'));
+  // 4. Capability Filter Controls (All / Live Now / Upcoming)
+  const filterBtns = Array.from(document.querySelectorAll('[data-stage-filter]'));
+  const liveHero = document.getElementById('live-estamp-card');
+  const upcomingCards = Array.from(document.querySelectorAll('.nox-m-card[data-stage-group]'));
   const filterStatus = document.getElementById('noxFilterStatus');
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-milestone-filter') || 'all';
+      const filter = btn.getAttribute('data-stage-filter') || 'all';
       filterBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
 
-      const showM1 = filter === 'all' || filter === 'live';
+      const showLive = filter === 'all' || filter === 'live';
       const showUpcoming = filter === 'all' || filter === 'upcoming';
 
-      if (m1Hero) m1Hero.classList.toggle('is-hidden', !showM1);
+      if (liveHero) liveHero.classList.toggle('is-hidden', !showLive);
       upcomingCards.forEach((card) => card.classList.toggle('is-hidden', !showUpcoming));
 
       if (filterStatus) {
         if (filter === 'live') {
-          filterStatus.textContent = 'Showing Milestone 1: Active on staging.';
+          filterStatus.textContent = 'Showing Live Digital E-Stamp capability.';
         } else if (filter === 'upcoming') {
-          filterStatus.textContent = 'Showing Milestones 2 to 5: Upcoming and gated roadmap.';
+          filterStatus.textContent = 'Showing Upcoming Digital Document Execution capabilities.';
         } else {
-          filterStatus.textContent = 'Showing all 5 NOX LegalDesk milestones.';
+          filterStatus.textContent = 'Showing all 5 NOX LegalDesk capabilities.';
         }
       }
     });
   });
 
-  // 5. Upcoming Milestone CTA -> Pre-select Matching Tile & Scroll to Consultation Card
+  // 5. Upcoming Capability CTA -> Pre-select Matching Tile & Scroll to Consultation Card
   const waitlistButtons = Array.from(document.querySelectorAll('[data-select-tile]'));
   waitlistButtons.forEach((btn) => {
     btn.addEventListener('click', () => {

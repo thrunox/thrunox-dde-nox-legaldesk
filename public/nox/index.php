@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOX LegalDesk Hub | Digital Document Execution &amp; Milestone Roadmap — Thrunox Systems</title>
-  <meta name="description" content="Explore Thrunox NOX LegalDesk: try live Milestone 1 E-Stamp document preview on-device, track upcoming eSign, Combined DDE, and CLM milestones (M2-M5), and consult our LegalTech team.">
+  <title>NOX LegalDesk Hub | Digital Document Execution — Thrunox Systems</title>
+  <meta name="description" content="Explore Thrunox NOX LegalDesk: try live Digital E-Stamp document preview on-device, view upcoming eSign, Combined DDE, CLM &amp; offline tools, and consult our LegalTech team.">
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +13,11 @@
 </head>
 <body class="nox-body">
 
-  <!-- Band 1: Announcement Bar -->
+  <!-- Band 1: Announcement Strip -->
   <div class="nox-announce" role="region" aria-label="Release update">
     <div class="nox-announce-inner">
-      <span class="nox-announce-pill">M1 Live Staging</span>
-      <span>Milestone 1 Digital E-Stamp browser preview &amp; private draft vault are active now.</span>
+      <span class="nox-announce-pill">Live Staging</span>
+      <span>Digital E-Stamp browser preview &amp; private draft vault are active now.</span>
       <a class="nox-announce-link" href="/e-stamp/">Launch E-Stamp Workbench &rarr;</a>
     </div>
   </div>
@@ -33,7 +33,7 @@
       </a>
 
       <nav class="nox-nav-links" aria-label="NOX hub sections">
-        <a href="#milestones">Milestone Hub</a>
+        <a href="#solutions">Capabilities</a>
         <a href="#nox-lead-card">Talk to Team</a>
         <a href="#nox-architecture">Privacy Engine</a>
         <a href="/">Thrunox Home</a>
@@ -61,7 +61,7 @@
 
     <div id="noxMobileDrawer" class="nox-mobile-drawer">
       <nav class="nox-mobile-drawer-links" aria-label="Mobile NOX navigation">
-        <a href="#milestones">Milestone Hub (M1–M5)</a>
+        <a href="#solutions">Live &amp; Upcoming Capabilities</a>
         <a href="#nox-lead-card">Talk to Team</a>
         <a href="#nox-architecture">Privacy Architecture</a>
         <a href="/">Back to Thrunox Systems</a>
@@ -83,7 +83,7 @@
           <div class="nox-hero-kicker">Thrunox LegalTech &amp; Compliance Desk</div>
           <h1 id="nox-hero-heading" class="nox-hero-title">Talk to our LegalTech &amp; Compliance team</h1>
           <p class="nox-hero-lead">
-            Deploy local-first Digital Document Execution in stages. Inspect PDFs and preview E-Stamping live under Milestone 1 today, or book walkthroughs for our upcoming eSign, Combined DDE, and CLM milestones.
+            Deploy local-first Digital Document Execution in stages. Inspect PDFs and preview E-Stamping live today, or schedule walkthroughs for our upcoming eSign, Combined DDE, and CLM capabilities.
           </p>
 
           <ul class="nox-check-list">
@@ -97,7 +97,7 @@
             </li>
             <li>
               <span class="nox-check-icon" aria-hidden="true">&#10003;</span>
-              <span><strong>Staged 5-Milestone Rollout:</strong> Launch Milestone 1 E-Stamp workflows immediately while locking early priority across Milestones 2 through 5.</span>
+              <span><strong>Progressive Capability Suite:</strong> Launch Digital E-Stamp workflows immediately while registering early access for upcoming execution modules.</span>
             </li>
           </ul>
 
@@ -113,7 +113,7 @@
 
             <div class="nox-slide-viewport">
               <article class="nox-slide is-active" data-slide-index="0">
-                <h2>Milestone 1 · E-Stamp Workbench (In Progress)</h2>
+                <h2>Digital E-Stamp Workbench (Live Staging)</h2>
                 <p>Drop a PDF locally, calibrate Page-1 stamp positioning visually, capture state &amp; party fields, verify fee breakdown via our pricing sandbox, and sync drafts privately.</p>
               </article>
               <article class="nox-slide" data-slide-index="1">
@@ -121,8 +121,8 @@
                 <p>No sensitive legal document crosses the wire during inspection or stamping calculation. Handoff triggers strictly on explicit user confirmation.</p>
               </article>
               <article class="nox-slide" data-slide-index="2">
-                <h2>Upcoming M2–M5 Enterprise Sequence</h2>
-                <p>Planned progressive activation of Aadhaar OTP &amp; DSC eSign (M2), unified Stamp + Sign + KYC (M3), Contract Lifecycle approvals (M4), and offline NOX utilities (M5).</p>
+                <h2>Upcoming LegalTech Suite Modules</h2>
+                <p>Upcoming progressive releases include Aadhaar OTP &amp; DSC eSign, unified Stamp + Sign + KYC packets, Contract Lifecycle approvals, and offline NOX utilities.</p>
               </article>
             </div>
 
@@ -132,7 +132,7 @@
                 <button type="button" class="nox-dot" aria-label="Slide 2" aria-selected="false"></button>
                 <button type="button" class="nox-dot" aria-label="Slide 3" aria-selected="false"></button>
               </div>
-              <a class="nox-slide-link" href="#milestones">Inspect all 5 milestones &darr;</a>
+              <a class="nox-slide-link" href="#solutions">View live &amp; upcoming capabilities &darr;</a>
             </div>
           </div>
         </div>
@@ -173,31 +173,31 @@
 
               <div class="nox-field nox-field-full">
                 <label for="noxNotes">How can we help with your document workflow?</label>
-                <textarea id="noxNotes" class="nox-textarea" name="message" rows="3" placeholder="Share document types, states, monthly volume, or specific milestone questions..."></textarea>
+                <textarea id="noxNotes" class="nox-textarea" name="message" rows="3" placeholder="Share document types, states, monthly volume, or workflow requirements..."></textarea>
               </div>
 
               <div>
-                <span class="nox-tiles-label">Which capabilities or milestones are you exploring?</span>
+                <span class="nox-tiles-label">Which capabilities are you exploring?</span>
                 <div id="noxTileGrid" class="nox-tile-grid" role="group" aria-label="Capability selector">
-                  <button type="button" class="nox-tile-btn is-selected" data-tile-key="estamp" data-topic="Digital E-Stamp (M1 Live)" aria-pressed="true">
-                    <span class="nox-tile-status nox-tile-status--live">Live · M1</span>
+                  <button type="button" class="nox-tile-btn is-selected" data-tile-key="estamp" data-topic="Digital E-Stamp (Live)" aria-pressed="true">
+                    <span class="nox-tile-status nox-tile-status--live">Live</span>
                     <span class="nox-tile-name">Digital E-Stamp</span>
                   </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="esign" data-topic="Aadhaar & DSC eSign (M2 Upcoming)" aria-pressed="false">
+                  <button type="button" class="nox-tile-btn" data-tile-key="esign" data-topic="Aadhaar & DSC eSign (Upcoming)" aria-pressed="false">
                     <span class="nox-tile-status">Upcoming</span>
-                    <span class="nox-tile-name">M2 · Aadhaar &amp; DSC eSign</span>
+                    <span class="nox-tile-name">Aadhaar &amp; DSC eSign</span>
                   </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="combined" data-topic="Combined eSign + Stamp (M3 Upcoming)" aria-pressed="false">
+                  <button type="button" class="nox-tile-btn" data-tile-key="combined" data-topic="Combined Stamp + Sign (Upcoming)" aria-pressed="false">
                     <span class="nox-tile-status">Upcoming</span>
-                    <span class="nox-tile-name">M3 · Combined Stamp + Sign</span>
+                    <span class="nox-tile-name">Combined Stamp + Sign</span>
                   </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="clm" data-topic="CLM & Approvals (M4 Upcoming)" aria-pressed="false">
+                  <button type="button" class="nox-tile-btn" data-tile-key="clm" data-topic="CLM & Approvals (Upcoming)" aria-pressed="false">
                     <span class="nox-tile-status">Upcoming</span>
-                    <span class="nox-tile-name">M4 · CLM &amp; Approvals</span>
+                    <span class="nox-tile-name">CLM &amp; Approvals</span>
                   </button>
-                  <button type="button" class="nox-tile-btn" data-tile-key="nox-offline" data-topic="Offline NOX Engine & API (M5 Gated)" aria-pressed="false">
-                    <span class="nox-tile-status">Gated · M5</span>
-                    <span class="nox-tile-name">M5 · NOX Engine &amp; AI</span>
+                  <button type="button" class="nox-tile-btn" data-tile-key="nox-offline" data-topic="Offline NOX Engine & API (Upcoming)" aria-pressed="false">
+                    <span class="nox-tile-status">Upcoming</span>
+                    <span class="nox-tile-name">NOX Engine &amp; AI</span>
                   </button>
                 </div>
               </div>
@@ -234,27 +234,27 @@
       </div>
     </section>
 
-    <!-- Band 5: Complete 5-Milestone Feature Roadmap Hub -->
-    <section id="milestones" class="nox-milestones-section" aria-labelledby="nox-milestones-heading">
+    <!-- Band 5: Capabilities Hub (Live & Upcoming) -->
+    <section id="solutions" class="nox-milestones-section" aria-labelledby="nox-solutions-heading">
       <div class="nox-container">
         <div class="nox-section-top">
           <div>
-            <p class="nox-section-eyebrow">5-Milestone Product Roadmap</p>
-            <h2 id="nox-milestones-heading" class="nox-section-title">What is live now &amp; what unlocks next</h2>
+            <p class="nox-section-eyebrow">Digital Document Execution Suite</p>
+            <h2 id="nox-solutions-heading" class="nox-section-title">What is live now &amp; what unlocks next</h2>
           </div>
 
-          <div class="nox-filter-bar" role="group" aria-label="Filter milestones by release stage">
-            <button type="button" class="nox-filter-btn" data-milestone-filter="all" aria-pressed="true">All Milestones (5)</button>
-            <button type="button" class="nox-filter-btn" data-milestone-filter="live" aria-pressed="false">Live Now (M1)</button>
-            <button type="button" class="nox-filter-btn" data-milestone-filter="upcoming" aria-pressed="false">Upcoming (M2–M5)</button>
+          <div class="nox-filter-bar" role="group" aria-label="Filter capabilities by availability">
+            <button type="button" class="nox-filter-btn" data-stage-filter="all" aria-pressed="true">All Capabilities (5)</button>
+            <button type="button" class="nox-filter-btn" data-stage-filter="live" aria-pressed="false">Live Now</button>
+            <button type="button" class="nox-filter-btn" data-stage-filter="upcoming" aria-pressed="false">Upcoming</button>
           </div>
         </div>
-        <p id="noxFilterStatus" class="nox-sr-only" aria-live="polite">Showing all 5 NOX LegalDesk milestones.</p>
+        <p id="noxFilterStatus" class="nox-sr-only" aria-live="polite">Showing all 5 NOX LegalDesk capabilities.</p>
 
-        <!-- Highlighted Milestone 1 (Live Staging / In Progress) -->
-        <article id="milestone-1-card" class="nox-m1-hero">
+        <!-- Highlighted Live Capability -->
+        <article id="live-estamp-card" class="nox-m1-hero">
           <div>
-            <span class="nox-status-pill nox-status-pill--live">Milestone 1 · In Progress &amp; Live Staging</span>
+            <span class="nox-status-pill nox-status-pill--live">Live Staging · Active Now</span>
             <h3>E-Stamp Document Preview, Pricing &amp; Private Drafts</h3>
             <p class="nox-m1-desc">
               Available immediately for live evaluation. Preview statutory stamp positioning locally in the browser, verify duty estimates against our sandbox ledger, create an account, and store drafts inside encrypted private storage.
@@ -266,7 +266,7 @@
           </div>
 
           <div class="nox-m1-features">
-            <h4>Active Capabilities &amp; Hardening</h4>
+            <h4>Active Capabilities</h4>
             <ul class="nox-feature-ul">
               <li><span class="nox-dot-gold">&#9679;</span><span>On-device PDF page-1 preview &amp; SHA-256 hash generation with zero remote upload</span></li>
               <li><span class="nox-dot-gold">&#9679;</span><span>Guided state, article, category, first/second party &amp; consideration capture</span></li>
@@ -276,12 +276,12 @@
           </div>
         </article>
 
-        <!-- Upcoming & Gated Milestones Grid (M2 to M5) -->
+        <!-- Upcoming Capabilities Grid -->
         <div class="nox-upcoming-grid">
-          <article class="nox-m-card" data-milestone-group="upcoming">
+          <article class="nox-m-card" data-stage-group="upcoming">
             <div>
               <div class="nox-m-card-head">
-                <span class="nox-m-code">MILESTONE 02</span>
+                <span class="nox-m-code">DIGITAL SIGNATURES</span>
                 <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
               </div>
               <h3>eSign &amp; Verified Execution Flows</h3>
@@ -293,22 +293,22 @@
               </ul>
             </div>
             <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Upcoming · Staging Queue</span>
+              <span class="nox-m-gate-note">Status: Upcoming</span>
               <button
                 type="button"
                 class="nox-m-waitlist-btn"
                 data-select-tile="esign"
-                data-preset-note="Interested in early access for Milestone 2 (Aadhaar & DSC eSign).">
-                Request M2 Early Access &rarr;
+                data-preset-note="Interested in early access for Upcoming Aadhaar & DSC eSign.">
+                Request Early Access &rarr;
               </button>
             </div>
           </article>
 
-          <article class="nox-m-card" data-milestone-group="upcoming">
+          <article class="nox-m-card" data-stage-group="upcoming">
             <div>
               <div class="nox-m-card-head">
-                <span class="nox-m-code">MILESTONE 03</span>
-                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming · P1 Gated</span>
+                <span class="nox-m-code">UNIFIED PACKETS</span>
+                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
               </div>
               <h3>Combined eSign + E-Stamp &amp; KYC</h3>
               <p>Unified single-session legal packet execution combining statutory duty stamping, KYC checks, and execution.</p>
@@ -319,22 +319,22 @@
               </ul>
             </div>
             <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Upcoming · P1 Gated</span>
+              <span class="nox-m-gate-note">Status: Upcoming</span>
               <button
                 type="button"
                 class="nox-m-waitlist-btn"
                 data-select-tile="combined"
-                data-preset-note="Interested in Milestone 3 (Combined Stamp + eSign + KYC) roadmap briefing.">
-                Request M3 Briefing &rarr;
+                data-preset-note="Interested in Upcoming Combined Stamp + eSign + KYC briefing.">
+                Request Briefing &rarr;
               </button>
             </div>
           </article>
 
-          <article class="nox-m-card" data-milestone-group="upcoming">
+          <article class="nox-m-card" data-stage-group="upcoming">
             <div>
               <div class="nox-m-card-head">
-                <span class="nox-m-code">MILESTONE 04</span>
-                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming · P1 Enterprise</span>
+                <span class="nox-m-code">CONTRACT LIFECYCLE</span>
+                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
               </div>
               <h3>CLM Templates &amp; Approval Routing</h3>
               <p>End-to-end Contract Lifecycle Management before and after stamp and signature execution.</p>
@@ -345,22 +345,22 @@
               </ul>
             </div>
             <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Upcoming · Enterprise Queue</span>
+              <span class="nox-m-gate-note">Status: Upcoming</span>
               <button
                 type="button"
                 class="nox-m-waitlist-btn"
                 data-select-tile="clm"
-                data-preset-note="Interested in Milestone 4 (CLM Templates & Approval Routing) walkthrough.">
-                Request M4 Walkthrough &rarr;
+                data-preset-note="Interested in Upcoming CLM Templates & Approval Routing walkthrough.">
+                Request Walkthrough &rarr;
               </button>
             </div>
           </article>
 
-          <article class="nox-m-card" data-milestone-group="upcoming">
+          <article class="nox-m-card" data-stage-group="upcoming">
             <div>
               <div class="nox-m-card-head">
-                <span class="nox-m-code">MILESTONE 05</span>
-                <span class="nox-status-pill nox-status-pill--gated">Upcoming · P2 Gated</span>
+                <span class="nox-m-code">OFFLINE ENGINE &amp; API</span>
+                <span class="nox-status-pill nox-status-pill--upcoming">Upcoming</span>
               </div>
               <h3>Offline NOX Utilities &amp; Enterprise APIs</h3>
               <p>Expanded privacy-first PDF utilities alongside high-volume enterprise connectors and webhook orchestration.</p>
@@ -371,13 +371,13 @@
               </ul>
             </div>
             <div class="nox-m-card-foot">
-              <span class="nox-m-gate-note">Status: Gated P2 · Partner Priority</span>
+              <span class="nox-m-gate-note">Status: Upcoming</span>
               <button
                 type="button"
                 class="nox-m-waitlist-btn"
                 data-select-tile="nox-offline"
-                data-preset-note="Interested in Milestone 5 (Offline NOX Toolkit & Enterprise APIs) waitlist.">
-                Join M5 Waitlist &rarr;
+                data-preset-note="Interested in Upcoming Offline NOX Toolkit & Enterprise APIs waitlist.">
+                Join Waitlist &rarr;
               </button>
             </div>
           </article>
@@ -426,7 +426,7 @@
         <div class="nox-footer-links">
           <a href="/">Thrunox Home</a>
           <a href="/#services">Services</a>
-          <a href="/e-stamp/">M1 E-Stamp Preview</a>
+          <a href="/e-stamp/">Digital E-Stamp Preview</a>
           <a href="/e-stamp/drafts/">Saved Drafts</a>
           <a href="/terms-and-conditions.pdf" target="_blank" rel="noopener noreferrer">Terms</a>
           <a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy</a>

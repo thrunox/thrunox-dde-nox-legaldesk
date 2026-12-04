@@ -92,7 +92,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
             <label>Execution mode
               <select name="execution_mode">
                 <option value="e_stamp">E-Stamp Only</option>
-                <option value="combined_preview">E-Stamp + E-Sign (M3 Combined Preview)</option>
+                <option value="combined_preview">E-Stamp + E-Sign (Upcoming Preview)</option>
               </select>
             </label>
             <label>State / Jurisdiction

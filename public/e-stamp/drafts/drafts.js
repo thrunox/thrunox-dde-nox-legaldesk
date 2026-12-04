@@ -239,7 +239,7 @@ function renderConsent(estimate) {
   }
   const snap = getFormSnapshot();
   const lines = [
-    'Service: ' + (snap.execution_mode === 'combined_preview' ? 'Combined E-Stamp + E-Sign (M3 Preview)' : 'E-Stamp'),
+    'Service: ' + (snap.execution_mode === 'combined_preview' ? 'Combined E-Stamp + E-Sign (Upcoming Preview)' : 'E-Stamp'),
     'Document: ' + reviewedDocument.filename + ' (' + reviewedDocument.pages + ' pages)',
     'SHA-256: ' + reviewedDocument.fingerprint.slice(0, 16) + '…',
     'Recipient: Thrunox Systems LLP / Authorised Execution Provider',

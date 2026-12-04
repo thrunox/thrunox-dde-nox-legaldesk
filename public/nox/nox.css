@@ -337,7 +337,7 @@ body.nox-body {
 
 #nox-talk-hero,
 #nox-lead-card,
-#milestones,
+#solutions,
 #nox-architecture {
   scroll-margin-top: 86px;
 }
@@ -782,7 +782,7 @@ body.nox-body {
   color: var(--nox-gold-muted);
 }
 
-/* Band 5: Full 5-Milestone Hub */
+/* Band 5: Capabilities Hub (Live & Upcoming) */
 .nox-milestones-section {
   padding: clamp(38px, 5vw, 68px) 0;
   background: var(--nox-slate-bg);
@@ -841,7 +841,7 @@ body.nox-body {
   color: #ffffff;
 }
 
-/* Featured M1 Hero Card */
+/* Featured Live Card */
 .nox-m1-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -982,7 +982,7 @@ body.nox-body {
   font-weight: 800;
 }
 
-/* M2-M5 Upcoming Grid */
+/* Upcoming Capabilities Grid */
 .nox-upcoming-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

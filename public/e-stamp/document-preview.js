@@ -7,9 +7,11 @@ const root = document.getElementById('document-review');
 const element = id => root.querySelector('#document-' + id);
 const fileInput = element('file');
 const status = element('status');
+const sigWarning = element('sig-warning');
 const viewer = element('view');
 const compact = matchMedia('(max-width: 760px)');
 const fileLimit = () => compact.matches ? { mb: 15, pages: 100 } : { mb: 40, pages: 300 };
+
 function showLimits() {
   const {mb, pages} = fileLimit();
   element('limit').textContent = 'Up to ' + mb + ' MB and ' + pages + ' pages.';
@@ -22,9 +24,11 @@ let loading = null;
 let pdf = null;
 let pageNumber = 0;
 let rendering = false;
+
 function announce(detail) {
   root.dispatchEvent(new CustomEvent('documentchange', {bubbles: true, detail}));
 }
+
 function clearDocument() {
   generation++;
   const previous = loading;
@@ -34,6 +38,7 @@ function clearDocument() {
   rendering = false;
   fileInput.value = '';
   status.textContent = '';
+  if (sigWarning) sigWarning.hidden = true;
   viewer.hidden = true;
   element('remove').hidden = true;
   const canvas = element('canvas');
@@ -43,6 +48,7 @@ function clearDocument() {
   announce(null);
 }
 window.clearDocumentPreview = clearDocument;
+
 element('remove').addEventListener('click', () => {
   clearDocument();
   fileInput.focus();
@@ -52,6 +58,7 @@ function buttons() {
   element('back').disabled = rendering || pageNumber <= 1;
   element('forward').disabled = rendering || !pdf || pageNumber >= pdf.numPages;
 }
+
 async function drawPage(number, version) {
   rendering = true;
   buttons();
@@ -78,6 +85,7 @@ async function drawPage(number, version) {
   rendering = false;
   buttons();
 }
+
 async function navigate(direction) {
   const number = pageNumber + direction;
   if (!pdf || rendering || number < 1 || number > pdf.numPages) return;
@@ -93,6 +101,11 @@ async function navigate(direction) {
 }
 element('back').addEventListener('click', () => navigate(-1));
 element('forward').addEventListener('click', () => navigate(1));
+
+function hasSignatureMarkers(buffer) {
+  const raw = new TextDecoder('latin1').decode(buffer);
+  return raw.includes('/ByteRange') && (raw.includes('/Type/Sig') || raw.includes('/Type /Sig') || raw.includes('/SubFilter/adbe') || raw.includes('/SubFilter /adbe') || raw.includes('/SubFilter/ETSI') || raw.includes('/SubFilter /ETSI'));
+}
 
 class SelectionError extends Error {}
 fileInput.addEventListener('change', async () => {
@@ -112,6 +125,7 @@ fileInput.addEventListener('change', async () => {
     }
     const hash = await crypto.subtle.digest('SHA-256', buffer);
     if (version !== generation) return;
+    const signedPdf = hasSignatureMarkers(buffer);
     loading = getDocument({
       data: new Uint8Array(buffer), stopAtErrors: true, enableXfa: false, isEvalSupported: false,
       cMapUrl: new URL('cmaps/', vendor).href, cMapPacked: true,
@@ -127,9 +141,10 @@ fileInput.addEventListener('change', async () => {
     pdf = opened;
     await drawPage(1, version);
     if (version !== generation) return;
+    if (sigWarning) sigWarning.hidden = !signedPdf;
     status.textContent = file.name + ' · ' + opened.numPages + (opened.numPages === 1 ? ' page' : ' pages');
     const fingerprint = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('');
-    announce({fingerprint, filename: file.name, pages: opened.numPages});
+    announce({fingerprint, filename: file.name, pages: opened.numPages, sizeBytes: file.size, hasSignature: signedPdf});
   } catch (error) {
     if (version !== generation) return;
     clearDocument();

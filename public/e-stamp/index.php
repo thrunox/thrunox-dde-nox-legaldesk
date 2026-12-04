@@ -10,12 +10,22 @@
   <div class="flow-intro">
     <div><p class="eyebrow">Digital document execution</p>
     <h1>Preview your E-Stamp document.</h1>
-    <p>Choose your PDF to see a sample stamped layout. Once the preview is ready, you can request a test estimate.</p></div>
+    <p>Choose your PDF to see a sample stamped layout directly on your device. Once the preview is ready, review a testing estimate or continue to your saved draft.</p></div>
     <a href="drafts/">Open my saved drafts →</a>
   </div>
+  <ol class="workflow-steps" aria-label="E-Stamp workflow steps">
+    <li class="workflow-step workflow-step--active"><span class="workflow-step__num">Step 01</span><span class="workflow-step__label">Preview PDF Locally</span><span class="workflow-step__sub">0 bytes uploaded</span></li>
+    <li class="workflow-step"><span class="workflow-step__num">Step 02</span><span class="workflow-step__label">Stamp &amp; Party Info</span><span class="workflow-step__sub">State, category, parties</span></li>
+    <li class="workflow-step"><span class="workflow-step__num">Step 03</span><span class="workflow-step__label">Review Estimate</span><span class="workflow-step__sub">Sandbox calculation</span></li>
+    <li class="workflow-step"><span class="workflow-step__num">Step 04</span><span class="workflow-step__label">Consent &amp; Checkout</span><span class="workflow-step__sub">Verified execution</span></li>
+  </ol>
   <?php require __DIR__.'/document-preview.php'; ?>
   <section class="estimate-result" id="estimate-panel" hidden aria-label="Testing estimate">
-    <button id="get-estimate" type="button">Get test estimate</button>
+    <p class="doc-meta-pill" id="public-doc-summary" hidden></p>
+    <div class="estimate-actions">
+      <button id="get-estimate" type="button">Get test estimate</button>
+      <a class="cta" id="continue-drafts" href="drafts/" hidden>Continue to Draft &amp; Stamp Details →</a>
+    </div>
     <div role="status" id="estimate-result"></div>
   </section>
 </main>

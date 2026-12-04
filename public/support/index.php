@@ -1,3 +1,6 @@
+<?php
+$v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $rel) ?: '20261204');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,9 +9,9 @@
   <title>Enterprise Support &amp; Execution Desk | Thrunox DDE</title>
   <meta name="description" content="Connect with Thrunox Systems LLP for Digital Document Execution onboarding, E-Sign, Combined Stamp + Sign, Contract Management, and security documentation.">
   <link rel="icon" type="image/png" href="/logo.png">
-  <link rel="stylesheet" href="/shared/fonts.css">
-  <link rel="stylesheet" href="/shared/tokens.css">
-  <link rel="stylesheet" href="/shared/shell.css">
+  <link rel="stylesheet" href="<?= $v('/shared/fonts.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/shared/tokens.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/shared/shell.css') ?>">
   <style>
     .sup-hero {
       background: linear-gradient(135deg, #0f1a22 0%, #14212b 65%, #192b3a 100%);

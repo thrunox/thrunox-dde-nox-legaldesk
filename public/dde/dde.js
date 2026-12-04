@@ -645,8 +645,9 @@
     if (tourMockTitle) tourMockTitle.textContent = j.mockTitle;
     if (tourMockRef) tourMockRef.textContent = j.ref;
     if (tourPrimaryCta) {
-      tourPrimaryCta.href = j.ctaHref;
-      tourPrimaryCta.textContent = j.ctaLabel;
+      const isNoxRoute = window.location.pathname.startsWith('/nox');
+      tourPrimaryCta.href = isNoxRoute && activeJourney === 'nox' ? '#nox-workbench' : j.ctaHref;
+      tourPrimaryCta.textContent = isNoxRoute && activeJourney === 'nox' ? 'Use Live NOX Workbench Above ↑' : j.ctaLabel;
     }
 
     if (tourMockBody) {

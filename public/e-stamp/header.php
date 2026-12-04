@@ -1,0 +1,1 @@
+<header><nav aria-label="Thrunox navigation"><a href="/" aria-label="Thrunox Systems home"><img src="/1000081988-removebg-preview.png" alt="Thrunox Systems"></a><a href="/#services">← All services</a></nav></header>

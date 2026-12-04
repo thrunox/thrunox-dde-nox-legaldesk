@@ -3,8 +3,11 @@ const el = id => document.getElementById(id);
 const {url, key} = el('workspace').dataset;
 let token = '';
 let draftId;
+let reviewedDocument = null;
 let saved = [];
 function resetSession() {
+  reviewedDocument = null;
+  window.clearDocumentPreview?.();
   token = '';
   saved = [];
   el('save').reset();
@@ -23,15 +26,23 @@ async function request(path, method = 'GET', data) {
   return response;
 }
 function chooseDraft() {
-  draftId = el('drafts').value || crypto.randomUUID();
+  const nextId = el('drafts').value || crypto.randomUUID();
+  if (draftId !== nextId) {
+    reviewedDocument = null;
+    window.clearDocumentPreview?.();
+  }
+  draftId = nextId;
   el('save').elements.title.value = saved.find(d => d.id === draftId)?.title || '';
   renderPricing();
 }
 function renderPricing() {
   const draft = saved.find(d => d.id === draftId);
   const clean = draft && el('save').elements.title.value.trim() === draft.title;
-  el('pricing').hidden = !clean;
-  const estimate = clean && draft.estimate;
+  el('pricing').hidden = !clean || !reviewedDocument;
+  el('draft-review-help').textContent = reviewedDocument
+    ? (clean ? 'Calculating saves the document fingerprint with this draft. The PDF stays on your device.' : 'Save the draft title to calculate the test price.')
+    : 'Select a PDF on this device to review your document.';
+  const estimate = clean && reviewedDocument && draft.estimate?.document_fingerprint === reviewedDocument.fingerprint && draft.estimate;
   el('quote').hidden = !!estimate;
   el('price').textContent = estimate
     ? 'Test price: ' + new Intl.NumberFormat('en-IN', {style: 'currency', currency: estimate.currency, maximumFractionDigits: 0}).format(estimate.amount_minor / 100) + '. This price is for testing only.'
@@ -48,7 +59,7 @@ async function refresh(selected = '') {
 function handle(form, event, action) {
   el(form).addEventListener(event, async e => {
     e.preventDefault();
-    const controls = [...document.querySelectorAll('button, select, input')];
+    const controls = [...document.querySelectorAll('button:enabled, select:enabled, input:enabled')].filter(control => !control.closest('#document-review'));
     controls.forEach(c => c.disabled = true);
     try { await action(); }
     catch (error) { el('notice').textContent = error.message; }
@@ -106,17 +117,26 @@ async function finishGoogleSignIn() {
 }
 finishGoogleSignIn().catch(error => { el('notice').textContent = error.message; });
 el('drafts').addEventListener('change', chooseDraft);
+el('document-review').addEventListener('documentchange', event => {
+  reviewedDocument = event.detail;
+  el('notice').textContent = '';
+  renderPricing();
+});
 el('save').elements.title.addEventListener('input', renderPricing);
 handle('quote', 'click', async () => {
   const draft = saved.find(d => d.id === draftId);
   if (!draft || draft.title !== el('save').elements.title.value.trim()) throw new Error('Save your changes first.');
-  const result = await request('/rest/v1/estamp_drafts?id=eq.' + draft.id + '&revision=eq.' + draft.revision, 'PATCH', {request_estimate: true});
+  if (!reviewedDocument) throw new Error('Select a PDF and wait for its preview.');
+  const fingerprint = reviewedDocument.fingerprint;
+  const result = await request('/rest/v1/estamp_drafts?id=eq.' + draft.id + '&revision=eq.' + draft.revision, 'PATCH', {
+    document_fingerprint: fingerprint, request_estimate: true
+  });
   if (!result.ok) throw new Error('Could not generate a test estimate. Please retry.');
   await refresh(draft.id);
-  if (!saved.some(d => d.id === draft.id && d.revision === draft.revision && d.estimate)) {
+  if (!saved.some(d => d.id === draft.id && d.title === draft.title && d.estimate?.document_fingerprint === fingerprint)) {
     throw new Error('Draft changed. Review it before requesting a new test estimate.');
   }
-  el('notice').textContent = 'Test estimate saved.';
+  if (reviewedDocument?.fingerprint === fingerprint) el('notice').textContent = 'Test estimate saved.';
 });
 handle('save', 'submit', async () => {
   const title = el('save').elements.title.value.trim();

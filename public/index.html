@@ -378,15 +378,15 @@
 
     .estamp-feature {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(230px, .8fr);
+      grid-template-columns: minmax(0, 1fr);
       align-items: center;
       gap: clamp(20px, 4vw, 64px);
       padding: clamp(24px, 4vw, 52px);
       border-radius: 18px;
       color: #fff;
-      background: radial-gradient(ellipse at top right, #445269 0%, transparent 56%), #182331;
+      background: radial-gradient(ellipse at top right, #44526999 0%, transparent 56%), linear-gradient(100deg, #182331 38%, #182331cf), url("/images/header-main-video-poster.jpg") center/cover;
     }
-    .estamp-category, .estamp-sheet-head {
+    .estamp-category {
       font: 700 .74rem/1.5 "JetBrains Mono", monospace;
       letter-spacing: .085em;
       text-transform: uppercase;
@@ -398,17 +398,6 @@
     .estamp-action { display: inline-flex; align-items: center; gap: 16px; min-height: 46px; padding: 10px 18px; border-radius: 9px; color: #261c0d; background: #f1ce89; font-weight: 800; text-decoration: none; }
     .estamp-action:hover { background: #ffdfa0; }
     .estamp-action:focus-visible { outline: 3px solid white; outline-offset: 4px; }
-    .estamp-preview { width: 100%; max-width: 330px; justify-self: end; }
-    .estamp-sheet { padding: 20px 24px; background: #fffcf4; color: #212c39; border-top: 4px solid #c89641; border-radius: 5px; box-shadow: 5px 6px 0 #cfbf9f, 0 9px 22px #10162255; }
-    .estamp-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #72531d; }
-    .estamp-sheet-head svg { width: 22px; height: 22px; }
-    .estamp-amount { font-size: 2.5rem; letter-spacing: -.045em; line-height: 1.25; font-weight: 800; }
-    .estamp-note, .estamp-footnote { font-size: .8rem; line-height: 1.5; }
-    .estamp-footnote { border-top: 1px dashed #c2b698; padding-top: 9px; margin-top: 12px; color: #505763; }
-    @media (max-width: 760px) {
-      .estamp-feature { grid-template-columns: minmax(0, 1fr); }
-      .estamp-preview { justify-self: start; }
-    }
   </style>
 
   <!-- Google Analytics 4 (GA4) -->
@@ -1068,17 +1057,9 @@
             <section class="estamp-feature" aria-labelledby="estamp-feature-title">
               <div class="estamp-copy">
                 <p class="estamp-category">Digital document execution</p>
-                <h4 id="estamp-feature-title">Start your E-Stamp draft.</h4>
-                <p class="estamp-description">See a sample estimate before you sign in. When you’re ready, <strong>save your draft</strong> and pick up where you left off.</p>
-                <a class="estamp-action" href="/e-stamp/">Explore E-Stamp <span aria-hidden="true">→</span></a>
-              </div>
-              <div class="estamp-preview">
-                <div class="estamp-sheet">
-                  <div class="estamp-sheet-head"><span>Sample estimate</span><i data-lucide="stamp" aria-hidden="true"></i></div>
-                  <p class="estamp-amount">₹125</p>
-                  <p class="estamp-note">This price is for testing only.</p>
-                  <div class="estamp-footnote">No payment collected or stamp issued.</div>
-                </div>
+                <h4 id="estamp-feature-title">Preview your document for e-stamping.</h4>
+                <p class="estamp-description">Choose a PDF, see how the sample stamp looks on your document, then request a test estimate.</p>
+                <a class="estamp-action" href="/e-stamp/">Preview my document <span aria-hidden="true">→</span></a>
               </div>
             </section>
 

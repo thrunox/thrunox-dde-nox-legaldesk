@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thrunox Digital Document Execution (DDE) + NOX LegalDesk</title>
-  <meta name="description" content="Prepare. Stamp. Sign. Manage. Unified workspace for Digital Document Execution and privacy-first browser-local legal PDF utilities by Thrunox Systems LLP.">
+  <meta name="description" content="From paperwork to progress. Prepare, stamp, sign and manage your documents in one unified workspace with browser-local NOX PDF preparation by Thrunox Systems LLP.">
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="stylesheet" href="/shared/fonts.css">
   <link rel="stylesheet" href="/shared/tokens.css">
@@ -13,7 +13,21 @@
 </head>
 <body class="thx-app-body">
 
-  <!-- Section A: Sticky Global Product Header (72px Desktop / 64px Mobile) -->
+  <!-- 1. ProductAnnouncementBar (§2) -->
+  <div id="ddeAnnounceBar" class="dde-announce" role="region" aria-label="Product release notice">
+    <div class="thx-container dde-announce-inner">
+      <span class="dde-announce-tag">Preview</span>
+      <p class="dde-announce-msg">
+        Privacy-first PDF preparation with NOX LegalDesk &mdash; now connected to Digital Execution.
+        <a class="dde-announce-link" href="/nox/">Try Free PDF Tools &rarr;</a>
+      </p>
+      <button type="button" id="ddeAnnounceClose" class="dde-announce-close" aria-label="Dismiss announcement">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Global Sticky Header (72px Desktop / 64px Mobile) -->
   <header class="thx-header">
     <div class="thx-container thx-header-inner">
       <a class="thx-brand" href="/dde/" aria-label="Thrunox Digital Document Execution Home">
@@ -37,7 +51,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div id="ddeExecDropdown" class="thx-dropdown" role="menu">
-            <a href="/e-stamp/" role="menuitem"><span>E-Stamp</span><span class="thx-badge thx-badge--live">Live Staging</span></a>
+            <a href="/e-stamp/" role="menuitem"><span>E-Stamp</span><span class="thx-badge dde-badge-preview">Staging Preview</span></a>
             <a href="#services" role="menuitem"><span>E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
             <a href="#services" role="menuitem"><span>E-Stamp + E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
             <a href="#services" role="menuitem"><span>Contract Management</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
@@ -45,7 +59,7 @@
         </div>
         <a class="thx-nav-link" href="/nox/">NOX LegalDesk</a>
         <a class="thx-nav-link" href="/e-stamp/drafts/">Track Order</a>
-        <a class="thx-nav-link" href="#how-it-works">Help &amp; Support</a>
+        <a class="thx-nav-link" href="#product-tour">Product Tour</a>
       </nav>
 
       <div class="thx-nav-right">
@@ -70,66 +84,158 @@
 
     <div id="thxDrawer" class="thx-drawer">
       <nav class="thx-drawer-links" aria-label="Mobile DDE navigation">
-        <a href="/e-stamp/"><span>E-Stamp Execution</span><span class="thx-badge thx-badge--live">Live Staging</span></a>
+        <a href="/e-stamp/"><span>E-Stamp Execution</span><span class="thx-badge thx-badge--live">Staging Preview</span></a>
         <a href="/nox/">NOX LegalDesk (Free PDF Tools)</a>
-        <a href="/e-stamp/drafts/">Sign In / Track Saved Drafts</a>
-        <a href="#how-it-works">How It Works &amp; Limits</a>
+        <a href="/e-stamp/drafts/">Track Order / Sign In</a>
+        <a href="#product-tour">Interactive Product Tour</a>
         <a href="/">Back to Thrunox Corporate Site</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- Section B: Compact Action-First Navy Hero -->
+    <!-- 3. AnimatedProductHero + 8-Stage DocumentJourneyAnimation (§3) -->
     <section class="dde-hero" aria-labelledby="dde-hero-title">
       <div class="thx-container dde-hero-grid">
         <div>
-          <h1 id="dde-hero-title" class="dde-hero-title">Prepare. Stamp. Sign. Manage.</h1>
+          <p class="dde-hero-eyebrow">The Smarter Document Journey</p>
+          <h1 id="dde-hero-title" class="dde-hero-title">From paperwork to progress.</h1>
           <p class="dde-hero-sub">
-            Your unified workspace for digital document execution and privacy-first legal PDF preparation.
+            Prepare, stamp, sign and manage your documents in one unified digital workspace.
           </p>
           <div class="dde-hero-actions">
             <a class="thx-btn thx-btn--primary" href="/e-stamp/">Start Execution</a>
-            <a class="thx-btn thx-btn--ghost-dark" href="#nox-tools">Explore Free PDF Tools</a>
+            <a class="thx-btn thx-btn--ghost-dark" href="#product-tour">See How It Works</a>
+            <a class="dde-hero-textlink" href="/nox/">Explore Free PDF Tools &rarr;</a>
           </div>
         </div>
 
-        <div class="dde-hero-diagram" aria-label="Document execution flow overview">
-          <svg viewBox="0 0 420 96" width="100%" height="96" role="img" aria-label="Prepare to Stamp to Sign to Completed flow">
-            <rect x="4" y="16" width="84" height="60" rx="8" fill="#182331" stroke="#3c5267" stroke-width="1.5"/>
-            <text x="46" y="42" text-anchor="middle" fill="#99f6e4" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">01 PREPARE</text>
-            <text x="46" y="59" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="Manrope, sans-serif" font-weight="700">Local PDF</text>
+        <aside id="ddeHeroJourney" class="dde-journey-box" aria-label="Animated sample document journey">
+          <div class="dde-journey-top">
+            <span id="ddeHeroStepLabel" class="dde-journey-step-label">Step 01/08 &middot; Multiple Source Documents</span>
+            <span class="dde-sample-chip">Sample Data &middot; Illustration</span>
+          </div>
 
-            <path d="M92 46 H108" stroke="#eac47b" stroke-width="2" stroke-linecap="round"/>
-            <polygon points="107,41 114,46 107,51" fill="#eac47b"/>
+          <div id="ddeHeroStage" class="dde-journey-stage">
+            <!-- Stage 1 -->
+            <div class="dde-j-frame is-active">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">1. Source Documents Selected Locally</h2>
+                <span class="dde-j-meta">On-Device · 0 Bytes Uploaded</span>
+              </div>
+              <div class="dde-j-chips">
+                <span class="dde-mini-doc">Draft_Agreement_SAMPLE.pdf (8p)</span>
+                <span class="dde-mini-doc">Annexure_A_SAMPLE.pdf (4p)</span>
+                <span class="dde-mini-doc">Party_ID_Sample.pdf (2p)</span>
+              </div>
+            </div>
+            <!-- Stage 2 -->
+            <div class="dde-j-frame">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">2. Organised Page Sequence</h2>
+                <span class="dde-j-meta">NOX Local Order · 14 Pages</span>
+              </div>
+              <div class="dde-j-chips">
+                <span class="dde-mini-doc">01 Cover &amp; Index</span>
+                <span class="dde-mini-doc">02-09 Lease Clauses</span>
+                <span class="dde-mini-doc">10-14 Annexures A-B</span>
+              </div>
+            </div>
+            <!-- Stage 3 -->
+            <div class="dde-j-frame">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">3. Prepared Legal Agreement</h2>
+                <span class="dde-j-meta">Ref SAMPLE-001 · Paginated</span>
+              </div>
+              <div class="dde-j-chips">
+                <span class="dde-mini-doc">SHA-256 Computed Locally</span>
+                <span class="dde-mini-doc">Index Verified · Ready</span>
+              </div>
+            </div>
+            <!-- Stage 4 -->
+            <div class="dde-j-frame">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">4. Explicit Transfer Authorization</h2>
+                <span class="dde-j-meta">Customer Consent Gate</span>
+              </div>
+              <div class="dde-j-chips">
+                <span class="dde-mini-doc">&#9745; Transfer Authorized (SAMPLE-001)</span>
+                <span class="dde-mini-doc">7-Day Temp Retention Policy</span>
+              </div>
+            </div>
+            <!-- Stage 5 -->
+            <div class="dde-j-frame">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">5. Verified Payment State</h2>
+                <span class="dde-j-meta">Test Fixture Sample</span>
+              </div>
+              <div class="dde-j-chips">
+                <span class="dde-mini-doc">Sample Duty + Fee Breakdown</span>
+                <span class="dde-mini-doc">Webhook State: Verified</span>
+              </div>
+            </div>
+            <!-- Stage 6 -->
+            <div class="dde-j-frame">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">6. Illustrative E-Stamp Placement</h2>
+                <span class="dde-j-meta">Staging Preview Layout</span>
+              </div>
+              <div class="dde-sample-stamp-preview">
+                <span>SAMPLE ONLY &mdash; TESTING STAMP PREVIEW (NOT VALID FOR EXECUTION)</span>
+                <span>Pg 1</span>
+              </div>
+            </div>
+            <!-- Stage 7 -->
+            <div class="dde-j-frame">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">7. Electronic Signature Slot</h2>
+                <span class="dde-j-meta">Upcoming Workflow</span>
+              </div>
+              <div class="dde-j-chips">
+                <span class="dde-mini-doc">Signer: Sample Lessor LLP</span>
+                <span class="dde-mini-doc">Audit Hash Linked</span>
+              </div>
+            </div>
+            <!-- Stage 8 (Reduced-motion resting frame) -->
+            <div class="dde-j-frame">
+              <div class="dde-j-head">
+                <h2 class="dde-j-title">8. Completed Sample Packet</h2>
+                <span class="dde-j-meta">SAMPLE-001 &middot; Demonstration</span>
+              </div>
+              <div class="dde-j-chips">
+                <span class="dde-mini-doc">&#10003; Prepared &amp; Previewed</span>
+                <span class="dde-mini-doc">&#10003; Sample Invoice</span>
+                <span class="dde-mini-doc">Download Ready</span>
+              </div>
+            </div>
+          </div>
 
-            <rect x="116" y="16" width="84" height="60" rx="8" fill="#182331" stroke="#eac47b" stroke-width="1.75"/>
-            <text x="158" y="42" text-anchor="middle" fill="#eac47b" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">02 STAMP</text>
-            <text x="158" y="59" text-anchor="middle" fill="#ffffff" font-size="11" font-family="Manrope, sans-serif" font-weight="700">E-Stamp</text>
-
-            <path d="M204 46 H220" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
-
-            <rect x="224" y="16" width="84" height="60" rx="8" fill="#182331" stroke="#3c5267" stroke-width="1.5"/>
-            <text x="266" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">03 SIGN</text>
-            <text x="266" y="59" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Manrope, sans-serif" font-weight="700">Upcoming</text>
-
-            <path d="M312 46 H328" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
-
-            <rect x="332" y="16" width="84" height="60" rx="8" fill="#182331" stroke="#0d7a72" stroke-width="1.5"/>
-            <text x="374" y="42" text-anchor="middle" fill="#99f6e4" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">04 READY</text>
-            <text x="374" y="59" text-anchor="middle" fill="#ffffff" font-size="11" font-family="Manrope, sans-serif" font-weight="700">Verified</text>
-          </svg>
-          <p class="dde-hero-diagram-caption">Prepare locally &rarr; Stamp on verified quote &rarr; Sign &amp; track in portal</p>
-        </div>
+          <div class="dde-journey-controls">
+            <div id="ddeHeroBars" class="dde-journey-bars" aria-label="Journey steps">
+              <button type="button" class="dde-bar-btn is-active" aria-label="Step 1: Source documents"><span></span></button>
+              <button type="button" class="dde-bar-btn" aria-label="Step 2: Document organization"><span></span></button>
+              <button type="button" class="dde-bar-btn" aria-label="Step 3: Prepared agreement"><span></span></button>
+              <button type="button" class="dde-bar-btn" aria-label="Step 4: Transfer authorization"><span></span></button>
+              <button type="button" class="dde-bar-btn" aria-label="Step 5: Payment verification"><span></span></button>
+              <button type="button" class="dde-bar-btn" aria-label="Step 6: Illustrative stamp placement"><span></span></button>
+              <button type="button" class="dde-bar-btn" aria-label="Step 7: Electronic signature"><span></span></button>
+              <button type="button" class="dde-bar-btn" aria-label="Step 8: Completed document"><span></span></button>
+            </div>
+            <div class="dde-ctrl-btns">
+              <button type="button" id="ddeHeroToggle" class="dde-tiny-btn" aria-pressed="false">Pause</button>
+              <button type="button" id="ddeHeroReplay" class="dde-tiny-btn">Replay</button>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- Section C: Four Equal Paid Services Cards -->
+    <!-- 4. Paid Execution Services Grid (§4 — Visible Above Fold on Desktop) -->
     <section id="services" class="dde-services" aria-labelledby="dde-services-heading">
       <div class="thx-container">
         <div class="dde-section-head">
           <h2 id="dde-services-heading" class="dde-section-title">Digital execution services</h2>
-          <p class="dde-section-sub">Consent-authorized paid legal execution with verified order tracking.</p>
+          <p class="dde-section-sub">Consent-authorized execution workflows with transparent staging preview status.</p>
         </div>
 
         <div class="dde-services-grid">
@@ -137,52 +243,52 @@
             <div>
               <div class="dde-card-top">
                 <span class="dde-card-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
-                <span class="thx-badge thx-badge--live">Live Staging</span>
+                <span class="thx-badge dde-badge-preview">Staging Preview</span>
               </div>
               <h3>E-Stamp</h3>
               <p>Review stamp duty and initiate digital stamping.</p>
-              <p class="dde-service-benefit">Includes local Page-1 stamp preview &amp; saved draft sync.</p>
+              <p class="dde-service-benefit">Local Page-1 preview &amp; test fee calculation (no statutory stamp issued on staging).</p>
             </div>
-            <a class="thx-btn thx-btn--primary dde-service-cta" href="/e-stamp/">Start E-Stamp</a>
+            <a class="thx-btn thx-btn--primary dde-service-cta" href="/e-stamp/">Preview E-Stamp</a>
           </article>
 
           <article class="dde-service-card">
             <div>
               <div class="dde-card-top">
                 <span class="dde-card-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </span>
                 <span class="thx-badge thx-badge--upcoming">Upcoming</span>
               </div>
               <h3>E-Sign</h3>
               <p>Prepare a PDF and request electronic signatures.</p>
-              <p class="dde-service-benefit">Structured signer order, audit trail &amp; status updates.</p>
+              <p class="dde-service-benefit">Structured signer sequence, audit certificate &amp; status updates.</p>
             </div>
-            <button type="button" class="thx-btn thx-btn--ghost-dark dde-service-cta" data-upcoming-service="E-Sign">Upcoming · Availability</button>
+            <button type="button" class="thx-btn thx-btn--ghost-dark dde-service-cta" data-upcoming-service="E-Sign">Upcoming &middot; Availability</button>
           </article>
 
           <article class="dde-service-card">
             <div>
               <div class="dde-card-top">
                 <span class="dde-card-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
                 </span>
                 <span class="thx-badge thx-badge--upcoming">Upcoming</span>
               </div>
               <h3>E-Stamp + E-Sign</h3>
               <p>Stamp and then sign through one guided order.</p>
-              <p class="dde-service-benefit">Sequential execution protecting completed stamps cleanly.</p>
+              <p class="dde-service-benefit">Sequential execution protecting issued stamps against retry duplication.</p>
             </div>
-            <button type="button" class="thx-btn thx-btn--ghost-dark dde-service-cta" data-upcoming-service="Combined E-Stamp + E-Sign">Upcoming · Availability</button>
+            <button type="button" class="thx-btn thx-btn--ghost-dark dde-service-cta" data-upcoming-service="Combined E-Stamp + E-Sign">Upcoming &middot; Availability</button>
           </article>
 
           <article class="dde-service-card">
             <div>
               <div class="dde-card-top">
                 <span class="dde-card-icon" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
                 </span>
                 <span class="thx-badge thx-badge--upcoming">Upcoming</span>
               </div>
@@ -190,13 +296,13 @@
               <p>Organise contract records and initiate execution.</p>
               <p class="dde-service-benefit">Contract Lifecycle Management (CLM): parties, expiry &amp; drafts.</p>
             </div>
-            <button type="button" class="thx-btn thx-btn--ghost-dark dde-service-cta" data-upcoming-service="Contract Lifecycle Management (CLM)">Upcoming · Availability</button>
+            <button type="button" class="thx-btn thx-btn--ghost-dark dde-service-cta" data-upcoming-service="Contract Lifecycle Management (CLM)">Upcoming &middot; Availability</button>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Section D: Privacy Boundary Strip -->
+    <!-- Privacy Boundary Strip -->
     <section class="dde-privacy-strip" aria-label="Privacy architecture boundary">
       <div class="thx-container dde-privacy-inner">
         <p class="dde-privacy-text">
@@ -210,12 +316,171 @@
       </div>
     </section>
 
-    <!-- Section E: NOX LegalDesk Free Tool Grid (Committed P0 Core Only) -->
+    <!-- InteractiveProductTour Visual Pilot (§5 + §16) -->
+    <section id="product-tour" class="dde-tour-section" aria-labelledby="dde-tour-heading">
+      <div class="thx-container">
+        <div class="dde-section-head">
+          <div>
+            <h2 id="dde-tour-heading" class="dde-section-title">Interactive Product Tour</h2>
+            <p class="dde-section-sub">Step through our guided E-Stamp experience using fictional sample data &mdash; zero files sent or money collected.</p>
+          </div>
+          <span class="thx-badge thx-badge--local">Sample Demonstration Only</span>
+        </div>
+
+        <div class="dde-tour-tabs" role="tablist" aria-label="Select workflow demonstration">
+          <button type="button" role="tab" class="dde-tour-tab" data-tour-journey="estamp" aria-selected="true">
+            <span>E-Stamp</span>
+            <span class="thx-badge dde-badge-preview">Pilot Demo</span>
+          </button>
+          <button type="button" role="tab" class="dde-tour-tab" data-tour-journey="esign" aria-selected="false">
+            <span>E-Sign</span>
+            <span class="thx-badge thx-badge--upcoming">Upcoming</span>
+          </button>
+          <button type="button" role="tab" class="dde-tour-tab" data-tour-journey="combined" aria-selected="false">
+            <span>Combined Execution</span>
+            <span class="thx-badge thx-badge--upcoming">Upcoming</span>
+          </button>
+          <button type="button" role="tab" class="dde-tour-tab" data-tour-journey="nox" aria-selected="false">
+            <span>NOX LegalDesk</span>
+            <span class="thx-badge thx-badge--local">Workspace Ready</span>
+          </button>
+          <button type="button" role="tab" class="dde-tour-tab" data-tour-journey="clm" aria-selected="false">
+            <span>Contract Management</span>
+            <span class="thx-badge thx-badge--upcoming">Upcoming</span>
+          </button>
+        </div>
+
+        <!-- Pilot Demonstration 1: E-Stamp Complete 5-Step Walkthrough -->
+        <div id="ddeTourEstampPanel" class="dde-tour-shell">
+          <div class="dde-tour-left">
+            <div>
+              <span id="ddeTourStepBadge" class="dde-tour-step-pill">E-Stamp Demo &middot; Step 1 of 5</span>
+              <h3 id="ddeTourStepTitle">Select PDF locally in your browser</h3>
+              <p id="ddeTourStepDesc">
+                Pick an agreement PDF on your device. Thrunox inspects page count and computes a SHA-256 fingerprint locally with zero bytes uploaded.
+              </p>
+
+              <div class="dde-tour-step-dots" aria-label="Demonstration steps">
+                <button type="button" class="dde-tour-dot" aria-current="step">01</button>
+                <button type="button" class="dde-tour-dot">02</button>
+                <button type="button" class="dde-tour-dot">03</button>
+                <button type="button" class="dde-tour-dot">04</button>
+                <button type="button" class="dde-tour-dot">05</button>
+              </div>
+            </div>
+
+            <div style="display:grid;gap:12px;">
+              <div class="dde-tour-controls">
+                <button type="button" id="ddeTourPrev" class="thx-btn thx-btn--secondary" disabled>Previous</button>
+                <button type="button" id="ddeTourNext" class="thx-btn thx-btn--navy">Next Step</button>
+                <button type="button" id="ddeTourToggle" class="thx-btn thx-btn--secondary">Auto-Play</button>
+                <button type="button" id="ddeTourReplay" class="thx-btn thx-btn--secondary">Replay</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <a class="thx-btn thx-btn--primary" href="/e-stamp/">Try Real Local E-Stamp Preview &rarr;</a>
+                <p class="dde-tour-notice">Demo stays isolated from production state.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dde-tour-preview" aria-label="Interactive E-Stamp UI preview">
+            <div class="dde-mock-bar">
+              <span>THRUNOX DDE &middot; E-STAMP SAMPLE PREVIEW</span>
+              <span>SAMPLE-001</span>
+            </div>
+            <div class="dde-mock-body">
+              <div class="dde-tour-screen is-active">
+                <div class="dde-mock-box" style="border-style:dashed;border-color:var(--thx-teal);background:var(--thx-teal-soft);">
+                  <strong style="display:block;color:var(--thx-navy);margin-bottom:4px;">On-Device File Selection (0 Bytes Uploaded)</strong>
+                  <div style="font:600 .8rem/1.4 var(--thx-font-mono);color:var(--thx-ink);">
+                    Commercial_Lease_SAMPLE.pdf &bull; 1.42 MB &bull; 6 pages<br>
+                    SHA-256: 7d7e14eb091f4258… &bull; Status: Validated Locally
+                  </div>
+                </div>
+              </div>
+
+              <div class="dde-tour-screen">
+                <div class="dde-mock-box">
+                  <strong style="display:block;color:var(--thx-navy);">Jurisdiction &amp; Party Inputs (Sample)</strong>
+                  <dl class="dde-mock-dl">
+                    <dt>State / Jurisdiction</dt><dd>Maharashtra</dd>
+                    <dt>Document Category</dt><dd>Commercial Lease Agreement</dd>
+                    <dt>Consideration Value</dt><dd class="thx-tabular">&#8377;2,50,000</dd>
+                    <dt>Parties</dt><dd>Sample Lessor LLP / Demo Tenant Co.</dd>
+                  </dl>
+                </div>
+              </div>
+
+              <div class="dde-tour-screen">
+                <div class="dde-mock-box" style="background:var(--thx-gold-soft);border-color:#d4bf98;">
+                  <strong style="display:block;color:var(--thx-navy);">Itemized Test Sandbox Calculation</strong>
+                  <dl class="dde-mock-dl thx-tabular">
+                    <dt>Statutory Duty Fixture</dt><dd>&#8377;100.00</dd>
+                    <dt>Test Service Charge</dt><dd>&#8377;25.00</dd>
+                    <dt style="font-weight:800;color:var(--thx-navy);">Sample Testing Total</dt><dd style="font-weight:800;">&#8377;125.00</dd>
+                  </dl>
+                  <p style="margin:8px 0 0;font-size:.76rem;color:var(--thx-gold-deep);">Testing fixture only &mdash; no money collected.</p>
+                </div>
+              </div>
+
+              <div class="dde-tour-screen">
+                <div class="dde-mock-box">
+                  <strong style="display:block;color:var(--thx-navy);margin-bottom:6px;">Explicit Transfer Authorization</strong>
+                  <ul style="margin:0 0 10px;padding-left:18px;font-size:.82rem;color:var(--thx-muted);">
+                    <li>Service: Digital E-Stamp Staging Preview</li>
+                    <li>Document: Commercial_Lease_SAMPLE.pdf (SHA-256 bound)</li>
+                    <li>Storage: Private customer vault (7-day temp copy target)</li>
+                  </ul>
+                  <div style="font-size:.82rem;font-weight:700;color:var(--thx-navy);">&#9744; Consent starts unchecked until user explicitly agrees.</div>
+                </div>
+              </div>
+
+              <div class="dde-tour-screen">
+                <div class="dde-mock-box" style="background:#ffffff;display:grid;gap:10px;">
+                  <div class="dde-sample-stamp-preview">
+                    <span>SAMPLE ONLY &mdash; PAGE 1 PLACEMENT PREVIEW</span>
+                    <span>REF SAMPLE-001</span>
+                  </div>
+                  <div style="border-top:1px solid var(--thx-border);padding-top:10px;display:grid;gap:6px;">
+                    <div style="display:flex;justify-content:space-between;gap:8px;font-size:.78rem;font-weight:800;color:var(--thx-navy);">
+                      <span>COMMERCIAL LEASE AGREEMENT (SAMPLE)</span>
+                      <span class="thx-mono" style="color:var(--thx-teal);">PAGE 1 / 6</span>
+                    </div>
+                    <p style="margin:0;font-size:.78rem;color:var(--thx-muted);">
+                      Parties: Sample Lessor LLP &amp; Demo Tenant Co. &bull; Test Fixture Value: &#8377;2,50,000
+                    </p>
+                    <div style="display:grid;gap:4px;margin-top:2px;" aria-hidden="true">
+                      <span style="display:block;height:7px;width:92%;background:var(--thx-bg-subtle);border-radius:4px;"></span>
+                      <span style="display:block;height:7px;width:78%;background:var(--thx-bg-subtle);border-radius:4px;"></span>
+                    </div>
+                  </div>
+                  <p style="margin:0;font-size:.78rem;color:var(--thx-muted);">
+                    Illustrative watermark preview confirmed on Page 1. Statutory stamp issuance activates when provider integrations connect cleanly.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming Tour Notice Shell for Remaining 4 Tabs (Built Next After Pilot Sign-off) -->
+        <div id="ddeTourUpcomingPanel" class="dde-upcoming-tour-box" hidden>
+          <span class="thx-badge thx-badge--upcoming" style="margin-bottom:8px;">Upcoming Demonstration Track</span>
+          <h3 id="ddeUpcomingTourTitle" style="margin:0 0 6px;color:var(--thx-navy);">E-Sign Walkthrough</h3>
+          <p id="ddeUpcomingTourDesc" style="margin:0 0 14px;color:var(--thx-muted);max-width:65ch;">
+            Interactive preview for this module unlocks after review of the E-Stamp pilot.
+          </p>
+          <a id="ddeUpcomingTourAction" class="thx-btn thx-btn--navy" href="#services">Back to Services</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOX LegalDesk Free Tools Grid (Connected Workspace §7E) -->
     <section id="nox-tools" class="dde-nox-section" aria-labelledby="dde-nox-title">
       <div class="thx-container">
         <div class="dde-nox-head">
           <div class="dde-nox-title-row">
-            <h2 id="dde-nox-title" class="dde-section-title">NOX LegalDesk — Free PDF &amp; Legal Tools</h2>
+            <h2 id="dde-nox-title" class="dde-section-title">NOX LegalDesk &mdash; Free PDF &amp; Legal Tools</h2>
             <span class="thx-badge thx-badge--local">Free &bull; On-device &bull; No sign-in required</span>
           </div>
           <a class="thx-btn thx-btn--secondary" href="/nox/">Open NOX Workspace &rarr;</a>
@@ -317,32 +582,9 @@
       </div>
     </section>
 
-    <!-- Section F & G: Three-Stage How It Works + DPIIT Recognition -->
-    <section id="how-it-works" class="dde-steps-trust" aria-labelledby="dde-how-title">
+    <!-- Trust & Recognition -->
+    <section class="dde-steps-trust" aria-label="Company recognition">
       <div class="thx-container">
-        <div class="dde-section-head">
-          <h2 id="dde-how-title" class="dde-section-title">How it works</h2>
-          <p class="dde-section-sub">Three transparent stages from local preparation to verified completion.</p>
-        </div>
-
-        <div class="dde-how-grid">
-          <article class="dde-how-card">
-            <span class="dde-how-num">STAGE 01</span>
-            <h3>1. Prepare your documents</h3>
-            <p>Inspect PDFs locally via NOX LegalDesk or upload an eligible PDF directly inside a paid execution workflow.</p>
-          </article>
-          <article class="dde-how-card">
-            <span class="dde-how-num">STAGE 02</span>
-            <h3>2. Review and authorize execution</h3>
-            <p>Review itemized estimates returned from our pricing adapter and check explicit consent before any document upload occurs.</p>
-          </article>
-          <article class="dde-how-card">
-            <span class="dde-how-num">STAGE 03</span>
-            <h3>3. Track and download completed documents</h3>
-            <p>Track server-verified payment and provider status inside your portal and download completed deliverables via expiring links.</p>
-          </article>
-        </div>
-
         <div class="dde-trust-box">
           <div class="dde-trust-left">
             <img src="/images/dpiit-startup-india@2x.png" alt="DPIIT Startup India Recognition">
@@ -360,7 +602,6 @@
     </section>
   </main>
 
-  <!-- Section H: Corporate Footer -->
   <footer class="thx-footer">
     <div class="thx-container">
       <div class="thx-footer-grid">
@@ -376,7 +617,7 @@
         <div>
           <h3>Digital Execution</h3>
           <ul>
-            <li><a href="/e-stamp/">E-Stamp Execution</a></li>
+            <li><a href="/e-stamp/">E-Stamp (Staging Preview)</a></li>
             <li><a href="#services">E-Sign (Upcoming)</a></li>
             <li><a href="#services">Combined Execution (Upcoming)</a></li>
             <li><a href="#services">Contract Management (Upcoming)</a></li>
@@ -411,19 +652,15 @@
     </div>
   </footer>
 
-  <!-- Modals: Local Resource Limits & Upcoming Service Disclosure -->
+  <!-- Modals: Device Limits & Upcoming Availability -->
   <dialog id="ddeLimitsDialog" class="dde-dialog" aria-labelledby="ddeLimitsTitle">
-    <h3 id="ddeLimitsTitle">Local Processing Limits &amp; Privacy</h3>
+    <h3 id="ddeLimitsTitle" style="margin:0 0 8px;color:var(--thx-navy);">Local Processing Limits &amp; Privacy</h3>
     <p style="margin:0;font-size:.88rem;color:var(--thx-muted);">
-      Free NOX utilities run completely inside browser memory to protect confidential documents and prevent device crashes:
+      Free NOX utilities run inside browser memory to protect confidential documents:
     </p>
     <table class="dde-limits-table">
       <thead>
-        <tr>
-          <th>Limit (Configurable Cap)</th>
-          <th>Desktop</th>
-          <th>Mobile</th>
-        </tr>
+        <tr><th>Limit (Configurable Cap)</th><th>Desktop</th><th>Mobile</th></tr>
       </thead>
       <tbody class="thx-tabular">
         <tr><td>Single PDF file</td><td>40 MB</td><td>15 MB</td></tr>
@@ -433,19 +670,19 @@
       </tbody>
     </table>
     <p style="margin:0 0 14px;font-size:.8rem;color:var(--thx-muted);">
-      Note: Caps represent browser safety limits, not guaranteed device memory or third-party provider limits.
+      Note: Caps reflect browser safety limits, not guaranteed device memory or paid provider upload limits.
     </p>
     <button type="button" class="thx-btn thx-btn--navy" data-close-dialog>Close</button>
   </dialog>
 
   <dialog id="ddeUpcomingDialog" class="dde-dialog" aria-labelledby="ddeUpcomingTitle">
-    <h3 id="ddeUpcomingTitle"><span id="ddeUpcomingName">Service</span> — Upcoming Availability</h3>
+    <h3 id="ddeUpcomingTitle" style="margin:0 0 8px;color:var(--thx-navy);"><span id="ddeUpcomingName">Service</span> &mdash; Upcoming Availability</h3>
     <p style="margin:0 0 12px;font-size:.9rem;color:var(--thx-muted);">
-      This workflow is scheduled for upcoming release after sandbox verification and provider onboarding. To evaluate E-Stamp preview today or speak with our team, choose an option below:
+      This workflow unlocks after provider onboarding and sandbox validation. You can explore the E-Stamp preview today or speak with our team.
     </p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;">
-      <a class="thx-btn thx-btn--primary" href="/e-stamp/">Try Live E-Stamp Preview</a>
-      <a class="thx-btn thx-btn--secondary" href="mailto:contact@thrunoxsystems.in?subject=Thrunox%20DDE%20Upcoming%20Enquiry">Email Support</a>
+      <a class="thx-btn thx-btn--primary" href="/e-stamp/">Try E-Stamp Preview</a>
+      <a class="thx-btn thx-btn--secondary" href="mailto:contact@thrunoxsystems.in?subject=Thrunox%20DDE%20Enquiry">Email Support</a>
       <button type="button" class="thx-btn thx-btn--secondary" data-close-dialog>Close</button>
     </div>
   </dialog>

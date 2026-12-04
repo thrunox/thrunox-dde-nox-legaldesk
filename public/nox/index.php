@@ -19,123 +19,34 @@ $routeKey = 'nox';
 <body class="thx-app-body">
 <?php require __DIR__ . '/../shared/landing/header_hero_services.php'; ?>
 
-    <!-- Live NOX LegalDesk Preflight Workbench & Searchable Approved Utilities -->
+    <!-- NOX LegalDesk Free PDF Utilities (Clean On-Demand Preflight Inspector) -->
     <section id="nox-tools" class="nox-main-band" style="background:var(--thx-bg-subtle);border-bottom:1px solid var(--thx-border);" aria-labelledby="nox-heading">
       <div class="thx-container">
-        <div class="dde-nox-head" style="margin-bottom:14px;">
+        <div class="dde-nox-head" style="margin-bottom:10px;gap:12px;">
           <div class="dde-nox-title-row">
             <h2 id="nox-heading" class="dde-section-title">NOX LegalDesk &mdash; Free PDF &amp; Legal Tools</h2>
             <span class="thx-badge thx-badge--local">Free &bull; On-device &bull; No sign-in required</span>
           </div>
-          <button type="button" class="thx-btn thx-btn--secondary" data-open-limits>Device Limits &amp; Privacy Help</button>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-shrink:0;">
+            <button type="button" id="noxOpenInspectorBtn" class="thx-btn thx-btn--navy" style="min-height:40px;padding:8px 14px;font-size:.86rem;">Inspect PDF Locally &rarr;</button>
+            <button type="button" class="thx-btn thx-btn--secondary" style="min-height:40px;padding:8px 14px;font-size:.86rem;" data-open-limits>Device Limits &amp; Privacy Help</button>
+          </div>
         </div>
         <p class="dde-section-sub" style="margin-bottom:18px;max-width:74ch;">
-          Inspect PDFs locally, compute client-side SHA-256 checksums, and prepare legal briefs right in your browser. Zero document bytes, filenames, text, or previews leave your device unless you explicitly authorize paid execution.
+          Prepare legal briefs, paginate annexures, or verify document order in your browser without creating an account. Click any utility below to open the on-device PDF inspector (0 bytes uploaded).
         </p>
-
-        <!-- Shared On-Device PDF Inspector & Preflight Workbench -->
-        <div class="nox-workbench" id="nox-workbench" aria-labelledby="noxWbToolLabel">
-          <div class="nox-wb-topbar">
-            <div class="nox-wb-title">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span id="noxWbToolLabel">Preflight Mode: Merge PDF</span>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <span class="thx-badge thx-badge--local">Local Worker Engine Ready</span>
-              <button type="button" id="noxClearBtn" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;font-size:.82rem;" disabled>Cancel / Clear</button>
-            </div>
-          </div>
-
-          <div class="nox-wb-body">
-            <!-- Left Panel: Local File Selector & Queue -->
-            <div class="nox-wb-left">
-              <div id="noxDropzone" class="nox-dropzone">
-                <p>Choose PDF files<br><span style="font-weight:500;color:var(--thx-muted);">or drag them here.</span></p>
-                <input id="noxFileInput" type="file" accept="application/pdf,.pdf" multiple class="thx-sr-only">
-                <button type="button" id="noxSelectFilesBtn" class="thx-btn thx-btn--navy" style="width:100%;">
-                  Select files
-                </button>
-              </div>
-
-              <div id="noxSigWarning" class="nox-wb-status is-warning" hidden>
-                Digital signature marker detected. Free inspection leaves originals intact; editing signed PDFs will invalidate prior cryptographic signatures.
-              </div>
-
-              <ul id="noxFileList" class="nox-file-list" aria-live="polite"></ul>
-            </div>
-
-            <!-- Center Panel: Crisp PDF Aspect-Safe Preview -->
-            <div id="noxCanvasStage" class="nox-wb-center">
-              <div id="noxCanvasToolbar" class="nox-canvas-toolbar" hidden>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  <button type="button" id="noxPrevPage" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">&lsaquo; Prev</button>
-                  <span id="noxPageIndicator" class="thx-tabular" style="font-size:.84rem;font-weight:700;padding:0 6px;">Page 1 of 1</span>
-                  <button type="button" id="noxNextPage" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Next &rsaquo;</button>
-                </div>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" id="noxZoomFit" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Fit page</button>
-                  <button type="button" id="noxZoomIn" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Zoom +</button>
-                </div>
-              </div>
-
-              <div id="noxEmptyCanvas" class="nox-empty-canvas">
-                <strong style="display:block;color:var(--thx-navy);margin-bottom:6px;">No local PDF loaded yet</strong>
-                Select a PDF file on the left to inspect pages, detect encryption or existing signatures, and verify SHA-256 locally without uploading.
-              </div>
-
-              <div id="noxCanvasWrap" class="nox-canvas-wrap" hidden>
-                <canvas id="noxPreviewCanvas"></canvas>
-              </div>
-            </div>
-
-            <!-- Right Panel: Selected Tool Specification & Action Boundaries -->
-            <div class="nox-wb-right">
-              <div>
-                <span class="thx-badge thx-badge--upcoming" style="margin-bottom:8px;">Selected Utility Guide</span>
-                <h3 id="noxActiveToolTitle" style="margin:0 0 8px;font-size:1.12rem;color:var(--thx-navy);">Merge PDF</h3>
-                <p id="noxActiveToolSummary" style="margin:0 0 12px;font-size:.86rem;color:var(--thx-muted);">
-                  Combine multiple PDF files in chosen order while keeping original files untouched.
-                </p>
-                <p id="noxActiveToolGateNote" class="nox-wb-status">
-                  Preflight &amp; page inspection run locally now; interactive multi-file assembly &amp; download builder is scheduled under upcoming NOX tools rollout.
-                </p>
-              </div>
-
-              <div style="display:grid;gap:8px;">
-                <a class="thx-btn thx-btn--primary" href="/e-stamp/">Use File in E-Stamp Preview &rarr;</a>
-                <a class="thx-btn thx-btn--secondary" href="/support/">Enterprise Support Desk</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="nox-wb-footer">
-            <div id="noxCounterLine" class="nox-counter-line thx-tabular">0/20 files &bull; 0/300 pages &bull; 0.00 MB used</div>
-            <p id="noxWbStatus" class="nox-wb-status" role="status" aria-live="polite" style="margin:0;"></p>
-          </div>
-        </div>
-
-        <!-- Searchable Approved NOX Utilities Selector -->
-        <div class="nox-catalog-head">
-          <div>
-            <h3 id="nox-catalog-heading" style="margin:0;color:var(--thx-navy);font-size:1.18rem;">Approved NOX PDF Utilities</h3>
-            <p style="margin:4px 0 0;font-size:.88rem;color:var(--thx-muted);">
-              Click any utility card to inspect its local workflow specification and test PDFs directly above.
-            </p>
-          </div>
-          <span class="thx-badge thx-badge--local">Browser-Local Engine</span>
-        </div>
 
         <div class="nox-filter-row">
           <div class="nox-search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <label for="noxSearchInput" class="thx-sr-only">Filter approved tools</label>
-            <input id="noxSearchInput" type="search" placeholder="Search approved tools (merge, split, pagination, index, annexures)...">
+            <input id="noxSearchInput" type="search" placeholder="Search free tools (merge, split, pagination, index, annexures)...">
           </div>
           <button id="noxSearchReset" type="button" class="thx-btn thx-btn--secondary" hidden>Clear filter</button>
         </div>
 
         <div class="nox-tools-grid">
-          <button type="button" id="tool-merge" class="nox-tool-btn is-selected" aria-pressed="true"
+          <button type="button" id="tool-merge" class="nox-tool-btn" aria-pressed="false"
             data-tool-name="Merge PDF"
             data-tool-summary="Multi-file selection, ordering &amp; page preview completely in browser memory without overwriting originals."
             data-tool-status-note="Local preflight ready above; browser multi-file merge export unlocks in the upcoming core utilities release."
@@ -276,6 +187,87 @@ require __DIR__ . '/../shared/landing/product_tour.php';
 require __DIR__ . '/../shared/landing/promos_ad.php';
 require __DIR__ . '/../shared/landing/bottom_sections.php';
 ?>
+  <!-- On-Demand Local PDF Preflight Dialog (Opens when user selects a tool or clicks Inspect PDF Locally) -->
+  <dialog id="noxInspectorDialog" class="nox-inspector-dialog" aria-labelledby="noxWbToolLabel">
+    <div class="nox-workbench" id="nox-workbench">
+      <div class="nox-wb-topbar">
+        <div class="nox-wb-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span id="noxWbToolLabel">Preflight Mode: Merge PDF</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="thx-badge thx-badge--local">Local Engine Ready &bull; 0 Bytes Uploaded</span>
+          <button type="button" id="noxClearBtn" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;font-size:.82rem;" disabled>Clear Files</button>
+          <button type="button" id="noxInspectorClose" class="thx-btn thx-btn--navy" style="min-height:38px;padding:6px 12px;font-size:.82rem;">Close</button>
+        </div>
+      </div>
+
+      <div class="nox-wb-body">
+        <div class="nox-wb-left">
+          <div id="noxDropzone" class="nox-dropzone">
+            <p>Choose PDF files<br><span style="font-weight:500;color:var(--thx-muted);">or drag them here.</span></p>
+            <input id="noxFileInput" type="file" accept="application/pdf,.pdf" multiple class="thx-sr-only">
+            <button type="button" id="noxSelectFilesBtn" class="thx-btn thx-btn--navy" style="width:100%;">
+              Select files
+            </button>
+          </div>
+
+          <div id="noxSigWarning" class="nox-wb-status is-warning" hidden>
+            Digital signature marker detected. Free inspection leaves originals intact; editing signed PDFs will invalidate prior cryptographic signatures.
+          </div>
+
+          <ul id="noxFileList" class="nox-file-list" aria-live="polite"></ul>
+        </div>
+
+        <div id="noxCanvasStage" class="nox-wb-center">
+          <div id="noxCanvasToolbar" class="nox-canvas-toolbar" hidden>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" id="noxPrevPage" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">&lsaquo; Prev</button>
+              <span id="noxPageIndicator" class="thx-tabular" style="font-size:.84rem;font-weight:700;padding:0 6px;">Page 1 of 1</span>
+              <button type="button" id="noxNextPage" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Next &rsaquo;</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="noxZoomFit" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Fit page</button>
+              <button type="button" id="noxZoomIn" class="thx-btn thx-btn--secondary" style="min-height:38px;padding:6px 12px;">Zoom +</button>
+            </div>
+          </div>
+
+          <div id="noxEmptyCanvas" class="nox-empty-canvas">
+            <strong style="display:block;color:var(--thx-navy);margin-bottom:6px;">No local PDF loaded yet</strong>
+            Select a PDF file on the left to inspect pages, detect encryption or existing signatures, and verify SHA-256 locally without uploading.
+          </div>
+
+          <div id="noxCanvasWrap" class="nox-canvas-wrap" hidden>
+            <canvas id="noxPreviewCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="nox-wb-right">
+          <div>
+            <span class="thx-badge thx-badge--upcoming" style="margin-bottom:8px;">Selected Utility Guide</span>
+            <h3 id="noxActiveToolTitle" style="margin:0 0 8px;font-size:1.12rem;color:var(--thx-navy);">Merge PDF</h3>
+            <p id="noxActiveToolSummary" style="margin:0 0 12px;font-size:.86rem;color:var(--thx-muted);">
+              Combine multiple PDF files in chosen order while keeping original files untouched.
+            </p>
+            <p id="noxActiveToolGateNote" class="nox-wb-status">
+              Preflight &amp; page inspection run locally now; interactive multi-file assembly &amp; download builder is scheduled under upcoming NOX tools rollout.
+            </p>
+          </div>
+
+          <div style="display:grid;gap:8px;">
+            <a class="thx-btn thx-btn--primary" href="/e-stamp/">Use File in E-Stamp Preview &rarr;</a>
+            <a class="thx-btn thx-btn--secondary" href="/support/">Enterprise Support Desk</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="nox-wb-footer">
+        <div id="noxCounterLine" class="nox-counter-line thx-tabular">0/20 files &bull; 0/300 pages &bull; 0.00 MB used</div>
+        <p id="noxWbStatus" class="nox-wb-status" role="status" aria-live="polite" style="margin:0;"></p>
+      </div>
+    </div>
+  </dialog>
+
   <script src="<?= $v('/shared/shell.js') ?>" defer></script>
   <script src="<?= $v('/dde/dde.js') ?>" defer></script>
   <script type="module" src="<?= $v('/nox/nox.js') ?>"></script>

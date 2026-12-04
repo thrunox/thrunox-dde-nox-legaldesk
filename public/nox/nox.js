@@ -264,7 +264,33 @@ function selectToolCard(btn) {
   if (el('noxWbToolLabel')) el('noxWbToolLabel').textContent = `Preflight Mode: ${state.activeTool}`;
 }
 
-toolButtons.forEach((btn) => btn.addEventListener('click', () => selectToolCard(btn)));
+const inspectorDialog = el('noxInspectorDialog');
+const openInspectorBtn = el('noxOpenInspectorBtn');
+const closeInspectorBtn = el('noxInspectorClose');
+
+function openInspectorModal() {
+  if (inspectorDialog && typeof inspectorDialog.showModal === 'function' && !inspectorDialog.open) {
+    inspectorDialog.showModal();
+  }
+}
+
+if (openInspectorBtn) {
+  openInspectorBtn.addEventListener('click', openInspectorModal);
+}
+
+if (closeInspectorBtn && inspectorDialog) {
+  closeInspectorBtn.addEventListener('click', () => inspectorDialog.close());
+  inspectorDialog.addEventListener('click', (e) => {
+    if (e.target === inspectorDialog) inspectorDialog.close();
+  });
+}
+
+toolButtons.forEach((btn) =>
+  btn.addEventListener('click', () => {
+    selectToolCard(btn);
+    openInspectorModal();
+  })
+);
 
 // Deep link selection (#tool-merge, etc.)
 if (window.location.hash) {

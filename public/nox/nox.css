@@ -196,6 +196,33 @@
   margin-bottom: 12px;
 }
 
+.nox-canvas-toolbar[hidden],
+.nox-canvas-wrap[hidden],
+.nox-empty-canvas[hidden],
+.nox-wb-status[hidden] {
+  display: none !important;
+}
+
+.nox-inspector-dialog {
+  width: min(1120px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  box-shadow: var(--shadow-overlay);
+  overflow: auto;
+}
+
+.nox-inspector-dialog::backdrop {
+  background: rgba(15, 26, 34, 0.68);
+}
+
+.nox-inspector-dialog .nox-workbench {
+  margin-bottom: 0;
+}
+
 .nox-canvas-wrap {
   background: #ffffff;
   border: 1px solid var(--thx-border-strong);
@@ -290,8 +317,8 @@
 
 .nox-search-box {
   position: relative;
-  flex: 1 1 260px;
-  max-width: 420px;
+  flex: 1 1 300px;
+  max-width: 520px;
 }
 
 .nox-search-box svg {

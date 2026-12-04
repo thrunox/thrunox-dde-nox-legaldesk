@@ -42,6 +42,10 @@ body.thx-app-body {
   font-variant-numeric: tabular-nums;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 3px solid var(--thx-focus);
   outline-offset: 3px;

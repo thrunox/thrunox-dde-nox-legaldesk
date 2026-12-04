@@ -851,10 +851,558 @@ section[id] {
   text-align: left;
 }
 
+/* 6. ProductFeatureShowcase (Promotions A–D Alternating Editorial Bands) */
+.dde-promo-band {
+  background: var(--thx-bg-subtle);
+  padding: clamp(34px, 4.5vw, 56px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-promo-band--light {
+  background: var(--thx-surface);
+}
+
+.dde-promo-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(22px, 3.5vw, 44px);
+}
+
+.dde-promo-copy {
+  grid-column: span 5;
+  display: grid;
+  gap: 12px;
+}
+
+.dde-promo-visual {
+  grid-column: span 7;
+}
+
+.dde-promo-row--flip .dde-promo-visual {
+  order: -1;
+}
+
+.dde-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 0.72rem/1.3 var(--thx-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--thx-teal);
+  width: fit-content;
+}
+
+.dde-promo-copy h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--thx-navy);
+}
+
+.dde-promo-copy p {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--thx-muted);
+  max-width: 48ch;
+}
+
+.dde-promo-card {
+  background: var(--thx-surface);
+  border: 1px solid var(--thx-border);
+  border-top: 3px solid var(--thx-gold);
+  border-radius: var(--radius-xl);
+  padding: clamp(16px, 2.5vw, 24px);
+  box-shadow: var(--shadow-card);
+}
+
+.dde-promo-card--dark {
+  background: var(--thx-navy);
+  border-color: #243646;
+  color: #f8fafc;
+}
+
+.dde-promo-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--thx-border);
+  font: 700 0.74rem/1.3 var(--thx-font-mono);
+  color: var(--thx-navy);
+}
+
+.dde-promo-card--dark .dde-promo-card-head {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+  color: var(--thx-gold-btn);
+}
+
+/* Connected Execution Flow Graphic (Promotion A) */
+.dde-pipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dde-pipe-node {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  gap: 4px;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
+}
+
+.dde-pipe-node.is-highlight {
+  border-color: var(--thx-gold-btn);
+  background: rgba(234, 196, 123, 0.12);
+}
+
+.dde-pipe-node small {
+  font: 700 0.68rem/1.2 var(--thx-font-mono);
+  color: var(--thx-gold-btn);
+  text-transform: uppercase;
+}
+
+.dde-pipe-node strong {
+  font-size: 0.86rem;
+  color: #ffffff;
+}
+
+.dde-pipe-node span {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+/* Browser Window Visual (Promotion B - NOX) */
+.dde-browser-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--thx-border);
+  border-radius: 10px 10px 0 0;
+  font: 600 0.72rem/1.2 var(--thx-font-mono);
+  color: var(--thx-navy);
+}
+
+.dde-browser-body {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.dde-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--thx-bg-subtle);
+  border: 1px solid var(--thx-border);
+  font-size: 0.82rem;
+}
+
+/* ContractLifecyclePreview (Promotion C) */
+.dde-clm-wrap {
+  overflow-x: auto;
+}
+
+.dde-clm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  min-width: 460px;
+}
+
+.dde-clm-table th,
+.dde-clm-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--thx-border);
+  text-align: left;
+}
+
+.dde-clm-table th {
+  font: 700 0.68rem/1.2 var(--thx-font-mono);
+  text-transform: uppercase;
+  color: var(--thx-muted);
+}
+
+/* WorkflowTimeline (Promotion D) */
+.dde-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.dde-timeline-item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--thx-bg-subtle);
+  border: 1px solid var(--thx-border);
+}
+
+.dde-tl-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 0.7rem/1 var(--thx-font-mono);
+  background: var(--thx-teal);
+  color: #ffffff;
+}
+
+.dde-tl-dot--sample {
+  background: var(--thx-gold);
+  color: var(--thx-navy);
+}
+
+/* Interactive Product Tour Multi-Block Preview Renderer */
+.dde-tour-canvas {
+  display: grid;
+  gap: 12px;
+}
+
+.dde-tour-canvas-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--thx-muted);
+}
+
+.dde-anchor-canvas {
+  border: 1px dashed var(--thx-border-strong);
+  border-radius: 10px;
+  padding: 12px;
+  background: #ffffff;
+  display: grid;
+  gap: 10px;
+}
+
+.dde-sign-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--thx-teal-soft);
+  border: 1px solid #99d5ce;
+  font: 700 0.75rem/1.3 var(--thx-font-mono);
+  color: var(--thx-teal);
+}
+
+/* 7. BeforeAfterComparison (§7) */
+.dde-compare-section {
+  background: var(--thx-surface);
+  padding: clamp(34px, 4.5vw, 54px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dde-compare-card {
+  border-radius: var(--radius-xl);
+  padding: clamp(18px, 2.5vw, 24px);
+  border: 1px solid var(--thx-border);
+  background: var(--thx-bg-subtle);
+  display: grid;
+  gap: 12px;
+}
+
+.dde-compare-card--connected {
+  background: var(--thx-navy);
+  border-color: #243646;
+  border-top: 3px solid var(--thx-gold);
+  color: #f8fafc;
+}
+
+.dde-compare-rows {
+  display: grid;
+  gap: 10px;
+}
+
+.dde-compare-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--thx-surface);
+  border: 1px solid var(--thx-border);
+  display: grid;
+  gap: 2px;
+}
+
+.dde-compare-card--connected .dde-compare-row {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dde-compare-row small {
+  font: 700 0.68rem/1.2 var(--thx-font-mono);
+  text-transform: uppercase;
+  color: var(--thx-muted);
+}
+
+.dde-compare-card--connected .dde-compare-row small {
+  color: var(--thx-gold-btn);
+}
+
+.dde-compare-row span {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* 8. AudienceUseCases (§8) */
+.dde-audience-section {
+  background: var(--thx-bg-subtle);
+  padding: clamp(34px, 4.5vw, 54px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-audience-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.dde-audience-btn {
+  min-height: 42px;
+  padding: 8px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--thx-border);
+  background: var(--thx-surface);
+  color: var(--thx-ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dde-audience-btn[aria-selected="true"] {
+  background: var(--thx-navy);
+  border-color: var(--thx-navy);
+  color: var(--thx-gold-btn);
+}
+
+.dde-audience-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 24px;
+  background: var(--thx-surface);
+  border: 1px solid var(--thx-border);
+  border-top: 3px solid var(--thx-gold);
+  border-radius: var(--radius-xl);
+  padding: clamp(18px, 3vw, 28px);
+}
+
+.dde-audience-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--thx-muted);
+}
+
+/* 9. PrivacyBoundaryVisual (§9) */
+.dde-privacy-arch {
+  background: var(--thx-surface);
+  padding: clamp(34px, 4.5vw, 54px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-zone-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.dde-zone-card {
+  border-radius: var(--radius-xl);
+  padding: clamp(18px, 2.5vw, 24px);
+  border: 1px solid var(--thx-border);
+  background: var(--thx-teal-soft);
+  border-top: 3px solid var(--thx-teal);
+  display: grid;
+  gap: 10px;
+}
+
+.dde-zone-card--paid {
+  background: var(--thx-navy);
+  border-color: #243646;
+  border-top: 3px solid var(--thx-gold);
+  color: #f8fafc;
+}
+
+.dde-zone-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 12px;
+  min-width: 170px;
+  border-radius: var(--radius-lg);
+  background: var(--thx-gold-soft);
+  border: 1px dashed #b1812c;
+  color: var(--thx-navy);
+  gap: 6px;
+}
+
+/* 10. WhatsAppNotificationPreview (§10) */
+.dde-whatsapp-section {
+  background: var(--thx-bg-subtle);
+  padding: clamp(34px, 4.5vw, 54px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-wa-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(22px, 3vw, 40px);
+}
+
+.dde-phone-frame {
+  max-width: 340px;
+  width: 100%;
+  margin: 0 auto;
+  background: var(--thx-navy);
+  border-radius: 26px;
+  padding: 14px;
+  border: 2px solid #2b3f52;
+  box-shadow: var(--shadow-overlay);
+}
+
+.dde-phone-screen {
+  background: #f0f4f3;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.dde-phone-top {
+  background: #0f3f3a;
+  color: #ffffff;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.dde-wa-bubble {
+  margin: 14px;
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid #d5e0de;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+  color: var(--thx-ink);
+  font-size: 0.84rem;
+}
+
+/* 12. FAQSection & ConversionCTA (§13) */
+.dde-faq-section {
+  background: var(--thx-surface);
+  padding: clamp(32px, 4vw, 48px) 0;
+  border-bottom: 1px solid var(--thx-border);
+}
+
+.dde-faq-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.dde-faq-item {
+  border: 1px solid var(--thx-border);
+  border-radius: var(--radius-lg);
+  background: var(--thx-bg-subtle);
+  padding: 12px 16px;
+}
+
+.dde-faq-item summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--thx-navy);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dde-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.dde-faq-item p {
+  margin: 10px 0 2px;
+  font-size: 0.9rem;
+  color: var(--thx-muted);
+}
+
+.dde-cta-band {
+  background: linear-gradient(135deg, #0f1a22 0%, #14212b 62%, #192b3a 100%);
+  color: #ffffff;
+  padding: clamp(36px, 5vw, 58px) 0;
+  text-align: center;
+  border-top: 3px solid var(--thx-gold);
+}
+
+.dde-cta-band h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
 @media (max-width: 1024px) {
   .dde-hero-grid,
-  .dde-tour-shell {
+  .dde-tour-shell,
+  .dde-audience-shell,
+  .dde-wa-grid,
+  .dde-compare-grid,
+  .dde-zone-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dde-promo-copy,
+  .dde-promo-visual {
+    grid-column: span 12;
+  }
+
+  .dde-promo-row--flip .dde-promo-visual {
+    order: 0;
   }
 
   .dde-tour-shell .dde-tour-preview {
@@ -882,6 +1430,10 @@ section[id] {
   .dde-announce-inner {
     padding: 6px 32px 6px 8px;
     font-size: 0.76rem;
+  }
+
+  .dde-pipe-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

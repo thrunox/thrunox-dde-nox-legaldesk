@@ -330,7 +330,7 @@
         <div class="dde-tour-tabs" role="tablist" aria-label="Select workflow demonstration">
           <button type="button" role="tab" class="dde-tour-tab" data-tour-journey="estamp" aria-selected="true">
             <span>E-Stamp</span>
-            <span class="thx-badge dde-badge-preview">Pilot Demo</span>
+            <span class="thx-badge dde-badge-preview">Interactive Demo</span>
           </button>
           <button type="button" role="tab" class="dde-tour-tab" data-tour-journey="esign" aria-selected="false">
             <span>E-Sign</span>
@@ -350,8 +350,8 @@
           </button>
         </div>
 
-        <!-- Pilot Demonstration 1: E-Stamp Complete 5-Step Walkthrough -->
-        <div id="ddeTourEstampPanel" class="dde-tour-shell">
+        <!-- Unified Reusable 5-Journey ProductTour Engine (§5) -->
+        <div id="ddeTourPanel" class="dde-tour-shell">
           <div class="dde-tour-left">
             <div>
               <span id="ddeTourStepBadge" class="dde-tour-step-pill">E-Stamp Demo &middot; Step 1 of 5</span>
@@ -360,7 +360,7 @@
                 Pick an agreement PDF on your device. Thrunox inspects page count and computes a SHA-256 fingerprint locally with zero bytes uploaded.
               </p>
 
-              <div class="dde-tour-step-dots" aria-label="Demonstration steps">
+              <div id="ddeTourDots" class="dde-tour-step-dots" aria-label="Demonstration steps">
                 <button type="button" class="dde-tour-dot" aria-current="step">01</button>
                 <button type="button" class="dde-tour-dot">02</button>
                 <button type="button" class="dde-tour-dot">03</button>
@@ -377,100 +377,212 @@
                 <button type="button" id="ddeTourReplay" class="thx-btn thx-btn--secondary">Replay</button>
               </div>
               <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-                <a class="thx-btn thx-btn--primary" href="/e-stamp/">Try Real Local E-Stamp Preview &rarr;</a>
+                <a id="ddeTourPrimaryCta" class="thx-btn thx-btn--primary" href="/e-stamp/">Try Real Local E-Stamp Preview &rarr;</a>
                 <p class="dde-tour-notice">Demo stays isolated from production state.</p>
               </div>
             </div>
           </div>
 
-          <div class="dde-tour-preview" aria-label="Interactive E-Stamp UI preview">
+          <div class="dde-tour-preview" aria-label="Interactive product UI preview">
             <div class="dde-mock-bar">
-              <span>THRUNOX DDE &middot; E-STAMP SAMPLE PREVIEW</span>
-              <span>SAMPLE-001</span>
+              <span id="ddeTourMockTitle">THRUNOX DDE &middot; E-STAMP SAMPLE PREVIEW</span>
+              <span id="ddeTourMockRef">SAMPLE-001</span>
             </div>
-            <div class="dde-mock-body">
-              <div class="dde-tour-screen is-active">
-                <div class="dde-mock-box" style="border-style:dashed;border-color:var(--thx-teal);background:var(--thx-teal-soft);">
-                  <strong style="display:block;color:var(--thx-navy);margin-bottom:4px;">On-Device File Selection (0 Bytes Uploaded)</strong>
-                  <div style="font:600 .8rem/1.4 var(--thx-font-mono);color:var(--thx-ink);">
-                    Commercial_Lease_SAMPLE.pdf &bull; 1.42 MB &bull; 6 pages<br>
-                    SHA-256: 7d7e14eb091f4258… &bull; Status: Validated Locally
-                  </div>
-                </div>
-              </div>
+            <div id="ddeTourMockBody" class="dde-mock-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-              <div class="dde-tour-screen">
-                <div class="dde-mock-box">
-                  <strong style="display:block;color:var(--thx-navy);">Jurisdiction &amp; Party Inputs (Sample)</strong>
-                  <dl class="dde-mock-dl">
-                    <dt>State / Jurisdiction</dt><dd>Maharashtra</dd>
-                    <dt>Document Category</dt><dd>Commercial Lease Agreement</dd>
-                    <dt>Consideration Value</dt><dd class="thx-tabular">&#8377;2,50,000</dd>
-                    <dt>Parties</dt><dd>Sample Lessor LLP / Demo Tenant Co.</dd>
-                  </dl>
-                </div>
-              </div>
+    <!-- Promotion A — Connected Execution (ProductFeatureShowcase §6A) -->
+    <section id="showcase-connected" class="dde-promo-band" aria-labelledby="promo-a-title">
+      <div class="thx-container dde-promo-row">
+        <div class="dde-promo-copy">
+          <span class="dde-kicker">Connected Execution</span>
+          <h2 id="promo-a-title">One document. One connected journey.</h2>
+          <p>
+            Reduce unnecessary switching between disconnected document tools. Prepare agreements cleanly, authorize transfer explicitly, verify test payment quotes, and review stamping and signing in one structured pipeline.
+          </p>
+          <div>
+            <a class="thx-btn thx-btn--navy" href="#services">Explore Digital Execution &rarr;</a>
+          </div>
+        </div>
 
-              <div class="dde-tour-screen">
-                <div class="dde-mock-box" style="background:var(--thx-gold-soft);border-color:#d4bf98;">
-                  <strong style="display:block;color:var(--thx-navy);">Itemized Test Sandbox Calculation</strong>
-                  <dl class="dde-mock-dl thx-tabular">
-                    <dt>Statutory Duty Fixture</dt><dd>&#8377;100.00</dd>
-                    <dt>Test Service Charge</dt><dd>&#8377;25.00</dd>
-                    <dt style="font-weight:800;color:var(--thx-navy);">Sample Testing Total</dt><dd style="font-weight:800;">&#8377;125.00</dd>
-                  </dl>
-                  <p style="margin:8px 0 0;font-size:.76rem;color:var(--thx-gold-deep);">Testing fixture only &mdash; no money collected.</p>
-                </div>
+        <div class="dde-promo-visual">
+          <div class="dde-promo-card dde-promo-card--dark">
+            <div class="dde-promo-card-head">
+              <span>CONNECTED EXECUTION PIPELINE</span>
+              <span>SAMPLE DATA &bull; REF SAMPLE-001</span>
+            </div>
+            <div class="dde-pipe-grid">
+              <div class="dde-pipe-node is-highlight">
+                <small>01 &middot; Local</small>
+                <strong>NOX Preparation</strong>
+                <span>Merge &amp; inspect pages on-device</span>
               </div>
-
-              <div class="dde-tour-screen">
-                <div class="dde-mock-box">
-                  <strong style="display:block;color:var(--thx-navy);margin-bottom:6px;">Explicit Transfer Authorization</strong>
-                  <ul style="margin:0 0 10px;padding-left:18px;font-size:.82rem;color:var(--thx-muted);">
-                    <li>Service: Digital E-Stamp Staging Preview</li>
-                    <li>Document: Commercial_Lease_SAMPLE.pdf (SHA-256 bound)</li>
-                    <li>Storage: Private customer vault (7-day temp copy target)</li>
-                  </ul>
-                  <div style="font-size:.82rem;font-weight:700;color:var(--thx-navy);">&#9744; Consent starts unchecked until user explicitly agrees.</div>
-                </div>
+              <div class="dde-pipe-node">
+                <small>02 &middot; Gate</small>
+                <strong>Explicit Consent</strong>
+                <span>Unchecked user confirmation</span>
               </div>
-
-              <div class="dde-tour-screen">
-                <div class="dde-mock-box" style="background:#ffffff;display:grid;gap:10px;">
-                  <div class="dde-sample-stamp-preview">
-                    <span>SAMPLE ONLY &mdash; PAGE 1 PLACEMENT PREVIEW</span>
-                    <span>REF SAMPLE-001</span>
-                  </div>
-                  <div style="border-top:1px solid var(--thx-border);padding-top:10px;display:grid;gap:6px;">
-                    <div style="display:flex;justify-content:space-between;gap:8px;font-size:.78rem;font-weight:800;color:var(--thx-navy);">
-                      <span>COMMERCIAL LEASE AGREEMENT (SAMPLE)</span>
-                      <span class="thx-mono" style="color:var(--thx-teal);">PAGE 1 / 6</span>
-                    </div>
-                    <p style="margin:0;font-size:.78rem;color:var(--thx-muted);">
-                      Parties: Sample Lessor LLP &amp; Demo Tenant Co. &bull; Test Fixture Value: &#8377;2,50,000
-                    </p>
-                    <div style="display:grid;gap:4px;margin-top:2px;" aria-hidden="true">
-                      <span style="display:block;height:7px;width:92%;background:var(--thx-bg-subtle);border-radius:4px;"></span>
-                      <span style="display:block;height:7px;width:78%;background:var(--thx-bg-subtle);border-radius:4px;"></span>
-                    </div>
-                  </div>
-                  <p style="margin:0;font-size:.78rem;color:var(--thx-muted);">
-                    Illustrative watermark preview confirmed on Page 1. Statutory stamp issuance activates when provider integrations connect cleanly.
-                  </p>
-                </div>
+              <div class="dde-pipe-node">
+                <small>03 &middot; Billing</small>
+                <strong>Verified Payment</strong>
+                <span>Server quote &amp; GST receipt</span>
+              </div>
+              <div class="dde-pipe-node">
+                <small>04 &middot; Duty</small>
+                <strong>E-Stamp Preview</strong>
+                <span>Page-1 placement fixture</span>
+              </div>
+              <div class="dde-pipe-node">
+                <small>05 &middot; Sign</small>
+                <strong>E-Sign Routing</strong>
+                <span>Sequential / parallel anchors</span>
+              </div>
+              <div class="dde-pipe-node">
+                <small>06 &middot; Archive</small>
+                <strong>Completed Record</strong>
+                <span>Signed PDF &amp; portal log</span>
               </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Upcoming Tour Notice Shell for Remaining 4 Tabs (Built Next After Pilot Sign-off) -->
-        <div id="ddeTourUpcomingPanel" class="dde-upcoming-tour-box" hidden>
-          <span class="thx-badge thx-badge--upcoming" style="margin-bottom:8px;">Upcoming Demonstration Track</span>
-          <h3 id="ddeUpcomingTourTitle" style="margin:0 0 6px;color:var(--thx-navy);">E-Sign Walkthrough</h3>
-          <p id="ddeUpcomingTourDesc" style="margin:0 0 14px;color:var(--thx-muted);max-width:65ch;">
-            Interactive preview for this module unlocks after review of the E-Stamp pilot.
+    <!-- Promotion B — NOX LegalDesk Ownership (ProductFeatureShowcase §6B) -->
+    <section id="showcase-nox" class="dde-promo-band dde-promo-band--light" aria-labelledby="promo-b-title">
+      <div class="thx-container dde-promo-row dde-promo-row--flip">
+        <div class="dde-promo-copy">
+          <span class="dde-kicker">NOX LegalDesk Privacy</span>
+          <h2 id="promo-b-title">Your documents belong to you.</h2>
+          <p>
+            Browser-local PDF preparation without mandatory sign-in or document upload. Keep sensitive drafts, court applications, and commercial schedules strictly inside your own device memory.
           </p>
-          <a id="ddeUpcomingTourAction" class="thx-btn thx-btn--navy" href="#services">Back to Services</a>
+          <div>
+            <a class="thx-btn thx-btn--primary" href="/nox/">Explore Free PDF Tools &rarr;</a>
+          </div>
+        </div>
+
+        <div class="dde-promo-visual">
+          <div class="dde-promo-card" style="padding:0;overflow:hidden;">
+            <div class="dde-browser-bar">
+              <span>LOCAL BROWSER MEMORY BOUNDARY</span>
+              <span class="thx-badge thx-badge--local">0 Bytes Uploaded</span>
+            </div>
+            <div class="dde-browser-body">
+              <div class="dde-file-row">
+                <strong>01_Agreement_Main_SAMPLE.pdf</strong>
+                <span class="thx-mono" style="color:var(--thx-teal);">Pages 01&ndash;12 &bull; Verified Locally</span>
+              </div>
+              <div class="dde-file-row">
+                <strong>02_Annexure_A_Schedule_SAMPLE.pdf</strong>
+                <span class="thx-mono" style="color:var(--thx-teal);">Pages 13&ndash;20 &bull; Paginated</span>
+              </div>
+              <div class="dde-file-row">
+                <strong>03_Party_Execution_Sheet_SAMPLE.pdf</strong>
+                <span class="thx-mono" style="color:var(--thx-teal);">Pages 21&ndash;24 &bull; Indexed</span>
+              </div>
+              <p style="margin:2px 0 0;font-size:.78rem;color:var(--thx-muted);">
+                Zero ads, zero external scripts, and zero server uploads inside NOX free tools.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Promotion C — Contract Management (ContractLifecyclePreview §6C) -->
+    <section id="showcase-clm" class="dde-promo-band" aria-labelledby="promo-c-title">
+      <div class="thx-container dde-promo-row">
+        <div class="dde-promo-copy">
+          <span class="dde-kicker">Contract Management &bull; Upcoming</span>
+          <h2 id="promo-c-title">Stay in control of every agreement.</h2>
+          <p>
+            Keep contract information organized and execution progress visible. Track party details, expiry windows, and pending stamping or signature tasks cleanly in one sample register.
+          </p>
+          <div>
+            <button type="button" class="thx-btn thx-btn--navy" data-open-tour="clm">Discover Contract Management &rarr;</button>
+          </div>
+        </div>
+
+        <div class="dde-promo-visual">
+          <div class="dde-promo-card">
+            <div class="dde-promo-card-head">
+              <span>CONTRACT LIFECYCLE REGISTER</span>
+              <span>SAMPLE DATA &bull; UPCOMING</span>
+            </div>
+            <div class="dde-clm-wrap">
+              <table class="dde-clm-table thx-tabular">
+                <thead>
+                  <tr><th>Ref</th><th>Agreement (Sample)</th><th>Expiry Target</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="thx-mono">SAMPLE-001</td>
+                    <td>Master Services Agreement (Sample Co.)</td>
+                    <td>15 Nov 2027</td>
+                    <td><span class="thx-badge thx-badge--local">Preview Ready</span></td>
+                  </tr>
+                  <tr>
+                    <td class="thx-mono">SAMPLE-002</td>
+                    <td>Commercial Office Lease (Demo LLP)</td>
+                    <td>01 Mar 2027</td>
+                    <td><span class="thx-badge dde-badge-preview">Renewal Window</span></td>
+                  </tr>
+                  <tr>
+                    <td class="thx-mono">SAMPLE-003</td>
+                    <td>Mutual Confidentiality NDA (Sample)</td>
+                    <td>30 Aug 2026</td>
+                    <td><span class="thx-badge thx-badge--upcoming">Upcoming Sign</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Promotion D — Transaction Tracking (WorkflowTimeline §6D) -->
+    <section id="showcase-tracking" class="dde-promo-band dde-promo-band--light" aria-labelledby="promo-d-title">
+      <div class="thx-container dde-promo-row dde-promo-row--flip">
+        <div class="dde-promo-copy">
+          <span class="dde-kicker">Transaction Tracking</span>
+          <h2 id="promo-d-title">Know where your document stands.</h2>
+          <p>
+            Access verified order updates and secure document delivery. Every execution transition logs cleanly in your customer drafts workspace, backed by optional notification alerts.
+          </p>
+          <div>
+            <a class="thx-btn thx-btn--primary" href="/e-stamp/drafts/">Explore Order Tracking &rarr;</a>
+          </div>
+        </div>
+
+        <div class="dde-promo-visual">
+          <div class="dde-promo-card">
+            <div class="dde-promo-card-head">
+              <span>ORDER EXECUTION TIMELINE</span>
+              <span>REF SAMPLE-001</span>
+            </div>
+            <ol class="dde-timeline">
+              <li class="dde-timeline-item">
+                <span class="dde-tl-dot">01</span>
+                <div><strong style="display:block;font-size:.86rem;color:var(--thx-navy);">Consent &amp; SHA-256 Confirmed</strong><span style="font-size:.76rem;color:var(--thx-muted);">Document hash verified prior to vault transfer</span></div>
+                <span class="thx-mono" style="font-size:.72rem;color:var(--thx-teal);">VERIFIED</span>
+              </li>
+              <li class="dde-timeline-item">
+                <span class="dde-tl-dot">02</span>
+                <div><strong style="display:block;font-size:.86rem;color:var(--thx-navy);">Test Sandbox Quote Recorded</strong><span style="font-size:.76rem;color:var(--thx-muted);">Itemized duty &amp; service breakdown fixture</span></div>
+                <span class="thx-mono" style="font-size:.72rem;color:var(--thx-teal);">TEST FIXTURE</span>
+              </li>
+              <li class="dde-timeline-item">
+                <span class="dde-tl-dot dde-tl-dot--sample">03</span>
+                <div><strong style="display:block;font-size:.86rem;color:var(--thx-navy);">Sample Placement &amp; Alert Ready</strong><span style="font-size:.76rem;color:var(--thx-muted);">Sample completion ready in portal &amp; notification preview</span></div>
+                <span class="thx-mono" style="font-size:.72rem;color:var(--thx-gold-deep);">SAMPLE ONLY</span>
+              </li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
@@ -582,6 +694,154 @@
       </div>
     </section>
 
+    <!-- BeforeAfterComparison (§7) -->
+    <section id="comparison" class="dde-compare-section" aria-labelledby="compare-heading">
+      <div class="thx-container">
+        <div class="dde-section-head">
+          <div>
+            <h2 id="compare-heading" class="dde-section-title">From fragmented manual handling to one connected workflow</h2>
+            <p class="dde-section-sub">Practical structural clarity across every stage of document preparation and execution.</p>
+          </div>
+        </div>
+
+        <div class="dde-compare-grid">
+          <div class="dde-compare-card">
+            <span class="thx-badge thx-badge--upcoming" style="width:fit-content;">Before &bull; Manual Handling</span>
+            <h3 style="margin:0;color:var(--thx-navy);">Disconnected tools &amp; manual coordination</h3>
+            <div class="dde-compare-rows">
+              <div class="dde-compare-row"><small>Document organization</small><span>Files split across email threads, local folders, and ad-hoc websites</span></div>
+              <div class="dde-compare-row"><small>Page numbering</small><span>Manual renumbering across printouts or separate PDF editors</span></div>
+              <div class="dde-compare-row"><small>Legal index preparation</small><span>Hand-edited index tables that drift out of sync when pages move</span></div>
+              <div class="dde-compare-row"><small>Execution tracking</small><span>Status scattered across verbal follow-ups and disconnected receipts</span></div>
+              <div class="dde-compare-row"><small>Contract record management</small><span>Static spreadsheets without direct execution links or timeline history</span></div>
+            </div>
+          </div>
+
+          <div class="dde-compare-card dde-compare-card--connected">
+            <span class="thx-badge dde-badge-preview" style="width:fit-content;">After &bull; Connected Thrunox Workflow</span>
+            <h3 style="margin:0;color:#ffffff;">Structured privacy-first workspace</h3>
+            <div class="dde-compare-rows">
+              <div class="dde-compare-row"><small>Document organization</small><span>Local NOX selection &amp; ordered packet preflight right in browser memory</span></div>
+              <div class="dde-compare-row"><small>Page numbering</small><span>Deterministic pagination rules with clean front-matter exclusions</span></div>
+              <div class="dde-compare-row"><small>Legal index preparation</small><span>Editable index entries paired with automated range recalculation</span></div>
+              <div class="dde-compare-row"><small>Execution tracking</small><span>Explicit consent handoff, customer portal ledger &amp; opted-in alert support</span></div>
+              <div class="dde-compare-row"><small>Contract record management</small><span>Unified contract metadata &amp; expiry awareness ready for future execution</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AudienceUseCases (§8) -->
+    <section id="audiences" class="dde-audience-section" aria-labelledby="audience-heading">
+      <div class="thx-container">
+        <div class="dde-section-head">
+          <div>
+            <h2 id="audience-heading" class="dde-section-title">Designed for real legal &amp; business document workflows</h2>
+            <p class="dde-section-sub">Select a role to view practical workflows and matching available services.</p>
+          </div>
+        </div>
+
+        <div id="ddeAudienceTabs" class="dde-audience-tabs" role="tablist" aria-label="Customer role selector">
+          <button type="button" role="tab" class="dde-audience-btn" data-audience="advocates" aria-selected="true">Advocates and law firms</button>
+          <button type="button" role="tab" class="dde-audience-btn" data-audience="corporate" aria-selected="false">Corporate legal teams</button>
+          <button type="button" role="tab" class="dde-audience-btn" data-audience="startups" aria-selected="false">Startups and businesses</button>
+          <button type="button" role="tab" class="dde-audience-btn" data-audience="individuals" aria-selected="false">Individuals</button>
+        </div>
+
+        <div class="dde-audience-shell">
+          <div style="display:grid;gap:14px;">
+            <h3 id="ddeAudienceTitle" style="margin:0;font-size:1.25rem;font-weight:800;color:var(--thx-navy);"></h3>
+            <ul id="ddeAudienceBullets" class="dde-audience-list"></ul>
+            <div id="ddeAudienceRec" style="font:700 .78rem/1.4 var(--thx-font-mono);color:var(--thx-teal);"></div>
+            <div>
+              <a id="ddeAudienceCta" class="thx-btn thx-btn--primary" href="/nox/">Open NOX LegalDesk &rarr;</a>
+            </div>
+          </div>
+
+          <div id="ddeAudienceMock"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PrivacyBoundaryVisual (§9) -->
+    <section id="privacy-boundary" class="dde-privacy-arch" aria-labelledby="privacy-arch-heading">
+      <div class="thx-container">
+        <div class="dde-section-head">
+          <div>
+            <h2 id="privacy-arch-heading" class="dde-section-title">Clear Privacy Boundary: Free Local Work vs Authorized Execution</h2>
+            <p class="dde-section-sub">Free PDF files never upload. Paid transfer occurs strictly after explicit customer consent.</p>
+          </div>
+        </div>
+
+        <div class="dde-zone-grid">
+          <div class="dde-zone-card">
+            <span class="thx-badge thx-badge--local" style="width:fit-content;">Zone A &bull; Customer Device</span>
+            <h3 style="margin:0;color:var(--thx-navy);">NOX Browser-Local Preparation</h3>
+            <ul style="margin:0;padding-left:18px;font-size:.88rem;color:var(--thx-ink);display:grid;gap:5px;">
+              <li>On-device file selection &amp; page rendering via self-hosted scripts</li>
+              <li>Client-side SHA-256 checksum computation</li>
+              <li>Zero mandatory login, zero ads, and zero analytics tracking inside workspace</li>
+              <li>Free PDF preparation stays purely in browser RAM (0 bytes uploaded)</li>
+            </ul>
+          </div>
+
+          <div class="dde-zone-gate">
+            <strong style="font-size:.82rem;">Explicit Consent Gate</strong>
+            <span style="font-size:.76rem;color:var(--thx-muted);">Unchecked by default.<br>Discloses destination,<br>file hash &amp; retention.</span>
+            <span class="thx-mono" style="font-size:.74rem;font-weight:700;color:var(--thx-gold-deep);">&rarr; USER AUTHORIZES &rarr;</span>
+          </div>
+
+          <div class="dde-zone-card dde-zone-card--paid">
+            <span class="thx-badge dde-badge-preview" style="width:fit-content;">Zone B &bull; Authorized Paid Execution</span>
+            <h3 style="margin:0;color:#ffffff;">Consent-Authorized Execution Portal</h3>
+            <ul style="margin:0;padding-left:18px;font-size:.88rem;color:#cbd5e1;display:grid;gap:5px;">
+              <li>Authenticated user session inside private isolated account storage</li>
+              <li>Verified duty fixture / quote validation &amp; checkout confirmation</li>
+              <li>Applicable provider processing (Staging Preview today; live post onboarding)</li>
+              <li>Temporary upload retention target limited cleanly to 7 days</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WhatsAppNotificationPreview (§10) -->
+    <section id="notifications" class="dde-whatsapp-section" aria-labelledby="wa-heading">
+      <div class="thx-container dde-wa-grid">
+        <div style="display:grid;gap:12px;">
+          <span class="dde-kicker">Opt-In Status Alerts</span>
+          <h2 id="wa-heading" class="dde-section-title">Execution notifications delivered where your team expects them</h2>
+          <p style="margin:0;font-size:.94rem;color:var(--thx-muted);">
+            Once live provider execution connects cleanly, customers can choose optional WhatsApp updates for order progress updates without checking email continuously.
+          </p>
+          <ul style="margin:0;padding-left:18px;font-size:.88rem;color:var(--thx-muted);display:grid;gap:6px;">
+            <li><strong>Explicit Opt-In Required:</strong> Configurable per account inside <a href="/e-stamp/drafts/">Customer Portal / Drafts</a>.</li>
+            <li><strong>Email &amp; Portal Fallback:</strong> Every status transition and document download remains accessible via portal and email.</li>
+            <li><strong>No Sensitive Data Shared:</strong> Notification previews exclude Aadhaar numbers, OTP codes, payment credentials, and full PDF contents.</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="dde-phone-frame" aria-label="Sample WhatsApp execution notification demonstration">
+            <div class="dde-phone-screen">
+              <div class="dde-phone-top">
+                <span>Thrunox Alerts</span>
+                <span class="thx-mono" style="font-size:.68rem;color:#99f6e4;">SAMPLE DEMO</span>
+              </div>
+              <div class="dde-wa-bubble">
+                <span class="thx-badge dde-badge-preview" style="width:fit-content;font-size:.62rem;color:var(--thx-gold-deep);">Sample Demonstration Only</span>
+                <p style="margin:4px 0 0;font-weight:700;color:var(--thx-navy);">Your document execution is complete.</p>
+                <p style="margin:0;">Order reference: <strong class="thx-mono">SAMPLE-001</strong>.</p>
+                <p style="margin:0;color:var(--thx-teal);font-weight:700;">View document and invoice securely.</p>
+                <span style="font-size:.7rem;color:var(--thx-muted);text-align:right;">Opt-In Preference Example &bull; Verified Status</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Trust & Recognition -->
     <section class="dde-steps-trust" aria-label="Company recognition">
       <div class="thx-container">
@@ -597,6 +857,56 @@
             <a class="thx-btn thx-btn--secondary" href="https://www.startupindia.gov.in/content/sih/en/block-chain-recognised-certificate.html?DIPP=DIPP291502" target="_blank" rel="noopener noreferrer">Verify DPIIT Record</a>
             <a class="thx-btn thx-btn--secondary" href="/thrunox-systems-dpiit-certificate.pdf" target="_blank" rel="noopener noreferrer">View Certificate PDF</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQSection (§13) -->
+    <section id="faq" class="dde-faq-section" aria-labelledby="faq-heading">
+      <div class="thx-container">
+        <div class="dde-section-head">
+          <div>
+            <h2 id="faq-heading" class="dde-section-title">Frequently Asked Questions</h2>
+            <p class="dde-section-sub">Straight answers on privacy boundaries, staging previews, and account requirements.</p>
+          </div>
+          <a class="thx-btn thx-btn--secondary" href="/support/">Contact Enterprise Desk &rarr;</a>
+        </div>
+
+        <div class="dde-faq-list">
+          <details class="dde-faq-item" open>
+            <summary><span>Are my files uploaded when using NOX LegalDesk free PDF tools?</span><span aria-hidden="true">+</span></summary>
+            <p>No. Free NOX PDF inspection runs completely inside your browser memory using self-hosted scripts. Filenames, text, page counts, and hashes stay on your device (0 bytes uploaded).</p>
+          </details>
+          <details class="dde-faq-item">
+            <summary><span>Does the E-Stamp workflow on staging issue real statutory stamp certificates right now?</span><span aria-hidden="true">+</span></summary>
+            <p>No. This staging environment provides a realistic Page-1 placement preview and fixed mock testing fee fixture (&#8377;125) without collecting real payments or issuing statutory certificates.</p>
+          </details>
+          <details class="dde-faq-item">
+            <summary><span>Do I need to create an account before inspecting PDFs?</span><span aria-hidden="true">+</span></summary>
+            <p>No. Authentication applies only when saving execution drafts or authorizing paid document transfer inside your private customer portal (`/e-stamp/drafts/`).</p>
+          </details>
+          <details class="dde-faq-item">
+            <summary><span>What file size caps apply to free browser-local NOX PDF preparation?</span><span aria-hidden="true">+</span></summary>
+            <p>Configurable device safety limits are 40 MB per file / 100 MB combined / 20 files / 300 pages on desktop, and 15 MB per file / 30 MB combined / 10 files / 100 pages on mobile.</p>
+          </details>
+          <details class="dde-faq-item">
+            <summary><span>How do WhatsApp updates and email notifications work?</span><span aria-hidden="true">+</span></summary>
+            <p>WhatsApp execution notifications are strictly opt-in from your customer profile. Customers who prefer not to use WhatsApp continue receiving updates via email and portal order status.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing ConversionCTA (§13) -->
+    <section class="dde-cta-band" aria-labelledby="final-cta-title">
+      <div class="thx-container">
+        <h2 id="final-cta-title">Make your next document digital.</h2>
+        <p style="margin:0 auto 20px;color:#cbd5e1;max-width:52ch;">
+          Start with privacy-first local PDF preparation in NOX LegalDesk or test our guided E-Stamp preview today.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+          <a class="thx-btn thx-btn--primary" href="/e-stamp/">Start Execution</a>
+          <a class="thx-btn thx-btn--ghost-dark" href="/nox/">Explore Free PDF Tools</a>
         </div>
       </div>
     </section>
@@ -635,12 +945,13 @@
         </div>
 
         <div>
-          <h3>Governance &amp; Legal</h3>
+          <h3>Support &amp; Governance</h3>
           <ul>
+            <li><a href="/support/">Enterprise Support Desk</a></li>
+            <li><a href="/roadmap/">Release Roadmap</a></li>
             <li><a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
             <li><a href="/terms-and-conditions.pdf" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a></li>
             <li><a href="/">Thrunox Corporate Site</a></li>
-            <li><a href="mailto:contact@thrunoxsystems.in">contact@thrunoxsystems.in</a></li>
           </ul>
         </div>
       </div>
@@ -678,11 +989,11 @@
   <dialog id="ddeUpcomingDialog" class="dde-dialog" aria-labelledby="ddeUpcomingTitle">
     <h3 id="ddeUpcomingTitle" style="margin:0 0 8px;color:var(--thx-navy);"><span id="ddeUpcomingName">Service</span> &mdash; Upcoming Availability</h3>
     <p style="margin:0 0 12px;font-size:.9rem;color:var(--thx-muted);">
-      This workflow unlocks after provider onboarding and sandbox validation. You can explore the E-Stamp preview today or speak with our team.
+      This workflow unlocks after provider onboarding and sandbox validation. You can explore the E-Stamp preview today or contact our Enterprise Support Desk.
     </p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;">
       <a class="thx-btn thx-btn--primary" href="/e-stamp/">Try E-Stamp Preview</a>
-      <a class="thx-btn thx-btn--secondary" href="mailto:contact@thrunoxsystems.in?subject=Thrunox%20DDE%20Enquiry">Email Support</a>
+      <a class="thx-btn thx-btn--secondary" href="/support/">Enterprise Support Desk</a>
       <button type="button" class="thx-btn thx-btn--secondary" data-close-dialog>Close</button>
     </div>
   </dialog>

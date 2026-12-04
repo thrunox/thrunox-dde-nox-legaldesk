@@ -37,7 +37,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div id="noxExecDropdown" class="thx-dropdown" role="menu">
-            <a href="/e-stamp/" role="menuitem"><span>E-Stamp</span><span class="thx-badge thx-badge--live">Live Staging</span></a>
+            <a href="/e-stamp/" role="menuitem"><span>E-Stamp</span><span class="thx-badge thx-badge--upcoming" style="background:rgba(234,196,123,.2);color:var(--thx-gold-deep);border-color:#d4bf98;">Staging Preview</span></a>
             <a href="/dde/#services" role="menuitem"><span>E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
             <a href="/dde/#services" role="menuitem"><span>E-Stamp + E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
             <a href="/dde/#services" role="menuitem"><span>Contract Management</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
@@ -45,7 +45,7 @@
         </div>
         <a class="thx-nav-link" href="/nox/" aria-current="page">NOX LegalDesk</a>
         <a class="thx-nav-link" href="/e-stamp/drafts/">Track Order</a>
-        <a class="thx-nav-link" href="#privacy-guarantees">Help &amp; Support</a>
+        <a class="thx-nav-link" href="/support/">Enterprise Support</a>
       </nav>
 
       <div class="thx-nav-right">
@@ -70,10 +70,10 @@
 
     <div id="thxDrawer" class="thx-drawer">
       <nav class="thx-drawer-links" aria-label="Mobile navigation">
-        <a href="/dde/#services"><span>Digital Execution</span><span class="thx-badge thx-badge--live">E-Stamp Live</span></a>
+        <a href="/dde/#services"><span>Digital Execution</span><span class="thx-badge thx-badge--upcoming" style="background:rgba(234,196,123,.2);color:var(--thx-gold-deep);border-color:#d4bf98;">Staging Preview</span></a>
         <a href="/nox/">NOX LegalDesk (Free PDF Tools)</a>
         <a href="/e-stamp/drafts/">Track Order / Sign In</a>
-        <a href="#privacy-guarantees">Help &amp; Privacy Limits</a>
+        <a href="/support/">Enterprise Support Desk</a>
         <a href="/">Back to Thrunox Corporate Site</a>
       </nav>
     </div>
@@ -441,10 +441,11 @@
         <div>
           <h3>Company &amp; Governance</h3>
           <ul>
-            <li><a href="/">Thrunox Corporate Site</a></li>
+            <li><a href="/support/">Enterprise Support Desk</a></li>
+            <li><a href="/roadmap/">Release Roadmap</a></li>
             <li><a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
             <li><a href="/terms-and-conditions.pdf" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a></li>
-            <li><a href="mailto:contact@thrunoxsystems.in">contact@thrunoxsystems.in</a></li>
+            <li><a href="/">Thrunox Corporate Site</a></li>
           </ul>
         </div>
       </div>

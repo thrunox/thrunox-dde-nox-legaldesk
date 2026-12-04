@@ -1,0 +1,1222 @@
+/* NOX LegalDesk Hub & Melento-Cloned Split Layout (Reskinned for Thrunox Systems) */
+:root {
+  --nox-navy: #14212b;
+  --nox-navy-elev: #182331;
+  --nox-navy-soft: #1f2e3f;
+  --nox-slate-bg: #eef0f2;
+  --nox-slate-tray: #e2e7ed;
+  --nox-surface: #ffffff;
+  --nox-border: #d4d9de;
+  --nox-border-strong: #bcc5cf;
+  --nox-gold: #f1ce89;
+  --nox-gold-hover: #ffe0a3;
+  --nox-gold-accent: #c89641;
+  --nox-gold-muted: #bd934e;
+  --nox-teal: #0d7a72;
+  --nox-teal-bright: #2dd4bf;
+  --nox-ink: #14212b;
+  --nox-muted: #475569;
+  --nox-font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --nox-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body.nox-body {
+  margin: 0;
+  font-family: var(--nox-font-sans);
+  color: var(--nox-ink);
+  background: var(--nox-slate-bg);
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nox-container {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 32px);
+}
+
+.nox-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Band 1: Top Announcement Strip */
+.nox-announce {
+  background: #0d161d;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(200, 150, 65, 0.25);
+  font-size: 0.82rem;
+}
+
+.nox-announce-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px clamp(16px, 3vw, 32px);
+  text-align: center;
+  flex-wrap: wrap;
+}
+
+.nox-announce-pill {
+  font: 700 0.68rem/1 var(--nox-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--nox-gold);
+  color: var(--nox-navy);
+}
+
+.nox-announce-link {
+  color: var(--nox-gold);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nox-announce-link:hover {
+  color: #ffffff;
+}
+
+/* Band 2: Cloned Sticky Dark Navbar */
+.nox-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(20, 33, 43, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(200, 150, 65, 0.28);
+}
+
+.nox-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+}
+
+.nox-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nox-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.nox-logo-pill img {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+.nox-brand-badge {
+  font: 700 0.72rem/1.2 var(--nox-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nox-gold);
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.nox-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.nox-nav-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: color 0.18s ease;
+}
+
+.nox-nav-links a:hover {
+  color: var(--nox-gold);
+}
+
+.nox-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nox-nav-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(241, 206, 137, 0.4);
+  color: #f3cf8e;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nox-nav-btn-ghost:hover {
+  background: rgba(241, 206, 137, 0.12);
+  color: #ffffff;
+}
+
+.nox-nav-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--nox-gold);
+  color: var(--nox-navy);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nox-nav-btn-primary:hover {
+  background: var(--nox-gold-hover);
+}
+
+.nox-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.nox-mobile-drawer {
+  display: none;
+  background: #101b24;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 14px clamp(16px, 3vw, 32px) 18px;
+}
+
+.nox-mobile-drawer.is-open {
+  display: block;
+}
+
+.nox-mobile-drawer-links {
+  display: grid;
+  gap: 10px;
+}
+
+.nox-mobile-drawer-links a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nox-mobile-drawer-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Band 3: Melento-Cloned Split Hero */
+.nox-talk-hero {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(200, 150, 65, 0.12) 0%, transparent 44%),
+    radial-gradient(circle at 86% 22%, rgba(13, 122, 114, 0.1) 0%, transparent 48%),
+    linear-gradient(180deg, #f6f8fa 0%, #eef0f2 100%);
+  padding: clamp(28px, 4.5vw, 56px) 0 clamp(36px, 5vw, 64px);
+  border-bottom: 1px solid var(--nox-border);
+}
+
+.nox-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+.nox-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 0.72rem/1.3 var(--nox-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nox-teal);
+  background: rgba(13, 122, 114, 0.1);
+  border: 1px solid rgba(13, 122, 114, 0.25);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.nox-hero-title {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--nox-navy);
+}
+
+.nox-hero-lead {
+  margin: 0 0 20px;
+  font-size: 1rem;
+  color: var(--nox-muted);
+  max-width: 50ch;
+}
+
+.nox-check-list {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+
+.nox-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: #1e293b;
+}
+
+.nox-check-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(13, 122, 114, 0.14);
+  color: var(--nox-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+#nox-talk-hero,
+#nox-lead-card,
+#milestones,
+#nox-architecture {
+  scroll-margin-top: 86px;
+}
+
+/* Cloned Left Proof Carousel Card */
+.nox-carousel-card {
+  position: relative;
+  background: linear-gradient(145deg, #14212b 0%, #192938 100%);
+  border: 1px solid rgba(200, 150, 65, 0.45);
+  border-radius: 18px;
+  padding: 22px 22px 18px;
+  color: #f8fafc;
+  box-shadow: 0 18px 36px -16px rgba(20, 33, 43, 0.35);
+}
+
+.nox-carousel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.nox-carousel-tag {
+  font: 700 0.7rem/1.3 var(--nox-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nox-gold);
+}
+
+.nox-carousel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nox-arrow-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.nox-arrow-btn:hover {
+  background: rgba(241, 206, 137, 0.18);
+  border-color: var(--nox-gold);
+}
+
+.nox-slide-viewport {
+  min-height: 138px;
+}
+
+.nox-slide {
+  display: none;
+}
+
+.nox-slide.is-active {
+  display: block;
+  animation: noxSlideFade 0.28s ease;
+}
+
+@keyframes noxSlideFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nox-slide h2 {
+  margin: 0 0 8px;
+  font-size: 1.16rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.nox-slide p {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+
+.nox-slide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.nox-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nox-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.nox-dot.is-active {
+  width: 22px;
+  background: var(--nox-gold);
+}
+
+.nox-slide-link {
+  color: var(--nox-gold);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nox-slide-link:hover {
+  text-decoration: underline;
+}
+
+/* Cloned Right Framed Consultation Card */
+.nox-form-outer {
+  background: var(--nox-slate-tray);
+  border: 1px solid var(--nox-border-strong);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 22px 44px -22px rgba(20, 33, 43, 0.24);
+}
+
+.nox-form-inner {
+  background: var(--nox-surface);
+  border: 1px solid var(--nox-border);
+  border-top: 4px solid var(--nox-gold-accent);
+  border-radius: 16px;
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.nox-form-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.nox-form-head h2 {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--nox-navy);
+}
+
+.nox-form-head p {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: var(--nox-muted);
+}
+
+.nox-selected-count {
+  font: 700 0.7rem/1.3 var(--nox-font-mono);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 33, 43, 0.08);
+  color: var(--nox-navy);
+  white-space: nowrap;
+}
+
+.nox-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 13px;
+}
+
+.nox-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+.nox-input,
+.nox-textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--nox-ink);
+  background: #f8fafc;
+  border: 1px solid var(--nox-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.nox-input:focus,
+.nox-textarea:focus,
+.nox-phone-wrap:focus-within {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--nox-teal);
+  box-shadow: 0 0 0 3px rgba(13, 122, 114, 0.14);
+}
+
+.nox-phone-wrap {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--nox-border);
+  border-radius: 10px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.nox-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 11px;
+  background: #eef2f6;
+  border-right: 1px solid var(--nox-border);
+  font: 700 0.82rem/1 var(--nox-font-mono);
+  color: #334155;
+}
+
+.nox-phone-wrap input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--nox-ink);
+}
+
+.nox-phone-wrap input:focus {
+  outline: none;
+}
+
+.nox-field-full {
+  margin-bottom: 16px;
+}
+
+.nox-tiles-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+/* 5-Tile Product Selector Matrix (Adapted from Melento Hero Right Card) */
+.nox-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.nox-tile-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 82px;
+  padding: 10px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--nox-border);
+  background: #f8fafc;
+  color: var(--nox-navy);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.nox-tile-btn:hover {
+  border-color: var(--nox-gold-accent);
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.nox-tile-btn.is-selected {
+  border-color: var(--nox-gold-accent);
+  background: linear-gradient(180deg, #fffdf7 0%, #fcf4e2 100%);
+  box-shadow: 0 0 0 2px rgba(200, 150, 65, 0.25);
+}
+
+.nox-tile-status {
+  font: 700 0.58rem/1.2 var(--nox-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.nox-tile-status--live {
+  background: rgba(13, 122, 114, 0.15);
+  color: var(--nox-teal);
+}
+
+.nox-tile-name {
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--nox-navy);
+}
+
+.nox-form-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.nox-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--nox-navy);
+  border-radius: 11px;
+  background: var(--nox-navy);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.nox-submit-btn:hover:not(:disabled) {
+  background: #1d3140;
+  transform: translateY(-1px);
+}
+
+.nox-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.nox-whatsapp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nox-whatsapp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--nox-teal);
+  text-decoration: none;
+}
+
+.nox-whatsapp-link:hover {
+  text-decoration: underline;
+}
+
+.nox-legal-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.nox-legal-note a {
+  color: #334155;
+  font-weight: 600;
+}
+
+.nox-form-feedback {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: none;
+}
+
+.nox-form-feedback.is-visible {
+  display: block;
+}
+
+.nox-form-feedback.is-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.nox-form-feedback.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+/* Band 4: Editorial Architectural Commitment Band */
+.nox-quote-band {
+  background: #ffffff;
+  border-bottom: 1px solid var(--nox-border);
+  padding: clamp(28px, 4vw, 44px) 0;
+  text-align: center;
+}
+
+.nox-quote-text {
+  max-width: 68ch;
+  margin: 0 auto 12px;
+  font-size: clamp(1.08rem, 2vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--nox-navy);
+}
+
+.nox-quote-attrib {
+  font: 700 0.74rem/1.4 var(--nox-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nox-gold-muted);
+}
+
+/* Band 5: Full 5-Milestone Hub */
+.nox-milestones-section {
+  padding: clamp(38px, 5vw, 68px) 0;
+  background: var(--nox-slate-bg);
+}
+
+.nox-section-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.nox-section-eyebrow {
+  margin: 0 0 6px;
+  font: 700 0.74rem/1.3 var(--nox-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--nox-teal);
+}
+
+.nox-section-title {
+  margin: 0;
+  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--nox-navy);
+}
+
+.nox-filter-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 12px;
+  background: #e2e7ed;
+  border: 1px solid var(--nox-border);
+}
+
+.nox-filter-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.nox-filter-btn[aria-pressed="true"] {
+  background: var(--nox-navy);
+  color: #ffffff;
+}
+
+/* Featured M1 Hero Card */
+.nox-m1-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(20px, 3.5vw, 40px);
+  padding: clamp(24px, 3.5vw, 38px);
+  border-radius: 20px;
+  border: 2px solid var(--nox-gold-accent);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(13, 122, 114, 0.25) 0%, transparent 45%),
+    linear-gradient(135deg, #14212b 0%, #192938 100%);
+  color: #f8fafc;
+  box-shadow: 0 22px 42px -18px rgba(20, 33, 43, 0.36);
+  margin-bottom: 22px;
+}
+
+.nox-m1-hero.is-hidden {
+  display: none;
+}
+
+.nox-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 0.7rem/1.2 var(--nox-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.nox-status-pill--live {
+  background: rgba(241, 206, 137, 0.2);
+  border: 1px solid rgba(241, 206, 137, 0.7);
+  color: #f8dfa9;
+}
+
+.nox-status-pill--upcoming {
+  background: #eef2f6;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.nox-status-pill--gated {
+  background: rgba(200, 150, 65, 0.14);
+  border: 1px solid rgba(200, 150, 65, 0.45);
+  color: #8a621c;
+}
+
+.nox-m1-hero h3 {
+  margin: 12px 0 10px;
+  font-size: clamp(1.38rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+}
+
+.nox-m1-desc {
+  margin: 0 0 18px;
+  color: #cbd5e1;
+  font-size: 0.94rem;
+}
+
+.nox-m1-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nox-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--nox-gold);
+  color: var(--nox-navy);
+  font-weight: 800;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.nox-btn-gold:hover {
+  background: var(--nox-gold-hover);
+}
+
+.nox-btn-dark-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(241, 206, 137, 0.45);
+  color: #f3cf8e;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.nox-btn-dark-outline:hover {
+  background: rgba(241, 206, 137, 0.14);
+  color: #ffffff;
+}
+
+.nox-m1-features {
+  background: rgba(15, 25, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.nox-m1-features h4 {
+  margin: 0 0 12px;
+  font: 700 0.72rem/1.3 var(--nox-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nox-gold);
+}
+
+.nox-feature-ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 0.86rem;
+}
+
+.nox-feature-ul li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.nox-dot-gold {
+  color: var(--nox-gold);
+  font-weight: 800;
+}
+
+/* M2-M5 Upcoming Grid */
+.nox-upcoming-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.nox-m-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--nox-surface);
+  border: 1px solid var(--nox-border);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 10px 24px -16px rgba(20, 33, 43, 0.16);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.nox-m-card:hover {
+  border-color: var(--nox-gold-accent);
+  transform: translateY(-2px);
+}
+
+.nox-m-card.is-hidden {
+  display: none;
+}
+
+.nox-m-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.nox-m-code {
+  font: 800 0.74rem/1 var(--nox-font-mono);
+  color: var(--nox-teal);
+  letter-spacing: 0.06em;
+}
+
+.nox-m-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--nox-navy);
+}
+
+.nox-m-card p {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--nox-muted);
+}
+
+.nox-m-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: #334155;
+}
+
+.nox-m-card-foot {
+  padding-top: 14px;
+  border-top: 1px solid #eef2f6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nox-m-gate-note {
+  font: 600 0.72rem/1.3 var(--nox-font-mono);
+  color: #64748b;
+}
+
+.nox-m-waitlist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--nox-navy);
+  background: transparent;
+  color: var(--nox-navy);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.nox-m-waitlist-btn:hover {
+  background: var(--nox-navy);
+  color: #ffffff;
+}
+
+/* Band 6: Architecture Guardrails */
+.nox-arch-section {
+  background: #ffffff;
+  border-top: 1px solid var(--nox-border);
+  border-bottom: 1px solid var(--nox-border);
+  padding: clamp(34px, 4.5vw, 56px) 0;
+}
+
+.nox-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.nox-arch-card {
+  background: #f8fafc;
+  border: 1px solid var(--nox-border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.nox-arch-code {
+  display: inline-block;
+  font: 700 0.7rem/1.2 var(--nox-font-mono);
+  color: var(--nox-teal);
+  margin-bottom: 8px;
+}
+
+.nox-arch-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--nox-navy);
+}
+
+.nox-arch-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--nox-muted);
+}
+
+/* Band 7: Dark Navy Footer */
+.nox-footer {
+  background: var(--nox-navy);
+  color: #cbd5e1;
+  padding: 36px 0 28px;
+}
+
+.nox-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.nox-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.nox-footer-links a {
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+
+.nox-footer-links a:hover {
+  color: var(--nox-gold);
+}
+
+.nox-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+@media (max-width: 1024px) {
+  .nox-nav-links,
+  .nox-nav-actions {
+    display: none;
+  }
+
+  .nox-menu-toggle {
+    display: inline-flex;
+  }
+
+  .nox-split-grid,
+  .nox-m1-hero,
+  .nox-arch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nox-tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .nox-form-grid,
+  .nox-upcoming-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nox-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nox-tile-btn:last-child {
+    grid-column: span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .nox-slide.is-active {
+    animation: none;
+  }
+
+  .nox-tile-btn:hover,
+  .nox-submit-btn:hover,
+  .nox-m-card:hover {
+    transform: none;
+  }
+}

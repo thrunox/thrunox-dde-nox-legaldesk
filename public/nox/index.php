@@ -25,11 +25,27 @@
         </span>
       </a>
 
-      <nav class="thx-nav" aria-label="NOX workspace navigation">
-        <a class="thx-nav-link" href="/dde/">Digital Execution</a>
-        <a class="thx-nav-link" href="/nox/" aria-current="page">Free PDF Tools</a>
-        <a class="thx-nav-link" href="/e-stamp/">E-Stamp Preview</a>
-        <a class="thx-nav-link" href="#privacy-guarantees">Privacy Boundary</a>
+      <nav class="thx-nav" aria-label="Primary navigation">
+        <div class="thx-nav-item" data-dropdown-root>
+          <button
+            type="button"
+            class="thx-nav-trigger"
+            data-dropdown-trigger
+            aria-expanded="false"
+            aria-controls="noxExecDropdown">
+            Digital Execution
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="noxExecDropdown" class="thx-dropdown" role="menu">
+            <a href="/e-stamp/" role="menuitem"><span>E-Stamp</span><span class="thx-badge thx-badge--live">Live Staging</span></a>
+            <a href="/dde/#services" role="menuitem"><span>E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
+            <a href="/dde/#services" role="menuitem"><span>E-Stamp + E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
+            <a href="/dde/#services" role="menuitem"><span>Contract Management</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
+          </div>
+        </div>
+        <a class="thx-nav-link" href="/nox/" aria-current="page">NOX LegalDesk</a>
+        <a class="thx-nav-link" href="/e-stamp/drafts/">Track Order</a>
+        <a class="thx-nav-link" href="#privacy-guarantees">Help &amp; Support</a>
       </nav>
 
       <div class="thx-nav-right">
@@ -39,7 +55,7 @@
       </div>
 
       <div class="thx-mobile-actions">
-        <a class="thx-btn thx-btn--primary" style="min-height:40px;padding:6px 12px;font-size:.82rem;" href="/e-stamp/">E-Stamp</a>
+        <a class="thx-btn thx-btn--primary" style="min-height:40px;padding:6px 12px;font-size:.82rem;" href="/e-stamp/">Start</a>
         <button
           type="button"
           id="thxMenuBtn"
@@ -53,11 +69,11 @@
     </div>
 
     <div id="thxDrawer" class="thx-drawer">
-      <nav class="thx-drawer-links" aria-label="Mobile NOX navigation">
-        <a href="/dde/">Thrunox DDE Overview</a>
-        <a href="/e-stamp/"><span>Start E-Stamp Preview</span><span class="thx-badge thx-badge--live">Live Staging</span></a>
-        <a href="/e-stamp/drafts/">Sign In / Saved Drafts</a>
-        <a href="#privacy-guarantees">Privacy &amp; Device Caps</a>
+      <nav class="thx-drawer-links" aria-label="Mobile navigation">
+        <a href="/dde/#services"><span>Digital Execution</span><span class="thx-badge thx-badge--live">E-Stamp Live</span></a>
+        <a href="/nox/">NOX LegalDesk (Free PDF Tools)</a>
+        <a href="/e-stamp/drafts/">Track Order / Sign In</a>
+        <a href="#privacy-guarantees">Help &amp; Privacy Limits</a>
         <a href="/">Back to Thrunox Corporate Site</a>
       </nav>
     </div>

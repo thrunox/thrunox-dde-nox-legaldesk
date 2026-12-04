@@ -2,36 +2,128 @@
 const el = id => document.getElementById(id);
 const {url, key} = el('workspace').dataset;
 let token = '';
+let currentUser = null;
 let draftId;
 let reviewedDocument = null;
 let saved = [];
 let extendedColumnsSupported = true;
+let recoveryToken = '';
 
 const EXTENDED_SELECT = 'id,title,revision,estimate,state_code,document_category,first_party,second_party,duty_paid_by,consideration_minor,execution_mode';
 const CORE_SELECT = 'id,title,revision,estimate';
+
+function showAuthMode(mode) {
+  const isSignIn = mode === 'signin';
+  const isSignUp = mode === 'signup';
+  const isRecover = mode === 'recover';
+  const isReset = mode === 'reset';
+  el('login').hidden = !isSignIn;
+  if (el('signup')) el('signup').hidden = !isSignUp;
+  if (el('recover')) el('recover').hidden = !isRecover;
+  if (el('reset-password')) el('reset-password').hidden = !isReset;
+  if (el('tab-signin')) {
+    el('tab-signin').classList.toggle('auth-tab--active', isSignIn);
+    el('tab-signin').setAttribute('aria-selected', String(isSignIn));
+  }
+  if (el('tab-signup')) {
+    el('tab-signup').classList.toggle('auth-tab--active', isSignUp);
+    el('tab-signup').setAttribute('aria-selected', String(isSignUp));
+  }
+}
 
 function resetSession() {
   reviewedDocument = null;
   window.clearDocumentPreview?.();
   token = '';
+  currentUser = null;
   saved = [];
   el('save').reset();
+  if (el('profile-form')) el('profile-form').reset();
   el('drafts').replaceChildren();
   el('editor').hidden = true;
-  el('login').hidden = false;
+  if (el('auth-gate')) el('auth-gate').hidden = false;
+  showAuthMode('signin');
   if (el('execution-consent')) el('execution-consent').checked = false;
   if (el('handoff-status')) el('handoff-status').textContent = '';
 }
 
-async function request(path, method = 'GET', data) {
-  const headers = {apikey: key, 'Content-Type': 'application/json'};
-  if (token) headers.Authorization = 'Bearer ' + token;
+async function request(path, method = 'GET', data, extraHeaders = {}) {
+  const headers = {apikey: key, 'Content-Type': 'application/json', ...extraHeaders};
+  if (token && !headers.Authorization) headers.Authorization = 'Bearer ' + token;
   const response = await fetch(url + path, {method, headers, body: data !== undefined ? JSON.stringify(data) : undefined});
   if (response.status === 401 && token) {
     resetSession();
     throw new Error('Session expired. Sign in again.');
   }
   return response;
+}
+
+function normalizePhone(raw) {
+  const cleaned = String(raw || '').trim().replace(/[\s()-]/g, '');
+  if (!cleaned) return null;
+  if (/^\+[1-9]\d{7,14}$/.test(cleaned)) return cleaned;
+  if (/^[6-9]\d{9}$/.test(cleaned)) return '+91' + cleaned;
+  throw new Error('Enter a valid WhatsApp mobile number (e.g. +9198XXXXXXXX).');
+}
+
+function updateProfileBadge(optIn) {
+  const badge = el('wa-status-badge');
+  if (!badge) return;
+  badge.textContent = optIn ? 'WhatsApp Opted In' : 'WhatsApp Opt-Out';
+  badge.classList.toggle('profile-card__badge--off', !optIn);
+}
+
+async function loadCustomerProfile() {
+  if (!el('profile-form')) return;
+  const userRes = await request('/auth/v1/user');
+  if (!userRes.ok) return;
+  currentUser = await userRes.json();
+  if (el('profile-email')) el('profile-email').textContent = currentUser.email || 'Signed-in customer';
+
+  const profRes = await request('/rest/v1/customer_profiles?user_id=eq.' + encodeURIComponent(currentUser.id) + '&select=user_id,full_name,phone_e164,whatsapp_opt_in');
+  if (!profRes.ok) return;
+  const rows = await profRes.json();
+  const profile = rows[0];
+  const meta = currentUser.user_metadata || {};
+  const form = el('profile-form').elements;
+  if (profile) {
+    form.full_name.value = profile.full_name || meta.full_name || '';
+    form.phone_e164.value = profile.phone_e164 || '';
+    form.whatsapp_opt_in.checked = !!profile.whatsapp_opt_in;
+    updateProfileBadge(!!profile.whatsapp_opt_in);
+  } else {
+    form.full_name.value = meta.full_name || meta.name || '';
+    form.phone_e164.value = meta.phone_e164 || '';
+    form.whatsapp_opt_in.checked = !!meta.whatsapp_opt_in;
+    updateProfileBadge(!!meta.whatsapp_opt_in);
+    if (form.full_name.value || form.phone_e164.value || form.whatsapp_opt_in.checked) {
+      await saveCustomerProfile({
+        full_name: form.full_name.value.trim(),
+        phone_e164: form.phone_e164.value.trim() || null,
+        whatsapp_opt_in: form.whatsapp_opt_in.checked,
+      });
+    }
+  }
+}
+
+async function saveCustomerProfile(values) {
+  if (!currentUser?.id) return;
+  const now = new Date().toISOString();
+  const body = {
+    user_id: currentUser.id,
+    full_name: values.full_name,
+    phone_e164: values.phone_e164,
+    whatsapp_opt_in: !!values.whatsapp_opt_in,
+    updated_at: now,
+  };
+  if (values.whatsapp_opt_in) body.whatsapp_opt_in_at = now;
+  else body.whatsapp_opt_out_at = now;
+
+  const res = await request('/rest/v1/customer_profiles?on_conflict=user_id', 'POST', body, {
+    Prefer: 'resolution=merge-duplicates,return=representation',
+  });
+  if (!res.ok) throw new Error('Could not save profile preferences. Please retry.');
+  updateProfileBadge(!!values.whatsapp_opt_in);
 }
 
 function getFormSnapshot() {
@@ -206,7 +298,9 @@ async function refresh(selected = '') {
 }
 
 function handle(form, event, action) {
-  el(form).addEventListener(event, async e => {
+  const target = el(form);
+  if (!target) return;
+  target.addEventListener(event, async e => {
     e.preventDefault();
     const controls = [...document.querySelectorAll('button:enabled, select:enabled, input:enabled')].filter(control => !control.closest('#document-review'));
     controls.forEach(c => c.disabled = true);
@@ -220,18 +314,95 @@ function handle(form, event, action) {
   });
 }
 
+if (el('tab-signin')) el('tab-signin').addEventListener('click', () => { el('notice').textContent = ''; showAuthMode('signin'); });
+if (el('tab-signup')) el('tab-signup').addEventListener('click', () => { el('notice').textContent = ''; showAuthMode('signup'); });
+if (el('show-recover')) el('show-recover').addEventListener('click', () => { el('notice').textContent = ''; showAuthMode('recover'); });
+if (el('back-signin')) el('back-signin').addEventListener('click', () => { el('notice').textContent = ''; showAuthMode('signin'); });
+
 handle('login', 'submit', async () => {
   const {email, password} = el('login').elements;
-  const result = await request('/auth/v1/token?grant_type=password', 'POST', {email: email.value, password: password.value});
+  const result = await request('/auth/v1/token?grant_type=password', 'POST', {email: email.value.trim(), password: password.value});
   if (!result.ok) throw new Error('Sign-in failed. Check your staging account details.');
   password.value = '';
   await openWorkspace((await result.json()).access_token);
 });
 
+handle('signup', 'submit', async () => {
+  const form = el('signup').elements;
+  const fullName = form.full_name.value.trim();
+  const email = form.email.value.trim();
+  const password = form.password.value;
+  const phone = normalizePhone(form.phone_e164.value);
+  const waOptIn = !!form.whatsapp_opt_in.checked;
+  if (!fullName) throw new Error('Enter your full name.');
+  if (password.length < 8) throw new Error('Password must be at least 8 characters.');
+
+  const redirectTo = encodeURIComponent(location.origin + location.pathname);
+  const result = await request('/auth/v1/signup?redirect_to=' + redirectTo, 'POST', {
+    email,
+    password,
+    data: {full_name: fullName, phone_e164: phone, whatsapp_opt_in: waOptIn},
+  });
+  const body = await result.json().catch(() => ({}));
+  if (!result.ok) {
+    throw new Error(body.msg || body.error_description || 'Could not create account. Check your details and retry.');
+  }
+  form.password.value = '';
+  if (body.access_token) {
+    await openWorkspace(body.access_token);
+    el('notice').textContent = 'Account created and signed in.';
+  } else {
+    showAuthMode('signin');
+    el('login').elements.email.value = email;
+    el('notice').textContent = 'Account created. Check your email inbox to confirm your address, then sign in.';
+  }
+});
+
+handle('recover', 'submit', async () => {
+  const email = el('recover').elements.email.value.trim();
+  if (!email) throw new Error('Enter your registered email address.');
+  const redirectTo = encodeURIComponent(location.origin + location.pathname);
+  const result = await request('/auth/v1/recover?redirect_to=' + redirectTo, 'POST', {email});
+  if (!result.ok) throw new Error('Could not send reset email right now. Please retry shortly.');
+  el('notice').textContent = 'If an account exists for ' + email + ', a password reset link has been sent.';
+  showAuthMode('signin');
+});
+
+handle('reset-password', 'submit', async () => {
+  const newPassword = el('reset-password').elements.password.value;
+  if (newPassword.length < 8) throw new Error('Password must be at least 8 characters.');
+  const result = await request('/auth/v1/user', 'PUT', {password: newPassword}, {
+    Authorization: 'Bearer ' + recoveryToken,
+  });
+  if (!result.ok) throw new Error('Password reset link expired or invalid. Request a fresh link.');
+  const activeToken = recoveryToken;
+  recoveryToken = '';
+  el('reset-password').reset();
+  await openWorkspace(activeToken);
+  el('notice').textContent = 'Password updated and signed in.';
+});
+
+handle('profile-form', 'submit', async () => {
+  const form = el('profile-form').elements;
+  const fullName = form.full_name.value.trim();
+  const phone = normalizePhone(form.phone_e164.value);
+  const waOptIn = !!form.whatsapp_opt_in.checked;
+  if (waOptIn && !phone) throw new Error('Enter a WhatsApp mobile number to enable WhatsApp updates.');
+  await saveCustomerProfile({full_name: fullName, phone_e164: phone, whatsapp_opt_in: waOptIn});
+  el('notice').textContent = 'Account and WhatsApp preferences saved.';
+});
+
 async function openWorkspace(accessToken) {
   if (!accessToken) throw new Error('Sign-in could not be completed.');
   token = accessToken;
-  try { await refresh(); } catch (error) { resetSession(); throw error; }
+  try {
+    await refresh();
+    await loadCustomerProfile();
+  } catch (error) {
+    resetSession();
+    throw error;
+  }
+  if (el('auth-gate')) el('auth-gate').hidden = true;
   el('login').hidden = true;
   el('editor').hidden = false;
   el('notice').textContent = 'Signed in.';
@@ -259,11 +430,30 @@ handle('google', 'click', async () => {
   location.assign(destination.href);
 });
 
-async function finishGoogleSignIn() {
+async function finishAuthCallback() {
   const params = new URLSearchParams(location.search);
   const fragment = new URLSearchParams(location.hash.slice(1));
+
+  if (fragment.has('access_token')) {
+    const accessToken = fragment.get('access_token');
+    const authType = fragment.get('type');
+    history.replaceState(null, '', location.pathname);
+    if (authType === 'recovery') {
+      recoveryToken = accessToken;
+      showAuthMode('reset');
+      el('notice').textContent = 'Enter a new password to complete recovery.';
+      return;
+    }
+    await openWorkspace(accessToken);
+    if (authType === 'signup') el('notice').textContent = 'Email confirmed and signed in.';
+    return;
+  }
+
   if (!params.has('code') && !params.has('error') && !fragment.has('error')) return;
   history.replaceState(null, '', location.pathname);
+  if (params.get('error') || fragment.get('error')) {
+    throw new Error(params.get('error_description') || fragment.get('error_description') || 'Authentication was cancelled.');
+  }
   const verifier = sessionStorage.getItem(verifierKey);
   sessionStorage.removeItem(verifierKey);
   if (!verifier || !params.get('code')) throw new Error('Google sign-in was interrupted. Please try again.');
@@ -273,7 +463,8 @@ async function finishGoogleSignIn() {
   if (!result.ok) throw new Error('Google sign-in expired. Please try again.');
   await openWorkspace((await result.json()).access_token);
 }
-finishGoogleSignIn().catch(error => { el('notice').textContent = error.message; });
+const finishGoogleSignIn = finishAuthCallback;
+finishAuthCallback().catch(error => { el('notice').textContent = error.message; });
 
 el('drafts').addEventListener('change', chooseDraft);
 el('document-review').addEventListener('documentchange', event => {
@@ -307,7 +498,6 @@ handle('quote', 'click', async () => {
   const fingerprint = reviewedDocument.fingerprint;
   const snap = getFormSnapshot();
 
-  // Call decoupled Pricing Sandbox Adapter (metadata only; never sends PDF bytes)
   let sandboxMeta = null;
   try {
     const sbRes = await fetch('/api/pricing_sandbox.php', {
@@ -348,9 +538,7 @@ handle('save', 'submit', async () => {
   if (!snap.title) throw new Error('Enter a draft title.');
   const existing = saved.some(d => d.id === draftId);
   const path = '/rest/v1/estamp_drafts';
-  const payload = extendedColumnsSupported
-    ? snap
-    : {title: snap.title};
+  const payload = extendedColumnsSupported ? snap : {title: snap.title};
   const reqBody = existing ? payload : {id: draftId, ...payload};
   let result = existing
     ? await request(path + '?id=eq.' + draftId + '&revision=eq.' + saved.find(d => d.id === draftId).revision, 'PATCH', reqBody)

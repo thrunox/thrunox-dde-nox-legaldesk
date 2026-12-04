@@ -12,11 +12,43 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
 <?php if (!$ready): ?><p>Draft sign-in is awaiting staging configuration.</p>
 <?php else: ?>
 <div id="workspace" data-url="<?= htmlspecialchars(rtrim($url, '/'), ENT_QUOTES) ?>" data-key="<?= htmlspecialchars($key, ENT_QUOTES) ?>">
-<form id="login"><p>Sign in to create a draft, complete stamping &amp; party details, or continue a saved request.</p>
-<button type="button" class="secondary" id="google">Continue with Google</button><div class="divider">or use email</div>
-<label>Email<input name="email" type="email" autocomplete="username" required></label>
-<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-<button>Sign in</button></form>
+<div id="auth-gate">
+  <p id="auth-intro">Sign in or create an account to save your draft, complete stamping &amp; party details, and track execution.</p>
+  <button type="button" class="secondary" id="google" style="width:100%">Continue with Google</button>
+  <div class="divider">or use email</div>
+  <div class="auth-tabs" role="tablist" aria-label="Email authentication mode">
+    <button type="button" role="tab" id="tab-signin" class="auth-tab auth-tab--active" aria-selected="true">Sign in</button>
+    <button type="button" role="tab" id="tab-signup" class="auth-tab" aria-selected="false">Create account</button>
+  </div>
+  <form id="login">
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <div class="auth-aux"><button type="button" class="link-btn" id="show-recover">Forgot password?</button></div>
+    <button type="submit">Sign in</button>
+  </form>
+  <form id="signup" hidden>
+    <label>Full name<input name="full_name" maxlength="120" autocomplete="name" placeholder="Your full name or firm name" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Password (min. 8 characters)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>WhatsApp / mobile (optional, e.g. +9198XXXXXXXX)<input name="phone_e164" type="tel" maxlength="20" autocomplete="tel" placeholder="+91"></label>
+    <label class="consent-check" style="margin-bottom:.85rem">
+      <input name="whatsapp_opt_in" type="checkbox">
+      <span>Send verified payment &amp; document completion alerts on WhatsApp (no Aadhaar, OTP, or PDFs in chat).</span>
+    </label>
+    <button type="submit">Create account</button>
+  </form>
+  <form id="recover" hidden>
+    <p>Enter your registered email to receive a password reset link.</p>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <button type="submit">Send reset link</button>
+    <div class="auth-aux" style="margin-top:.65rem"><button type="button" class="link-btn" id="back-signin">← Back to Sign in</button></div>
+  </form>
+  <form id="reset-password" hidden>
+    <p>Choose a new password for your Thrunox staging account.</p>
+    <label>New password (min. 8 characters)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+    <button type="submit">Update password</button>
+  </form>
+</div>
 <section id="editor" hidden>
   <div class="drafts-header">
     <div>
@@ -24,6 +56,25 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
     </div>
     <button id="logout" type="button" class="secondary">Sign out</button>
   </div>
+  <details class="profile-card" id="profile-panel">
+    <summary>
+      <span>Account &amp; WhatsApp Preferences (<span id="profile-email">Signed-in customer</span>)</span>
+      <span class="profile-card__badge profile-card__badge--off" id="wa-status-badge">WhatsApp Opt-Out</span>
+    </summary>
+    <form id="profile-form" class="profile-card__body">
+      <div class="field-row">
+        <label>Full name<input name="full_name" maxlength="120" placeholder="Full name or firm"></label>
+        <label>WhatsApp mobile (E.164)<input name="phone_e164" type="tel" maxlength="20" placeholder="+9198XXXXXXXX"></label>
+      </div>
+      <label class="consent-check">
+        <input name="whatsapp_opt_in" type="checkbox">
+        <span>Opt in to verified transaction notifications on WhatsApp (no Aadhaar, OTP, bank details, or PDFs in chat).</span>
+      </label>
+      <div class="consent-actions">
+        <button type="submit" class="secondary">Save profile preferences</button>
+      </div>
+    </form>
+  </details>
   <ol class="workflow-steps" aria-label="Draft execution steps">
     <li class="workflow-step workflow-step--done"><span class="workflow-step__num">Step 01</span><span class="workflow-step__label">Authenticated</span><span class="workflow-step__sub">Customer RLS session</span></li>
     <li class="workflow-step workflow-step--active"><span class="workflow-step__num">Step 02</span><span class="workflow-step__label">Stamp &amp; Party Info</span><span class="workflow-step__sub">Save draft metadata</span></li>

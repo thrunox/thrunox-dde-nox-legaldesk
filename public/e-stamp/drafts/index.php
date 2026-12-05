@@ -1,6 +1,7 @@
 <?php
 $url = getenv('SUPABASE_URL') ?: '';
 $key = getenv('SUPABASE_PUBLISHABLE_KEY') ?: '';
+$googleSignIn = getenv('ESTAMP_GOOGLE_SIGN_IN') === '1';
 $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_starts_with($key, 'sb_publishable_');
 ?>
 <!doctype html>
@@ -27,6 +28,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
 
   <div class="auth-split__right">
     <p id="auth-intro">Sign in or create an account to save your draft, complete stamping &amp; party details, and track execution.</p>
+    <?php if ($googleSignIn): ?>
     <button type="button" class="secondary" id="google" style="width:100%">
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
@@ -37,6 +39,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
       <span>Continue with Google</span>
     </button>
     <div class="divider">or use email</div>
+    <?php endif; ?>
     <div class="auth-tabs" role="tablist" aria-label="Email authentication mode">
       <button type="button" role="tab" id="tab-signin" class="auth-tab auth-tab--active" aria-selected="true">Sign in</button>
       <button type="button" role="tab" id="tab-signup" class="auth-tab" aria-selected="false">Create account</button>

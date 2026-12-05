@@ -48,6 +48,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
       </label>
       <div class="auth-aux"><button type="button" class="link-btn" id="show-recover">Forgot password?</button></div>
       <button type="submit">Sign in</button>
+      <p>Refreshing this page ends your session. Sign in again to reopen saved drafts.</p>
     </form>
     <form id="signup" hidden>
       <label>Full name <span style="color:#b42318">(Required)</span><input name="full_name" maxlength="120" autocomplete="name" placeholder="Your full name or firm name" required></label>
@@ -80,7 +81,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
 <section id="editor" hidden>
   <div class="drafts-header">
     <div>
-      <span class="sandbox-badge">Pricing Sandbox: Pending Client Handover</span>
+      <span class="sandbox-badge">E-Stamp test pricing</span>
     </div>
     <button id="logout" type="button" class="secondary">Sign out</button>
   </div>
@@ -107,7 +108,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
     <li class="workflow-step workflow-step--done"><span class="workflow-step__num">Step 01</span><span class="workflow-step__label">Authenticated</span><span class="workflow-step__sub">Customer RLS session</span></li>
     <li class="workflow-step workflow-step--active"><span class="workflow-step__num">Step 02</span><span class="workflow-step__label">Stamp &amp; Party Info</span><span class="workflow-step__sub">Save draft metadata</span></li>
     <li class="workflow-step"><span class="workflow-step__num">Step 03</span><span class="workflow-step__label">Preview &amp; Estimate</span><span class="workflow-step__sub">Local PDF + SHA-256</span></li>
-    <li class="workflow-step"><span class="workflow-step__num">Step 04</span><span class="workflow-step__label">Consent &amp; Checkout</span><span class="workflow-step__sub">Explicit authorization</span></li>
+    <li class="workflow-step"><span class="workflow-step__num">Step 04</span><span class="workflow-step__label">Checkout</span><span class="workflow-step__sub">Unavailable in this workspace</span></li>
   </ol>
   <div class="drafts-grid">
     <div class="drafts-panel">
@@ -173,25 +174,17 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
       </form>
 
       <div class="form-section">
-        <h2 class="form-section__title">3. Estimate &amp; Explicit Execution Consent</h2>
+        <h2 class="form-section__title">3. Test estimate</h2>
         <p id="draft-review-help">Select a PDF on this device to review your document.</p>
         <div id="pricing" hidden>
           <button id="quote" type="button">Calculate test price</button>
           <p id="price" aria-live="polite"></p>
           <div id="estimate-breakdown" class="estimate-breakdown" hidden>
-            <span class="sandbox-badge" id="sandbox-status-badge">Testing Placeholder · Sandbox Pending</span>
+            <span class="sandbox-badge" id="sandbox-status-badge">Test estimate only</span>
             <dl id="breakdown-list"></dl>
           </div>
-          <div id="consent-box" class="consent-box" hidden>
-            <ul class="consent-box__meta" id="consent-meta"></ul>
-            <label class="consent-check">
-              <input id="execution-consent" type="checkbox">
-              <span>I authorize transfer of only the final reviewed PDF (when checkout is enabled) to Thrunox / authorised provider for paid execution under the 7-day temporary retention policy.</span>
-            </label>
-            <div class="consent-actions">
-              <button id="proceed-execution" type="button" disabled>Authorize &amp; Continue to Payment</button>
-            </div>
-            <p id="handoff-status" aria-live="polite"></p>
+          <div class="consent-actions">
+            <button id="proceed-execution" type="button" disabled>Continue to Payment</button>
           </div>
         </div>
       </div>
@@ -203,5 +196,5 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
     </aside>
   </div>
 </section>
-<p role="status" id="notice"></p></div><script src="drafts.js" defer></script><script type="module" src="../document-preview.js"></script>
+<p role="status" id="notice"></p></div><script src="drafts.js?v=<?= filemtime(__DIR__ . '/drafts.js') ?>" defer></script><script type="module" src="../document-preview.js"></script>
 <?php endif; ?></div></main></body></html>

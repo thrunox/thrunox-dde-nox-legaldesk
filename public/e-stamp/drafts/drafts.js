@@ -6,11 +6,11 @@ let currentUser = null;
 let draftId;
 let reviewedDocument = null;
 let saved = [];
-let extendedColumnsSupported = true;
+let expiryTimer;
 let recoveryToken = '';
 
-const EXTENDED_SELECT = 'id,title,revision,estimate,state_code,document_category,first_party,second_party,duty_paid_by,consideration_minor,execution_mode';
-const CORE_SELECT = 'id,title,revision,estimate';
+const DRAFT_SELECT = 'id,title,revision,document_fingerprint,estimate,state_code,document_category,first_party,second_party,duty_paid_by,consideration_minor,execution_mode';
+const expiredMessage = 'Session expired. Sign in again, then choose your saved draft.';
 
 function showAuthMode(mode) {
   const isSignIn = mode === 'signin';
@@ -32,6 +32,14 @@ function showAuthMode(mode) {
 }
 
 function resetSession() {
+  clearTimeout(expiryTimer);
+  history.replaceState(null, '', location.pathname);
+  draftId = undefined;
+  recoveryToken = '';
+  el('profile-email').textContent = 'Signed-in customer';
+  updateProfileBadge(false);
+  el('profile-panel').open = false;
+  el('reset-password').reset();
   reviewedDocument = null;
   window.clearDocumentPreview?.();
   token = '';
@@ -43,17 +51,17 @@ function resetSession() {
   el('editor').hidden = true;
   if (el('auth-gate')) el('auth-gate').hidden = false;
   showAuthMode('signin');
-  if (el('execution-consent')) el('execution-consent').checked = false;
-  if (el('handoff-status')) el('handoff-status').textContent = '';
 }
 
 async function request(path, method = 'GET', data, extraHeaders = {}) {
   const headers = {apikey: key, 'Content-Type': 'application/json', ...extraHeaders};
   if (token && !headers.Authorization) headers.Authorization = 'Bearer ' + token;
+  const requestToken = token;
   const response = await fetch(url + path, {method, headers, body: data !== undefined ? JSON.stringify(data) : undefined});
-  if (response.status === 401 && token) {
+  if (requestToken && token !== requestToken) throw new Error(expiredMessage);
+  if (response.status === 401 && requestToken) {
     resetSession();
-    throw new Error('Session expired. Sign in again.');
+    throw new Error(expiredMessage);
   }
   return response;
 }
@@ -76,7 +84,7 @@ function updateProfileBadge(optIn) {
 async function loadCustomerProfile() {
   if (!el('profile-form')) return;
   const userRes = await request('/auth/v1/user');
-  if (!userRes.ok) return;
+  if (!userRes.ok) throw new Error('Could not verify your session. Sign in again.');
   currentUser = await userRes.json();
   if (el('profile-email')) el('profile-email').textContent = currentUser.email || 'Signed-in customer';
 
@@ -145,7 +153,6 @@ function isDraftClean(draft) {
   if (!draft) return false;
   const snap = getFormSnapshot();
   if (snap.title !== draft.title) return false;
-  if (!extendedColumnsSupported) return true;
   return (
     (draft.state_code || 'KA') === snap.state_code &&
     (draft.document_category || 'agreement') === snap.document_category &&
@@ -194,15 +201,14 @@ function renderBreakdown(estimate) {
     return;
   }
   const fmt = minor => new Intl.NumberFormat('en-IN', {
-    style: 'currency', currency: estimate.currency || 'INR', maximumFractionDigits: 0
+    style: 'currency', currency: estimate.currency
   }).format((minor || 0) / 100);
 
-  const dutyMinor = estimate.estimated_duty_minor ?? Math.max(0, (estimate.amount_minor || 12500) - 2500);
-  const feeMinor = estimate.service_fee_minor ?? Math.min(2500, estimate.amount_minor || 0);
   const rows = [
-    ['Estimated stamp duty (placeholder)', fmt(dutyMinor)],
-    ['Execution & platform fee', fmt(feeMinor)],
-    ['Testing total', fmt(estimate.amount_minor)],
+    ['Source', 'Thrunox test placeholder'],
+    ['Test duty amount', fmt(estimate.estimated_duty_minor)],
+    ['Test service fee', fmt(estimate.service_fee_minor)],
+    ['Test total', fmt(estimate.amount_minor)],
   ];
   list.replaceChildren();
   rows.forEach(([label, val], idx) => {
@@ -216,42 +222,20 @@ function renderBreakdown(estimate) {
     }
     list.append(dt, dd);
   });
-  if (badge) {
-    badge.textContent = estimate.sandbox_configured
-      ? 'External Pricing Sandbox Estimate'
-      : 'Testing Placeholder · Sandbox Pending';
-  }
+  badge.textContent = 'Test estimate only';
   box.hidden = false;
 }
 
-function renderConsent(estimate) {
-  const box = el('consent-box');
-  const meta = el('consent-meta');
-  const checkbox = el('execution-consent');
-  const proceed = el('proceed-execution');
-  if (!box || !meta || !checkbox || !proceed) return;
-  if (!estimate || !reviewedDocument) {
-    box.hidden = true;
-    checkbox.checked = false;
-    proceed.disabled = true;
-    if (el('handoff-status')) el('handoff-status').textContent = '';
-    return;
-  }
-  const snap = getFormSnapshot();
-  const lines = [
-    'Service: ' + (snap.execution_mode === 'combined_preview' ? 'Combined E-Stamp + E-Sign (Upcoming Preview)' : 'E-Stamp'),
-    'Document: ' + reviewedDocument.filename + ' (' + reviewedDocument.pages + ' pages)',
-    'SHA-256: ' + reviewedDocument.fingerprint.slice(0, 16) + '…',
-    'Recipient: Thrunox Systems LLP / Authorised Execution Provider',
-    'Transfer & Retention: Final PDF only on checkout; temporary copies target 7-day deletion.',
-  ];
-  meta.replaceChildren(...lines.map(text => {
-    const li = document.createElement('li');
-    li.textContent = text;
-    return li;
-  }));
-  box.hidden = false;
-  proceed.disabled = !checkbox.checked;
+function matchesSavedQuote(draft, fingerprint) {
+  const estimate = draft?.estimate;
+  return estimate?.source === 'testing_placeholder' &&
+    estimate.revision === draft.revision &&
+    estimate.document_fingerprint === draft.document_fingerprint &&
+    estimate.document_fingerprint === fingerprint &&
+    estimate.currency === 'INR' &&
+    [estimate.estimated_duty_minor, estimate.service_fee_minor, estimate.amount_minor]
+      .every(value => Number.isSafeInteger(value) && value >= 0) &&
+    estimate.estimated_duty_minor + estimate.service_fee_minor === estimate.amount_minor;
 }
 
 function renderPricing() {
@@ -273,23 +257,14 @@ function renderPricing() {
     }
   }
 
-  const estimate = clean && reviewedDocument && draft.estimate?.document_fingerprint === reviewedDocument.fingerprint && draft.estimate;
-  el('quote').hidden = !!estimate;
-  el('price').textContent = estimate
-    ? 'Test price: ' + new Intl.NumberFormat('en-IN', {style: 'currency', currency: estimate.currency, maximumFractionDigits: 0}).format(estimate.amount_minor / 100) + '. This price is for testing only.'
-    : '';
-  renderBreakdown(estimate || null);
-  renderConsent(estimate || null);
+  const hasQuote = clean && reviewedDocument && matchesSavedQuote(draft, reviewedDocument.fingerprint);
+  el('quote').hidden = !!hasQuote;
+  el('price').textContent = hasQuote ? 'Test estimate only. Checkout is disabled.' : '';
+  renderBreakdown(hasQuote ? draft.estimate : null);
 }
 
 async function refresh(selected = '') {
-  let result = extendedColumnsSupported
-    ? await request('/rest/v1/estamp_drafts?select=' + EXTENDED_SELECT + '&order=created_at.desc')
-    : await request('/rest/v1/estamp_drafts?select=' + CORE_SELECT + '&order=created_at.desc');
-  if (!result.ok && extendedColumnsSupported) {
-    extendedColumnsSupported = false;
-    result = await request('/rest/v1/estamp_drafts?select=' + CORE_SELECT + '&order=created_at.desc');
-  }
+  const result = await request('/rest/v1/estamp_drafts?select=' + DRAFT_SELECT + '&order=created_at.desc');
   if (!result.ok) throw new Error('Could not load drafts. Sign in again to retry.');
   saved = await result.json();
   el('drafts').replaceChildren(new Option('New draft', ''), ...saved.map(d => new Option(d.title, d.id)));
@@ -305,11 +280,12 @@ function handle(form, event, action) {
     const controls = [...document.querySelectorAll('button:enabled, select:enabled, input:enabled')].filter(control => !control.closest('#document-review'));
     controls.forEach(c => c.disabled = true);
     try { await action(); }
-    catch (error) { el('notice').textContent = error.message; }
+    catch (error) {
+      const status = form === 'quote' && !el('pricing').hidden && token ? 'price' : 'notice';
+      el(status).textContent = error.message;
+    }
     finally {
       controls.forEach(c => c.disabled = false);
-      const consentBox = el('execution-consent');
-      if (el('proceed-execution') && consentBox) el('proceed-execution').disabled = !consentBox.checked;
     }
   });
 }
@@ -324,7 +300,7 @@ handle('login', 'submit', async () => {
   const result = await request('/auth/v1/token?grant_type=password', 'POST', {email: email.value.trim(), password: password.value});
   if (!result.ok) throw new Error('Sign-in failed. Check your staging account details.');
   password.value = '';
-  await openWorkspace((await result.json()).access_token);
+  await openWorkspace(await result.json());
 });
 
 handle('signup', 'submit', async () => {
@@ -349,7 +325,7 @@ handle('signup', 'submit', async () => {
   }
   form.password.value = '';
   if (body.access_token) {
-    await openWorkspace(body.access_token);
+    await openWorkspace(body);
     el('notice').textContent = 'Account created and signed in.';
   } else {
     showAuthMode('signin');
@@ -378,7 +354,7 @@ handle('reset-password', 'submit', async () => {
   const activeToken = recoveryToken;
   recoveryToken = '';
   el('reset-password').reset();
-  await openWorkspace(activeToken);
+  await openWorkspace({access_token: activeToken});
   el('notice').textContent = 'Password updated and signed in.';
 });
 
@@ -392,8 +368,13 @@ handle('profile-form', 'submit', async () => {
   el('notice').textContent = 'Account and WhatsApp preferences saved.';
 });
 
-async function openWorkspace(accessToken) {
+async function openWorkspace(session) {
+  const accessToken = session.access_token;
   if (!accessToken) throw new Error('Sign-in could not be completed.');
+  // Read expiry only to clear the UI. Supabase validates the token on requests.
+  const payload = accessToken.split('.')[1].replaceAll('-', '+').replaceAll('_', '/');
+  const expiresAt = JSON.parse(atob(payload)).exp * 1000;
+  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw new Error(expiredMessage);
   token = accessToken;
   try {
     await refresh();
@@ -405,6 +386,12 @@ async function openWorkspace(accessToken) {
   if (el('auth-gate')) el('auth-gate').hidden = true;
   el('login').hidden = true;
   el('editor').hidden = false;
+  history.replaceState({draftWorkspace: true}, '', location.pathname);
+  clearTimeout(expiryTimer);
+  expiryTimer = setTimeout(() => {
+    resetSession();
+    el('notice').textContent = expiredMessage;
+  }, Math.max(0, expiresAt - Date.now()));
   el('notice').textContent = 'Signed in.';
 }
 
@@ -457,12 +444,18 @@ async function finishAuthCallback() {
       el('notice').textContent = 'Enter a new password to complete recovery.';
       return;
     }
-    await openWorkspace(accessToken);
+    await openWorkspace({access_token: accessToken});
     if (authType === 'signup') el('notice').textContent = 'Email confirmed and signed in.';
     return;
   }
 
-  if (!params.has('code') && !params.has('error') && !fragment.has('error')) return;
+  if (!params.has('code') && !params.has('error') && !fragment.has('error')) {
+    if (history.state?.draftWorkspace) {
+      history.replaceState(null, '', location.pathname);
+      el('notice').textContent = 'Refreshing ends your session on this page. Sign in again, then choose your saved draft.';
+    }
+    return;
+  }
   history.replaceState(null, '', location.pathname);
   if (params.get('error') || fragment.get('error')) {
     throw new Error(params.get('error_description') || fragment.get('error_description') || 'Authentication was cancelled.');
@@ -475,7 +468,7 @@ async function finishAuthCallback() {
     code_verifier: verifier
   });
   if (!result.ok) throw new Error('Google sign-in expired. Please try again.');
-  await openWorkspace((await result.json()).access_token);
+  await openWorkspace(await result.json());
 }
 finishAuthCallback().catch(error => { el('notice').textContent = error.message; });
 
@@ -487,87 +480,65 @@ el('document-review').addEventListener('documentchange', event => {
 });
 ['input', 'change'].forEach(evt => el('save').addEventListener(evt, renderPricing));
 
-if (el('execution-consent')) {
-  el('execution-consent').addEventListener('change', () => {
-    el('proceed-execution').disabled = !el('execution-consent').checked;
-    if (!el('execution-consent').checked && el('handoff-status')) {
-      el('handoff-status').textContent = '';
-    }
-  });
-}
-if (el('proceed-execution')) {
-  el('proceed-execution').addEventListener('click', () => {
-    if (!el('execution-consent')?.checked) return;
-    el('handoff-status').textContent =
-      'Consent recorded locally for ' + reviewedDocument.filename +
-      ' (SHA-256 ' + reviewedDocument.fingerprint.slice(0, 12) + '…). Payment gateway & provider checkout activate once sandbox and PG credentials are connected.';
-  });
-}
-
 handle('quote', 'click', async () => {
+  el('price').textContent = '';
+  el('notice').textContent = '';
   const draft = saved.find(d => d.id === draftId);
   if (!draft || !isDraftClean(draft)) throw new Error('Save your changes first.');
   if (!reviewedDocument) throw new Error('Select a PDF and wait for its preview.');
   const fingerprint = reviewedDocument.fingerprint;
-  const snap = getFormSnapshot();
+  const activeToken = token;
 
-  let sandboxMeta = null;
+  let result;
   try {
-    const sbRes = await fetch('/api/pricing_sandbox.php', {
+    result = await fetch('/api/pricing_sandbox.php', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        state_code: snap.state_code,
-        document_category: snap.document_category,
-        consideration_minor: snap.consideration_minor,
-        execution_mode: snap.execution_mode,
-        document_fingerprint: fingerprint,
-        pages: reviewedDocument.pages,
-      }),
+      headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + activeToken},
+      body: JSON.stringify({draft_id: draft.id, revision: draft.revision, document_fingerprint: fingerprint}),
     });
-    if (sbRes.ok) sandboxMeta = await sbRes.json();
-  } catch { /* non-blocking during staging placeholder mode */ }
-
-  const result = await request('/rest/v1/estamp_drafts?id=eq.' + draft.id + '&revision=eq.' + draft.revision, 'PATCH', {
-    document_fingerprint: fingerprint, request_estimate: true
-  });
-  if (!result.ok) throw new Error('Could not generate a test estimate. Please retry.');
-  await refresh(draft.id);
-  const updated = saved.find(d => d.id === draft.id && isDraftClean(d) && d.estimate?.document_fingerprint === fingerprint);
-  if (!updated) {
-    throw new Error('Draft changed. Review it before requesting a new test estimate.');
+  } catch {
+    throw new Error('Pricing unavailable');
   }
-  if (sandboxMeta?.breakdown && updated.estimate) {
-    updated.estimate.estimated_duty_minor = sandboxMeta.breakdown.estimated_duty_minor;
-    updated.estimate.service_fee_minor = sandboxMeta.breakdown.service_fee_minor;
-    updated.estimate.sandbox_configured = sandboxMeta.sandbox_configured;
-    renderPricing();
+  if (token !== activeToken) return;
+  if (result.status === 401) {
+    resetSession();
+    throw new Error(expiredMessage);
   }
+  if (result.status === 409) {
+    await refresh(draft.id);
+    throw new Error('Draft changed or is unavailable. Review it before calculating again.');
+  }
+  if (!result.ok) throw new Error('Pricing unavailable');
+  const updated = await result.json().catch(() => null);
+  if (updated?.id !== draft.id || !matchesSavedQuote(updated, fingerprint)) {
+    throw new Error('Pricing unavailable');
+  }
+  if (token !== activeToken) return;
+  saved = saved.map(row => row.id === draft.id ? {...row, ...updated} : row);
+  renderPricing();
   if (reviewedDocument?.fingerprint === fingerprint) el('notice').textContent = 'Test estimate saved.';
 });
 
 handle('save', 'submit', async () => {
   const snap = getFormSnapshot();
   if (!snap.title) throw new Error('Enter a draft title.');
-  const existing = saved.some(d => d.id === draftId);
+  const id = draftId;
+  const existing = saved.find(d => d.id === id);
   const path = '/rest/v1/estamp_drafts';
-  const payload = extendedColumnsSupported ? snap : {title: snap.title};
-  const reqBody = existing ? payload : {id: draftId, ...payload};
-  let result = existing
-    ? await request(path + '?id=eq.' + draftId + '&revision=eq.' + saved.find(d => d.id === draftId).revision, 'PATCH', reqBody)
-    : await request(path, 'POST', reqBody);
+  const result = existing
+    ? await request(path + '?id=eq.' + id + '&revision=eq.' + existing.revision, 'PATCH',
+      {...snap, ...(reviewedDocument && {document_fingerprint: reviewedDocument.fingerprint})},
+      {Prefer: 'return=representation'})
+    : await request(path, 'POST', {id, ...snap}, {Prefer: 'return=representation'});
 
-  if (!result.ok && extendedColumnsSupported && result.status === 400) {
-    extendedColumnsSupported = false;
-    const fallbackBody = existing ? {title: snap.title} : {id: draftId, title: snap.title};
-    result = existing
-      ? await request(path + '?id=eq.' + draftId + '&revision=eq.' + saved.find(d => d.id === draftId).revision, 'PATCH', fallbackBody)
-      : await request(path, 'POST', fallbackBody);
+  if (!result.ok) throw new Error('Save failed. Please retry.');
+  const [stored] = await result.json();
+  if (!stored) {
+    await refresh(id);
+    throw new Error('Draft changed or is unavailable. Review it before saving again.');
   }
-  if (!result.ok && !(result.status === 409 && !existing)) throw new Error('Save failed. Please retry.');
-  await refresh(draftId);
-  if (!saved.some(d => d.id === draftId && d.title === snap.title)) throw new Error('Save could not be confirmed. Review the selected draft.');
-  el('notice').textContent = 'Saved. Reference ' + draftId;
+  await refresh(id);
+  el('notice').textContent = 'Draft saved.';
 });
 
 handle('logout', 'click', async () => {

@@ -1238,6 +1238,46 @@
   }
 }
 
+@media (max-width: 480px) {
+  .nox-tools-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .dde-nox-head > *,
+  .dde-nox-title-row,
+  .dde-promo-copy,
+  .dde-promo-visual,
+  .dde-promo-card,
+  .dde-browser-body,
+  .dde-file-row,
+  .dde-file-row strong {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .dde-mock-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .dde-mock-dl dd {
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  #nox-tools .thx-badge,
+  .dde-privacy-pills .thx-badge {
+    white-space: normal;
+    text-align: left;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 400px) {
   .nox-s3-cats,
   .nox-branch-targets {

@@ -27,7 +27,7 @@ $routeKey = 'nox';
             <h2 id="nox-heading" class="dde-section-title">NOX LegalDesk &mdash; Free PDF &amp; Legal Tools</h2>
             <span class="thx-badge thx-badge--local">Free &bull; On-device &bull; No sign-in required</span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-shrink:0;">
+          <div class="nox-tools-actions">
             <button type="button" id="noxOpenInspectorBtn" class="thx-btn thx-btn--navy" style="min-height:40px;padding:8px 14px;font-size:.86rem;">Inspect PDF Locally &rarr;</button>
             <button type="button" class="thx-btn thx-btn--secondary" style="min-height:40px;padding:8px 14px;font-size:.86rem;" data-open-limits>Device Limits &amp; Privacy Help</button>
           </div>

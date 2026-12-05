@@ -400,3 +400,305 @@ if (el('noxClearBtn')) {
 
 updateSummaryUI();
 setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIMITS.maxFileBytes)}/file, ${LIMITS.maxPages} pages.`);
+
+// Rev2 Three Floating Screens Hero Explainer (5s + 7s + 7s = 19s full cycle)
+(() => {
+  const explainer = el('noxHeroExplainer');
+  if (!explainer) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const screens = Array.from(explainer.querySelectorAll('.nox-exp-screen'));
+  const bars = Array.from(explainer.querySelectorAll('.nox-exp-bar'));
+  const counterEl = el('noxExpCounter');
+  const titleEl = el('noxExpTitle');
+  const prevBtn = el('noxExpPrev');
+  const nextBtn = el('noxExpNext');
+  const toggleBtn = el('noxExpToggle');
+  const replayBtn = el('noxExpReplay');
+  const howItWorksBtn = el('noxHowItWorksBtn');
+
+  const SCREEN_META = [
+    {
+      title: 'Service Flexibility',
+      duration: 5000,
+      phases: [0, 1800, 3400],
+    },
+    {
+      title: 'Integrated Digital Execution',
+      duration: 7000,
+      phases: [0, 2600, 4800],
+    },
+    {
+      title: 'Complete Document Control',
+      duration: 7000,
+      phases: [0, 2200, 4600],
+    },
+  ];
+
+  let currentIdx = 0;
+  let userPaused = prefersReduced;
+  let hoverPaused = false;
+  let focusPaused = false;
+  let offscreenPaused = false;
+  let ignoreContainerFocus = false;
+
+  let stepTimer = null;
+  let subTimers = [];
+  let screenStartTs = 0;
+  let elapsedInScreen = 0;
+
+  function isActivelyPlaying() {
+    return !prefersReduced && !userPaused && !hoverPaused && !focusPaused && !offscreenPaused;
+  }
+
+  function clearAllTimers() {
+    if (stepTimer) {
+      clearTimeout(stepTimer);
+      stepTimer = null;
+    }
+    subTimers.forEach((t) => clearTimeout(t));
+    subTimers = [];
+  }
+
+  function applySubPhase(scrIdx, phaseIdx) {
+    explainer.querySelectorAll('.is-lit').forEach((n) => n.classList.remove('is-lit'));
+    const scr = screens[scrIdx];
+    if (!scr) return;
+
+    if (scrIdx === 0) {
+      const indiv = scr.querySelector('[data-s1-group="indiv"]');
+      const comb = scr.querySelector('[data-s1-group="combine"]');
+      const items = Array.from(scr.querySelectorAll('[data-s1-item]'));
+      const cPrep = scr.querySelector('[data-s1-comb="prepare"]');
+      const cStamp = scr.querySelector('[data-s1-comb="stamp"]');
+      const cSign = scr.querySelector('[data-s1-comb="sign"]');
+
+      if (phaseIdx === 0 || prefersReduced) {
+        if (indiv) indiv.classList.add('is-lit');
+        items.forEach((it) => it.classList.add('is-lit'));
+      }
+      if (phaseIdx === 1) {
+        if (comb) comb.classList.add('is-lit');
+        [cPrep, cStamp].forEach((it) => it && it.classList.add('is-lit'));
+      } else if (phaseIdx === 2) {
+        if (comb) comb.classList.add('is-lit');
+        [cPrep, cStamp, cSign].forEach((it) => it && it.classList.add('is-lit'));
+      }
+    } else if (scrIdx === 1) {
+      const e2e = scr.querySelector('[data-s2-group="e2e"]');
+      const indep = scr.querySelector('[data-s2-group="indep"]');
+      const combos = scr.querySelector('[data-s2-group="combos"]');
+      if (phaseIdx === 0 || prefersReduced) {
+        if (e2e) e2e.classList.add('is-lit');
+      } else if (phaseIdx === 1) {
+        if (indep) indep.classList.add('is-lit');
+      } else if (phaseIdx === 2) {
+        if (combos) combos.classList.add('is-lit');
+      }
+    } else if (scrIdx === 2) {
+      const caps = scr.querySelector('[data-s3-group="caps"]');
+      const tools = scr.querySelector('[data-s3-group="tools"]');
+      const branch = scr.querySelector('[data-s3-group="branch"]');
+      if (phaseIdx === 0 || prefersReduced) {
+        if (caps) caps.classList.add('is-lit');
+      }
+      if (phaseIdx === 1) {
+        if (tools) tools.classList.add('is-lit');
+      } else if (phaseIdx === 2) {
+        if (tools) tools.classList.add('is-lit');
+        if (branch) branch.classList.add('is-lit');
+      }
+    }
+  }
+
+  function updateControlsUI() {
+    if (toggleBtn) {
+      toggleBtn.textContent = userPaused ? 'Play' : 'Pause';
+      toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+    }
+    explainer.setAttribute('data-paused', isActivelyPlaying() ? 'false' : 'true');
+  }
+
+  function renderScreen(idx, resetProgress = true) {
+    currentIdx = ((idx % screens.length) + screens.length) % screens.length;
+    const meta = SCREEN_META[currentIdx];
+
+    if (resetProgress) elapsedInScreen = 0;
+
+    screens.forEach((s, i) => {
+      const active = i === currentIdx;
+      s.classList.toggle('is-active', active);
+      s.setAttribute('aria-hidden', active ? 'false' : 'true');
+      s.inert = !active;
+    });
+
+    bars.forEach((b, i) => {
+      const active = i === currentIdx;
+      b.classList.remove('is-active');
+      if (resetProgress) void b.offsetWidth; // restart active bar progress cleanly
+      b.classList.toggle('is-done', i < currentIdx);
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) {
+        b.style.setProperty('--seg-duration', `${meta.duration}ms`);
+      }
+    });
+
+    if (counterEl) counterEl.textContent = `0${currentIdx + 1} / 0${screens.length}`;
+    if (titleEl) titleEl.textContent = meta.title;
+
+    // Set initial sub-phase matching current elapsed offset
+    let activePhase = 0;
+    meta.phases.forEach((ms, pIdx) => {
+      if (elapsedInScreen >= ms) activePhase = pIdx;
+    });
+    applySubPhase(currentIdx, activePhase);
+    updateControlsUI();
+  }
+
+  function scheduleFromElapsed() {
+    clearAllTimers();
+    updateControlsUI();
+    if (!isActivelyPlaying()) return;
+
+    const meta = SCREEN_META[currentIdx];
+    const remaining = Math.max(120, meta.duration - elapsedInScreen);
+    screenStartTs = performance.now();
+
+    meta.phases.forEach((phaseAtMs, phaseIdx) => {
+      if (phaseAtMs > elapsedInScreen) {
+        subTimers.push(
+          setTimeout(() => {
+            if (isActivelyPlaying()) applySubPhase(currentIdx, phaseIdx);
+          }, phaseAtMs - elapsedInScreen)
+        );
+      }
+    });
+
+    stepTimer = setTimeout(() => {
+      elapsedInScreen = 0;
+      renderScreen((currentIdx + 1) % screens.length, true);
+      scheduleFromElapsed();
+    }, remaining);
+  }
+
+  function pausePlaybackState() {
+    if (screenStartTs > 0) {
+      elapsedInScreen += Math.max(0, performance.now() - screenStartTs);
+      screenStartTs = 0;
+    }
+    clearAllTimers();
+    updateControlsUI();
+  }
+
+  function syncPlaybackState() {
+    if (isActivelyPlaying()) scheduleFromElapsed();
+    else pausePlaybackState();
+  }
+
+  function goToScreen(idx, fromManual = true) {
+    clearAllTimers();
+    elapsedInScreen = 0;
+    screenStartTs = 0;
+    renderScreen(idx, true);
+    if (!fromManual || isActivelyPlaying()) {
+      scheduleFromElapsed();
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => goToScreen(currentIdx - 1, true));
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => goToScreen(currentIdx + 1, true));
+  }
+  bars.forEach((bar, i) => {
+    bar.addEventListener('click', () => goToScreen(i, true));
+  });
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      if (prefersReduced) return;
+      userPaused = !userPaused;
+      if (userPaused) {
+        pausePlaybackState();
+      } else {
+        hoverPaused = false;
+        focusPaused = false;
+        scheduleFromElapsed();
+      }
+    });
+  }
+
+  function replayFromStart() {
+    userPaused = prefersReduced;
+    hoverPaused = false;
+    focusPaused = false;
+    clearAllTimers();
+    elapsedInScreen = 0;
+    screenStartTs = 0;
+    renderScreen(0, true);
+    if (!prefersReduced) scheduleFromElapsed();
+  }
+
+  if (replayBtn) {
+    replayBtn.addEventListener('click', replayFromStart);
+  }
+
+  if (howItWorksBtn) {
+    howItWorksBtn.addEventListener('click', () => {
+      ignoreContainerFocus = true;
+      replayFromStart();
+      explainer.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+      explainer.focus({ preventScroll: true });
+      setTimeout(() => {
+        ignoreContainerFocus = false;
+      }, 60);
+    });
+  }
+
+  explainer.addEventListener('mouseenter', () => {
+    if (prefersReduced) return;
+    hoverPaused = true;
+    syncPlaybackState();
+  });
+
+  explainer.addEventListener('mouseleave', () => {
+    if (prefersReduced) return;
+    hoverPaused = false;
+    syncPlaybackState();
+  });
+
+  explainer.addEventListener('focusin', (e) => {
+    if (prefersReduced || ignoreContainerFocus || e.target === explainer) return;
+    focusPaused = true;
+    syncPlaybackState();
+  });
+
+  explainer.addEventListener('focusout', (e) => {
+    if (prefersReduced) return;
+    const next = e.relatedTarget;
+    if (!next || !explainer.contains(next)) {
+      focusPaused = false;
+      syncPlaybackState();
+    }
+  });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          offscreenPaused = !entry.isIntersecting;
+          syncPlaybackState();
+        });
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(explainer);
+  }
+
+  renderScreen(0, true);
+  if (isActivelyPlaying()) scheduleFromElapsed();
+})();

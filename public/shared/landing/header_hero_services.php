@@ -5,14 +5,16 @@ $productName = $isNoxPage ? 'NOX LegalDesk' : 'Thrunox DDE';
 $productSub = $isNoxPage ? 'Free PDF &amp; DDE Suite' : 'Legal Document Suite';
 ?>
   <!-- 1. ProductAnnouncementBar (§2) -->
-  <div id="ddeAnnounceBar" class="dde-announce" role="region" aria-label="Product release notice">
-    <div class="thx-container dde-announce-inner">
+  <div id="ddeAnnounceBar" class="dde-announce<?= $isNoxPage ? ' dde-announce--nox' : '' ?>" role="region" aria-label="Product release notice">
+    <div class="thx-container dde-announce-inner<?= $isNoxPage ? ' dde-announce-inner--left' : '' ?>">
+<?php if (!$isNoxPage): ?>
       <span class="dde-announce-tag">Preview</span>
+<?php endif; ?>
       <p class="dde-announce-msg">
         Privacy-first PDF preparation with NOX LegalDesk &mdash; now connected to Digital Execution.
         <a class="dde-announce-link" href="<?= $freeToolsHref ?>">Try Free PDF Tools &rarr;</a>
       </p>
-      <button type="button" id="ddeAnnounceClose" class="dde-announce-close" aria-label="Dismiss announcement">
+      <button type="button" id="ddeAnnounceClose" class="dde-announce-close<?= $isNoxPage ? ' dde-announce-close--container' : '' ?>" aria-label="Dismiss announcement">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -86,6 +88,48 @@ $productSub = $isNoxPage ? 'Free PDF &amp; DDE Suite' : 'Legal Document Suite';
   </header>
 
   <main>
+<?php if ($isNoxPage): ?>
+    <!-- 3. Revised NOX Split Hero + Rev2 Three Floating Screens -->
+    <section class="dde-hero nox-split-hero" aria-labelledby="dde-hero-title">
+      <div class="thx-container dde-hero-grid nox-split-grid">
+        <div class="nox-hero-left">
+          <p class="dde-hero-eyebrow nox-hero-eyebrow">YOUR DOCUMENTS. YOUR CHOICE. YOUR WAY.</p>
+          <h1 id="dde-hero-title" class="dde-hero-title nox-hero-title">Prepare. Stamp. Sign. Simplify.</h1>
+          <p class="dde-hero-sub nox-hero-sub">
+            E-Stamp, E-Sign, prepare or manage your contracts. Choose an individual service or combine multiple services in one seamless digital journey.
+          </p>
+          <div class="dde-hero-actions">
+            <a class="thx-btn thx-btn--primary" href="#services">Explore Services &rarr;</a>
+            <button type="button" id="noxHowItWorksBtn" class="thx-btn thx-btn--ghost-dark nox-hiw-btn">
+              <span class="nox-play-badge" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+              <span>How It Works</span>
+            </button>
+          </div>
+
+          <hr class="nox-hero-divider" aria-hidden="true">
+
+          <ul class="nox-hero-trust-row" aria-label="Key platform highlights">
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span>Flexible service selection</span>
+            </li>
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Privacy-first</span>
+            </li>
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="12" height="18" x="6" y="3" rx="2"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+              <span>Accessible anywhere</span>
+            </li>
+          </ul>
+        </div>
+
+<?php require __DIR__ . '/../../nox/hero-explainer.php'; ?>
+      </div>
+    </section>
+<?php else: ?>
     <!-- 3. AnimatedProductHero + 8-Stage DocumentJourneyAnimation (§3) -->
     <section class="dde-hero" aria-labelledby="dde-hero-title">
       <div class="thx-container dde-hero-grid">
@@ -221,6 +265,7 @@ $productSub = $isNoxPage ? 'Free PDF &amp; DDE Suite' : 'Legal Document Suite';
         </aside>
       </div>
     </section>
+<?php endif; ?>
 
     <!-- 4. Paid Execution Services Grid (§4 — Visible Above Fold on Desktop) -->
     <section id="services" class="dde-services" aria-labelledby="dde-services-heading">

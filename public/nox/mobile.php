@@ -1,0 +1,232 @@
+<?php
+$mobileIcons = [
+    'menu' => '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    'back' => '<path d="m12 5-7 7 7 7M5 12h15"/>',
+    'account' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    'help' => '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.8C12.5 12 12 12 12 14m0 3h.01"/>',
+    'home' => '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
+    'stamp' => '<path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/>',
+    'sign' => '<path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/>',
+    'folder' => '<path d="M3 5h7l2 3h9v12H3z"/>',
+    'track' => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    'pdf' => '<path d="M6 2h8l5 5v15H6zM14 2v6h5M9 12h6m-6 4h6"/>',
+    'merge' => '<path d="M6 2h8l4 4v9M6 2v15h5m3-15v5h5M3 6v15h8m5-4h6m-3-3v6"/>',
+    'split' => '<circle cx="5.5" cy="5.5" r="2.5"/><circle cx="5.5" cy="18.5" r="2.5"/><path d="m8 7 13 13M8 17 21 4"/>',
+    'layers' => '<path d="m12 2 10 6-10 6L2 8zm-9 10 9 5 9-5M3 16l9 5 9-5"/>',
+    'copy' => '<path d="M3 6h3m12 0h3v15H7V6h4m0-4h6v7h-6z"/>',
+    'delete' => '<path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/>',
+    'rotate' => '<path d="M4 10a8 8 0 1 1 2 8m-2-8V4m0 6h6"/>',
+    'list' => '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    'bookmark' => '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    'legal' => '<path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/>',
+    'scan' => '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M7 12h10"/>',
+    'search' => '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
+    'download' => '<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
+    'upload' => '<path d="M12 15V3M8 7l4-4 4 4M4 15v5h16v-5"/>',
+    'hash' => '<path d="m10 3-4 18m12-18-4 18M4 9h17M3 15h17"/>',
+    'image' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 5-4 3 3 4-5 4 5"/>',
+    'flow' => '<circle cx="12" cy="4" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m11 6-5 11m7-11 5 11"/>',
+    'check' => '<path d="m5 12 4 4L19 6"/>',
+    'next' => '<path d="m9 6 6 6-6 6"/>',
+    'grid' => '<path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>',
+];
+$mobileIcon = static fn(string $name): string => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $mobileIcons[$name] . '</svg>';
+$mobileGroups = [
+    'Organize' => ['Organize Documents', [
+        ['Merge PDF', 'merge', 'merge', 'combine join'],
+        ['Split PDF', 'split', 'tool-split', 'separate ranges'],
+        ['Rearrange', 'layers', 'tool-rearrange', 'sort reorder'],
+        ['Extract Pages', 'copy', '', 'separate ranges'],
+        ['Delete Pages', 'delete', '', 'remove'],
+        ['Rotate Pages', 'rotate', '', 'orientation'],
+    ]],
+    'Legal' => ['Legal Document Preparation', [
+        ['Pagination', 'list', 'tool-pagination', 'page numbers'],
+        ['Auto Index', 'list', 'tool-legal-index', 'legal index indexing contents'],
+        ['Annexures', 'pdf', 'tool-annexures', 'attachments dividers'],
+        ['Bookmarks', 'bookmark', 'tool-bookmarks', 'outlines'],
+        ['Rebuild Index', 'copy', 'tool-regenerate', 'regenerate'],
+        ['Court Formatting', 'legal', '', 'court filing'],
+    ]],
+    'Advanced' => ['Advanced PDF Utilities', [
+        ['Compare PDF', 'copy', '', 'diff'],
+        ['OCR', 'scan', '', 'recognition'],
+        ['Searchable PDF', 'search', '', 'recognition'],
+        ['Compress PDF', 'layers', '', 'size reduce'],
+        ['Watermark', 'stamp', '', 'overlay'],
+        ['Verify File Hash', 'hash', '', 'sha-256 checksum'],
+    ]],
+    'Convert' => ['Convert Documents', [
+        ['Image to PDF', 'image', '', 'jpg png'],
+        ['PDF to Image', 'image', '', 'jpg png'],
+    ]],
+];
+$mobileTools = [];
+foreach ($mobileGroups as [, $tools]) {
+    foreach ($tools as $tool) {
+        $mobileTools[$tool[0]] = $tool;
+    }
+}
+$mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon): void {
+    [$name, $icon, $action, $keywords] = $tool;
+    $status = match ($action) {
+        'merge' => '',
+        '' => 'Upcoming',
+        default => 'Preview',
+    };
+    ?>
+    <?php if ($action === 'merge'): ?><a class="noxm-tool" href="#tool-merge" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
+    <?php elseif ($action): ?><button class="noxm-tool" type="button" data-nox-preview="<?= htmlspecialchars($action) ?>" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
+    <?php else: ?><div class="noxm-tool" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>"><?php endif; ?>
+      <?= $mobileIcon($icon) ?>
+      <span><?= htmlspecialchars($label ?? $name) ?></span>
+      <?php if ($status): ?><small><?= $status ?></small><?php endif; ?>
+    <?php if ($action === 'merge'): ?></a><?php elseif ($action): ?></button><?php else: ?></div><?php endif; ?>
+    <?php
+};
+$mobileServices = [
+    ['E-Stamp', 'stamp', 'Review a document for stamping.', ''],
+    ['E-Sign', 'sign', 'Digitally sign your documents.', 'E-Sign'],
+    ['E-Stamp + E-Sign', 'copy', 'Stamp and sign in one workflow.', 'Combined E-Stamp + E-Sign'],
+    ['Contracts & CLM', 'folder', 'Prepare and manage contracts.', 'Contract Lifecycle Management (CLM)'],
+];
+?>
+<div class="noxm">
+  <header class="noxm-header">
+    <button type="button" id="noxMobileMenu" class="noxm-icon-button" aria-label="Menu" aria-haspopup="dialog"><?= $mobileIcon('menu') ?></button>
+    <a id="noxMobileBack" class="noxm-icon-button" href="/nox/" aria-label="Back" hidden><?= $mobileIcon('back') ?></a>
+    <div class="noxm-brand">
+      <div class="noxm-wordmark"><img src="/1000081988-removebg-preview.png" alt=""><span>Thrunox Systems</span></div>
+      <span id="noxMobileTitle">NOX <b>LegalDesk</b></span>
+      <small id="noxMobileSubtitle">Digital Document Execution</small>
+    </div>
+    <a id="noxMobileAccount" class="noxm-icon-button" href="/e-stamp/drafts/" aria-label="Account"><?= $mobileIcon('account') ?></a>
+    <button id="noxMobileHelp" class="noxm-icon-button" type="button" aria-label="Help with PDF tools" data-open-limits hidden><?= $mobileIcon('help') ?></button>
+  </header>
+
+  <main class="noxm-content">
+    <section id="noxMobileHome" data-nox-screen="home" aria-labelledby="noxMobileHomeTitle">
+      <div class="noxm-intro">
+        <h1 id="noxMobileHomeTitle" tabindex="-1">Prepare. Stamp. Sign. Manage.</h1>
+        <p>Use each service on its own or combine services in one document workflow.</p>
+        <p class="noxm-local"><?= $mobileIcon('check') ?> Free PDF tools keep files on your device.</p>
+      </div>
+      <h2 class="noxm-section-title" id="noxMobileServices" tabindex="-1">Digital Execution Services</h2>
+      <div class="noxm-services">
+        <?php foreach ($mobileServices as [$title, $icon, $summary, $upcoming]): ?>
+          <?php if ($upcoming): ?><button type="button" class="noxm-service" data-upcoming-service="<?= htmlspecialchars($upcoming) ?>">
+          <?php else: ?><a class="noxm-service" href="/e-stamp/"><?php endif; ?>
+            <?= $mobileIcon($icon) ?>
+            <span><strong><?= htmlspecialchars($title) ?></strong><span><?= htmlspecialchars($summary) ?></span><small><?= $upcoming ? 'Upcoming' : 'Preview' ?></small></span>
+          <?= $upcoming ? '</button>' : '</a>' ?>
+        <?php endforeach; ?>
+      </div>
+
+      <a class="noxm-flow" href="#execute" id="noxMobileFlow">
+        <span><?= $mobileIcon('flow') ?><strong>End-to-End Execution</strong><?= $mobileIcon('next') ?></span>
+        <span class="noxm-sequence"><b>Prepare</b><i aria-hidden="true">→</i><b>Stamp</b><i aria-hidden="true">→</i><b>Sign</b><i aria-hidden="true">→</i><b>Manage</b></span>
+      </a>
+
+      <div class="noxm-heading-row">
+        <h2 class="noxm-section-title">PDF &amp; Legal Toolkit</h2>
+        <a href="#nox-tools">View all <?= $mobileIcon('next') ?></a>
+      </div>
+      <div class="noxm-tool-grid">
+        <?php foreach (['Merge PDF', 'Split PDF', 'Pagination', 'Auto Index', 'Compare PDF', 'OCR'] as $name) {
+            $mobileToolCard($mobileTools[$name], $name === 'Auto Index' ? 'Legal Index' : null);
+        } ?>
+      </div>
+    </section>
+
+    <section data-nox-screen="toolkit" aria-labelledby="noxMobileToolkitTitle" hidden>
+      <div class="noxm-intro">
+        <h1 id="noxMobileToolkitTitle" tabindex="-1">Professional Document Utilities</h1>
+        <p>Organize and prepare documents for execution.</p>
+        <p class="noxm-local"><?= $mobileIcon('check') ?> Files stay on your device.</p>
+      </div>
+      <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF &amp; legal tools"></label>
+      <div class="noxm-categories" role="group" aria-label="Tool category">
+        <?php foreach (['All', ...array_keys($mobileGroups)] as $category): ?>
+          <button type="button" data-nox-category="<?= $category ?>" aria-pressed="<?= $category === 'All' ? 'true' : 'false' ?>"><?= $category ?></button>
+        <?php endforeach; ?>
+      </div>
+      <p id="noxMobileEmpty" class="noxm-note" role="status" hidden>No tools match your search and category.</p>
+      <?php foreach ($mobileGroups as $category => [$heading, $tools]): ?>
+        <section class="noxm-tool-group" data-nox-group="<?= $category ?>">
+          <h2 class="noxm-section-title"><?= $heading ?></h2>
+          <div class="noxm-tool-grid"><?php foreach ($tools as $tool) $mobileToolCard($tool); ?></div>
+        </section>
+      <?php endforeach; ?>
+    </section>
+
+    <section data-nox-screen="merge" aria-labelledby="noxMobileMergeTitle" hidden>
+      <h1 id="noxMobileMergeTitle" class="thx-sr-only" tabindex="-1">Merge PDF</h1>
+      <ol class="noxm-steps" aria-label="Merge progress">
+        <li aria-current="step"><span>1</span>Select</li><li><span>2</span>Organize</li><li><span>3</span>Generate</li>
+      </ol>
+      <form id="noxMobileMergeForm">
+        <div class="noxm-picker">
+          <?= $mobileIcon('merge') ?>
+          <h2>Select PDF Files</h2>
+          <p>Choose documents from your device.</p>
+          <input id="noxMobileFile" type="file" accept="application/pdf,.pdf" multiple hidden>
+          <button id="noxMobilePick" class="noxm-primary" type="button"><?= $mobileIcon('upload') ?> Add Files</button>
+        </div>
+        <div id="noxMobileFilesPanel" hidden>
+          <div class="noxm-heading-row">
+            <h2>Selected Documents</h2><span id="noxMobileFilesSummary"></span>
+          </div>
+          <ol id="noxMobileFiles" class="noxm-files"></ol>
+          <p class="noxm-note">Drag the grip or use the arrows to set the page order.</p>
+        </div>
+        <p id="noxMobileSignature" class="noxm-note" hidden>Merging creates a copy and invalidates existing digital signatures in the output.</p>
+        <label class="noxm-filename" for="noxMobileFilename">Output file name</label>
+        <input id="noxMobileFilename" type="text" value="Merged_Document.pdf" maxlength="120" required>
+        <p class="noxm-local"><?= $mobileIcon('check') ?> Processing stays on your device. Originals stay unchanged.</p>
+        <p id="noxMobileStatus" class="noxm-status" role="status" hidden></p>
+        <button id="noxMobileGenerate" class="noxm-primary" type="submit" disabled><?= $mobileIcon('pdf') ?> Generate PDF</button>
+        <p id="noxMobileLimits" class="noxm-limits"></p>
+      </form>
+    </section>
+
+    <section data-nox-screen="ready" aria-labelledby="noxMobileReadyTitle" hidden>
+      <div class="noxm-ready-intro">
+        <span class="noxm-success"><?= $mobileIcon('check') ?></span>
+        <h1 id="noxMobileReadyTitle" tabindex="-1">Document Ready</h1>
+        <p>Your merged PDF is ready to download.</p>
+      </div>
+      <div class="noxm-result"><?= $mobileIcon('pdf') ?><span><strong id="noxMobileResultName"></strong><span id="noxMobileResultMeta"></span></span></div>
+      <a id="noxMobileDownload" class="noxm-primary" download><?= $mobileIcon('download') ?> Download PDF</a>
+
+      <h2 class="noxm-section-title noxm-next-title">What would you like to do next?</h2>
+      <div class="noxm-next">
+        <a href="/e-stamp/"><?= $mobileIcon('stamp') ?><span>E-Stamp this Document</span><small>Preview</small><?= $mobileIcon('next') ?></a>
+        <?php foreach ([
+            ['E-Sign this Document', 'sign', 'E-Sign'],
+            ['E-Stamp + E-Sign', 'copy', 'Combined E-Stamp + E-Sign'],
+            ['Add to Contract Management', 'folder', 'Contract Lifecycle Management (CLM)'],
+        ] as [$title, $icon, $upcoming]): ?>
+          <button type="button" data-upcoming-service="<?= htmlspecialchars($upcoming) ?>"><?= $mobileIcon($icon) ?><span><?= $title ?></span><small>Upcoming</small><?= $mobileIcon('next') ?></button>
+        <?php endforeach; ?>
+        <a href="#nox-tools"><?= $mobileIcon('grid') ?><span>Continue with PDF Tools</span><?= $mobileIcon('next') ?></a>
+      </div>
+      <p class="noxm-note">Download and select your PDF in E-Stamp Preview. Online execution requires your explicit consent before any document transfer.</p>
+    </section>
+  </main>
+
+  <nav class="noxm-bottom" aria-label="NOX navigation">
+    <a href="#home" data-nox-tab="home" aria-current="page"><?= $mobileIcon('home') ?>Home</a>
+    <a href="#execute" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
+    <a href="#nox-tools" data-nox-tab="toolkit"><?= $mobileIcon('folder') ?>PDF Tools</a>
+    <a href="/e-stamp/drafts/"><?= $mobileIcon('track') ?>Track</a>
+    <a href="/e-stamp/drafts/"><?= $mobileIcon('account') ?>Account</a>
+  </nav>
+
+  <dialog id="noxMobileMenuDialog" aria-labelledby="noxMobileMenuTitle">
+    <div class="noxm-heading-row"><h2 id="noxMobileMenuTitle">NOX LegalDesk</h2><form method="dialog"><button class="noxm-icon-button" aria-label="Close menu">×</button></form></div>
+    <nav aria-label="NOX menu">
+      <a href="#home">Home</a><a href="#execute">Digital Execution</a><a href="#nox-tools">PDF &amp; Legal Toolkit</a>
+      <a href="/e-stamp/drafts/">Track or sign in</a><a href="/support/">Help &amp; Support</a><a href="/">Thrunox corporate site</a>
+    </nav>
+  </dialog>
+</div>

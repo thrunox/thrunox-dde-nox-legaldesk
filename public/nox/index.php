@@ -6,7 +6,7 @@ $routeKey = 'nox';
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>NOX LegalDesk &amp; Thrunox DDE &mdash; Action-First Digital Execution &amp; Free PDF Workspace</title>
   <meta name="description" content="Prepare, stamp, sign and manage your documents in one unified workspace. Launch NOX LegalDesk browser-local PDF tools (0 bytes uploaded) alongside E-Stamp and upcoming Digital Execution.">
   <link rel="icon" type="image/png" href="/logo.png">
@@ -15,8 +15,10 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/shared/shell.css') ?>">
   <link rel="stylesheet" href="<?= $v('/dde/dde.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/nox.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/nox/mobile.css') ?>">
 </head>
-<body class="thx-app-body">
+<body class="thx-app-body nox-page">
+<?php require __DIR__ . '/mobile.php'; ?>
 <?php require __DIR__ . '/../shared/landing/header_hero_services.php'; ?>
 
     <!-- NOX LegalDesk Free PDF Utilities (Clean On-Demand Preflight Inspector) -->
@@ -271,5 +273,6 @@ require __DIR__ . '/../shared/landing/bottom_sections.php';
   <script src="<?= $v('/shared/shell.js') ?>" defer></script>
   <script src="<?= $v('/dde/dde.js') ?>" defer></script>
   <script type="module" src="<?= $v('/nox/nox.js') ?>"></script>
+  <script type="module" src="<?= $v('/nox/mobile.js') ?>"></script>
 </body>
 </html>

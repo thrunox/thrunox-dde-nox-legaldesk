@@ -1,12 +1,5 @@
-import { getDocument, GlobalWorkerOptions, AnnotationMode } from '../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
-
-const vendorBase = new URL('../e-stamp/vendor/pdfjs-6.5.438/', import.meta.url);
-GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.js', vendorBase).href;
-
-const IS_MOBILE = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
-const LIMITS = IS_MOBILE
-  ? { maxFileBytes: 15_000_000, maxJobBytes: 30_000_000, maxFiles: 10, maxPages: 100, label: 'Mobile' }
-  : { maxFileBytes: 40_000_000, maxJobBytes: 100_000_000, maxFiles: 20, maxPages: 300, label: 'Desktop' };
+import { AnnotationMode } from '../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
+import { LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
 
 const state = {
   files: [], // [{ name, bytes, pageCount, sha256, buffer, pdfDoc, hasSig }]
@@ -34,24 +27,6 @@ function bytesToHex(buf) {
   return Array.from(new Uint8Array(buf))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-}
-
-function hasPdfSignatureMarker(bytes) {
-  const ascii = new TextDecoder('latin1').decode(bytes);
-  return (
-    ascii.includes('/ByteRange') &&
-    (ascii.includes('/Type/Sig') ||
-      ascii.includes('/Type /Sig') ||
-      ascii.includes('/SubFilter/adbe') ||
-      ascii.includes('/SubFilter /adbe') ||
-      ascii.includes('/SubFilter/ETSI') ||
-      ascii.includes('/SubFilter /ETSI'))
-  );
-}
-
-function checkMagicPdfHeader(bytes) {
-  if (bytes.length < 5) return false;
-  return new TextDecoder().decode(bytes.subarray(0, 1024)).includes('%PDF-');
 }
 
 async function renderCurrentPage() {
@@ -163,18 +138,7 @@ async function handleSelectedFiles(fileList) {
 
       let pdfDoc;
       try {
-        pdfDoc = await getDocument({
-          data: uint8.slice(),
-          stopAtErrors: true,
-          enableXfa: false,
-          isEvalSupported: false,
-          cMapUrl: new URL('cmaps/', vendorBase).href,
-          cMapPacked: true,
-          standardFontDataUrl: new URL('standard_fonts/', vendorBase).href,
-          wasmUrl: new URL('wasm/', vendorBase).href,
-          iccUrl: new URL('iccs/', vendorBase).href,
-          maxImageSize: 32_000_000,
-        }).promise;
+        pdfDoc = await loadLocalPdf(uint8.slice());
         const metadata = await pdfDoc.getMetadata();
         if (metadata?.info?.EncryptFilterName) {
           await pdfDoc.destroy();

@@ -9,6 +9,8 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
 <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../feature.css"><link rel="stylesheet" href="../document-preview.css">
 </head><body><?php require dirname(__DIR__).'/header.php'; ?><main class="auth auth--wide">
 <p><a href="../">← E-Stamp overview</a></p><div class="card"><p class="eyebrow">Digital document execution</p><h1>E-Stamp drafts</h1>
+<p><a class="cta secondary" href="/nox/demo/?mode=upload">Continue without signing in</a></p>
+<p>Attach a sample PDF and try simulated E-Stamping in the demo.</p>
 <?php if (!$ready): ?><p>Draft sign-in is awaiting staging configuration.</p>
 <?php else: ?>
 <div id="workspace" data-url="<?= htmlspecialchars(rtrim($url, '/'), ENT_QUOTES) ?>" data-key="<?= htmlspecialchars($key, ENT_QUOTES) ?>">

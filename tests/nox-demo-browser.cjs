@@ -170,6 +170,11 @@ async function track(context) {
   assert.equal((await page.goto(base+'/e-stamp/drafts/')).status(),200);
   await page.locator('#login').waitFor();
   assert.equal(await page.locator('#editor').isVisible(),false);
+  await page.getByRole('link',{name:'Continue without signing in'}).click();
+  await heading(page,'Review an existing PDF').waitFor();
+  await btn(page,'Use a sample PDF').click();
+  await page.locator('#page-view canvas').waitFor();
+  assert(await btn(page,'Review & stamp').isEnabled());
   await desktop.close();
   verifyTraffic();
   console.log('Desktop creation, assistant, checkout simulation, revision invalidation, reset, protected editor and network checks passed.');

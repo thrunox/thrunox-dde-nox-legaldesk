@@ -1,0 +1,17 @@
+.nox-demo-entry { padding: var(--space-6) 0; background: var(--thx-gold-soft); color: var(--thx-ink); border-block: 1px solid var(--thx-border); }
+.nox-demo-entry-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.nox-demo-entry h2 { margin: 3px 0; font-size: 1.3rem; line-height: 1.2; }
+.nox-demo-entry p { margin: 0; font-size: .88rem; }
+.nox-demo-tag { text-transform: uppercase; color: var(--thx-gold-deep); font-size: .68rem; font-weight: 800; letter-spacing: .05em; }
+.nox-demo-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.nox-demo-links a { display: inline-flex; align-items: center; padding: 8px 12px; min-height: 44px; border-radius: var(--radius-md); font-size: .83rem; font-weight: 800; color: var(--thx-on-dark); background: var(--thx-navy); text-decoration: none; }
+.nox-demo-links a:last-child { background: var(--thx-gold-btn); color: var(--thx-gold-ink); border: 1px solid var(--thx-gold-deep); }
+@media (max-width: 767px) {
+  .nox-demo-entry:not(.nox-demo-entry--compact) { display: none; }
+  .nox-demo-entry--compact { padding: 10px; margin-bottom: 12px; border: 1px solid var(--thx-border); border-radius: var(--radius-lg); }
+  .nox-demo-entry--compact .nox-demo-entry-inner { gap: 8px; display: grid; }
+  .nox-demo-entry--compact h2 { font-size: 15px; }
+  .nox-demo-entry--compact p { font-size: 12px; }
+  .nox-demo-entry--compact .nox-demo-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .nox-demo-entry--compact .nox-demo-links a { justify-content: center; font-size: 11px; padding: 4px 6px; text-align: center; }
+}

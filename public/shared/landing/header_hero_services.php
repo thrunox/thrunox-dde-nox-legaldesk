@@ -129,6 +129,7 @@ $productSub = $isNoxPage ? 'Free PDF &amp; DDE Suite' : 'Legal Document Suite';
 <?php require __DIR__ . '/../../nox/hero-explainer.php'; ?>
       </div>
     </section>
+<?php $demoEntryCompact = false; require __DIR__ . '/../../nox/demo-entry.php'; ?>
 <?php else: ?>
     <!-- 3. AnimatedProductHero + 8-Stage DocumentJourneyAnimation (§3) -->
     <section class="dde-hero" aria-labelledby="dde-hero-title">

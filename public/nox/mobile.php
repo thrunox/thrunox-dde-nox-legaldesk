@@ -111,6 +111,7 @@ $mobileServices = [
         <p>Use each service on its own or combine services in one document workflow.</p>
         <p class="noxm-local"><?= $mobileIcon('check') ?> Free PDF tools keep files on your device.</p>
       </div>
+      <?php $demoEntryCompact = true; require __DIR__ . '/demo-entry.php'; ?>
       <h2 class="noxm-section-title" id="noxMobileServices" tabindex="-1">Digital Execution Services</h2>
       <div class="noxm-services">
         <?php foreach ($mobileServices as [$title, $icon, $summary, $upcoming]): ?>

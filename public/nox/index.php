@@ -16,6 +16,7 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/dde/dde.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/nox.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/mobile.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/nox/demo-entry.css') ?>">
 </head>
 <body class="thx-app-body nox-page">
 <?php require __DIR__ . '/mobile.php'; ?>

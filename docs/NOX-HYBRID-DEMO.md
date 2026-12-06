@@ -13,7 +13,7 @@ The existing PHP/Apache application serves NOX at `/nox/`. The desktop hero and 
 
 - `/nox/` adds two demo entry actions beside the existing NOX journeys across desktop and mobile.
 - `/nox/demo/` offers both starting paths. `?mode=create` opens templates and `?mode=upload` opens the PDF review panel.
-- `/e-stamp/` and `/e-stamp/drafts/` keep their existing account and execution behaviour. The demo has its own PHP page and does not make authenticated requests.
+- `/e-stamp/` and `/e-stamp/drafts/` keep their existing account and execution behaviour. The drafts sign-in page links to local demo upload. The demo has its own PHP page and does not make authenticated requests.
 
 The Service Agreement is available. NDA, Rental, Employment, Vendor, and Partnership cards offer previews and display Upcoming. The only supported stamping demonstration is an unsigned Karnataka Service Agreement with INR consideration. All demo prices are fixed fictional values.
 

@@ -270,13 +270,19 @@ async function track(context) {
    await shot(before,'01 Desktop NOX before.png');
    await before.close();
   }
-  const overview=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
-  await overview.goto(base+'/nox/#product-tour');
-  await overview.locator('#noxHeroExplainer').waitFor();
-  await overview.locator('#noxExpNext').click();
-  assert.match(await overview.locator('#noxExpCounter').innerText(),/02/);
-  await overview.close();
-  console.log('Shared NOX landing and existing explainer controls passed.');
+  const desktopOverview=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  await desktopOverview.goto(base+'/nox/#execute');
+  await desktopOverview.locator('#noxWorkflowShell').getByRole('tab',{name:/Stamp/}).click();
+  await heading(desktopOverview,'Explore E-Stamp Placement').waitFor();
+  await desktopOverview.close();
+
+  const mobileOverview=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await mobileOverview.goto(base+'/nox/#product-tour');
+  await mobileOverview.locator('#noxHeroExplainer').waitFor();
+  await mobileOverview.locator('#noxExpNext').click();
+  assert.match(await mobileOverview.locator('#noxExpCounter').innerText(),/02/);
+  await mobileOverview.close();
+  console.log('Desktop workflow and mobile explainer controls passed.');
   if(evidence){
    const generated=execFileSync('pdfinfo',[join(evidence,'Agreement evidence.pdf')],{encoding:'utf8'});
    const summary=execFileSync('pdfinfo',[join(evidence,'Demo stamp workflow summary evidence.pdf')],{encoding:'utf8'});

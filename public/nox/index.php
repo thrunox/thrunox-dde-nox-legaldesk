@@ -12,191 +12,23 @@ $routeKey = 'nox';
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="stylesheet" href="<?= $v('/shared/fonts.css') ?>">
   <link rel="stylesheet" href="<?= $v('/shared/tokens.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/shared/nox-brand.css') ?>">
   <link rel="stylesheet" href="<?= $v('/shared/shell.css') ?>">
   <link rel="stylesheet" href="<?= $v('/dde/dde.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/nox.css') ?>">
-  <link rel="stylesheet" href="<?= $v('/nox/mobile.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/nox/workspace.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/demo-entry.css') ?>">
 </head>
 <body class="thx-app-body nox-page">
-<?php require __DIR__ . '/mobile.php'; ?>
-<?php require __DIR__ . '/../shared/landing/header_hero_services.php'; ?>
-
-    <!-- NOX LegalDesk Free PDF Utilities (Clean On-Demand Preflight Inspector) -->
-    <section id="nox-tools" class="nox-main-band" style="background:var(--thx-bg-subtle);border-bottom:1px solid var(--thx-border);" aria-labelledby="nox-heading">
-      <div class="thx-container">
-        <div class="dde-nox-head" style="margin-bottom:10px;gap:12px;">
-          <div class="dde-nox-title-row">
-            <h2 id="nox-heading" class="dde-section-title">NOX LegalDesk &mdash; Free PDF &amp; Legal Tools</h2>
-            <span class="thx-badge thx-badge--local">Free &bull; On-device &bull; No sign-in required</span>
-          </div>
-          <div class="nox-tools-actions">
-            <button type="button" id="noxOpenInspectorBtn" class="thx-btn thx-btn--navy" style="min-height:40px;padding:8px 14px;font-size:.86rem;">Inspect PDF Locally &rarr;</button>
-            <button type="button" class="thx-btn thx-btn--secondary" style="min-height:40px;padding:8px 14px;font-size:.86rem;" data-open-limits>Device Limits &amp; Privacy Help</button>
-          </div>
-        </div>
-        <p class="dde-section-sub" style="margin-bottom:18px;max-width:74ch;">
-          Prepare legal briefs, paginate annexures, or verify document order in your browser without creating an account. Click any utility below to open the on-device PDF inspector (0 bytes uploaded).
-        </p>
-
-        <div class="nox-filter-row">
-          <div class="nox-search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <label for="noxSearchInput" class="thx-sr-only">Filter approved tools</label>
-            <input id="noxSearchInput" type="search" placeholder="Search free tools (merge, split, pagination, index, annexures)...">
-          </div>
-          <button id="noxSearchReset" type="button" class="thx-btn thx-btn--secondary" hidden>Clear filter</button>
-        </div>
-
-        <div class="nox-tools-grid">
-          <button type="button" id="tool-merge" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Merge PDF"
-            data-tool-summary="Multi-file selection, ordering &amp; page preview completely in browser memory without overwriting originals."
-            data-tool-status-note="Local preflight ready above; browser multi-file merge export unlocks in the upcoming core utilities release."
-            data-search="merge pdf combine join files organise documents">
-            <div>
-              <span class="nox-tool-cat">Organise documents</span>
-              <h3>Merge PDF</h3>
-              <p>Combine multiple PDF files locally while keeping all originals untouched.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-
-          <button type="button" id="tool-split" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Split PDF"
-            data-tool-summary="Extract explicit page ranges or separate sections accurately with validation against out-of-range inputs."
-            data-tool-status-note="Local preflight checks page count above; range extractor unlocks in the upcoming core utilities release."
-            data-search="split pdf extract pages range divide organise documents">
-            <div>
-              <span class="nox-tool-cat">Organise documents</span>
-              <h3>Split PDF</h3>
-              <p>Extract page ranges or separate PDFs cleanly inside browser memory.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-
-          <button type="button" id="tool-rearrange" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Rearrange Pages"
-            data-tool-summary="Drag-and-drop &amp; keyboard page ordering, rotate, delete and undo with lazy thumbnail rendering."
-            data-tool-status-note="Single-page inspection available above; three-panel thumbnail sorter unlocks in upcoming core utilities."
-            data-search="rearrange pages reorder rotate delete undo thumbnails organise documents">
-            <div>
-              <span class="nox-tool-cat">Organise documents</span>
-              <h3>Rearrange Pages</h3>
-              <p>Reorder, rotate, or delete pages with accessible keyboard move controls.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-
-          <button type="button" id="tool-pagination" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Pagination"
-            data-tool-summary="Configure start number, placement position and index page exclusions directly before local output."
-            data-tool-status-note="Local inspection available above; pagination stamping unlocks in the upcoming legal preparation release."
-            data-search="pagination page numbering numbers header footer legal document preparation">
-            <div>
-              <span class="nox-tool-cat">Legal document preparation</span>
-              <h3>Pagination</h3>
-              <p>Apply deterministic page numbers across assembled documents locally.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-
-          <button type="button" id="tool-legal-index" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Legal Index"
-            data-tool-summary="Editable section titles and dynamically computed page ranges in a tabular legal index preview."
-            data-tool-status-note="Unlocks in upcoming legal preparation module with stale-index safety guard."
-            data-search="legal index table of contents toc page ranges navigation">
-            <div>
-              <span class="nox-tool-cat">Index &amp; navigation</span>
-              <h3>Legal Index</h3>
-              <p>Generate editable brief indices with deterministic page range calculation.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-
-          <button type="button" id="tool-annexures" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Annexures"
-            data-tool-summary="Alphabetical or numeric annexure numbering with divider sheets and duplicate label detection."
-            data-tool-status-note="Unlocks in the upcoming legal document preparation release."
-            data-search="annexures exhibits divider alphabetical numeric legal document preparation">
-            <div>
-              <span class="nox-tool-cat">Legal document preparation</span>
-              <h3>Annexures</h3>
-              <p>Insert alphabetical/numeric annexure labels and clean divider sheets locally.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-
-          <button type="button" id="tool-bookmarks" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Bookmarks"
-            data-tool-summary="Editable document outline titles and destination page mapping validated for clickable reader outlines."
-            data-tool-status-note="Scheduled for upcoming release following reader outline compatibility checks."
-            data-search="bookmarks outline navigation clickable toc index">
-            <div>
-              <span class="nox-tool-cat">Index &amp; navigation</span>
-              <h3>Bookmarks</h3>
-              <p>Author clickable PDF outline destinations aligned with index entries.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Upcoming Builder</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-
-          <button type="button" id="tool-regenerate" class="nox-tool-btn" aria-pressed="false"
-            data-tool-name="Regenerate Index"
-            data-tool-summary="Contextual workbench action recomputing page offsets, pagination and outlines whenever pages change."
-            data-tool-status-note="Contextual action inside the assembly workbench blocking stale index exports until regenerated."
-            data-search="regenerate index refresh recalculate offsets table of contents navigation">
-            <div>
-              <span class="nox-tool-cat">Index &amp; navigation</span>
-              <h3>Regenerate Index</h3>
-              <p>Recompute numbering &amp; ranges cleanly after rearranging or inserting pages.</p>
-            </div>
-            <div class="nox-tool-foot">
-              <span class="thx-badge thx-badge--upcoming">Contextual Tool</span>
-              <span style="font-size:.8rem;font-weight:700;color:var(--thx-navy);">Preflight Ready</span>
-            </div>
-          </button>
-        </div>
-
-        <div id="noxSearchEmpty" class="nox-workbench" style="padding:22px;text-align:center;" hidden>
-          <p style="margin:0 0 10px;font-weight:700;color:var(--thx-navy);">No approved utilities match your search.</p>
-          <button id="noxEmptyReset" type="button" class="thx-btn thx-btn--navy">Reset tool filter</button>
-        </div>
-      </div>
-    </section>
-
-<?php
-require __DIR__ . '/../shared/landing/product_tour.php';
-require __DIR__ . '/../shared/landing/promos_ad.php';
-require __DIR__ . '/../shared/landing/bottom_sections.php';
-?>
+<?php require __DIR__ . '/workspace.php'; ?>
+<?php require __DIR__ . '/../shared/landing/dialogs.php'; ?>
   <!-- On-Demand Local PDF Preflight Dialog (Opens when user selects a tool or clicks Inspect PDF Locally) -->
   <dialog id="noxInspectorDialog" class="nox-inspector-dialog" aria-labelledby="noxWbToolLabel">
     <div class="nox-workbench" id="nox-workbench">
       <div class="nox-wb-topbar">
         <div class="nox-wb-title">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <span id="noxWbToolLabel">Preflight Mode: Merge PDF</span>
+          <span id="noxWbToolLabel">Inspect PDF locally</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <span class="thx-badge thx-badge--local">Local Engine Ready &bull; 0 Bytes Uploaded</span>
@@ -248,12 +80,12 @@ require __DIR__ . '/../shared/landing/bottom_sections.php';
         <div class="nox-wb-right">
           <div>
             <span class="thx-badge thx-badge--upcoming" style="margin-bottom:8px;">Selected Utility Guide</span>
-            <h3 id="noxActiveToolTitle" style="margin:0 0 8px;font-size:1.12rem;color:var(--thx-navy);">Merge PDF</h3>
+            <h3 id="noxActiveToolTitle" style="margin:0 0 8px;font-size:1.12rem;color:var(--thx-navy);">Inspect PDF locally</h3>
             <p id="noxActiveToolSummary" style="margin:0 0 12px;font-size:.86rem;color:var(--thx-muted);">
-              Combine multiple PDF files in chosen order while keeping original files untouched.
+              Review PDF pages and check file details on your device.
             </p>
             <p id="noxActiveToolGateNote" class="nox-wb-status">
-              Preflight &amp; page inspection run locally now; interactive multi-file assembly &amp; download builder is scheduled under upcoming NOX tools rollout.
+              Use Merge PDF from the toolkit to organize and download a combined document.
             </p>
           </div>
 
@@ -274,6 +106,6 @@ require __DIR__ . '/../shared/landing/bottom_sections.php';
   <script src="<?= $v('/shared/shell.js') ?>" defer></script>
   <script src="<?= $v('/dde/dde.js') ?>" defer></script>
   <script type="module" src="<?= $v('/nox/nox.js') ?>"></script>
-  <script type="module" src="<?= $v('/nox/mobile.js') ?>"></script>
+  <script type="module" src="<?= $v('/nox/workspace.js') ?>"></script>
 </body>
 </html>

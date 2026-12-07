@@ -6,8 +6,8 @@ GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.js', vendorBase).href;
 export const MOBILE_BREAKPOINT = '(max-width: 767px)';
 const IS_MOBILE = window.matchMedia && window.matchMedia(MOBILE_BREAKPOINT).matches;
 export const MOBILE_LIMITS = { maxFileBytes: 15_000_000, maxJobBytes: 30_000_000, maxFiles: 10, maxPages: 100, label: 'Mobile' };
-export const LIMITS = IS_MOBILE ? MOBILE_LIMITS
-  : { maxFileBytes: 40_000_000, maxJobBytes: 100_000_000, maxFiles: 20, maxPages: 300, label: 'Desktop' };
+export const DESKTOP_LIMITS = { maxFileBytes: 40_000_000, maxJobBytes: 100_000_000, maxFiles: 20, maxPages: 300, label: 'Desktop' };
+export const LIMITS = IS_MOBILE ? MOBILE_LIMITS : DESKTOP_LIMITS;
 
 export function hasPdfSignatureMarker(bytes) {
   const ascii = new TextDecoder('latin1').decode(bytes);

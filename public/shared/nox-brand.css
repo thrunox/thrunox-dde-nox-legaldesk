@@ -1,0 +1,24 @@
+/* Thrunox corporate palette with accessible application states. */
+:root {
+  --thx-bg: #eaedf1;
+  --thx-bg-subtle: #f8fafc;
+  --thx-surface: #ffffff;
+  --thx-navy: #0f172a;
+  --thx-navy-elev: #1e293b;
+  --thx-navy-deep: #040810;
+  --thx-ink: #0f172a;
+  --thx-body: #1e293b;
+  --thx-muted: #475569;
+  --thx-border: #d1d5db;
+  --thx-border-strong: #94a3b8;
+  --thx-gold: #c89641;
+  --thx-gold-btn: #c89641;
+  --thx-gold-btn-hover: #dfb263;
+  --thx-gold-ink: #171108;
+  --thx-gold-deep: #875810;
+  --thx-gold-soft: #fff6e5;
+  --thx-brand-ink: #f2ca81;
+  --thx-focus: #2b67aa;
+  --thx-brand-canvas: linear-gradient(180deg, #eaedf1, #dfe3e8 55%, #e2e6eb);
+  --thx-brand-header: linear-gradient(115deg, #040810, #0f172a);
+}

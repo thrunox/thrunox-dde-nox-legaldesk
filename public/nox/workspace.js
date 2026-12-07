@@ -1,8 +1,8 @@
-import { MOBILE_BREAKPOINT, MOBILE_LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
+import { MOBILE_BREAKPOINT, MOBILE_LIMITS, DESKTOP_LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
 
 const isMobile = matchMedia(MOBILE_BREAKPOINT);
 const el = id => document.getElementById('noxMobile' + id);
-const limits = MOBILE_LIMITS;
+const getLimits = () => isMobile.matches ? MOBILE_LIMITS : DESKTOP_LIMITS;
 const workspace = document.querySelector('.noxm');
 const screens = [...workspace.querySelectorAll('[data-nox-screen]')];
 const steps = [...workspace.querySelectorAll('.noxm-steps li')];
@@ -16,11 +16,6 @@ let outputUrl;
 let drag;
 
 function route(focus = false) {
-  if (!isMobile.matches) {
-    if (el('MenuDialog').open) el('MenuDialog').close();
-    return;
-  }
-
   const hash = location.hash;
   const routes = {'#nox-tools': 'toolkit', '#tool-merge': 'merge', '#document-ready': 'ready'};
   let active = routes[hash] ?? (hash.startsWith('#tool-') ? 'toolkit' : 'home');
@@ -31,6 +26,10 @@ function route(focus = false) {
   const home = active === 'home';
   const execute = home && (hash === '#execute' || hash === '#services');
   const current = screens.find(screen => screen.dataset.noxScreen === active);
+  const overview = el('Overview');
+  const destination = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+  const showOverview = home && destination && overview.contains(destination);
+  if (showOverview) overview.open = true;
   screens.forEach(screen => { screen.hidden = screen !== current; });
 
   el('Menu').hidden = !home;
@@ -47,7 +46,8 @@ function route(focus = false) {
     else link.removeAttribute('aria-current');
   });
 
-  if (focus || execute) {
+  if (showOverview) destination.scrollIntoView({block: 'start'});
+  else if (focus || execute) {
     const target = execute ? el('Services') : current.querySelector('h1');
     target.focus({preventScroll: true});
     if (execute) target.scrollIntoView({block: 'start'});
@@ -56,7 +56,7 @@ function route(focus = false) {
 }
 
 window.addEventListener('hashchange', () => route(true));
-isMobile.addEventListener('change', () => route());
+isMobile.addEventListener('change', updateLimits);
 workspace.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (link && link.hash === location.hash) {
@@ -69,12 +69,6 @@ el('Menu').addEventListener('click', () => el('MenuDialog').showModal());
 el('MenuDialog').addEventListener('click', event => {
   if (event.target === el('MenuDialog') || event.target.closest('a')) el('MenuDialog').close();
 });
-workspace.querySelectorAll('[data-nox-preview]').forEach(button => {
-  button.addEventListener('click', () => {
-    document.getElementById(button.dataset.noxPreview)?.click();
-  });
-});
-
 function filterTools() {
   const terms = el('Search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   let results = 0;
@@ -139,7 +133,7 @@ function syncForm() {
   });
   el('Pick').disabled = Boolean(busy);
   el('Filename').disabled = Boolean(busy);
-  el('Generate').disabled = Boolean(busy) || files.length < 2 || !filename();
+  el('Generate').disabled = Boolean(busy) || files.length < 2 || !filename() || exceedsCurrentLimits();
   el('MergeForm').setAttribute('aria-busy', String(Boolean(busy)));
   el('Files').querySelectorAll('button').forEach(button => {
     button.disabled = Boolean(busy) || button.dataset.disabled === 'true';
@@ -196,6 +190,7 @@ function changeFileOrder(index, destination, action, focusControls = true) {
   discardOutput();
   renderFiles(focusControls ? destination : -1, action);
   setStatus(action === 'Remove' ? `Removed ${item.file.name}.` : `Moved ${item.file.name} to position ${destination + 1}.`);
+  updateLimits();
 }
 
 el('Files').addEventListener('click', event => {
@@ -276,6 +271,7 @@ el('File').addEventListener('change', async () => {
   syncForm();
   setStatus('Checking selected files locally…');
   try {
+    const limits = getLimits();
     const {bytes, pages} = totals();
     if (files.length + incoming.length > limits.maxFiles) throw new Error(`Select up to ${limits.maxFiles} PDFs.`);
     const large = incoming.find(file => file.size > limits.maxFileBytes);
@@ -299,12 +295,13 @@ el('File').addEventListener('change', async () => {
   } finally {
     busy = '';
     renderFiles();
+    updateLimits();
   }
 });
 
 el('MergeForm').addEventListener('submit', async event => {
   event.preventDefault();
-  if (busy || files.length < 2 || !filename()) return;
+  if (busy || files.length < 2 || !filename() || exceedsCurrentLimits()) return;
   const name = filename();
   const {pages} = totals();
   busy = 'generate';
@@ -330,7 +327,7 @@ el('MergeForm').addEventListener('submit', async event => {
     el('Download').href = outputUrl;
     el('Download').download = name;
     setStatus('');
-    if (isMobile.matches && location.hash === '#tool-merge') location.hash = '#document-ready';
+    if (location.hash === '#tool-merge') location.hash = '#document-ready';
   } catch {
     setStatus('Could not generate a complete PDF. Try removing a file or choosing a different PDF.', true);
   } finally {
@@ -340,5 +337,19 @@ el('MergeForm').addEventListener('submit', async event => {
   }
 });
 
-el('Limits').textContent = `${limits.maxFileBytes / 1_000_000} MB per file · ${limits.maxJobBytes / 1_000_000} MB combined · ${limits.maxFiles} PDFs · ${limits.maxPages} pages`;
+function exceedsCurrentLimits() {
+  const limits = getLimits();
+  const {bytes, pages} = totals();
+  return files.length > limits.maxFiles || bytes > limits.maxJobBytes || pages > limits.maxPages
+    || files.some(item => item.file.size > limits.maxFileBytes);
+}
+
+function updateLimits() {
+  const limits = getLimits();
+  el('Limits').textContent = `${limits.maxFileBytes / 1_000_000} MB per file · ${limits.maxJobBytes / 1_000_000} MB combined · ${limits.maxFiles} PDFs · ${limits.maxPages} pages`;
+  if (exceedsCurrentLimits()) setStatus('Remove files to fit the limits at this screen size.', true);
+  else if (el('Status').textContent === 'Remove files to fit the limits at this screen size.') setStatus();
+  syncForm();
+}
+updateLimits();
 route();

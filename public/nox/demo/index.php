@@ -14,6 +14,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="icon" href="/logo.png">
   <link rel="stylesheet" href="<?= $asset('/shared/fonts.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/shared/tokens.css') ?>">
+  <link rel="stylesheet" href="<?= $asset('/shared/nox-brand.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/workspace.css') ?>">
   <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>"></script>
 </head>

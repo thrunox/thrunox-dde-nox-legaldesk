@@ -12,33 +12,89 @@
     color: var(--thx-body);
   }
 
-  /* Header Bar Refinement */
+  /* Header Bar Refinement: Prominent crisp Thrunox logo lockup + NOX LegalDesk / By Thrunox */
   .noxm-header {
-    padding-inline: max(28px, calc((100% - 1340px) / 2));
-    min-height: 74px;
+    padding-inline: max(clamp(28px, 3.2vw, 48px), calc((100% - 1320px) / 2 + clamp(28px, 3.2vw, 48px)));
+    min-height: 76px;
   }
 
   .noxm-header-inner {
-    grid-template-columns: 44px minmax(0, 1fr);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: auto;
     padding-inline: 0;
+    flex: 0 0 auto;
+  }
+
+  .noxm #noxMobileMenu,
+  .noxm #noxMobileAccount {
+    display: none;
   }
 
   .noxm-brand {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    row-gap: 1px;
+    align-items: center;
     justify-items: start;
     text-align: left;
   }
 
-  .nox-desktop-by {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--thx-on-dark-muted);
-    letter-spacing: 0.04em;
-    margin-top: 1px;
+  .noxm-wordmark {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    background: #ffffff;
+    padding: 5px 11px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    gap: 0;
   }
 
-  .noxm #noxMobileAccount {
-    display: none;
+  .noxm-wordmark img {
+    width: auto;
+    height: 26px;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+  }
+
+  .noxm-wordmark span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .noxm-brand > #noxMobileTitle {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 18px;
+    font-weight: 850;
+    line-height: 1.15;
+    border-left: 1px solid rgba(255, 255, 255, 0.22);
+    padding-left: 14px;
+  }
+
+  .nox-desktop-by {
+    grid-column: 2;
+    grid-row: 2;
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--thx-on-dark-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-left: 1px solid rgba(255, 255, 255, 0.22);
+    padding-left: 14px;
+    line-height: 1.2;
   }
 
   .noxm-bottom a {

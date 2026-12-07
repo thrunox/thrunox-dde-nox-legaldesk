@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" width="420" height="240" role="img" aria-label="Corporate legal team reviewing structured agreements across a dual workspace monitor">
+  <rect width="420" height="240" fill="#f3f5f8"/>
+  <rect x="0" y="184" width="420" height="56" fill="#e5e9ef"/>
+  <rect x="0" y="181" width="420" height="4" fill="#d4d9de"/>
+  <!-- Wide Monitor showing Agreement & Execution pipeline -->
+  <rect x="148" y="34" width="224" height="132" rx="10" fill="#14212b"/>
+  <rect x="246" y="166" width="28" height="16" fill="#9ca8b2"/>
+  <rect x="220" y="179" width="80" height="5" rx="2.5" fill="#475668"/>
+  <rect x="158" y="44" width="204" height="112" rx="6" fill="#ffffff"/>
+  <rect x="168" y="54" width="96" height="92" rx="5" fill="#f8fafc" stroke="#d4d9de"/>
+  <rect x="176" y="64" width="60" height="6" rx="3" fill="#14212b"/>
+  <rect x="176" y="76" width="78" height="4" rx="2" fill="#cbd5e1"/>
+  <rect x="176" y="85" width="72" height="4" rx="2" fill="#cbd5e1"/>
+  <rect x="176" y="94" width="76" height="4" rx="2" fill="#cbd5e1"/>
+  <rect x="176" y="114" width="54" height="18" rx="4" fill="#eac47b"/>
+  <!-- Execution checklist column inside screen -->
+  <rect x="272" y="54" width="80" height="26" rx="5" fill="#e8f5f3" stroke="#a6dbd4"/>
+  <rect x="280" y="64" width="48" height="5" rx="2.5" fill="#0d7a72"/>
+  <rect x="272" y="86" width="80" height="26" rx="5" fill="#fcf5e8" stroke="#e4cf9f"/>
+  <rect x="280" y="96" width="52" height="5" rx="2.5" fill="#896022"/>
+  <rect x="272" y="118" width="80" height="26" rx="5" fill="#f5f7fa" stroke="#d4d9de"/>
+  <rect x="280" y="128" width="44" height="5" rx="2.5" fill="#94a3b8"/>
+  <!-- Corporate counsel figure on left inspecting screen -->
+  <path d="M52 181c4-44 26-66 56-66s50 22 54 66H52Z" fill="#1e2f3d"/>
+  <circle cx="107" cy="82" r="22" fill="#d9aa87"/>
+  <path d="M84 82c0-18 11-28 24-28 14 0 24 10 23 26-8-9-18-11-31-9-6 1-11 5-16 11Z" fill="#14212b"/>
+  <path d="M126 142l44-22 6 10-42 26Z" fill="#2a3f50"/>
+  <!-- Printed sheet in hand -->
+  <rect x="52" y="148" width="66" height="36" rx="4" fill="#ffffff" stroke="#d4d9de" stroke-width="1.5"/>
+  <rect x="62" y="158" width="42" height="5" rx="2.5" fill="#14212b"/>
+  <rect x="62" y="168" width="34" height="4" rx="2" fill="#9ca8b2"/>
+</svg>

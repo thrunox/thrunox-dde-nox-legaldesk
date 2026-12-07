@@ -52,7 +52,7 @@ function route(focus = false) {
   if (showOverview || directDesktopTarget) destination.scrollIntoView({block: 'start'});
   else if (focus || execute) {
     const executeTarget = desktop
-      ? (hash === '#services' ? document.getElementById('noxDesktopActions') : document.getElementById('noxDesktopExecute'))
+      ? (hash === '#services' ? document.getElementById('noxDesktopCapabilities') : document.getElementById('noxDesktopExecute'))
       : el('Services');
     const target = execute
       ? (executeTarget || el('Services'))

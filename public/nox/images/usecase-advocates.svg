@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" width="420" height="240" role="img" aria-label="Advocate reviewing an indexed legal filing bundle at a desk">
+  <rect width="420" height="240" fill="#f3f5f8"/>
+  <rect x="0" y="182" width="420" height="58" fill="#e5e9ef"/>
+  <rect x="0" y="179" width="420" height="4" fill="#d4d9de"/>
+  <!-- Soft studio window light -->
+  <path d="M270 0H420V179H230Z" fill="#ffffff" opacity="0.55"/>
+  <!-- Stylized advocate figure seated behind desk -->
+  <path d="M74 179c2-46 28-68 62-68s60 22 62 68H74Z" fill="#14212b"/>
+  <path d="M122 111l14 34 14-34" fill="#ffffff"/>
+  <path d="M131 114l5 22 5-22" fill="#c89641"/>
+  <circle cx="136" cy="78" r="24" fill="#e0b594"/>
+  <path d="M113 74c2-18 17-27 31-24 12 2 18 11 17 22-8-6-18-8-30-6-7 1-13 4-18 8Z" fill="#182331"/>
+  <!-- Arms resting toward binder -->
+  <path d="M88 158c16-6 36-4 54 6v15H88Z" fill="#1e2f3d"/>
+  <path d="M184 156c-18-4-34-2-48 8v15h48Z" fill="#1e2f3d"/>
+  <!-- Legal filing binder & indexed sheets on desk -->
+  <rect x="194" y="106" width="166" height="96" rx="8" fill="#14212b" opacity="0.08" transform="translate(4 6)"/>
+  <rect x="194" y="106" width="166" height="96" rx="8" fill="#ffffff" stroke="#d4d9de" stroke-width="1.5"/>
+  <rect x="352" y="118" width="14" height="22" rx="3" fill="#eac47b"/>
+  <rect x="352" y="146" width="14" height="22" rx="3" fill="#0d7a72"/>
+  <rect x="208" y="118" width="58" height="7" rx="3.5" fill="#14212b"/>
+  <rect x="208" y="132" width="126" height="5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="208" y="143" width="112" height="5" rx="2.5" fill="#cbd5e1"/>
+  <rect x="208" y="154" width="96" height="5" rx="2.5" fill="#cbd5e1"/>
+  <!-- Verification seal on filing sheet -->
+  <circle cx="222" cy="179" r="11" fill="#e8f5f3" stroke="#0d7a72" stroke-width="1.5"/>
+  <path d="M217 179l3.5 3.5 6.5-6.5" fill="none" stroke="#0d7a72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="242" y="175" width="72" height="7" rx="3.5" fill="#fcf5e8" stroke="#c89641"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" width="420" height="240" role="img" aria-label="Startup team member preparing a commercial agreement alongside a laptop">
+  <rect width="420" height="240" fill="#f3f5f8"/>
+  <rect x="0" y="184" width="420" height="56" fill="#e5e9ef"/>
+  <rect x="0" y="181" width="420" height="4" fill="#d4d9de"/>
+  <!-- Window backdrop -->
+  <rect x="26" y="24" width="120" height="120" rx="8" fill="#ffffff" opacity="0.65"/>
+  <!-- Person seated with laptop & agreement packet -->
+  <path d="M82 181c3-43 24-64 54-64 29 0 51 21 54 64H82Z" fill="#0d7a72"/>
+  <circle cx="136" cy="84" r="22" fill="#c9936d"/>
+  <path d="M114 81c2-18 14-26 26-25 14 2 20 12 18 24-7-7-17-10-28-8-6 1-12 4-16 9Z" fill="#0f1a22"/>
+  <!-- Sleek Laptop open cleanly -->
+  <rect x="174" y="96" width="118" height="80" rx="6" fill="#14212b"/>
+  <rect x="181" y="103" width="104" height="66" rx="3" fill="#ffffff"/>
+  <rect x="164" y="176" width="138" height="6" rx="3" fill="#475668"/>
+  <rect x="190" y="113" width="52" height="6" rx="3" fill="#14212b"/>
+  <rect x="190" y="125" width="84" height="4" rx="2" fill="#cbd5e1"/>
+  <rect x="190" y="134" width="72" height="4" rx="2" fill="#cbd5e1"/>
+  <rect x="190" y="146" width="84" height="14" rx="4" fill="#eac47b"/>
+  <!-- Floating Commercial Agreement Sheet beside Laptop -->
+  <rect x="278" y="48" width="110" height="128" rx="8" fill="#14212b" opacity="0.08" transform="translate(4 6)"/>
+  <rect x="278" y="48" width="110" height="128" rx="8" fill="#ffffff" stroke="#d4d9de" stroke-width="1.5"/>
+  <rect x="292" y="60" width="82" height="16" rx="4" fill="#fcf5e8" stroke="#c89641"/>
+  <rect x="300" y="66" width="48" height="4" rx="2" fill="#896022"/>
+  <rect x="292" y="88" width="76" height="5" rx="2.5" fill="#14212b"/>
+  <rect x="292" y="99" width="82" height="4" rx="2" fill="#cbd5e1"/>
+  <rect x="292" y="109" width="70" height="4" rx="2" fill="#cbd5e1"/>
+  <rect x="292" y="119" width="78" height="4" rx="2" fill="#cbd5e1"/>
+  <circle cx="305" cy="149" r="10" fill="#e8f5f3" stroke="#0d7a72" stroke-width="1.5"/>
+  <path d="M301 149l3 3 5-5" fill="none" stroke="#0d7a72" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="322" y="146" width="48" height="5" rx="2.5" fill="#14212b"/>
+</svg>

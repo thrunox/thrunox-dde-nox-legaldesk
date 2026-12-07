@@ -1,5 +1,6 @@
-/* NOX LegalDesk — Desktop Branded Landing Experience (>= 1024px)
-   Strictly scoped to min-width: 1024px via <link media="(min-width: 1024px)"> and .nox-desktop selector. */
+/* NOX LegalDesk — Visual-First Desktop Experience (>= 1024px)
+   Strictly scoped to >= 1024px via <link media="(min-width: 1024px)"> + .nox-desktop prefix.
+   Preserves mobile (< 1024px) untouched. */
 
 @media (min-width: 1024px) {
   .noxm-home-mobile {
@@ -11,10 +12,10 @@
     color: var(--thx-body);
   }
 
-  /* Header adjustments for Desktop: "NOX LegalDesk / By Thrunox" + full nav reach */
+  /* Header Bar Refinement */
   .noxm-header {
-    padding-inline: max(24px, calc((100% - 1240px) / 2));
-    min-height: 72px;
+    padding-inline: max(28px, calc((100% - 1340px) / 2));
+    min-height: 74px;
   }
 
   .noxm-header-inner {
@@ -41,12 +42,12 @@
   }
 
   .noxm-bottom a {
-    font-size: 13px;
-    padding-inline: 12px;
+    font-size: 13.5px;
+    padding-inline: 14px;
     min-height: 44px;
   }
 
-  /* Full-width layout host for home landing sections; keep interactive sub-screens centered */
+  /* Full-width layout host for visual bands; interactive workspaces remain centered */
   .noxm-content {
     max-width: none;
     padding: 0;
@@ -55,100 +56,70 @@
   .noxm-content > [data-nox-screen="toolkit"] {
     max-width: 1208px;
     margin: 0 auto;
-    padding: 36px 24px 72px;
+    padding: 36px 28px 76px;
   }
 
   .noxm-content > :is([data-nox-screen="merge"], [data-nox-screen="ready"]) {
-    padding: 36px 24px 72px;
+    padding: 36px 28px 76px;
   }
 
-  .nox-d-container {
-    width: min(1240px, 100%);
+  .nox-v-container {
+    width: min(1320px, 100%);
     margin: 0 auto;
-    padding-inline: clamp(24px, 3vw, 40px);
+    padding-inline: clamp(28px, 3.2vw, 48px);
   }
 
-  /* Reset base .noxm a / margin inherit overrides cleanly inside .nox-desktop */
-  .nox-desktop a.thx-btn--primary {
-    color: var(--thx-gold-ink);
-  }
-
+  /* Override .noxm a inherit specificity cleanly for anchor CTAs */
+  .nox-desktop a.thx-btn--primary { color: var(--thx-gold-ink); }
   .nox-desktop a.thx-btn--navy,
-  .nox-desktop a.nox-d-demo-open,
-  .nox-desktop a.nox-d-tk-btn.is-primary-link {
-    color: #ffffff;
-  }
+  .nox-desktop a.nox-v-tk-act.is-avail { color: #ffffff; }
+  .nox-desktop a.thx-btn--secondary { color: var(--thx-ink); }
+  .nox-desktop a.thx-btn--ghost-dark { color: #f8fafc; }
 
-  .nox-desktop a.thx-btn--secondary,
-  .nox-desktop a.nox-d-tk-btn:not(.is-primary-link) {
-    color: var(--thx-ink);
-  }
-
-  .nox-desktop a.thx-btn--ghost-dark {
-    color: #f8fafc;
-  }
-
-  /* Shared Typography & Headers */
-  .nox-desktop .nox-d-eyebrow,
-  .nox-desktop .nox-d-kicker {
+  /* Shared Typography & Spacing Standards (§16) */
+  .nox-desktop .nox-v-eyebrow,
+  .nox-desktop .nox-v-kicker {
     display: inline-block;
-    margin: 0 0 10px;
-    font: 700 0.72rem/1.3 var(--thx-font-mono);
-    letter-spacing: 0.1em;
+    margin: 0 0 12px;
+    font: 700 0.74rem/1.3 var(--thx-font-mono);
+    letter-spacing: 0.11em;
     text-transform: uppercase;
   }
 
-  .nox-d-eyebrow {
-    color: var(--thx-brand-ink);
+  .nox-desktop .nox-v-eyebrow { color: var(--thx-brand-ink); }
+  .nox-desktop .nox-v-kicker { color: var(--thx-gold-deep); }
+
+  .nox-desktop .nox-v-title {
+    margin: 0;
+    font-size: clamp(2rem, 2.8vw, 2.7rem);
+    font-weight: 850;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--thx-navy);
   }
 
-  .nox-d-kicker {
-    color: var(--thx-gold-deep);
-  }
-
-  .nox-d-head {
+  .nox-v-sec-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px 28px;
-    margin-bottom: 28px;
+    margin-bottom: clamp(28px, 3vw, 40px);
   }
 
-  .nox-desktop .nox-d-head > div:first-child {
-    flex: 1 1 440px;
-  }
-
-  .nox-desktop .nox-d-title {
-    margin: 0 0 8px;
-    font-size: clamp(1.65rem, 2.5vw, 2.15rem);
-    font-weight: 850;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    color: var(--thx-navy);
-  }
-
-  .nox-desktop .nox-d-sub {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.55;
-    color: var(--thx-muted);
-    max-width: 64ch;
-  }
-
-  .nox-d-section {
+  .nox-v-section {
     background: var(--thx-surface);
-    padding: clamp(48px, 5vw, 72px) 0;
+    padding: clamp(72px, 7vw, 104px) 0;
     border-top: 1px solid var(--thx-border);
-    scroll-margin-top: 86px;
+    scroll-margin-top: 84px;
   }
 
-  .nox-d-section--alt {
+  .nox-v-section--alt {
     background: var(--thx-bg-subtle);
   }
 
-  /* Status Pills (Strictly 3 approved labels: Available, Preview, Upcoming) */
-  .nox-d-status {
+  /* Crisp Status Pills */
+  .nox-v-status {
     display: inline-flex;
     align-items: center;
     padding: 3px 9px;
@@ -160,607 +131,779 @@
     white-space: nowrap;
   }
 
-  .nox-d-status.is-available {
-    background: var(--thx-teal-soft);
-    color: var(--thx-teal);
-    border-color: #a6dbd4;
-  }
+  .nox-v-status.is-available { background: var(--thx-teal-soft); color: var(--thx-teal); border-color: #a6dbd4; }
+  .nox-v-status.is-preview { background: var(--thx-gold-soft); color: var(--thx-gold-deep); border-color: #e4cf9f; }
+  .nox-v-status.is-upcoming { background: #eef2f6; color: var(--thx-muted); border-color: var(--thx-border); }
 
-  .nox-d-status.is-preview {
-    background: var(--thx-gold-soft);
-    color: var(--thx-gold-deep);
-    border-color: #e4cf9f;
-  }
-
-  .nox-d-status.is-upcoming {
-    background: #eef2f6;
-    color: var(--thx-muted);
-    border-color: var(--thx-border);
-  }
-
-  .nox-d-sample-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 999px;
+  .nox-v-mono-tag {
     font: 700 0.68rem/1.2 var(--thx-font-mono);
-    background: var(--thx-gold-soft);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--thx-gold-deep);
-    border: 1px solid #e4cf9f;
-    white-space: nowrap;
   }
 
-  /* 2. Desktop Branded Hero */
-  .nox-d-hero {
-    background: var(--thx-brand-header);
+  /* §6 Hero Section — Platform Brand Advertisement */
+  .nox-v-hero {
+    background: radial-gradient(circle at 50% 0%, #1c2f3f 0%, #111c26 55%, #0b141c 100%);
     color: var(--thx-on-dark);
-    padding: clamp(38px, 4.2vw, 60px) 0;
-    border-bottom: 1px solid #223545;
+    padding: clamp(44px, 4.8vw, 68px) 0 clamp(48px, 5vw, 72px);
+    overflow: hidden;
   }
 
-  .nox-d-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-    align-items: center;
-    gap: clamp(28px, 4vw, 52px);
+  .nox-v-hero-head {
+    max-width: 1020px;
+    margin: 0 auto clamp(30px, 3.2vw, 42px);
+    text-align: center;
   }
 
-  .nox-d-hero-copy h1 {
+  .nox-desktop .nox-v-hero-head h1 {
     margin: 0 0 16px;
-    font-size: clamp(2.05rem, 3.1vw, 2.8rem);
+    font-size: clamp(2.85rem, 4.1vw, 4.15rem);
     font-weight: 850;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    line-height: 1.07;
+    letter-spacing: -0.032em;
     color: #ffffff;
   }
 
-  .nox-desktop .nox-d-hero-sub {
-    margin: 0 0 24px;
-    font-size: 1.04rem;
-    line-height: 1.6;
+  .nox-desktop .nox-v-hero-sub {
+    margin: 0 auto 24px;
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+    line-height: 1.5;
     color: var(--thx-on-dark-muted);
-    max-width: 54ch;
+    max-width: 52ch;
   }
 
-  .nox-d-hero-ctas {
+  .nox-v-hero-ctas {
     display: flex;
+    justify-content: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 18px;
+    gap: 14px;
   }
 
-  .nox-d-hero .thx-btn--primary {
+  .nox-v-hero .thx-btn {
     min-height: 48px;
-    padding: 12px 22px;
+    padding: 12px 24px;
     font-size: 0.96rem;
     font-weight: 800;
   }
 
-  .nox-d-hero .thx-btn--ghost-dark {
-    min-height: 48px;
-    padding: 12px 20px;
-    font-size: 0.95rem;
+  /* Multi-Panel Hero Product Showcase Composition */
+  .nox-v-showcase {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 248px;
+    gap: 18px;
+    align-items: center;
+    position: relative;
   }
 
-  .nox-d-hero-meta {
+  .nox-v-float-doc {
+    background: #ffffff;
+    color: var(--thx-ink);
+    border-radius: var(--radius-xl);
+    padding: 18px;
+    border: 1px solid #d4d9de;
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.34);
+    display: grid;
+    gap: 12px;
+    transform: translateY(10px);
+  }
+
+  .nox-v-doc-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 20px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    font-size: 0.86rem;
-    color: var(--thx-on-dark-muted);
+    justify-content: space-between;
+    gap: 6px;
   }
 
-  .nox-d-trust-inline {
-    display: inline-flex;
-    align-items: center;
+  .nox-v-float-doc strong {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-v-doc-lines {
+    display: grid;
     gap: 7px;
   }
 
-  .nox-d-trust-inline svg {
-    width: 17px;
-    height: 17px;
-    color: #5eead4;
+  .nox-v-doc-lines span {
+    display: block;
+    height: 7px;
+    border-radius: 4px;
+    background: #e2e8f0;
   }
 
-  .nox-d-link-btn {
-    border: 0;
-    background: none;
-    padding: 4px 2px;
-    min-height: 36px;
-    color: var(--thx-brand-ink);
-    font-weight: 700;
-    font-size: 0.86rem;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
+  .nox-v-doc-lines span.is-dark { background: #14212b; height: 9px; }
+  .nox-v-doc-lines .w-90 { width: 90%; }
+  .nox-v-doc-lines .w-70 { width: 70%; }
+  .nox-v-doc-lines .w-85 { width: 85%; }
+  .nox-v-doc-lines .w-60 { width: 60%; }
+  .nox-v-doc-lines .w-95 { width: 95%; }
 
-  .nox-d-link-btn:hover {
-    color: #ffffff;
-  }
-
-  /* Hero Right Column: Product UI Merge Demo Card */
-  .nox-d-hero-demo {
-    background: var(--thx-surface);
-    color: var(--thx-ink);
-    border: 1px solid var(--thx-border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-overlay);
-    overflow: hidden;
-  }
-
-  .nox-d-demo-topbar {
+  .nox-v-doc-meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 14px 18px;
-    background: var(--thx-bg-subtle);
-    border-bottom: 1px solid var(--thx-border);
-  }
-
-  .nox-d-demo-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .nox-d-demo-title svg {
-    width: 22px;
-    height: 22px;
-    color: var(--thx-gold-deep);
-  }
-
-  .nox-d-demo-title strong {
-    display: block;
-    font-size: 0.9rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-demo-title span {
-    display: block;
-    font: 600 0.7rem/1.25 var(--thx-font-mono);
+    gap: 4px 10px;
+    font-size: 0.7rem;
     color: var(--thx-teal);
-  }
-
-  .nox-d-demo-body {
-    padding: 16px 18px;
-    display: grid;
-    gap: 12px;
-  }
-
-  .nox-d-demo-queue-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--thx-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .nox-d-demo-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 8px;
-  }
-
-  .nox-d-demo-item {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--thx-border);
-    background: var(--thx-surface);
-    transition: border-color var(--motion-standard) var(--ease-standard),
-      background-color var(--motion-standard) var(--ease-standard),
-      transform var(--motion-standard) var(--ease-standard);
-  }
-
-  .nox-d-demo-item.is-active {
-    border-color: var(--thx-gold);
-    background: var(--thx-gold-soft);
-    transform: translateX(3px);
-  }
-
-  .nox-d-thumb {
-    width: 36px;
-    height: 44px;
-    border-radius: 5px;
-    border: 1px solid var(--thx-border-strong);
-    background: linear-gradient(180deg, #ffffff 0%, #eef2f6 100%);
-    display: grid;
-    place-items: center;
-    font: 700 0.68rem/1 var(--thx-font-mono);
-    color: var(--thx-navy);
-    box-shadow: 0 1px 3px rgba(20, 33, 43, 0.08);
-  }
-
-  .nox-d-doc-info strong {
-    display: block;
-    font-size: 0.88rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-doc-info span {
-    display: block;
-    font-size: 0.76rem;
-    color: var(--thx-muted);
-  }
-
-  .nox-d-doc-order {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .nox-d-order-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--thx-bg-subtle);
-    border: 1px solid var(--thx-border);
-    display: grid;
-    place-items: center;
-    font: 700 0.72rem/1 var(--thx-font-mono);
-    color: var(--thx-navy);
-  }
-
-  .nox-d-key {
-    font: 600 0.75rem/1 var(--thx-font-mono);
-    color: var(--thx-muted);
-    letter-spacing: 0.08em;
-  }
-
-  .nox-d-demo-review {
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: var(--thx-bg-subtle);
-    border: 1px solid var(--thx-border);
-    font-size: 0.78rem;
-    color: var(--thx-muted);
-  }
-
-  .nox-d-demo-review strong {
-    color: var(--thx-navy);
-  }
-
-  .nox-d-demo-result {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--thx-border);
-    background: #f8fafc;
-    transition: border-color var(--motion-standard) var(--ease-standard),
-      background-color var(--motion-standard) var(--ease-standard);
-  }
-
-  .nox-d-hero-demo[data-stage="2"] .nox-d-demo-result {
-    background: var(--thx-success-bg);
-    border-color: var(--thx-success-border);
-  }
-
-  .nox-d-demo-result-main {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .nox-d-demo-result-main svg {
-    width: 22px;
-    height: 22px;
-    color: var(--thx-success);
-    background: #ffffff;
-    border-radius: 50%;
-    padding: 3px;
-    border: 1px solid var(--thx-success-border);
-  }
-
-  .nox-d-demo-result-main strong {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-demo-result-main span {
-    display: block;
-    font-size: 0.74rem;
-    color: var(--thx-muted);
-  }
-
-  .nox-d-demo-open {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: var(--thx-navy);
-    color: #ffffff;
-    font-size: 0.78rem;
     font-weight: 700;
-    text-decoration: none;
-  }
-
-  .nox-d-demo-open:hover {
-    background: var(--thx-navy-elev);
-  }
-
-  .nox-d-demo-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 18px;
-    background: var(--thx-bg-subtle);
+    padding-top: 8px;
     border-top: 1px solid var(--thx-border);
   }
 
-  .nox-d-demo-stages {
+  .nox-v-main-frame {
+    background: #ffffff;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+
+  .nox-v-frame-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #172734;
+    color: #f8fafc;
+    border-bottom: 1px solid #263b4d;
+  }
+
+  .nox-v-frame-dots {
     display: flex;
     gap: 6px;
   }
 
-  .nox-d-demo-stages button,
-  .nox-d-demo-pause {
-    min-height: 34px;
-    padding: 4px 10px;
-    border-radius: 7px;
-    border: 1px solid var(--thx-border);
-    background: var(--thx-surface);
-    color: var(--thx-muted);
-    font-size: 0.74rem;
-    font-weight: 700;
-    cursor: pointer;
+  .nox-v-frame-dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
   }
 
-  .nox-d-demo-stages button.is-active {
-    background: var(--thx-navy);
-    border-color: var(--thx-navy);
-    color: #ffffff;
+  .nox-v-frame-label {
+    font: 600 0.74rem/1.2 var(--thx-font-mono);
+    color: var(--thx-on-dark-muted);
   }
 
-  .nox-d-demo-pause[aria-pressed="true"] {
-    background: var(--thx-gold-soft);
-    border-color: var(--thx-gold);
-    color: var(--thx-gold-deep);
+  .nox-v-frame-shot {
+    background: #eef1f5;
+    line-height: 0;
   }
 
-  /* 3. Trust Strip */
-  .nox-d-trust {
-    background: var(--thx-surface);
-    border-bottom: 1px solid var(--thx-border);
-    padding: 20px 0;
+  .nox-v-frame-shot img {
+    width: 100%;
+    height: auto;
+    max-height: 410px;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
   }
 
-  .nox-d-trust-grid {
+  .nox-v-float-stack {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .nox-d-trust-item {
-    display: flex;
-    align-items: flex-start;
     gap: 12px;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    background: var(--thx-bg-subtle);
-    border: 1px solid var(--thx-border);
+    transform: translateY(-6px);
   }
 
-  .nox-d-trust-ico {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    background: #ffffff;
-    border: 1px solid var(--thx-border);
+  .nox-v-mini-panel {
+    border-radius: var(--radius-lg);
+    padding: 15px 16px;
     display: grid;
-    place-items: center;
-    color: var(--thx-navy);
-    flex-shrink: 0;
+    gap: 6px;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
   }
 
-  .nox-d-trust-ico svg {
-    width: 18px;
-    height: 18px;
+  .nox-v-mini-panel.is-preview-card {
+    background: #ffffff;
+    color: var(--thx-ink);
+    border: 1px solid #e4cf9f;
   }
 
-  .nox-d-trust-item strong {
-    display: block;
-    font-size: 0.86rem;
+  .nox-v-mini-panel.is-upcoming-card {
+    background: rgba(255, 255, 255, 0.07);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .nox-v-mini-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .nox-v-mini-top strong {
+    font-size: 0.88rem;
     font-weight: 800;
-    color: var(--thx-navy);
-    margin-bottom: 2px;
   }
 
-  .nox-d-trust-item span:last-child {
-    display: block;
-    font-size: 0.76rem;
+  .nox-desktop .nox-v-mini-panel p {
+    margin: 0;
+    font-size: 0.77rem;
     line-height: 1.4;
     color: var(--thx-muted);
   }
 
-  /* 4 & 8. Shared 4-Card Grids (Actions + Audiences) */
-  .nox-d-cards-4 {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+  .nox-desktop .nox-v-mini-panel.is-upcoming-card p {
+    color: var(--thx-on-dark-muted);
   }
 
-  .nox-d-card {
+  .nox-v-stamp-strip {
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: var(--thx-gold-soft);
+    border: 1px solid #d4bf98;
+    font: 700 0.66rem/1.2 var(--thx-font-mono);
+    color: var(--thx-gold-deep);
+  }
+
+  /* §7 Platform Capabilities — Visual Bento Grid */
+  .nox-v-legend {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nox-v-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .nox-v-bento-card {
     background: var(--thx-surface);
     border: 1px solid var(--thx-border);
-    border-radius: var(--radius-lg);
-    padding: 22px;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 10px;
     box-shadow: var(--shadow-card);
     transition: border-color var(--motion-fast) var(--ease-standard),
       transform var(--motion-fast) var(--ease-standard),
       box-shadow var(--motion-fast) var(--ease-standard);
   }
 
-  .nox-d-card:hover {
+  .nox-v-bento-card:hover {
     border-color: var(--thx-border-strong);
     transform: translateY(-2px);
     box-shadow: var(--shadow-overlay);
   }
 
-  .nox-d-card-top {
+  .nox-v-bento-card.is-span-7 { grid-column: span 7; }
+  .nox-v-bento-card.is-span-5 { grid-column: span 5; }
+  .nox-v-bento-card.is-highlight { border-top: 4px solid var(--thx-teal); }
+
+  .nox-v-bento-visual {
+    background: var(--thx-bg-subtle);
+    border-bottom: 1px solid var(--thx-border);
+    min-height: 230px;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+  }
+
+  .nox-v-bento-visual.is-shot {
+    padding: 16px 20px 0;
+    align-items: end;
+    background: #eef2f6;
+  }
+
+  .nox-v-bento-visual.is-shot img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid var(--thx-border);
+    border-bottom: 0;
+    box-shadow: 0 8px 24px rgba(20, 33, 43, 0.08);
+    display: block;
+  }
+
+  .nox-v-bento-body {
+    padding: 22px 24px 24px;
+    display: grid;
+    gap: 10px;
+    flex: 1;
+    align-content: start;
+  }
+
+  .nox-v-bento-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
 
-  .nox-d-card-ico {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-md);
-    background: var(--thx-bg-subtle);
-    border: 1px solid var(--thx-border);
-    display: grid;
-    place-items: center;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-card-ico svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .nox-d-card h3 {
-    margin: 4px 0 0;
-    font-size: 1.06rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-desktop .nox-d-card-desc {
+  .nox-v-bento-meta h3 {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: 1.24rem;
+    font-weight: 850;
+    color: var(--thx-navy);
+  }
+
+  .nox-desktop .nox-v-bento-body p {
+    margin: 0;
+    font-size: 0.96rem;
     line-height: 1.5;
-    color: var(--thx-body);
-  }
-
-  .nox-desktop .nox-d-card-note {
-    margin: 0;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: var(--thx-bg-subtle);
-    border: 1px solid var(--thx-border);
-    font-size: 0.78rem;
-    line-height: 1.4;
     color: var(--thx-muted);
   }
 
-  .nox-d-card-foot {
+  .nox-v-bento-links {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nox-v-mini-note {
+    font: 600 0.72rem/1.3 var(--thx-font-mono);
+    color: var(--thx-gold-deep);
+  }
+
+  /* Custom Bento Architectural UI Visuals */
+  .nox-v-art-stamp,
+  .nox-v-art-sign,
+  .nox-v-art-clm {
+    width: 100%;
+    max-width: 390px;
+    background: #ffffff;
+    border: 1px solid var(--thx-border);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .nox-v-art-clm {
+    max-width: 540px;
+    gap: 8px;
+  }
+
+  .nox-v-art-banner {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: var(--thx-gold-soft);
+    border: 1px solid #d4bf98;
+    font: 700 0.7rem/1.2 var(--thx-font-mono);
+    color: var(--thx-gold-deep);
+  }
+
+  .nox-v-art-lines { display: grid; gap: 7px; }
+  .nox-v-art-lines span { display: block; height: 7px; border-radius: 4px; background: #e2e8f0; width: 92%; }
+  .nox-v-art-lines span.is-strong { width: 55%; background: #14212b; }
+  .nox-v-art-lines span.short { width: 68%; }
+
+  .nox-v-art-row {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--thx-border);
+    font-size: 0.84rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-v-art-row strong { color: var(--thx-navy); font-weight: 800; }
+
+  .nox-v-signer {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 86px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--thx-border);
+    background: var(--thx-bg-subtle);
+  }
+
+  .nox-v-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--thx-navy);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .nox-v-signer strong { display: block; font-size: 0.82rem; color: var(--thx-navy); }
+  .nox-v-signer small { display: block; font-size: 0.72rem; color: var(--thx-muted); }
+  .nox-v-line-sig {
+    height: 22px;
+    border-radius: 5px;
+    border: 1px dashed var(--thx-border-strong);
+    background: #ffffff;
+  }
+
+  .nox-v-clm-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--thx-border);
+    font-size: 0.78rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-v-clm-row.is-hd {
+    border: 0;
+    padding: 0 8px 4px;
+    font: 700 0.68rem/1.2 var(--thx-font-mono);
+    text-transform: uppercase;
+  }
+
+  .nox-v-clm-row strong { color: var(--thx-navy); }
+
+  .nox-v-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #eef2f6;
+    font: 600 0.68rem/1.2 var(--thx-font-mono);
+    color: var(--thx-muted);
+  }
+
+  /* §8 Interactive Workflow Visual */
+  .nox-v-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nox-v-wf-shell {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .nox-v-wf-track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--thx-border);
+    background: var(--thx-bg-subtle);
+  }
+
+  .nox-v-wf-step {
+    padding: 18px 20px;
+    border: 0;
+    border-right: 1px solid var(--thx-border);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    gap: 4px;
+    transition: background-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .nox-v-wf-step:last-child { border-right: 0; }
+
+  .nox-v-wf-step.is-active {
+    background: #ffffff;
+    box-shadow: inset 0 3px 0 var(--thx-gold);
+  }
+
+  .nox-v-wf-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .nox-v-wf-top > span:first-child {
+    font: 700 0.78rem/1 var(--thx-font-mono);
+    color: var(--thx-muted);
+  }
+
+  .nox-v-wf-step strong {
+    font-size: 1.05rem;
+    font-weight: 850;
+    color: var(--thx-navy);
+  }
+
+  .nox-v-wf-step small {
+    font-size: 0.8rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-v-wf-stage {
+    padding: clamp(24px, 3vw, 40px);
+  }
+
+  .nox-v-wf-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+  }
+
+  .nox-v-wf-card h4 {
+    margin: 10px 0 8px;
+    font-size: 1.45rem;
+    font-weight: 850;
+    color: var(--thx-navy);
+  }
+
+  .nox-desktop .nox-v-wf-card p {
+    margin: 0 0 18px;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--thx-muted);
+  }
+
+  .nox-v-wf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nox-v-wf-illus {
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .nox-v-sheet {
+    background: #ffffff;
+    border: 1px solid var(--thx-border);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: var(--shadow-card);
+    display: grid;
+    gap: 6px;
+  }
+
+  .nox-v-sheet-bar {
+    height: 5px;
+    width: 54px;
+    border-radius: 3px;
+    background: var(--thx-gold);
+  }
+
+  .nox-v-sheet strong { font-size: 0.98rem; color: var(--thx-navy); }
+  .nox-v-sheet span { font-size: 0.82rem; color: var(--thx-teal); font-weight: 600; }
+
+  .nox-v-sheet.is-back {
+    background: var(--thx-surface);
+    padding: 12px 18px;
+  }
+
+  .nox-v-sheet.is-back span { color: var(--thx-muted); }
+
+  .nox-desktop .nox-v-vision-note {
+    margin: 16px 0 0;
+    font-size: 0.85rem;
+    color: var(--thx-muted);
+    text-align: center;
+  }
+
+  /* §9 Dedicated PDF & Legal Toolkit (Smallpdf-inspired visual grid) */
+  .nox-v-tk-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--thx-bg-subtle);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--thx-border);
+  }
+
+  .nox-v-tk-tabs button {
+    min-height: 38px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--thx-muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .nox-v-tk-tabs button.is-active {
+    background: var(--thx-navy);
+    color: #ffffff;
+  }
+
+  .nox-v-tk-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .nox-v-tk-card {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard);
+  }
+
+  .nox-v-tk-card:hover {
+    border-color: var(--thx-border-strong);
+    transform: translateY(-2px);
+  }
+
+  .nox-v-tk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nox-v-tk-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+    color: var(--thx-navy);
+  }
+
+  .nox-v-tk-ico.is-available { background: var(--thx-teal-soft); border-color: #a6dbd4; color: var(--thx-teal); }
+  .nox-v-tk-ico.is-preview { background: var(--thx-gold-soft); border-color: #e4cf9f; color: var(--thx-gold-deep); }
+  .nox-v-tk-ico svg { width: 22px; height: 22px; }
+
+  .nox-v-tk-card h3 {
+    margin: 4px 0 0;
+    font-size: 1.04rem;
+    font-weight: 850;
+    color: var(--thx-navy);
+  }
+
+  .nox-desktop .nox-v-tk-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--thx-muted);
+  }
+
+  .nox-v-tk-foot {
     margin-top: auto;
     padding-top: 8px;
   }
 
-  .nox-d-card-foot .thx-btn {
+  .nox-v-tk-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    min-height: 44px;
-    font-size: 0.88rem;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--thx-border-strong);
+    background: var(--thx-surface);
+    color: var(--thx-ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
   }
 
-  /* 5. Before vs After Problem Comparison */
-  .nox-d-compare-grid {
+  .nox-v-tk-act:hover {
+    border-color: var(--thx-navy);
+    background: var(--thx-bg-subtle);
+  }
+
+  .nox-v-tk-act.is-avail {
+    background: var(--thx-navy);
+    border-color: var(--thx-navy);
+    color: #ffffff;
+  }
+
+  .nox-v-tk-act.is-avail:hover { background: var(--thx-navy-elev); }
+
+  .nox-v-tk-soon {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    font: 600 0.76rem/1.2 var(--thx-font-mono);
+    color: var(--thx-muted);
+  }
+
+  .nox-v-tk-more {
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* §10 Image-Led Real-World Use Cases */
+  .nox-v-uc-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
   }
 
-  .nox-d-compare-card {
+  .nox-v-uc-card {
     background: var(--thx-surface);
     border: 1px solid var(--thx-border);
     border-radius: var(--radius-xl);
-    padding: 26px;
-    display: grid;
-    gap: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     box-shadow: var(--shadow-card);
   }
 
-  .nox-d-compare-card.is-nox {
-    border-top: 4px solid var(--thx-navy);
+  .nox-v-uc-media {
+    background: #f3f5f8;
+    border-bottom: 1px solid var(--thx-border);
+    line-height: 0;
   }
 
-  .nox-d-compare-head {
+  .nox-v-uc-media img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .nox-v-uc-copy {
+    padding: 20px;
     display: grid;
     gap: 8px;
-    justify-items: start;
   }
 
-  .nox-d-compare-head h3 {
+  .nox-v-uc-copy h3 {
     margin: 0;
-    font-size: 1.15rem;
-    font-weight: 800;
+    font-size: 1.06rem;
+    font-weight: 850;
     color: var(--thx-navy);
   }
 
-  .nox-d-compare-list {
-    list-style: none;
+  .nox-desktop .nox-v-uc-copy p {
     margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 10px;
-  }
-
-  .nox-d-compare-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
-    background: var(--thx-bg-subtle);
-    border: 1px solid var(--thx-border);
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--thx-ink);
-  }
-
-  .nox-d-compare-card.is-nox .nox-d-compare-list li {
-    background: #ffffff;
-  }
-
-  .nox-d-compare-list svg {
-    width: 18px;
-    height: 18px;
+    font-size: 0.88rem;
+    line-height: 1.5;
     color: var(--thx-muted);
-    flex-shrink: 0;
   }
 
-  .nox-d-compare-card.is-nox .nox-d-compare-list svg {
-    color: var(--thx-teal);
-  }
-
-  /* 6. Real Product Walkthrough */
-  .nox-d-wt-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .nox-d-step-pill {
-    padding: 6px 12px;
+  /* §11 See NOX in Action — Wide Visual Walkthrough */
+  .nox-v-step-pill {
+    padding: 7px 14px;
     border-radius: 999px;
     background: var(--thx-gold-soft);
     border: 1px solid #e4cf9f;
@@ -768,20 +911,18 @@
     font: 700 0.78rem/1.2 var(--thx-font-mono);
   }
 
-  .nox-d-wt-shell {
+  .nox-v-demo-stage {
     display: grid;
-    grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.35fr);
-    gap: 24px;
-    align-items: stretch;
+    gap: 20px;
   }
 
-  .nox-d-wt-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  .nox-v-demo-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
   }
 
-  .nox-d-wt-step {
+  .nox-v-demo-steps button {
     text-align: left;
     padding: 16px 18px;
     border-radius: var(--radius-lg);
@@ -789,603 +930,294 @@
     background: var(--thx-surface);
     cursor: pointer;
     display: grid;
-    gap: 6px;
-    transition: border-color var(--motion-fast) var(--ease-standard),
-      background-color var(--motion-fast) var(--ease-standard);
+    gap: 5px;
+    transition: border-color var(--motion-fast) var(--ease-standard);
   }
 
-  .nox-d-wt-step:hover {
-    border-color: var(--thx-border-strong);
-  }
-
-  .nox-d-wt-step.is-active {
+  .nox-v-demo-steps button.is-active {
     border-color: var(--thx-navy);
-    border-left: 4px solid var(--thx-gold);
+    border-bottom: 4px solid var(--thx-gold);
     background: var(--thx-bg-subtle);
   }
 
-  .nox-d-wt-num {
-    font: 700 0.72rem/1.2 var(--thx-font-mono);
+  .nox-v-demo-num {
+    font: 700 0.74rem/1.2 var(--thx-font-mono);
     text-transform: uppercase;
     color: var(--thx-gold-deep);
-    letter-spacing: 0.06em;
   }
 
-  .nox-d-wt-step strong {
-    font-size: 0.98rem;
+  .nox-v-demo-steps strong {
+    font-size: 0.96rem;
     font-weight: 800;
     color: var(--thx-navy);
   }
 
-  .nox-d-wt-step small {
-    font-size: 0.84rem;
-    line-height: 1.45;
-    color: var(--thx-muted);
-  }
-
-  .nox-d-wt-cta {
-    margin-top: auto;
-    padding-top: 8px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .nox-d-wt-viewer {
-    border: 1px solid var(--thx-border);
+  .nox-v-demo-viewer {
     border-radius: var(--radius-xl);
-    background: var(--thx-surface);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--thx-border);
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .nox-d-wt-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 16px;
-    background: var(--thx-navy);
-    color: #f8fafc;
-    font: 600 0.74rem/1.2 var(--thx-font-mono);
-  }
-
-  .nox-d-wt-frame {
-    flex: 1;
+    box-shadow: var(--shadow-overlay);
     background: #eef1f5;
-    padding: 20px;
-    min-height: 390px;
+  }
+
+  .nox-v-demo-imgwrap {
+    padding: 24px;
+    min-height: 440px;
     display: grid;
     place-items: center;
   }
 
-  .nox-d-wt-frame img {
+  .nox-v-demo-imgwrap img {
     max-width: 100%;
-    max-height: 410px;
+    max-height: 460px;
     width: auto;
     height: auto;
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1px solid var(--thx-border);
-    box-shadow: 0 8px 24px rgba(20, 33, 43, 0.09);
+    box-shadow: var(--shadow-card);
   }
 
-  /* 7. Categorized Toolkit */
-  .nox-d-legend {
+  .nox-v-demo-bar {
+    margin-top: 18px;
+    padding: 14px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .nox-d-tk-groups {
-    display: grid;
-    gap: 28px;
-  }
-
-  .nox-d-tk-group-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--thx-border);
+    gap: 14px;
   }
 
-  .nox-d-tk-group-head h3 {
-    margin: 0;
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-tk-group-head span {
+  .nox-v-demo-alts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
     font-size: 0.86rem;
     color: var(--thx-muted);
   }
 
-  .nox-d-tk-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .nox-d-tk-group:first-child .nox-d-tk-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .nox-d-tk-card {
-    background: var(--thx-surface);
-    border: 1px solid var(--thx-border);
-    border-radius: var(--radius-lg);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transition: border-color var(--motion-fast) var(--ease-standard),
-      transform var(--motion-fast) var(--ease-standard);
-  }
-
-  .nox-d-tk-card:hover {
-    border-color: var(--thx-border-strong);
-    transform: translateY(-2px);
-  }
-
-  .nox-d-tk-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .nox-d-tk-card h4 {
-    margin: 4px 0 0;
-    font-size: 0.96rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-tk-card p {
-    margin: 0;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    color: var(--thx-muted);
-  }
-
-  .nox-d-tk-foot {
-    margin-top: auto;
-    padding-top: 8px;
-  }
-
-  .nox-desktop .nox-d-tk-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    width: 100%;
-    min-height: 40px;
-    padding: 6px 8px;
-    border-radius: 8px;
-    border: 1px solid var(--thx-border-strong);
-    background: var(--thx-surface);
-    color: var(--thx-ink);
-    font-size: 0.75rem;
+  .nox-v-demo-alts a {
     font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .nox-d-tk-btn:hover {
-    border-color: var(--thx-navy);
-    background: var(--thx-bg-subtle);
-  }
-
-  .nox-d-tk-btn.is-primary-link {
-    background: var(--thx-navy);
-    border-color: var(--thx-navy);
-    color: #ffffff;
-  }
-
-  .nox-d-tk-btn.is-primary-link:hover {
-    background: var(--thx-navy-elev);
-  }
-
-  .nox-d-tk-planned {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    font: 600 0.74rem/1.3 var(--thx-font-mono);
-    color: var(--thx-muted);
-  }
-
-  /* 9. Beyond Document Preparation */
-  .nox-desktop .nox-d-pipeline {
-    list-style: none;
-    margin: 0 0 22px;
-    padding: 16px 20px;
-    border-radius: var(--radius-xl);
-    background: var(--thx-surface);
-    border: 1px solid var(--thx-border);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .nox-d-pipeline li:not(.nox-d-pipe-arrow) {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .nox-d-pipeline li span {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--thx-navy);
-    color: #ffffff;
-    display: grid;
-    place-items: center;
-    font: 700 0.74rem/1 var(--thx-font-mono);
-  }
-
-  .nox-d-pipeline li strong {
-    font-size: 0.96rem;
-    font-weight: 800;
     color: var(--thx-navy);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
-  .nox-d-pipe-arrow {
-    font-weight: 800;
+  .nox-v-demo-disclaimer {
+    font: 600 0.74rem/1.2 var(--thx-font-mono);
     color: var(--thx-gold-deep);
   }
 
-  .nox-d-future-grid {
+  /* §12 Privacy & Trust */
+  .nox-v-priv-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
+    margin-bottom: 32px;
+  }
+
+  .nox-v-priv-visual img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    display: block;
+  }
+
+  .nox-v-priv-points {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: grid;
     gap: 14px;
   }
 
-  .nox-d-future-card {
-    background: var(--thx-surface);
-    border: 1px solid var(--thx-border);
-    border-radius: var(--radius-lg);
-    padding: 18px;
+  .nox-v-priv-points li {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .nox-d-future-top {
-    display: grid;
-    gap: 6px;
-    justify-items: start;
-  }
-
-  .nox-d-future-top h3 {
-    margin: 0;
-    font-size: 0.96rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-future-card p {
-    margin: 0;
-    font-size: 0.83rem;
-    line-height: 1.48;
-    color: var(--thx-muted);
-    flex: 1;
-  }
-
-  .nox-desktop .nox-d-future-note {
-    margin: 18px 0 0;
-    padding: 12px 16px;
-    border-radius: var(--radius-md);
-    background: var(--thx-surface);
-    border: 1px solid var(--thx-border);
-    font-size: 0.84rem;
-    color: var(--thx-muted);
-  }
-
-  /* 10. Two-Zone Privacy & Document Control */
-  .nox-d-privacy-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
-    gap: 18px;
-    align-items: stretch;
-  }
-
-  .nox-d-zone-card {
-    background: var(--thx-surface);
-    border: 1px solid var(--thx-border);
-    border-radius: var(--radius-xl);
-    padding: 24px;
-    display: grid;
+    align-items: flex-start;
     gap: 12px;
-    align-content: start;
-  }
-
-  .nox-d-zone-card.is-local {
-    border-top: 4px solid var(--thx-teal);
-  }
-
-  .nox-d-zone-card.is-future {
-    background: var(--thx-navy);
-    color: var(--thx-on-dark);
-    border-color: #243849;
-    border-top: 4px solid var(--thx-gold);
-  }
-
-  .nox-d-zone-head {
-    display: grid;
-    gap: 6px;
-    justify-items: start;
-  }
-
-  .nox-d-zone-head h3 {
-    margin: 0;
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: inherit;
-  }
-
-  .nox-d-zone-card ul {
-    margin: 0;
-    padding-left: 18px;
-    display: grid;
-    gap: 8px;
-    font-size: 0.88rem;
+    font-size: 0.96rem;
     line-height: 1.5;
+    color: var(--thx-body);
   }
 
-  .nox-d-zone-card.is-future ul {
-    color: var(--thx-on-dark-muted);
-  }
-
-  .nox-d-zone-gate {
-    background: var(--thx-gold-soft);
-    border: 1px dashed var(--thx-gold);
-    border-radius: var(--radius-xl);
-    padding: 18px;
-    display: grid;
-    place-content: center;
-    text-align: center;
-    gap: 8px;
-  }
-
-  .nox-d-zone-gate strong {
-    font-size: 0.88rem;
-    color: var(--thx-navy);
-  }
-
-  .nox-d-zone-gate span {
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: var(--thx-gold-deep);
-  }
-
-  /* 11. DPIIT Credibility */
-  .nox-d-cred-box {
-    background: var(--thx-surface);
-    border: 1px solid var(--thx-border);
-    border-radius: var(--radius-xl);
-    padding: 22px 26px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    box-shadow: var(--shadow-card);
-  }
-
-  .nox-d-cred-left {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    max-width: 72ch;
-  }
-
-  .nox-d-cred-left img {
-    width: 68px;
-    height: auto;
-    border-radius: 8px;
+  .nox-v-priv-points svg {
+    width: 20px;
+    height: 20px;
+    color: var(--thx-teal);
+    margin-top: 2px;
     flex-shrink: 0;
   }
 
-  .nox-d-cred-left strong {
+  .nox-v-cred {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .nox-v-cred-id {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 72ch;
+  }
+
+  .nox-v-cred-id img {
+    width: 68px;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .nox-v-cred-id strong {
     display: block;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     color: var(--thx-navy);
     margin-bottom: 3px;
   }
 
-  .nox-d-cred-left span {
+  .nox-v-cred-id > div > span {
     display: block;
-    font-size: 0.86rem;
-    color: var(--thx-body);
-    margin-bottom: 4px;
-  }
-
-  .nox-d-cred-left span.thx-tabular {
-    display: inline;
-    margin-bottom: 0;
-  }
-
-  .nox-d-cred-left small {
-    display: block;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     color: var(--thx-muted);
   }
 
-  .nox-d-cred-links {
+  .nox-v-cred-acts {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
   }
 
-  /* 12. FAQ, Closing Navy CTA & Footer */
-  .nox-d-faq-list {
-    display: grid;
-    gap: 10px;
-  }
-
-  .nox-d-faq-item {
-    background: var(--thx-surface);
-    border: 1px solid var(--thx-border);
-    border-radius: var(--radius-lg);
-    padding: 16px 20px;
-  }
-
-  .nox-d-faq-item summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .nox-d-faq-item summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .nox-desktop .nox-d-faq-item p {
-    margin: 10px 0 0;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--thx-muted);
-    max-width: 78ch;
-  }
-
-  .nox-d-closing {
+  /* §13 Final Brand CTA + Enterprise Footer */
+  .nox-v-closing {
     background: var(--thx-brand-header);
     color: var(--thx-on-dark);
-    padding: clamp(52px, 6vw, 76px) 0;
+    padding: clamp(68px, 7vw, 100px) 0;
     text-align: center;
   }
 
-  .nox-desktop .nox-d-closing h2 {
-    margin: 0 0 10px;
-    font-size: clamp(1.85rem, 2.8vw, 2.4rem);
+  .nox-desktop .nox-v-closing h2 {
+    margin: 0 0 12px;
+    font-size: clamp(2.1rem, 3.2vw, 3rem);
     font-weight: 850;
     color: #ffffff;
     letter-spacing: -0.025em;
   }
 
-  .nox-desktop .nox-d-closing-sub {
-    margin: 0 auto 24px;
-    font-size: 1.04rem;
+  .nox-desktop .nox-v-closing p {
+    margin: 0 auto 28px;
+    font-size: 1.08rem;
     color: var(--thx-on-dark-muted);
-    max-width: 52ch;
+    max-width: 48ch;
   }
 
-  .nox-d-closing-ctas {
+  .nox-v-closing-ctas {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 14px;
   }
 
-  .nox-desktop .nox-d-closing-brand {
-    margin: 0;
-    font: 600 0.84rem/1.4 var(--thx-font-mono);
-    color: var(--thx-brand-ink);
+  .nox-v-closing .thx-btn {
+    min-height: 48px;
+    padding: 12px 24px;
+    font-size: 0.96rem;
+    font-weight: 800;
   }
 
-  .nox-d-footer {
-    background: #0b141b;
+  .nox-v-footer {
+    background: #0b141c;
     color: var(--thx-on-dark-muted);
     border-top: 1px solid #1e2d3b;
     padding: 20px 0;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
   }
 
-  .nox-d-footer-inner {
+  .nox-v-footer-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px 24px;
+    gap: 14px 24px;
   }
 
-  .nox-d-footer strong {
-    color: #ffffff;
-  }
+  .nox-v-footer strong { color: #ffffff; }
+  .nox-v-footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+  .nox-v-footer a:hover { color: var(--thx-brand-ink); text-decoration: underline; }
 
-  .nox-d-footer nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-  }
-
-  .nox-d-footer a:hover {
-    color: var(--thx-brand-ink);
-    text-decoration: underline;
-  }
-
-  /* Breakpoint Tuning (1024px .. 1279px) */
-  @media (max-width: 1279px) {
-    .nox-d-tk-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Responsive Tuning across 1024px .. 1279px */
+  @media (max-width: 1220px) {
+    .nox-v-showcase {
+      grid-template-columns: 212px minmax(0, 1fr) 222px;
+      gap: 14px;
     }
 
-    .nox-d-future-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .nox-v-float-doc {
+      padding: 14px;
     }
-  }
 
-  @media (max-width: 1180px) {
-    .nox-d-cards-4,
-    .nox-d-trust-grid {
+    .nox-desktop .nox-v-hero-head h1 {
+      font-size: clamp(2.5rem, 3.9vw, 3.45rem);
+    }
+
+    .nox-v-tk-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .nox-d-privacy-grid {
+    .nox-v-uc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 1080px) {
+    .nox-v-bento-card.is-span-7,
+    .nox-v-bento-card.is-span-5 {
+      grid-column: span 6;
+    }
+
+    .nox-v-priv-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  /* Subtle Hero Entrance & Smooth Section Transitions (Always visible, zero hidden sections) */
-  @keyframes noxDesktopRise {
-    from { opacity: 0.94; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+  /* Subtle Float & Entrance Animations (§15 — Motion-Safe) */
+  @keyframes noxVisualFloat {
+    0%, 100% { transform: translateY(10px); }
+    50% { transform: translateY(3px); }
+  }
+
+  @keyframes noxVisualStackFloat {
+    0%, 100% { transform: translateY(-6px); }
+    50% { transform: translateY(0px); }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .nox-d-hero-copy,
-    .nox-d-hero-demo {
-      animation: noxDesktopRise 280ms var(--ease-standard) both;
+    .nox-v-float-doc {
+      animation: noxVisualFloat 5.6s ease-in-out infinite;
     }
 
-    .nox-d-reveal {
-      transition: transform 280ms var(--ease-standard);
-    }
-
-    .nox-d-reveal:not(.is-revealed) {
-      transform: translateY(8px);
-    }
-
-    .nox-d-reveal.is-revealed {
-      transform: translateY(0);
+    .nox-v-float-stack {
+      animation: noxVisualStackFloat 6.4s ease-in-out infinite;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nox-d-reveal,
-    .nox-d-card,
-    .nox-d-tk-card,
-    .nox-d-demo-item {
+    .nox-v-float-doc,
+    .nox-v-float-stack,
+    .nox-v-bento-card,
+    .nox-v-tk-card {
+      animation: none !important;
       transition: none !important;
       transform: none !important;
-      opacity: 1 !important;
     }
   }
 }

@@ -607,107 +607,78 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
   if (isActivelyPlaying()) scheduleFromElapsed();
 })();
 
-// Desktop NOX Experience Controller (lazily loads desktop visuals, interactive workflow, toolkit filter & walkthrough)
+// Desktop NOX landing interactions
 (() => {
   const desktopRoot = el('noxDesktopLanding');
   if (!desktopRoot) return;
 
-  const desktopMq = window.matchMedia && window.matchMedia('(min-width: 1024px)');
-  const prefersReduced =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktopMq = matchMedia('(min-width: 1024px)');
+  const desktopMotion = matchMedia(
+    '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+  );
+  const hasObserver = 'IntersectionObserver' in window;
+  const motionAvailable = () => desktopMotion.matches && hasObserver;
   let hydrated = false;
 
-  function loadDesktopVisuals() {
-    if (!desktopMq || !desktopMq.matches) return;
-    desktopRoot.querySelectorAll('img[data-desktop-src]').forEach((img) => {
-      const src = img.getAttribute('data-desktop-src');
-      if (src && img.getAttribute('src') !== src) {
-        img.setAttribute('src', src);
-      }
-    });
-  }
-
   function bindDesktopInteractions() {
-    if (hydrated || !desktopMq || !desktopMq.matches) return;
+    if (hydrated || !desktopMq.matches) return;
     hydrated = true;
-    loadDesktopVisuals();
 
-    // 0. Hero 16s Ecosystem Animation Lifecycle, Parallax & Accessible Pause Control
-    const heroEl = el('noxDesktopHero');
+    const hero = el('noxDesktopHero');
     const bgToggle = el('noxBgAnimToggle');
-    if (heroEl) {
-      const pills = Array.from(heroEl.querySelectorAll('[data-cycle-pill]'));
-      let bgStage = 0;
-      let bgUserPaused = prefersReduced;
-      let bgOffscreen = false;
-      let tabHidden = document.hidden === true;
-      let bgTimer = null;
-      let pxRaf = 0;
+    let heroVisible = false;
+    let userPaused = false;
+    let pointerFrame = 0;
 
-      const isBgPaused = () => prefersReduced || bgUserPaused || bgOffscreen || tabHidden;
-
-      function setHeroStage(idx) {
-        bgStage = ((idx % 4) + 4) % 4;
-        heroEl.setAttribute('data-cycle-stage', String(bgStage));
-        pills.forEach((pill, i) => pill.classList.toggle('is-active', i === bgStage));
-      }
-
-      function syncHeroBgState() {
-        const paused = isBgPaused();
-        heroEl.setAttribute('data-bg-paused', paused ? 'true' : 'false');
-        if (bgToggle) {
-          bgToggle.textContent = bgUserPaused ? 'Resume Background' : 'Pause Background';
-          bgToggle.setAttribute('aria-pressed', bgUserPaused ? 'true' : 'false');
-        }
-        if (bgTimer) {
-          clearInterval(bgTimer);
-          bgTimer = null;
-        }
-        if (paused) {
-          heroEl.style.setProperty('--px', '0px');
-          heroEl.style.setProperty('--py', '0px');
-          return;
-        }
-        bgTimer = setInterval(() => setHeroStage(bgStage + 1), 4000); // 4 × 4s = 16s loop
-      }
-
-      bgToggle?.addEventListener('click', () => {
-        if (prefersReduced) return;
-        bgUserPaused = !bgUserPaused;
-        syncHeroBgState();
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        tabHidden = document.hidden === true;
-        syncHeroBgState();
-      });
-
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => {
-          bgOffscreen = !entries[0].isIntersecting;
-          syncHeroBgState();
-        }, { threshold: 0.08 }).observe(heroEl);
-      }
-
-      heroEl.addEventListener('mousemove', (e) => {
-        if (isBgPaused()) return;
-        if (pxRaf) cancelAnimationFrame(pxRaf);
-        const cx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 16;
-        const cy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 12;
-        pxRaf = requestAnimationFrame(() => {
-          heroEl.style.setProperty('--px', `${cx.toFixed(1)}px`);
-          heroEl.style.setProperty('--py', `${cy.toFixed(1)}px`);
-        });
-      }, { passive: true });
-
-      heroEl.addEventListener('mouseleave', () => {
-        heroEl.style.setProperty('--px', '0px');
-        heroEl.style.setProperty('--py', '0px');
-      });
-
-      setHeroStage(0);
-      syncHeroBgState();
+    function syncHero() {
+      const enabled = motionAvailable();
+      const playing = enabled && heroVisible && !document.hidden && !userPaused;
+      hero.toggleAttribute('data-motion-ready', enabled);
+      hero.toggleAttribute('data-playing', playing);
+      hero.toggleAttribute('data-user-paused', userPaused);
+      bgToggle.hidden = !enabled;
+      bgToggle.querySelector('span').textContent = userPaused ? 'Resume animation' : 'Pause animation';
+      desktopRoot.toggleAttribute('data-motion-inactive', document.hidden);
     }
+
+    bgToggle.addEventListener('click', () => {
+      userPaused = !userPaused;
+      syncHero();
+    });
+
+    const scene = hero.querySelector('.nox-hero-ecosystem');
+    scene.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || !hero.hasAttribute('data-playing')) return;
+      if (pointerFrame) cancelAnimationFrame(pointerFrame);
+      pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = 0;
+        if (!hero.hasAttribute('data-playing')) return;
+        const bounds = scene.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 16;
+        const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 8;
+        scene.style.setProperty('--nox-x', x + "px");
+        scene.style.setProperty('--nox-y', y + "px");
+      });
+    }, { passive: true });
+
+    scene.addEventListener('pointerleave', () => {
+      if (pointerFrame) cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+      if (!hero.hasAttribute('data-playing')) return;
+      scene.style.removeProperty('--nox-x');
+      scene.style.removeProperty('--nox-y');
+    });
+
+    if (hasObserver) {
+      new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting;
+        syncHero();
+      }, { rootMargin: '-76px 0px 0px' }).observe(scene.querySelector('.nox-hero-stages'));
+    }
+
+    document.addEventListener('visibilitychange', syncHero);
+    desktopMotion.addEventListener('change', syncHero);
+    syncHero();
 
     // 1. Interactive Workflow Visual (§8: Prepare -> Stamp -> Sign -> Manage)
     const wfShell = el('noxWorkflowShell');
@@ -719,10 +690,10 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
       const wfReplay = el('noxWfReplay');
 
       let wfIdx = 0;
-      let wfPaused = prefersReduced;
+      let wfPaused = false;
       let wfHover = false;
       let wfFocus = false;
-      let wfOffscreen = false;
+      let wfOffscreen = true;
       let wfTimer = null;
 
       function renderWf(idx) {
@@ -746,10 +717,13 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
           wfTimer = null;
         }
         if (wfToggle) {
+          wfToggle.hidden = !motionAvailable();
           wfToggle.textContent = wfPaused ? 'Play' : 'Pause';
           wfToggle.setAttribute('aria-pressed', wfPaused ? 'true' : 'false');
         }
-        if (!prefersReduced && !wfPaused && !wfHover && !wfFocus && !wfOffscreen) {
+        const playing = motionAvailable() && !document.hidden && !wfPaused && !wfHover && !wfFocus && !wfOffscreen;
+        wfShell.toggleAttribute('data-wf-playing', playing);
+        if (playing) {
           wfTimer = setInterval(() => renderWf(wfIdx + 1), 3600);
         }
       }
@@ -762,13 +736,13 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
       });
 
       wfToggle?.addEventListener('click', () => {
-        if (prefersReduced) return;
+        if (!motionAvailable()) return;
         wfPaused = !wfPaused;
         syncWfTimer();
       });
 
       wfReplay?.addEventListener('click', () => {
-        wfPaused = prefersReduced;
+        wfPaused = false;
         wfHover = false;
         wfFocus = false;
         renderWf(0);
@@ -786,7 +760,10 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
         }
       });
 
-      if ('IntersectionObserver' in window) {
+      document.addEventListener('visibilitychange', syncWfTimer);
+      desktopMotion.addEventListener('change', syncWfTimer);
+
+      if (hasObserver) {
         new IntersectionObserver((entries) => {
           wfOffscreen = !entries[0].isIntersecting;
           syncWfTimer();
@@ -837,7 +814,7 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
       applyToolkitCat('featured');
     }
 
-    // 3. Visual Product Demonstration (§11: Select -> Review -> Result using Real App Screens)
+    // 3. Sample agreement walkthrough
     const wtBox = el('noxDesktopWalkthroughBox');
     if (wtBox) {
       const wtSteps = Array.from(wtBox.querySelectorAll('[data-dw-step]'));
@@ -848,16 +825,16 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
       const wtReplay = el('noxDwReplay');
 
       const WT_CAPTIONS = [
-        'ACTUAL APP SCREEN · STEP 1: SELECT FICTIONAL FILES LOCALLY',
-        'ACTUAL APP SCREEN · STEP 2: REORDER & REVIEW LOCALLY',
-        'ACTUAL APP SCREEN · STEP 3: GENERATED DOCUMENT READY',
+        'NOX SAMPLE AGREEMENT · TEMPLATES',
+        'NOX SAMPLE AGREEMENT · DOCUMENT EDITOR',
+        'NOX SAMPLE AGREEMENT · E-STAMP PREVIEW',
       ];
 
       let wIdx = 0;
-      let wPaused = prefersReduced;
+      let wPaused = false;
       let wHover = false;
       let wFocus = false;
-      let wOffscreen = false;
+      let wOffscreen = true;
       let wTimer = null;
 
       function renderWtStep(idx) {
@@ -870,7 +847,6 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
         wtImgs.forEach((img, i) => {
           const on = i === wIdx;
           img.hidden = !on;
-          img.classList.toggle('is-active', on);
         });
         if (wtBadge) wtBadge.textContent = `Step 0${wIdx + 1} / 0${wtSteps.length}`;
         if (wtCaption) wtCaption.textContent = WT_CAPTIONS[wIdx] || '';
@@ -882,10 +858,11 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
           wTimer = null;
         }
         if (wtToggle) {
+          wtToggle.hidden = !motionAvailable();
           wtToggle.textContent = wPaused ? 'Play' : 'Pause';
           wtToggle.setAttribute('aria-pressed', wPaused ? 'true' : 'false');
         }
-        if (!prefersReduced && !wPaused && !wHover && !wFocus && !wOffscreen) {
+        if (motionAvailable() && !document.hidden && !wPaused && !wHover && !wFocus && !wOffscreen) {
           wTimer = setInterval(() => renderWtStep(wIdx + 1), 3800);
         }
       }
@@ -898,13 +875,13 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
       });
 
       wtToggle?.addEventListener('click', () => {
-        if (prefersReduced) return;
+        if (!motionAvailable()) return;
         wPaused = !wPaused;
         syncWtTimer();
       });
 
       wtReplay?.addEventListener('click', () => {
-        wPaused = prefersReduced;
+        wPaused = false;
         wHover = false;
         wFocus = false;
         renderWtStep(0);
@@ -922,7 +899,10 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
         }
       });
 
-      if ('IntersectionObserver' in window) {
+      document.addEventListener('visibilitychange', syncWtTimer);
+      desktopMotion.addEventListener('change', syncWtTimer);
+
+      if (hasObserver) {
         new IntersectionObserver((entries) => {
           wOffscreen = !entries[0].isIntersecting;
           syncWtTimer();
@@ -933,39 +913,27 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
       syncWtTimer();
     }
 
-    // 4. Scroll-Based Narrative Reveals & Privacy Shield Boundary Observer
-    if (!prefersReduced && 'IntersectionObserver' in window) {
-      const targets = Array.from(desktopRoot.querySelectorAll('.nox-v-bento-card, .nox-v-wf-shell, .nox-v-demo-viewer'));
-      targets.forEach((node) => {
-        if (node.getBoundingClientRect().top > window.innerHeight * 0.9) {
-          node.classList.add('nox-scroll-reveal');
-        } else {
-          node.classList.add('is-inview');
-        }
-      });
-
-      const scrollIo = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-inview');
-            obs.unobserve(entry.target);
-          }
+    // Reveal the illustrations as they enter the viewport. Copy and primary actions remain stable.
+    if (hasObserver) {
+      const reveal = new IntersectionObserver((entries, observer) => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          target.classList.add('is-inview');
+          observer.unobserve(target);
         });
-      }, { threshold: 0.12 });
-      targets.forEach((node) => scrollIo.observe(node));
-
-      const privVis = desktopRoot.querySelector('.nox-v-priv-visual');
-      if (privVis) {
-        new IntersectionObserver((entries) => {
-          privVis.classList.toggle('is-inview', entries[0].isIntersecting);
-        }, { threshold: 0.2 }).observe(privVis);
-      }
+      }, { threshold: 0.15 });
+      const targets = desktopRoot.querySelectorAll(
+        '.nox-v-bento-visual, .nox-v-wf-shell, .nox-v-demo-viewer, .nox-v-priv-visual'
+      );
+      targets.forEach((target) => {
+        if (!target.matches('.nox-v-wf-shell, .nox-v-priv-visual')) {
+          target.classList.add('nox-scroll-reveal');
+        }
+        reveal.observe(target);
+      });
     }
   }
 
   bindDesktopInteractions();
-  desktopMq?.addEventListener('change', () => {
-    loadDesktopVisuals();
-    bindDesktopInteractions();
-  });
+  desktopMq.addEventListener('change', bindDesktopInteractions);
 })();

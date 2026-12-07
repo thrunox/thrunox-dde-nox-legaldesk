@@ -1,9 +1,17 @@
 <?php
 /**
  * NOX LegalDesk — Visual-First Desktop Experience (>= 1024px)
- * 70% visuals / 30% concise copy. Preserves mobile (.noxm-home-mobile) untouched below 1024px.
- * Merge PDF & individual PDF utilities live strictly inside the dedicated PDF & Legal Toolkit (§9).
  */
+
+$noxDesktopPicture = static function (string $src, string $alt, int $width, int $height, ?int $step = null): void {
+    ?>
+    <picture<?php if ($step !== null): ?> data-dw-img="<?= $step ?>"<?= $step === 0 ? '' : ' hidden' ?><?php endif; ?>>
+      <source media="(min-width: 1024px)" srcset="<?= htmlspecialchars($src) ?>">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        alt="<?= htmlspecialchars($alt) ?>" width="<?= $width ?>" height="<?= $height ?>" loading="lazy" decoding="async">
+    </picture>
+    <?php
+};
 
 $noxStatusMeta = [
     'available' => ['Available', 'is-available'],
@@ -60,184 +68,7 @@ $noxUseCases = [
 ?>
 <div class="nox-desktop" id="noxDesktopLanding">
 
-  <!-- §6 Hero Section — Three-Layer Brand Advertisement + 16s Legal Ecosystem Loop -->
-  <section id="noxDesktopHero" class="nox-v-hero" data-bg-paused="false" data-cycle-stage="0" aria-labelledby="noxDesktopHomeTitle">
-    <!-- Layer 1: Deep Navy Surface, Subtle Architectural Grid, Soft Gold Lighting & Ambient Particles -->
-    <div class="nox-bg-layer1" aria-hidden="true">
-      <div class="nox-bg-grid"></div>
-      <div class="nox-bg-glow nox-bg-glow--left"></div>
-      <div class="nox-bg-glow nox-bg-glow--right"></div>
-      <div class="nox-bg-particles">
-        <span class="nox-pt is-gold p1"></span>
-        <span class="nox-pt is-teal p2"></span>
-        <span class="nox-pt is-gold p3"></span>
-        <span class="nox-pt is-gold p4"></span>
-        <span class="nox-pt is-teal p5"></span>
-        <span class="nox-pt is-gold p6"></span>
-        <span class="nox-pt is-teal p7"></span>
-        <span class="nox-pt is-gold p8"></span>
-        <span class="nox-pt is-gold p9"></span>
-        <span class="nox-pt is-teal p10"></span>
-      </div>
-    </div>
-
-    <!-- Layer 2: Legal Document Ecosystem Storytelling (16s Loop: Prepare -> E-Stamp -> E-Sign -> Contracts) -->
-    <div class="nox-bg-layer2" aria-hidden="true">
-      <!-- Flanking Peripheral Vector Compositions (Positioned strictly beside outer hero margins, never over text) -->
-      <svg class="nox-bg-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMin slice" fill="none">
-        <defs>
-          <linearGradient id="noxGoldTrail" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#eac47b" stop-opacity="0"/>
-            <stop offset="45%" stop-color="#eac47b" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="noxGoldLine" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#c89641" stop-opacity="0.35"/>
-            <stop offset="50%" stop-color="#eac47b" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="#0d7a72" stop-opacity="0.35"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Glowing Golden Workflow Connections Linking Prepare -> Stamp -> Sign -> Manage -->
-        <path class="nox-trail-base" d="M 190 190 C 310 190, 290 385, 370 435"/>
-        <path class="nox-trail-base" d="M 1050 435 C 1165 390, 1175 215, 1245 190"/>
-        <path class="nox-trail-base" d="M 1110 535 C 1200 535, 1215 475, 1265 445"/>
-        <path class="nox-trail-base" d="M 1125 630 C 1205 630, 1225 610, 1275 585"/>
-
-        <path class="nox-trail-pulse pulse-1" pathLength="100" d="M 190 190 C 310 190, 290 385, 370 435"/>
-        <path class="nox-trail-pulse pulse-2" pathLength="100" d="M 1050 435 C 1165 390, 1175 215, 1245 190"/>
-        <path class="nox-trail-pulse pulse-3" pathLength="100" d="M 1110 535 C 1200 535, 1215 475, 1265 445"/>
-        <path class="nox-trail-pulse pulse-4" pathLength="100" d="M 1125 630 C 1205 630, 1225 610, 1275 585"/>
-
-        <!-- Outer Left Wing: Organised Folder & Stacked Annexures (Stage 1 Visual) -->
-        <g class="nox-eco-node eco-prepare">
-          <rect x="34" y="114" width="154" height="122" rx="12" fill="#132433" fill-opacity="0.92" stroke="#3b5a74" stroke-width="1.3"/>
-          <path d="M 48 103 h 48 l 12 11 h -60 z" fill="#1e364a" stroke="#c89641" stroke-opacity="0.65"/>
-          <rect x="52" y="132" width="106" height="8" rx="4" fill="#eac47b" fill-opacity="0.88"/>
-          <rect x="52" y="150" width="90" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.45"/>
-          <rect x="52" y="162" width="102" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.35"/>
-          <rect x="52" y="174" width="78" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.28"/>
-          <rect x="52" y="196" width="114" height="24" rx="6" fill="#0d7a72" fill-opacity="0.3" stroke="#5eead4" stroke-opacity="0.65"/>
-          <text x="109" y="212" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#5eead4">ANNEXURES · READY</text>
-        </g>
-
-        <!-- Outer Right Wing Top: Digital Stamp Preview Emblem (Stage 2 Visual) -->
-        <g class="nox-eco-node eco-stamp">
-          <rect x="1248" y="110" width="158" height="114" rx="12" fill="#132433" fill-opacity="0.92" stroke="#c89641" stroke-opacity="0.62"/>
-          <rect x="1264" y="126" width="126" height="24" rx="6" fill="#fcf5e8" fill-opacity="0.14" stroke="#eac47b" stroke-opacity="0.65"/>
-          <text x="1327" y="141" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#eac47b">E-STAMP · PREVIEW</text>
-          <rect x="1264" y="162" width="108" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.42"/>
-          <rect x="1264" y="174" width="84" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.3"/>
-          <rect x="1264" y="190" width="96" height="18" rx="5" fill="#1b3142" stroke="#c89641" stroke-opacity="0.35"/>
-          <text x="1312" y="202" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" font-weight="600" fill="#f2ca81">SAMPLE PLACEMENT</text>
-        </g>
-
-        <!-- Outer Right Mid Digital Signature Curve Wave (Stage 3 Visual) -->
-        <g class="nox-eco-node eco-sign">
-          <rect x="1266" y="388" width="144" height="78" rx="10" fill="#132433" fill-opacity="0.9" stroke="#3b5a74" stroke-width="1.2"/>
-          <path d="M 1284 434 q 14 -18 24 -2 t 22 -8 t 26 4" stroke="#eac47b" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.82"/>
-          <line x1="1282" y1="446" x2="1390" y2="446" stroke="#94a3b8" stroke-opacity="0.5" stroke-dasharray="3 3"/>
-          <text x="1282" y="408" font-family="ui-monospace,monospace" font-size="8" font-weight="700" fill="#cbd5e1">E-SIGN · UPCOMING</text>
-        </g>
-      </svg>
-    </div>
-
-    <!-- Layer 3: Foreground Branding, Calm Contrast Backdrop Mask, Headlines, CTAs & Accessible Controls -->
-    <div class="nox-v-container nox-v-hero-fg">
-      <div class="nox-v-hero-head">
-        <p class="nox-v-eyebrow">NOX LEGALDESK BY THRUNOX</p>
-        <h1 id="noxDesktopHomeTitle" tabindex="-1">
-          Your Documents. Simplified.<br>
-          Your Workflows. Connected.
-        </h1>
-        <p class="nox-v-hero-sub">Prepare documents today. Explore the future of digital execution.</p>
-        <div class="nox-v-hero-ctas">
-          <a class="thx-btn thx-btn--primary" href="#noxDesktopCapabilities">Explore NOX LegalDesk</a>
-          <a class="thx-btn thx-btn--ghost-dark" href="#noxDesktopWalkthrough">See how it works</a>
-        </div>
-
-        <!-- Subtle 16s Narrative Stage Legend & Accessible Motion Toggle -->
-        <div class="nox-bg-bar" aria-label="Ecosystem animation controls">
-          <div class="nox-bg-stages" id="noxBgStagePills">
-            <span class="nox-bg-pill is-active" data-cycle-pill="0">1. Preparation <em>Available</em></span>
-            <span class="nox-bg-sep" aria-hidden="true">&rarr;</span>
-            <span class="nox-bg-pill" data-cycle-pill="1">2. E-Stamp <em>Preview</em></span>
-            <span class="nox-bg-sep" aria-hidden="true">&rarr;</span>
-            <span class="nox-bg-pill" data-cycle-pill="2">3. E-Sign <em>Upcoming</em></span>
-            <span class="nox-bg-sep" aria-hidden="true">&rarr;</span>
-            <span class="nox-bg-pill" data-cycle-pill="3">4. Contracts <em>Upcoming</em></span>
-          </div>
-          <button type="button" id="noxBgAnimToggle" class="nox-bg-toggle" aria-pressed="false">Pause Background</button>
-        </div>
-      </div>
-
-      <!-- Layered Multi-Panel Platform Showcase Visual -->
-      <div class="nox-v-showcase" aria-label="NOX LegalDesk platform architecture preview using fictional data">
-        <!-- Left Floating Document Preview Sheet -->
-        <div class="nox-v-float-doc" data-hero-card="0" aria-hidden="true">
-          <div class="nox-v-doc-head">
-            <span class="nox-v-mono-tag">FICTIONAL SAMPLE</span>
-            <span class="nox-v-status is-available">Local Check</span>
-          </div>
-          <strong>Service Agreement.pdf</strong>
-          <div class="nox-v-doc-lines">
-            <span class="w-90 is-dark"></span>
-            <span class="w-70"></span>
-            <span class="w-85"></span>
-            <span class="w-60"></span>
-            <span class="w-95"></span>
-          </div>
-          <div class="nox-v-doc-meta">
-            <span>2 Pages &bull; Clean</span>
-            <span class="thx-mono">SHA-256 Verified</span>
-          </div>
-        </div>
-
-        <!-- Center Primary Workspace Screenshot (Actual App UI) -->
-        <div class="nox-v-main-frame" data-hero-card="0">
-          <div class="nox-v-frame-chrome">
-            <div class="nox-v-frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            <span class="nox-v-frame-label">NOX LegalDesk &bull; Document Preparation Workspace</span>
-            <span class="nox-v-status is-available">Available Now</span>
-          </div>
-          <div class="nox-v-frame-shot">
-            <img data-desktop-src="/nox/images/inspector-real-preview.png" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Actual NOX LegalDesk PDF inspection and preparation interface rendering a sample Service Agreement locally" width="1120" height="888">
-          </div>
-        </div>
-
-        <!-- Right Floating Stack: E-Stamp Preview + Upcoming E-Sign & Contract Management -->
-        <div class="nox-v-float-stack">
-          <div class="nox-v-mini-panel is-preview-card" data-hero-card="1">
-            <div class="nox-v-mini-top">
-              <strong>E-Stamp Workspace</strong>
-              <span class="nox-v-status is-preview">Preview</span>
-            </div>
-            <p>Sample Page-1 stamp layout &amp; test fee simulation.</p>
-            <div class="nox-v-stamp-strip" aria-hidden="true">
-              <span>Certificate Header &bull; Page 1</span>
-              <span>Demo Only</span>
-            </div>
-          </div>
-
-          <div class="nox-v-mini-panel is-upcoming-card" data-hero-card="2">
-            <div class="nox-v-mini-top">
-              <strong>E-Signature</strong>
-              <span class="nox-v-status is-upcoming">Upcoming</span>
-            </div>
-            <p>Sequential &amp; parallel signer flows.</p>
-          </div>
-
-          <div class="nox-v-mini-panel is-upcoming-card" data-hero-card="3">
-            <div class="nox-v-mini-top">
-              <strong>Contract Management</strong>
-              <span class="nox-v-status is-upcoming">Upcoming</span>
-            </div>
-            <p>Central agreement register &amp; renewals.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <?php require __DIR__ . '/desktop-hero.php'; ?>
 
   <!-- §7 Platform Capabilities — Visual Bento Grid -->
   <section id="noxDesktopCapabilities" class="nox-v-section" tabindex="-1" aria-labelledby="noxCapHeading">
@@ -258,7 +89,7 @@ $noxUseCases = [
         <!-- Bento 1 (Wide 7 cols): Document Preparation (Available — Actual Screenshot) -->
         <article class="nox-v-bento-card is-span-7 is-highlight">
           <div class="nox-v-bento-visual is-shot">
-            <img data-desktop-src="/nox/images/inspector-real-preview.png" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="NOX document preparation interface showing local PDF review with SHA-256 fingerprint" width="1120" height="888">
+            <?php $noxDesktopPicture('/nox/images/inspector-real-preview.webp', 'NOX document preparation interface showing local PDF review with SHA-256 fingerprint', 1120, 888); ?>
           </div>
           <div class="nox-v-bento-body">
             <div class="nox-v-bento-meta">
@@ -380,16 +211,19 @@ $noxUseCases = [
             <div class="nox-v-wf-top"><span>01</span><span class="nox-v-status is-available">Available</span></div>
             <strong>Prepare</strong>
             <small>Review &amp; assemble locally</small>
+            <span class="nox-v-wf-connector" aria-hidden="true"></span>
           </button>
           <button type="button" role="tab" class="nox-v-wf-step" data-wf-btn="1" aria-selected="false">
             <div class="nox-v-wf-top"><span>02</span><span class="nox-v-status is-preview">Preview</span></div>
             <strong>Stamp</strong>
             <small>Sample placement &amp; fee check</small>
+            <span class="nox-v-wf-connector" aria-hidden="true"></span>
           </button>
           <button type="button" role="tab" class="nox-v-wf-step" data-wf-btn="2" aria-selected="false">
             <div class="nox-v-wf-top"><span>03</span><span class="nox-v-status is-upcoming">Upcoming</span></div>
             <strong>Sign</strong>
             <small>Counterparty signing roadmap</small>
+            <span class="nox-v-wf-connector" aria-hidden="true"></span>
           </button>
           <button type="button" role="tab" class="nox-v-wf-step" data-wf-btn="3" aria-selected="false">
             <div class="nox-v-wf-top"><span>04</span><span class="nox-v-status is-upcoming">Upcoming</span></div>
@@ -405,7 +239,7 @@ $noxUseCases = [
               <div class="nox-v-wf-card">
                 <span class="nox-v-mono-tag">LOCAL PREPARATION &bull; AVAILABLE NOW</span>
                 <h4>Service Agreement + Annexures</h4>
-                <p>Inspect PDF pages, verify SHA-256 hashes, check signature warnings, or merge clean PDF packets right in your browser.</p>
+                <p>Inspect PDF pages, verify SHA-256 hashes and check for signature warnings in your browser.</p>
                 <div class="nox-v-wf-actions">
                   <button type="button" class="thx-btn thx-btn--navy" data-open-inspector>Open PDF Inspection</button>
                   <a class="thx-btn thx-btn--secondary" href="/nox/demo/?mode=create">Try Sample Agreement</a>
@@ -558,7 +392,7 @@ $noxUseCases = [
         <?php foreach ($noxUseCases as [$ucTitle, $ucDesc, $ucImg, $ucAlt]): ?>
           <article class="nox-v-uc-card">
             <div class="nox-v-uc-media">
-              <img data-desktop-src="<?= htmlspecialchars($ucImg) ?>" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="<?= htmlspecialchars($ucAlt) ?>" width="420" height="240">
+              <?php $noxDesktopPicture($ucImg, $ucAlt, 420, 240); ?>
             </div>
             <div class="nox-v-uc-copy">
               <h3><?= htmlspecialchars($ucTitle) ?></h3>
@@ -570,13 +404,13 @@ $noxUseCases = [
     </div>
   </section>
 
-  <!-- §11 Visual Product Demonstration (One Focused Showcase Using 3 Real App Screens) -->
+  <!-- §11 Sample agreement walkthrough -->
   <section id="noxDesktopWalkthrough" class="nox-v-section" tabindex="-1" aria-labelledby="noxDemoHeading">
     <div class="nox-v-container">
       <div class="nox-v-sec-head">
         <div>
-          <p class="nox-v-kicker">VERIFIED BROWSER WORKFLOW</p>
-          <h2 id="noxDemoHeading" class="nox-v-title">See NOX in action.</h2>
+          <p class="nox-v-kicker">SAMPLE AGREEMENT WALKTHROUGH</p>
+          <h2 id="noxDemoHeading" class="nox-v-title">From template to E-Stamp preview.</h2>
         </div>
         <div class="nox-v-controls">
           <span id="noxDwBadge" class="nox-v-step-pill thx-tabular">Step 01 / 03</span>
@@ -586,43 +420,38 @@ $noxUseCases = [
       </div>
 
       <div id="noxDesktopWalkthroughBox" class="nox-v-demo-stage">
-        <div class="nox-v-demo-steps" role="tablist" aria-label="Verified three-step workflow demonstration">
+        <div class="nox-v-demo-steps" role="tablist" aria-label="Sample agreement walkthrough">
           <button type="button" role="tab" class="is-active" data-dw-step="0" aria-selected="true">
-            <span class="nox-v-demo-num">01 Select</span>
-            <strong>Choose fictional agreement &amp; annexures</strong>
+            <span class="nox-v-demo-num">Choose a template</span>
+            <strong>Start a service agreement</strong>
           </button>
           <button type="button" role="tab" data-dw-step="1" aria-selected="false">
-            <span class="nox-v-demo-num">02 Review</span>
-            <strong>Reorder packet &amp; confirm pages locally</strong>
+            <span class="nox-v-demo-num">Prepare the document</span>
+            <strong>Review details and preview the PDF</strong>
           </button>
           <button type="button" role="tab" data-dw-step="2" aria-selected="false">
-            <span class="nox-v-demo-num">03 Result</span>
-            <strong>Download prepared PDF cleanly</strong>
+            <span class="nox-v-demo-num">Explore E-Stamp</span>
+            <strong>Try simulated eligibility</strong>
           </button>
         </div>
 
         <div class="nox-v-demo-viewer">
           <div class="nox-v-frame-chrome">
             <div class="nox-v-frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            <span id="noxDwCaption" class="nox-v-frame-label">ACTUAL APP SCREEN &bull; STEP 1: SELECT FICTIONAL FILES LOCALLY</span>
-            <span class="nox-v-status is-available">0 Bytes Uploaded</span>
+            <span id="noxDwCaption" class="nox-v-frame-label">NOX SAMPLE AGREEMENT &bull; TEMPLATES</span>
+            <span class="nox-v-status is-preview">Demo only</span>
           </div>
           <div class="nox-v-demo-imgwrap">
-            <img class="is-active" data-dw-img="0" data-desktop-src="/nox/images/walkthrough-step-1-select.png" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Actual NOX Merge workspace showing Service Agreement.pdf, Annexure A.pdf, and Annexure B.pdf selected locally" width="1048" height="538">
-            <img data-dw-img="1" data-desktop-src="/nox/images/walkthrough-step-2-review.png" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Actual NOX Merge workspace showing reordered document list ready for generation" width="1048" height="538" hidden>
-            <img data-dw-img="2" data-desktop-src="/nox/images/walkthrough-step-3-result.png" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Actual NOX Document Ready view showing Service_Agreement_Bundle.pdf ready to download" width="1048" height="538" hidden>
+            <?php $noxDesktopPicture('/nox/images/agreement-templates.webp', 'NOX demo agreement template picker', 1320, 714, 0); ?>
+            <?php $noxDesktopPicture('/nox/images/agreement-editor.webp', 'NOX demo editor showing fictional agreement details and a PDF preview', 1320, 714, 1); ?>
+            <?php $noxDesktopPicture('/nox/images/agreement-stamp-preview.webp', 'Simulated E-Stamp eligibility screen for the sample agreement', 1320, 714, 2); ?>
           </div>
         </div>
       </div>
 
       <div class="nox-v-demo-bar">
-        <div class="nox-v-demo-alts">
-          <span>Also explore separately:</span>
-          <a href="/nox/demo/?mode=create">Interactive Sample Agreement Demo &rarr;</a>
-          <a href="/e-stamp/">E-Stamp Placement Preview &rarr;</a>
-          <span class="nox-v-demo-disclaimer">Demo only. No payment collected or legal stamp issued.</span>
-        </div>
-        <a class="thx-btn thx-btn--primary" href="#tool-merge">Try Local Merge Tool &rarr;</a>
+        <span class="nox-v-demo-disclaimer">Use fictional data. The demo collects no payment and issues no legal stamp.</span>
+        <a class="thx-btn thx-btn--primary" href="/nox/demo/?mode=create">Try the sample agreement demo &rarr;</a>
       </div>
     </div>
   </section>
@@ -632,7 +461,7 @@ $noxUseCases = [
     <div class="nox-v-container">
       <div class="nox-v-priv-grid">
         <div class="nox-v-priv-visual">
-          <img data-desktop-src="/nox/images/privacy-shield-boundary.svg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Diagram separating browser-local PDF tools on your device from explicit consent online execution" width="560" height="300">
+          <?php $noxDesktopPicture('/nox/images/privacy-shield-boundary.svg', 'Diagram separating browser-local PDF tools on your device from explicit consent online execution', 560, 300); ?>
         </div>
 
         <div class="nox-v-priv-copy">
@@ -649,7 +478,7 @@ $noxUseCases = [
       <!-- Verified Company Entity Recognition -->
       <div class="nox-v-cred">
         <div class="nox-v-cred-id">
-          <img data-desktop-src="/images/dpiit-startup-india@2x.png" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="DPIIT Startup India Recognition" width="68" height="44">
+          <?php $noxDesktopPicture('/images/dpiit-startup-india@2x.png', 'DPIIT Startup India Recognition', 68, 44); ?>
           <div>
             <strong>THRUNOX SYSTEMS LLP &bull; DPIIT Recognised Startup (<span class="thx-tabular">DIPP291502</span>)</strong>
             <span>Company recognition confirms Startup India entity status; it does not certify software security or statutory stamping authority.</span>

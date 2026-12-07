@@ -198,338 +198,217 @@
     color: var(--thx-gold-deep);
   }
 
-  /* §6 Hero Section — Three-Layer Architecture & 16s Brand Ecosystem Loop */
   .nox-v-hero {
     position: relative;
     isolation: isolate;
-    --px: 0px;
-    --py: 0px;
-    background: radial-gradient(circle at 50% 0%, #172a3a 0%, #0e1923 54%, #081017 100%);
-    color: var(--thx-on-dark);
-    padding: clamp(42px, 4.4vw, 62px) 0 clamp(48px, 5vw, 72px);
     overflow: hidden;
+    padding: clamp(46px, 5.3vh, 64px) 0 12px;
+    color: var(--thx-on-dark);
+    background: #0d1925;
+    background-image: radial-gradient(ellipse at 50% 104%, #203549, transparent 66%);
   }
 
-  /* Layer 1: Deep Navy Surface, Grid, Subtle Gold Glow & Ambient Peripheral Particles */
-  .nox-bg-layer1 {
+  .nox-hero-atmosphere {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: -1;
     pointer-events: none;
     user-select: none;
-    overflow: hidden;
   }
 
-  .nox-bg-grid {
+  .nox-hero-grid {
     position: absolute;
     inset: -64px;
-    background-image:
-      linear-gradient(to right, rgba(200, 150, 65, 0.065) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background:
+      linear-gradient(90deg, #b9a78517 1px, transparent 1px),
+      linear-gradient(#b9a78517 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 82% 84% at 50% 42%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.9) 82%);
-    -webkit-mask-image: radial-gradient(ellipse 82% 84% at 50% 42%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.9) 82%);
-    transform: translate3d(calc(var(--px) * 0.45), calc(var(--py) * 0.45), 0);
-    will-change: transform;
+    mask-image: radial-gradient(ellipse at 50% 25%, transparent 24%, #000 100%);
   }
 
-  .nox-bg-glow {
+  .nox-hero-light {
     position: absolute;
-    border-radius: 50%;
-    filter: blur(72px);
-    opacity: 0.42;
-    transform: translate3d(var(--px), var(--py), 0);
-    will-change: transform, opacity;
+    inset: 22% -3% -14%;
+    background:
+      radial-gradient(ellipse at 12% 54%, #c4975630, transparent 32%),
+      radial-gradient(ellipse at 88% 72%, #d6a96025, transparent 33%);
   }
 
-  .nox-bg-glow--left {
-    width: 440px;
-    height: 440px;
-    left: -120px;
-    top: 80px;
-    background: radial-gradient(circle, rgba(200, 150, 65, 0.28) 0%, rgba(13, 122, 114, 0.1) 55%, transparent 72%);
-  }
-
-  .nox-bg-glow--right {
-    width: 480px;
-    height: 480px;
-    right: -130px;
-    bottom: 20px;
-    background: radial-gradient(circle, rgba(234, 196, 123, 0.24) 0%, rgba(13, 122, 114, 0.14) 55%, transparent 72%);
-  }
-
-  .nox-bg-particles {
+  .nox-hero-dust {
     position: absolute;
     inset: 0;
-  }
-
-  .nox-pt {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    opacity: 0;
-  }
-
-  .nox-pt.is-gold { background: #eac47b; box-shadow: 0 0 8px rgba(234, 196, 123, 0.55); }
-  .nox-pt.is-teal { background: #5eead4; box-shadow: 0 0 8px rgba(94, 234, 212, 0.45); }
-
-  /* Strictly peripheral coordinates so particles never cross central headline text */
-  .nox-pt.p1 { left: 6%; top: 24%; animation-delay: 0s; }
-  .nox-pt.p2 { left: 11%; top: 58%; animation-delay: -3.2s; }
-  .nox-pt.p3 { left: 16%; top: 38%; animation-delay: -6.4s; }
-  .nox-pt.p4 { left: 8%; top: 76%; animation-delay: -9.5s; }
-  .nox-pt.p5 { left: 18%; top: 18%; animation-delay: -12.1s; }
-  .nox-pt.p6 { left: 84%; top: 20%; animation-delay: -1.6s; }
-  .nox-pt.p7 { left: 91%; top: 36%; animation-delay: -4.8s; }
-  .nox-pt.p8 { left: 86%; top: 68%; animation-delay: -7.9s; }
-  .nox-pt.p9 { left: 94%; top: 54%; animation-delay: -11.3s; }
-  .nox-pt.p10 { left: 88%; top: 82%; animation-delay: -14s; }
-
-  /* Layer 2: Product Storytelling Backdrop SVG & Golden Flow Trails */
-  .nox-bg-layer2 {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    user-select: none;
-    overflow: hidden;
-    transform: translate3d(calc(var(--px) * 1.15), calc(var(--py) * 0.85), 0);
-    will-change: transform;
-  }
-
-  .nox-bg-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .nox-trail-base {
-    stroke: rgba(234, 196, 123, 0.28);
-    stroke-width: 1.6;
-    stroke-dasharray: 5 5;
-  }
-
-  .nox-trail-pulse {
-    stroke: url(#noxGoldTrail);
-    stroke-width: 2.8;
-    stroke-linecap: round;
-    stroke-dasharray: 22 78;
-    stroke-dashoffset: 100;
-    opacity: 0.85;
-  }
-
-  .nox-eco-node {
-    opacity: 0.72;
-    transition: opacity 420ms ease;
-  }
-
-  /* Layer 3 Foreground Stage & Center Calm Contrast Protection */
-  .nox-v-hero-fg {
-    position: relative;
-    z-index: 3;
+    opacity: .56;
+    background:
+      radial-gradient(circle at 7% 24%, #efcc8a 0 1px, transparent 2px),
+      radial-gradient(circle at 16% 37%, #c39658 0 1px, transparent 2px),
+      radial-gradient(circle at 26% 16%, #efcc8a 0 .6px, transparent 1.5px),
+      radial-gradient(circle at 5% 73%, #c39658 0 .8px, transparent 2px),
+      radial-gradient(circle at 27% 70%, #efcc8a 0 .7px, transparent 2px),
+      radial-gradient(circle at 74% 17%, #efcc8a 0 .6px, transparent 1.5px),
+      radial-gradient(circle at 87% 22%, #efcc8a 0 1px, transparent 2px),
+      radial-gradient(circle at 94% 38%, #c39658 0 .8px, transparent 2px),
+      radial-gradient(circle at 96% 72%, #efcc8a 0 1px, transparent 2px);
   }
 
   .nox-v-hero-head {
-    max-width: 1020px;
-    margin: 0 auto clamp(28px, 3vw, 38px);
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
     text-align: center;
-    padding: 8px 16px;
-    background: radial-gradient(ellipse 90% 80% at 50% 50%, rgba(12, 21, 30, 0.78) 0%, transparent 76%);
-  }
-
-  .nox-bg-bar {
-    margin: 22px auto 0;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 10px 14px;
-    padding: 7px 12px 7px 14px;
-    border-radius: 999px;
-    background: rgba(15, 26, 36, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(8px);
-  }
-
-  .nox-bg-stages {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.74rem;
-    color: var(--thx-on-dark-muted);
-  }
-
-  .nox-bg-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-weight: 700;
-    color: #cbd5e1;
-    transition: background-color 260ms ease, color 260ms ease;
-  }
-
-  .nox-bg-pill em {
-    font-style: normal;
-    font: 600 0.65rem/1.1 var(--thx-font-mono);
-    text-transform: uppercase;
-    opacity: 0.82;
-  }
-
-  .nox-bg-pill.is-active {
-    background: rgba(234, 196, 123, 0.16);
-    color: var(--thx-brand-ink);
-  }
-
-  .nox-bg-sep {
-    color: rgba(200, 150, 65, 0.65);
-    font-weight: 700;
-  }
-
-  .nox-bg-toggle {
-    min-height: 32px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: rgba(255, 255, 255, 0.08);
-    color: #f8fafc;
-    font: 700 0.72rem/1.2 var(--thx-font-sans);
-    cursor: pointer;
-    transition: background-color 150ms ease, border-color 150ms ease;
-  }
-
-  .nox-bg-toggle:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: var(--thx-brand-ink);
-  }
-
-  .nox-bg-toggle[aria-pressed="true"] {
-    background: rgba(234, 196, 123, 0.22);
-    border-color: var(--thx-gold);
-    color: var(--thx-brand-ink);
-  }
-
-  /* Synchronize Showcase Cards & Peripheral Eco Nodes cleanly per 16s stage */
-  .nox-v-hero[data-cycle-stage="0"] .eco-prepare,
-  .nox-v-hero[data-cycle-stage="1"] .eco-stamp,
-  .nox-v-hero[data-cycle-stage="2"] .eco-sign {
-    opacity: 1;
-  }
-
-  .nox-v-hero[data-cycle-stage="0"] [data-hero-card="0"],
-  .nox-v-hero[data-cycle-stage="1"] [data-hero-card="1"],
-  .nox-v-hero[data-cycle-stage="2"] [data-hero-card="2"],
-  .nox-v-hero[data-cycle-stage="3"] [data-hero-card="3"] {
-    border-color: var(--thx-gold);
-    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(234, 196, 123, 0.35);
   }
 
   .nox-desktop .nox-v-hero-head h1 {
     margin: 0 0 16px;
-    font-size: clamp(2.85rem, 4.1vw, 4.15rem);
-    font-weight: 850;
-    line-height: 1.07;
-    letter-spacing: -0.032em;
-    color: #ffffff;
+    color: #fff;
+    font-size: clamp(3.15rem, 4.7vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -.055em;
+    line-height: 1.04;
   }
 
+  .nox-v-hero-head h1 span { color: #f1d19a; }
+
   .nox-desktop .nox-v-hero-sub {
+    max-width: 550px;
     margin: 0 auto 24px;
-    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
-    line-height: 1.5;
     color: var(--thx-on-dark-muted);
-    max-width: 52ch;
+    font-size: clamp(1rem, 1.28vw, 1.15rem);
+    line-height: 1.55;
+    text-wrap: balance;
   }
 
   .nox-v-hero-ctas {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 14px;
-  }
-
-  .nox-v-hero .thx-btn {
-    min-height: 48px;
-    padding: 12px 24px;
-    font-size: 0.96rem;
-    font-weight: 800;
-  }
-
-  /* Multi-Panel Hero Product Showcase Composition */
-  .nox-v-showcase {
-    display: grid;
-    grid-template-columns: 230px minmax(0, 1fr) 248px;
-    gap: 18px;
-    align-items: center;
-    position: relative;
-  }
-
-  .nox-v-float-doc {
-    background: #ffffff;
-    color: var(--thx-ink);
-    border-radius: var(--radius-xl);
-    padding: 18px;
-    border: 1px solid #d4d9de;
-    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.34);
-    display: grid;
     gap: 12px;
-    transform: translateY(10px);
   }
 
-  .nox-v-doc-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+  .nox-v-hero .thx-btn { min-height: 48px; }
+  .nox-v-hero .thx-btn--primary { min-width: 208px; }
+  .nox-v-hero .thx-btn--ghost-dark { min-width: 163px; }
+
+  .nox-hero-ecosystem {
+    position: relative;
+    max-width: 1160px;
+    margin: clamp(20px, 4vh, 44px) auto 0;
   }
 
-  .nox-v-float-doc strong {
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--thx-navy);
-  }
-
-  .nox-v-doc-lines {
+  .nox-hero-stages {
     display: grid;
-    gap: 7px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
   }
 
-  .nox-v-doc-lines span {
-    display: block;
-    height: 7px;
-    border-radius: 4px;
-    background: #e2e8f0;
-  }
-
-  .nox-v-doc-lines span.is-dark { background: #14212b; height: 9px; }
-  .nox-v-doc-lines .w-90 { width: 90%; }
-  .nox-v-doc-lines .w-70 { width: 70%; }
-  .nox-v-doc-lines .w-85 { width: 85%; }
-  .nox-v-doc-lines .w-60 { width: 60%; }
-  .nox-v-doc-lines .w-95 { width: 95%; }
-
-  .nox-v-doc-meta {
+  .nox-hero-stage {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 10px;
-    font-size: 0.7rem;
-    color: var(--thx-teal);
-    font-weight: 700;
-    padding-top: 8px;
-    border-top: 1px solid var(--thx-border);
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
   }
 
-  .nox-v-main-frame {
-    background: #ffffff;
-    border-radius: var(--radius-xl);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
-    overflow: hidden;
+  .nox-hero-stage::before {
+    position: absolute;
+    top: 0;
+    width: min(100%, 252px);
+    height: 184px;
+    content: "";
+    background: radial-gradient(ellipse, #cc9b5840, transparent 67%);
+    opacity: .32;
+    pointer-events: none;
+  }
+
+  .nox-v-hero .nox-hero-art {
+    position: relative;
+    display: block;
+    width: min(100%, 208px);
+    height: 184px;
+    overflow: visible;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 13px 14px #060d1590);
+  }
+
+  .nox-desktop .nox-hero-stage h2 {
+    margin: 2px 0 7px;
+    color: #f9f3e9;
+    font-size: clamp(.94rem, 1.2vw, 1.12rem);
+    font-weight: 800;
+    line-height: 1.28;
+    letter-spacing: -.01em;
+  }
+
+  .nox-hero-status {
+    padding: 4px 9px;
+    border: 1px solid #657487;
+    border-radius: 4px;
+    background: #182634;
+    color: #d3dce5;
+    font: 600 .63rem/1.2 var(--thx-font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .nox-hero-status.is-available { border-color: #3b725f; background: #132e2b; color: #b8e2cf; }
+  .nox-hero-status.is-preview { border-color: #8a6d47; background: #31281c; color: #f1d19a; }
+
+  .nox-v-hero .nox-hero-connections {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 184px;
+    overflow: visible;
+    pointer-events: none;
+    color: #c39b61;
+  }
+
+  .nox-hero-connections use { stroke: currentColor; stroke-opacity: .47; }
+  .nox-hero-joints { fill: currentColor; opacity: .7; }
+
+  .nox-hero-trail {
+    stroke: #f5d495;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 15 85;
+    opacity: 0;
+  }
+
+  .nox-hero-motion-controls {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 44px;
+    margin-top: 7px;
+  }
+
+  .nox-bg-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 6px;
+    border: none;
+    background: transparent;
+    color: #d6dce4;
+    font: 700 .75rem/1.2 var(--thx-font-sans);
+    cursor: pointer;
+  }
+
+  .nox-bg-toggle svg { width: 15px; height: 15px; }
+
+  .nox-bg-toggle[hidden],
+  .nox-bg-toggle .nox-motion-play,
+  .nox-v-hero[data-user-paused] .nox-motion-pause { display: none; }
+
+  .nox-v-hero[data-user-paused] .nox-motion-play { display: block; }
+  .nox-bg-toggle:hover { color: #f1d19a; }
+  .nox-bg-toggle:focus-visible {
+    outline: 2px solid #f1d19a;
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 
   .nox-v-frame-chrome {
@@ -558,81 +437,6 @@
   .nox-v-frame-label {
     font: 600 0.74rem/1.2 var(--thx-font-mono);
     color: var(--thx-on-dark-muted);
-  }
-
-  .nox-v-frame-shot {
-    background: #eef1f5;
-    line-height: 0;
-  }
-
-  .nox-v-frame-shot img {
-    width: 100%;
-    height: auto;
-    max-height: 410px;
-    object-fit: cover;
-    object-position: top center;
-    display: block;
-  }
-
-  .nox-v-float-stack {
-    display: grid;
-    gap: 12px;
-    transform: translateY(-6px);
-  }
-
-  .nox-v-mini-panel {
-    border-radius: var(--radius-lg);
-    padding: 15px 16px;
-    display: grid;
-    gap: 6px;
-    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
-  }
-
-  .nox-v-mini-panel.is-preview-card {
-    background: #ffffff;
-    color: var(--thx-ink);
-    border: 1px solid #e4cf9f;
-  }
-
-  .nox-v-mini-panel.is-upcoming-card {
-    background: rgba(255, 255, 255, 0.07);
-    color: #f8fafc;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-  }
-
-  .nox-v-mini-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .nox-v-mini-top strong {
-    font-size: 0.88rem;
-    font-weight: 800;
-  }
-
-  .nox-desktop .nox-v-mini-panel p {
-    margin: 0;
-    font-size: 0.77rem;
-    line-height: 1.4;
-    color: var(--thx-muted);
-  }
-
-  .nox-desktop .nox-v-mini-panel.is-upcoming-card p {
-    color: var(--thx-on-dark-muted);
-  }
-
-  .nox-v-stamp-strip {
-    margin-top: 4px;
-    display: flex;
-    justify-content: space-between;
-    padding: 7px 10px;
-    border-radius: 7px;
-    background: var(--thx-gold-soft);
-    border: 1px solid #d4bf98;
-    font: 700 0.66rem/1.2 var(--thx-font-mono);
-    color: var(--thx-gold-deep);
   }
 
   /* §7 Platform Capabilities — Visual Bento Grid */
@@ -887,7 +691,6 @@
     position: absolute;
     right: -1px;
     top: 50%;
-    transform: translateY(-50%);
     width: 10px;
     height: 10px;
     border-top: 2px solid var(--thx-gold);
@@ -903,6 +706,18 @@
   .nox-v-wf-step.is-active:not(:last-child)::after {
     opacity: 1;
     border-color: var(--thx-gold-deep);
+  }
+
+  .nox-v-wf-connector {
+    position: absolute;
+    z-index: 3;
+    top: calc(50% - 1px);
+    right: -12px;
+    width: 24px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--thx-gold), transparent);
+    opacity: 0;
+    pointer-events: none;
   }
 
   .nox-v-wf-step:last-child { border-right: 0; }
@@ -1086,10 +901,6 @@
     transition: transform 180ms var(--ease-standard);
   }
 
-  .nox-v-tk-card:hover .nox-v-tk-ico svg {
-    transform: scale(1.1);
-  }
-
   .nox-v-tk-card h3 {
     margin: 4px 0 0;
     font-size: 1.04rem;
@@ -1270,11 +1081,16 @@
     place-items: center;
   }
 
+  .nox-v-demo-imgwrap picture {
+    width: min(100%, 850px);
+  }
+
   .nox-v-demo-imgwrap img {
-    max-width: 100%;
-    max-height: 460px;
-    width: auto;
+    display: block;
+    width: 100%;
     height: auto;
+    aspect-ratio: 1320 / 714;
+    object-fit: contain;
     border-radius: 12px;
     border: 1px solid var(--thx-border);
     box-shadow: var(--shadow-card);
@@ -1291,22 +1107,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-  }
-
-  .nox-v-demo-alts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 18px;
-    font-size: 0.86rem;
-    color: var(--thx-muted);
-  }
-
-  .nox-v-demo-alts a {
-    font-weight: 700;
-    color: var(--thx-navy);
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   .nox-v-demo-disclaimer {
@@ -1331,16 +1131,14 @@
   .nox-v-priv-visual::after {
     content: "";
     position: absolute;
-    inset: -3px;
-    border-radius: calc(var(--radius-xl) + 3px);
-    border: 1px solid rgba(13, 122, 114, 0.25);
-    pointer-events: none;
+    top: 32%;
+    bottom: 32%;
+    left: 44.6%;
+    right: 44.6%;
+    border-radius: 10%;
+    box-shadow: 0 0 0 3px #c89641, 0 0 20px #c8964180;
     opacity: 0;
-    transition: opacity 420ms ease;
-  }
-
-  .nox-v-priv-visual.is-inview::after {
-    opacity: 1;
+    pointer-events: none;
   }
 
   .nox-v-priv-visual img {
@@ -1479,23 +1277,6 @@
 
   /* Responsive Tuning across 1024px .. 1279px */
   @media (max-width: 1220px) {
-    .nox-eco-node {
-      opacity: 0.16 !important;
-    }
-
-    .nox-v-showcase {
-      grid-template-columns: 212px minmax(0, 1fr) 222px;
-      gap: 14px;
-    }
-
-    .nox-v-float-doc {
-      padding: 14px;
-    }
-
-    .nox-desktop .nox-v-hero-head h1 {
-      font-size: clamp(2.5rem, 3.9vw, 3.45rem);
-    }
-
     .nox-v-tk-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1516,128 +1297,166 @@
     }
   }
 
-  /* 16-Second Ecosystem Loop, Ambient Particles, Parallax & Scroll Animations (§15 + Background Spec) */
-  @keyframes noxVisualFloat {
-    0%, 100% { transform: translateY(10px); }
-    50% { transform: translateY(2px); }
+  @keyframes noxHeroGrid {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(5px, -5px, 0); }
   }
 
-  @keyframes noxVisualStackFloat {
-    0%, 100% { transform: translateY(-6px); }
-    50% { transform: translateY(1px); }
+  @keyframes noxHeroDepth {
+    0%, 100% { transform: translate3d(0, 0, 0); opacity: var(--ambient-min); }
+    50% { transform: translate3d(var(--ambient-x), var(--ambient-y), 0); opacity: var(--ambient-max); }
   }
 
-  @keyframes noxBgGridDrift {
-    0% { background-position: 0 0; }
-    100% { background-position: 64px 64px; }
+  @keyframes noxHeroStage {
+    0%, 31%, 100% { transform: translate3d(0, 4px, 0); opacity: .78; }
+    8%, 19% { transform: translate3d(0, -5px, 0); opacity: 1; }
   }
 
-  @keyframes noxParticleFloat {
-    0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.18; }
-    50% { transform: translate3d(4px, -18px, 0); opacity: 0.62; }
+  @keyframes noxHeroHalo {
+    0%, 31%, 100% { opacity: .3; }
+    8%, 19% { opacity: .78; }
   }
 
-  @keyframes noxTrailFlow1 {
-    0% { stroke-dashoffset: 100; opacity: 0.15; }
-    12% { opacity: 0.9; }
-    35%, 100% { stroke-dashoffset: -100; opacity: 0.15; }
+  @keyframes noxHeroDetail {
+    0%, 28%, 100% { transform: translateY(var(--detail-y)); opacity: .73; }
+    8%, 21% { transform: translateY(0); opacity: 1; }
   }
 
-  @keyframes noxTrailFlow2 {
-    0%, 22% { stroke-dashoffset: 100; opacity: 0.12; }
-    35% { opacity: 0.9; }
-    58%, 100% { stroke-dashoffset: -100; opacity: 0.12; }
+  @keyframes noxHeroInk {
+    0% { stroke-dashoffset: 100; }
+    12%, 85% { stroke-dashoffset: 0; opacity: 1; }
+    93%, 100% { stroke-dashoffset: 0; opacity: 0; }
   }
 
-  @keyframes noxTrailFlow3 {
-    0%, 48% { stroke-dashoffset: 100; opacity: 0.12; }
-    62% { opacity: 0.85; }
-    82%, 100% { stroke-dashoffset: -100; opacity: 0.12; }
+  @keyframes noxHeroFlow {
+    0%, 13% { stroke-dashoffset: 15; opacity: 0; }
+    19% { opacity: 1; }
+    32% { stroke-dashoffset: -100; opacity: 0; }
+    100% { stroke-dashoffset: -100; opacity: 0; }
   }
 
-  @keyframes noxTrailFlow4 {
-    0%, 68% { stroke-dashoffset: 100; opacity: 0.12; }
-    84% { opacity: 0.85; }
-    100% { stroke-dashoffset: -100; opacity: 0.12; }
+  @keyframes noxWorkflowPass {
+    from { transform: translateX(-7px); opacity: .25; }
+    60% { opacity: 1; }
+    to { transform: translateX(7px); opacity: 0; }
   }
 
-  @keyframes noxPrivPulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 0.85; }
+  @keyframes noxScreenshotReveal {
+    from { opacity: .3; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .nox-bg-grid {
-      animation: noxBgGridDrift 28s linear infinite;
+  @keyframes noxPrivacyBoundary {
+    from { opacity: 0; }
+    38% { opacity: .7; }
+    to { opacity: 0; }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .nox-v-hero[data-motion-ready] {
+      --hero-play: paused;
+      --hero-cycle: 16s;
     }
 
-    .nox-pt {
-      animation: noxParticleFloat 14s ease-in-out infinite;
+    .nox-v-hero[data-motion-ready][data-playing] { --hero-play: running; }
+
+    .nox-v-hero[data-motion-ready] .nox-hero-grid {
+      animation: noxHeroGrid var(--hero-cycle) ease-in-out infinite var(--hero-play);
     }
 
-    .nox-trail-pulse.pulse-1 { animation: noxTrailFlow1 16s linear infinite; }
-    .nox-trail-pulse.pulse-2 { animation: noxTrailFlow2 16s linear infinite; }
-    .nox-trail-pulse.pulse-3 { animation: noxTrailFlow3 16s linear infinite; }
-    .nox-trail-pulse.pulse-4 { animation: noxTrailFlow4 16s linear infinite; }
-
-    .nox-v-float-doc {
-      animation: noxVisualFloat 5.6s ease-in-out infinite;
+    .nox-v-hero[data-motion-ready] :is(.nox-hero-light, .nox-hero-dust) {
+      animation: noxHeroDepth var(--hero-cycle) ease-in-out infinite var(--hero-play);
     }
 
-    .nox-v-float-stack {
-      animation: noxVisualStackFloat 6.4s ease-in-out infinite;
+    .nox-hero-light {
+      --ambient-min: .74;
+      --ambient-max: 1;
+      --ambient-x: 12px;
+      --ambient-y: -4px;
     }
 
-    /* Scroll-revealed narrative blocks (never start at opacity: 0 to guarantee visibility) */
+    .nox-hero-dust {
+      --ambient-min: .36;
+      --ambient-max: .69;
+      --ambient-x: -5px;
+      --ambient-y: -13px;
+    }
+
+    /* Negative offsets keep every stage on the same clock, including across the loop boundary. */
+    .nox-hero-stage:nth-child(2), .nox-hero-trail:nth-of-type(2) { --hero-offset: -12s; }
+    .nox-hero-stage:nth-child(3), .nox-hero-trail:nth-of-type(3) { --hero-offset: -8s; }
+    .nox-hero-stage:nth-child(4) { --hero-offset: -4s; }
+
+    .nox-v-hero[data-motion-ready] .nox-hero-art {
+      animation: noxHeroStage var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);
+    }
+
+    .nox-v-hero[data-motion-ready] .nox-hero-stage::before {
+      animation: noxHeroHalo var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);
+    }
+
+    .nox-hero-annexure { --detail-y: 9px; }
+    .nox-hero-stamp { --detail-y: -10px; }
+    .nox-hero-pen { --detail-y: -7px; }
+    .nox-hero-file { --detail-y: -10px; }
+
+    .nox-v-hero[data-motion-ready] :is(.nox-hero-annexure, .nox-hero-stamp, .nox-hero-pen, .nox-hero-file) {
+      animation: noxHeroDetail var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);
+    }
+
+    .nox-v-hero[data-motion-ready] .nox-hero-ink {
+      stroke-dasharray: 100;
+      animation: noxHeroInk var(--hero-cycle) linear var(--hero-offset) infinite var(--hero-play);
+    }
+
+    .nox-v-hero[data-motion-ready] .nox-hero-trail {
+      animation: noxHeroFlow var(--hero-cycle) linear var(--hero-offset, 0s) infinite var(--hero-play);
+    }
+
+    .nox-v-hero[data-motion-ready] .nox-hero-ecosystem::before {
+      position: absolute;
+      inset: -9% 0 22%;
+      content: "";
+      background: radial-gradient(ellipse at center, #a8855833, transparent 62%);
+      transform: translate3d(var(--nox-x, 0px), var(--nox-y, 0px), 0);
+      pointer-events: none;
+    }
+
     .nox-scroll-reveal {
-      opacity: 0.94;
-      transform: translateY(10px);
-      transition: transform 380ms var(--ease-standard), opacity 320ms var(--ease-standard);
+      transition: transform 560ms var(--ease-standard), opacity 480ms var(--ease-standard);
     }
 
-    .nox-scroll-reveal.is-inview {
-      opacity: 1;
-      transform: translateY(0);
+    .nox-scroll-reveal:not(.is-inview):not(:focus-within) {
+      opacity: .52;
+      transform: translateY(14px);
+    }
+
+    .nox-v-wf-shell.is-inview[data-wf-playing] .nox-v-wf-step.is-active .nox-v-wf-connector {
+      animation: noxWorkflowPass 750ms var(--ease-standard) both;
+    }
+
+    .nox-v-demo-viewer.is-inview picture:not([hidden]) img {
+      animation: noxScreenshotReveal 380ms var(--ease-standard) both;
+    }
+
+    .nox-v-tk-card:is(:hover, :focus-within) .nox-v-tk-ico svg {
+      transform: translateY(-2px);
     }
 
     .nox-v-priv-visual.is-inview::after {
-      animation: noxPrivPulse 4s ease-in-out infinite;
+      animation: noxPrivacyBoundary 1200ms var(--ease-standard) both;
     }
-  }
 
-  /* Pause immediately when outside viewport, tab hidden, or user toggled Pause Background */
-  .nox-v-hero[data-bg-paused="true"] .nox-bg-grid,
-  .nox-v-hero[data-bg-paused="true"] .nox-pt,
-  .nox-v-hero[data-bg-paused="true"] .nox-trail-pulse,
-  .nox-v-hero[data-bg-paused="true"] .nox-v-float-doc,
-  .nox-v-hero[data-bg-paused="true"] .nox-v-float-stack {
-    animation-play-state: paused !important;
+    .nox-desktop[data-motion-inactive] .nox-v-priv-visual::after,
+    .nox-desktop[data-motion-inactive] .nox-v-wf-connector,
+    .nox-desktop[data-motion-inactive] .nox-v-demo-imgwrap img { animation-play-state: paused; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nox-bg-grid,
-    .nox-pt,
-    .nox-trail-pulse,
-    .nox-v-float-doc,
-    .nox-v-float-stack,
-    .nox-v-bento-card,
-    .nox-v-tk-card,
-    .nox-scroll-reveal,
-    .nox-v-priv-visual::after {
-      animation: none !important;
-      transition: none !important;
-      transform: none !important;
-      opacity: 1 !important;
-    }
-
-    .nox-trail-pulse {
-      stroke-dasharray: none;
-      stroke-dashoffset: 0;
-      opacity: 0.45;
-    }
-
-    .nox-pt {
-      opacity: 0.35;
+    .nox-desktop :is(.nox-v-bento-card, .nox-v-tk-card, .nox-v-tk-ico svg, .nox-v-wf-step, .nox-v-wf-pane, .nox-v-demo-imgwrap img) {
+      transition: none;
+      animation: none;
+      transform: none;
     }
   }
 }

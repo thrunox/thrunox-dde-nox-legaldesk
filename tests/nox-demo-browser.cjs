@@ -80,10 +80,10 @@ async function track(context) {
   const page=await desktop.newPage();
   page.setDefaultTimeout(9000);
   await page.goto(base+'/nox/');
-  await heading(page,'Prepare. Stamp. Sign. Manage.').waitFor();
-  await page.locator('.noxm-hero .nox-demo-entry').scrollIntoViewIfNeeded();
+  await heading(page,'From first draft to signed agreement.').waitFor();
   await shot(page,'02 Desktop NOX entry.png');
-  await page.getByRole('link',{name:'Create a new document',exact:true}).click();
+  await page.getByRole('link',{name:'See how it works',exact:true}).click();
+  await page.getByRole('link',{name:'Try the sample agreement demo'}).click();
   await heading(page,'Agreement templates').waitFor();
   await shot(page,'03 Desktop templates.png');
   await page.locator('.template-card').first().getByRole('button',{name:'Create document'}).click();

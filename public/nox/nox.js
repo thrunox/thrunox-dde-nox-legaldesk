@@ -6,7 +6,6 @@ const state = {
   activeFileIdx: 0,
   activePage: 1,
   scale: 1,
-  activeTool: 'Merge PDF',
   processing: false,
 };
 
@@ -141,7 +140,7 @@ async function handleSelectedFiles(fileList) {
         pdfDoc = await loadLocalPdf(uint8.slice());
         const metadata = await pdfDoc.getMetadata();
         if (metadata?.info?.EncryptFilterName) {
-          await pdfDoc.destroy();
+          await pdfDoc.loadingTask.destroy();
           setStatus('error', `${file.name} is encrypted. Decrypt locally before loading.`);
           return;
         }
@@ -154,7 +153,7 @@ async function handleSelectedFiles(fileList) {
       }
 
       if (runningPages + pdfDoc.numPages > LIMITS.maxPages) {
-        await pdfDoc.destroy();
+        await pdfDoc.loadingTask.destroy();
         setStatus('error', `Total pages would exceed ${LIMITS.label} cap (${LIMITS.maxPages} pages max).`);
         return;
       }
@@ -189,7 +188,7 @@ async function handleSelectedFiles(fileList) {
 async function clearWorkspace() {
   for (const f of state.files) {
     try {
-      await f.pdfDoc?.destroy();
+      await f.pdfDoc?.loadingTask.destroy();
     } catch {
       // ignore cleanup error
     }
@@ -210,92 +209,30 @@ async function clearWorkspace() {
   setStatus('', 'Workspace cleared from browser memory. Original files remain untouched.');
 }
 
-// Tool selector + P0 search filter
-const toolButtons = Array.from(document.querySelectorAll('.nox-tool-btn'));
-function selectToolCard(btn) {
-  if (!btn) return;
-  toolButtons.forEach((b) => {
-    const on = b === btn;
-    b.classList.toggle('is-selected', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  state.activeTool = btn.getAttribute('data-tool-name') || 'Merge PDF';
-  const desc = btn.getAttribute('data-tool-summary') || '';
-  const note = btn.getAttribute('data-tool-status-note') || '';
-  if (el('noxActiveToolTitle')) el('noxActiveToolTitle').textContent = state.activeTool;
-  if (el('noxActiveToolSummary')) el('noxActiveToolSummary').textContent = desc;
-  if (el('noxActiveToolGateNote')) el('noxActiveToolGateNote').textContent = note;
-  if (el('noxWbToolLabel')) el('noxWbToolLabel').textContent = `Preflight Mode: ${state.activeTool}`;
-}
-
 const inspectorDialog = el('noxInspectorDialog');
-const openInspectorBtn = el('noxOpenInspectorBtn');
-const closeInspectorBtn = el('noxInspectorClose');
+const inspectorGuide = {
+  toolName: 'Inspect PDF locally',
+  toolSummary: 'Review PDF pages and check file details on your device.',
+  toolStatusNote: 'Use Merge PDF from the toolkit to organize and download a combined document.',
+};
 
-function openInspectorModal() {
-  if (inspectorDialog && typeof inspectorDialog.showModal === 'function' && !inspectorDialog.open) {
-    inspectorDialog.showModal();
-  }
+function openInspector(guide) {
+  el('noxActiveToolTitle').textContent = guide.toolName;
+  el('noxActiveToolSummary').textContent = guide.toolSummary;
+  el('noxActiveToolGateNote').textContent = guide.toolStatusNote;
+  el('noxWbToolLabel').textContent = guide.toolName === inspectorGuide.toolName
+    ? guide.toolName : `Preflight Mode: ${guide.toolName}`;
+  if (!inspectorDialog.open) inspectorDialog.showModal();
 }
 
-if (openInspectorBtn) {
-  openInspectorBtn.addEventListener('click', openInspectorModal);
+el('noxOpenInspectorBtn').addEventListener('click', () => openInspector(inspectorGuide));
+for (const button of document.querySelectorAll('[data-nox-preview]')) {
+  button.addEventListener('click', () => openInspector(button.dataset));
 }
-
-if (closeInspectorBtn && inspectorDialog) {
-  closeInspectorBtn.addEventListener('click', () => inspectorDialog.close());
-  inspectorDialog.addEventListener('click', (e) => {
-    if (e.target === inspectorDialog) inspectorDialog.close();
-  });
-}
-
-toolButtons.forEach((btn) =>
-  btn.addEventListener('click', () => {
-    selectToolCard(btn);
-    openInspectorModal();
-  })
-);
-
-// Deep link selection (#tool-merge, etc.)
-if (window.location.hash) {
-  const match = toolButtons.find((b) => `#${b.id}` === window.location.hash);
-  if (match) selectToolCard(match);
-}
-
-const searchInput = el('noxSearchInput');
-const searchReset = el('noxSearchReset');
-const searchEmpty = el('noxSearchEmpty');
-const emptyReset = el('noxEmptyReset');
-
-function filterTools() {
-  if (!searchInput) return;
-  const q = searchInput.value.trim().toLowerCase();
-  let visible = 0;
-  toolButtons.forEach((b) => {
-    const hay = (b.getAttribute('data-search') || '').toLowerCase();
-    const match = !q || hay.includes(q);
-    b.hidden = !match;
-    if (match) visible++;
-  });
-  if (searchReset) searchReset.hidden = !q;
-  if (searchEmpty) searchEmpty.hidden = visible > 0;
-}
-
-if (searchInput) searchInput.addEventListener('input', filterTools);
-if (searchReset) {
-  searchReset.addEventListener('click', () => {
-    searchInput.value = '';
-    filterTools();
-    searchInput.focus();
-  });
-}
-if (emptyReset) {
-  emptyReset.addEventListener('click', () => {
-    searchInput.value = '';
-    filterTools();
-    searchInput.focus();
-  });
-}
+el('noxInspectorClose').addEventListener('click', () => inspectorDialog.close());
+inspectorDialog.addEventListener('click', event => {
+  if (event.target === inspectorDialog) inspectorDialog.close();
+});
 
 // File input, drag-and-drop & canvas controls
 const fileInput = el('noxFileInput');

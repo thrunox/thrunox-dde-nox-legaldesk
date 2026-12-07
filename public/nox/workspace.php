@@ -67,7 +67,16 @@ foreach ($mobileGroups as [, $tools]) {
         $mobileTools[$tool[0]] = $tool;
     }
 }
-$mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon): void {
+$previewGuides = [
+    'tool-split' => ['Split PDF', 'Extract explicit page ranges or separate sections accurately with validation against out-of-range inputs.', 'Local preflight checks page count above; range extractor unlocks in the upcoming core utilities release.'],
+    'tool-rearrange' => ['Rearrange Pages', 'Drag-and-drop & keyboard page ordering, rotate, delete and undo with lazy thumbnail rendering.', 'Single-page inspection available above; three-panel thumbnail sorter unlocks in upcoming core utilities.'],
+    'tool-pagination' => ['Pagination', 'Configure start number, placement position and index page exclusions directly before local output.', 'Local inspection available above; pagination stamping unlocks in the upcoming legal preparation release.'],
+    'tool-legal-index' => ['Legal Index', 'Editable section titles and dynamically computed page ranges in a tabular legal index preview.', 'Unlocks in upcoming legal preparation module with stale-index safety guard.'],
+    'tool-annexures' => ['Annexures', 'Alphabetical or numeric annexure numbering with divider sheets and duplicate label detection.', 'Unlocks in the upcoming legal document preparation release.'],
+    'tool-bookmarks' => ['Bookmarks', 'Editable document outline titles and destination page mapping validated for clickable reader outlines.', 'Scheduled for upcoming release following reader outline compatibility checks.'],
+    'tool-regenerate' => ['Regenerate Index', 'Contextual workbench action recomputing page offsets, pagination and outlines whenever pages change.', 'Contextual action inside the assembly workbench blocking stale index exports until regenerated.'],
+];
+$mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides): void {
     [$name, $icon, $action, $keywords] = $tool;
     $status = match ($action) {
         'merge' => '',
@@ -76,7 +85,11 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
     };
     ?>
     <?php if ($action === 'merge'): ?><a class="noxm-tool" href="#tool-merge" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
-    <?php elseif ($action): ?><button class="noxm-tool" type="button" data-nox-preview="<?= htmlspecialchars($action) ?>" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
+    <?php elseif ($action): ?>
+      <?php [$toolName, $summary, $note] = $previewGuides[$action]; ?>
+      <button class="noxm-tool" type="button" data-nox-preview="<?= htmlspecialchars($action) ?>"
+        data-tool-name="<?= htmlspecialchars($toolName) ?>" data-tool-summary="<?= htmlspecialchars($summary) ?>"
+        data-tool-status-note="<?= htmlspecialchars($note) ?>" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
     <?php else: ?><div class="noxm-tool" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>"><?php endif; ?>
       <?= $mobileIcon($icon) ?>
       <span><?= htmlspecialchars($label ?? $name) ?></span>
@@ -92,7 +105,7 @@ $mobileServices = [
 ];
 ?>
 <div class="noxm">
-  <header class="noxm-header">
+  <header class="noxm-header"><div class="noxm-header-inner">
     <button type="button" id="noxMobileMenu" class="noxm-icon-button" aria-label="Menu" aria-haspopup="dialog"><?= $mobileIcon('menu') ?></button>
     <a id="noxMobileBack" class="noxm-icon-button" href="/nox/" aria-label="Back" hidden><?= $mobileIcon('back') ?></a>
     <div class="noxm-brand">
@@ -102,16 +115,26 @@ $mobileServices = [
     </div>
     <a id="noxMobileAccount" class="noxm-icon-button" href="/e-stamp/drafts/" aria-label="Account"><?= $mobileIcon('account') ?></a>
     <button id="noxMobileHelp" class="noxm-icon-button" type="button" aria-label="Help with PDF tools" data-open-limits hidden><?= $mobileIcon('help') ?></button>
+  </div>
+  <nav class="noxm-bottom" aria-label="NOX navigation">
+    <a href="#home" data-nox-tab="home" aria-current="page"><?= $mobileIcon('home') ?>Home</a>
+    <a href="#execute" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
+    <a href="#nox-tools" data-nox-tab="toolkit"><?= $mobileIcon('folder') ?>PDF Tools</a>
+    <a href="/e-stamp/drafts/"><?= $mobileIcon('track') ?>Track</a>
+    <a href="/e-stamp/drafts/"><?= $mobileIcon('account') ?>Account</a>
+  </nav>
   </header>
 
   <main class="noxm-content">
     <section id="noxMobileHome" data-nox-screen="home" aria-labelledby="noxMobileHomeTitle">
+      <div class="noxm-hero">
       <div class="noxm-intro">
         <h1 id="noxMobileHomeTitle" tabindex="-1">Prepare. Stamp. Sign. Manage.</h1>
         <p>Use each service on its own or combine services in one document workflow.</p>
         <p class="noxm-local"><?= $mobileIcon('check') ?> Free PDF tools keep files on your device.</p>
       </div>
       <?php $demoEntryCompact = true; require __DIR__ . '/demo-entry.php'; ?>
+      </div>
       <h2 class="noxm-section-title" id="noxMobileServices" tabindex="-1">Digital Execution Services</h2>
       <div class="noxm-services">
         <?php foreach ($mobileServices as [$title, $icon, $summary, $upcoming]): ?>
@@ -132,11 +155,20 @@ $mobileServices = [
         <h2 class="noxm-section-title">PDF &amp; Legal Toolkit</h2>
         <a href="#nox-tools">View all <?= $mobileIcon('next') ?></a>
       </div>
-      <div class="noxm-tool-grid">
+      <div class="noxm-tool-grid noxm-shortcuts">
         <?php foreach (['Merge PDF', 'Split PDF', 'Pagination', 'Auto Index', 'Compare PDF', 'OCR'] as $name) {
             $mobileToolCard($mobileTools[$name], $name === 'Auto Index' ? 'Legal Index' : null);
         } ?>
       </div>
+      <details class="noxm-overview" id="noxMobileOverview">
+        <summary>Explore the NOX workflow</summary>
+        <?php
+        require __DIR__ . '/hero-explainer.php';
+        require __DIR__ . '/../shared/landing/product_tour.php';
+        $embeddedLanding = true;
+        require __DIR__ . '/../shared/landing/bottom_sections.php';
+        ?>
+      </details>
     </section>
 
     <section data-nox-screen="toolkit" aria-labelledby="noxMobileToolkitTitle" hidden>
@@ -144,6 +176,7 @@ $mobileServices = [
         <h1 id="noxMobileToolkitTitle" tabindex="-1">Professional Document Utilities</h1>
         <p>Organize and prepare documents for execution.</p>
         <p class="noxm-local"><?= $mobileIcon('check') ?> Files stay on your device.</p>
+        <button id="noxOpenInspectorBtn" class="noxm-inspect" type="button">Inspect PDF locally</button>
       </div>
       <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF &amp; legal tools"></label>
       <div class="noxm-categories" role="group" aria-label="Tool category">
@@ -173,6 +206,7 @@ $mobileServices = [
           <input id="noxMobileFile" type="file" accept="application/pdf,.pdf" multiple hidden>
           <button id="noxMobilePick" class="noxm-primary" type="button"><?= $mobileIcon('upload') ?> Add Files</button>
         </div>
+        <div class="noxm-merge-details">
         <div id="noxMobileFilesPanel" hidden>
           <div class="noxm-heading-row">
             <h2>Selected Documents</h2><span id="noxMobileFilesSummary"></span>
@@ -187,6 +221,7 @@ $mobileServices = [
         <p id="noxMobileStatus" class="noxm-status" role="status" hidden></p>
         <button id="noxMobileGenerate" class="noxm-primary" type="submit" disabled><?= $mobileIcon('pdf') ?> Generate PDF</button>
         <p id="noxMobileLimits" class="noxm-limits"></p>
+        </div>
       </form>
     </section>
 
@@ -215,19 +250,13 @@ $mobileServices = [
     </section>
   </main>
 
-  <nav class="noxm-bottom" aria-label="NOX navigation">
-    <a href="#home" data-nox-tab="home" aria-current="page"><?= $mobileIcon('home') ?>Home</a>
-    <a href="#execute" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
-    <a href="#nox-tools" data-nox-tab="toolkit"><?= $mobileIcon('folder') ?>PDF Tools</a>
-    <a href="/e-stamp/drafts/"><?= $mobileIcon('track') ?>Track</a>
-    <a href="/e-stamp/drafts/"><?= $mobileIcon('account') ?>Account</a>
-  </nav>
+
 
   <dialog id="noxMobileMenuDialog" aria-labelledby="noxMobileMenuTitle">
     <div class="noxm-heading-row"><h2 id="noxMobileMenuTitle">NOX LegalDesk</h2><form method="dialog"><button class="noxm-icon-button" aria-label="Close menu">×</button></form></div>
     <nav aria-label="NOX menu">
       <a href="#home">Home</a><a href="#execute">Digital Execution</a><a href="#nox-tools">PDF &amp; Legal Toolkit</a>
-      <a href="/e-stamp/drafts/">Track or sign in</a><a href="/support/">Help &amp; Support</a><a href="/">Thrunox corporate site</a>
+      <a href="/e-stamp/drafts/">Track or sign in</a><a href="#product-tour">Product walkthrough</a><a href="/support/">Help &amp; Support</a><a href="/roadmap/">Release roadmap</a><a href="/privacy-policy.pdf">Privacy policy</a><a href="https://thrunoxsystems.in/">Thrunox corporate site</a>
     </nav>
   </dialog>
 </div>

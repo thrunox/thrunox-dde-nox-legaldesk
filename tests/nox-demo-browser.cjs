@@ -80,8 +80,8 @@ async function track(context) {
   const page=await desktop.newPage();
   page.setDefaultTimeout(9000);
   await page.goto(base+'/nox/');
-  await page.locator('#noxHeroExplainer').waitFor();
-  await page.locator('body > main .nox-demo-entry').scrollIntoViewIfNeeded();
+  await heading(page,'Prepare. Stamp. Sign. Manage.').waitFor();
+  await page.locator('.noxm-hero .nox-demo-entry').scrollIntoViewIfNeeded();
   await shot(page,'02 Desktop NOX entry.png');
   await page.getByRole('link',{name:'Create a new document',exact:true}).click();
   await heading(page,'Agreement templates').waitFor();
@@ -268,20 +268,15 @@ async function track(context) {
    await before.goto(process.env.NOX_BASELINE_URL+'/nox/');
    await before.evaluate(()=>document.fonts.ready);
    await shot(before,'01 Desktop NOX before.png');
-   assert.equal(await before.getByRole('link',{name:'Create a new document',exact:true}).count(),0);
-   const hero=before.locator('.nox-split-hero');
-   const bounds=await hero.boundingBox();
-   const clip={x:bounds.x,y:bounds.y,width:Math.floor(bounds.width),height:Math.floor(bounds.height)};
-   const baselineHero=await before.screenshot({clip,animations:'disabled'});
-   await before.goto(base+'/nox/');
-   await before.evaluate(()=>document.fonts.ready);
-   assert.deepEqual(await hero.boundingBox(),bounds);
-   assert(baselineHero.equals(await before.screenshot({clip,animations:'disabled'})));
-   await before.locator('#noxExpNext').click();
-   assert.match(await before.locator('#noxExpCounter').innerText(),/02/);
    await before.close();
-   console.log('Desktop hero matches the pre-change screenshot. Existing explainer controls passed.');
   }
+  const overview=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  await overview.goto(base+'/nox/#product-tour');
+  await overview.locator('#noxHeroExplainer').waitFor();
+  await overview.locator('#noxExpNext').click();
+  assert.match(await overview.locator('#noxExpCounter').innerText(),/02/);
+  await overview.close();
+  console.log('Shared NOX landing and existing explainer controls passed.');
   if(evidence){
    const generated=execFileSync('pdfinfo',[join(evidence,'Agreement evidence.pdf')],{encoding:'utf8'});
    const summary=execFileSync('pdfinfo',[join(evidence,'Demo stamp workflow summary evidence.pdf')],{encoding:'utf8'});

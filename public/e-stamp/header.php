@@ -1,1 +1,13 @@
-<header><nav aria-label="Thrunox navigation" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><a href="/dde/" aria-label="Thrunox Digital Document Execution home" style="flex-shrink:0"><img src="/1000081988-removebg-preview.png" alt="Thrunox Systems LLP" style="height:40px;width:auto;max-width:44vw"></a><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.84rem"><a href="/nox/">Free Tools</a><a href="/support/">Support</a><a href="/dde/">&larr; All services</a></span></nav></header>
+<header class="execution-header">
+  <nav aria-label="Thrunox navigation">
+    <a class="execution-brand" href="/dde/" aria-label="Thrunox Digital Document Execution home">
+      <span class="execution-brand-mark"><img src="/1000081988-removebg-preview.png" alt=""></span>
+      <span>Thrunox Systems LLP<small>Digital Document Execution</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="/nox/">PDF Tools</a>
+      <a href="/support/">Support</a>
+      <a href="/dde/">All services</a>
+    </div>
+  </nav>
+</header>

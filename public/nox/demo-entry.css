@@ -6,6 +6,8 @@
 .nox-demo-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .nox-demo-links a { display: inline-flex; align-items: center; padding: 8px 12px; min-height: 44px; border-radius: var(--radius-md); font-size: .83rem; font-weight: 800; color: var(--thx-on-dark); background: var(--thx-navy); text-decoration: none; }
 .nox-demo-links a:last-child { background: var(--thx-gold-btn); color: var(--thx-gold-ink); border: 1px solid var(--thx-gold-deep); }
+.nox-demo-entry--compact { padding: 12px; border: 1px solid var(--thx-border); border-radius: var(--radius-lg); }
+.nox-demo-entry--compact .nox-demo-entry-inner { display: grid; gap: 8px; }
 @media (max-width: 767px) {
   .nox-demo-entry:not(.nox-demo-entry--compact) { display: none; }
   .nox-demo-entry--compact { padding: 10px; margin-bottom: 12px; border: 1px solid var(--thx-border); border-radius: var(--radius-lg); }

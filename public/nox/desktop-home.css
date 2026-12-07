@@ -1210,6 +1210,11 @@
     margin-bottom: 4px;
   }
 
+  .nox-d-cred-left span.thx-tabular {
+    display: inline;
+    margin-bottom: 0;
+  }
+
   .nox-d-cred-left small {
     display: block;
     font-size: 0.78rem;

@@ -659,7 +659,7 @@ $noxDesktopFaq = [
             <h3>Future online execution</h3>
           </div>
           <ul>
-            <li><strong>Separate authorized flow:</strong> Future E-Stamp, E-Sign, and portal workflows operate in an authenticated workspace (`/e-stamp/drafts/`) rather than inside free tools.</li>
+            <li><strong>Separate authorized flow:</strong> Future E-Stamp, E-Sign, and portal workflows operate in an authenticated workspace (<span class="thx-mono">/e-stamp/drafts/</span>) rather than inside free tools.</li>
             <li><strong>Consent before transfer:</strong> Sending a document for online execution will require explicit review and user confirmation prior to upload.</li>
             <li><strong>Transparent staging status:</strong> Staging E-Stamp uses test fixtures for fee preview only &mdash; no live provider transmission occurs today.</li>
           </ul>

@@ -198,18 +198,233 @@
     color: var(--thx-gold-deep);
   }
 
-  /* §6 Hero Section — Platform Brand Advertisement */
+  /* §6 Hero Section — Three-Layer Architecture & 16s Brand Ecosystem Loop */
   .nox-v-hero {
-    background: radial-gradient(circle at 50% 0%, #1c2f3f 0%, #111c26 55%, #0b141c 100%);
+    position: relative;
+    isolation: isolate;
+    --px: 0px;
+    --py: 0px;
+    background: radial-gradient(circle at 50% 0%, #172a3a 0%, #0e1923 54%, #081017 100%);
     color: var(--thx-on-dark);
-    padding: clamp(44px, 4.8vw, 68px) 0 clamp(48px, 5vw, 72px);
+    padding: clamp(42px, 4.4vw, 62px) 0 clamp(48px, 5vw, 72px);
     overflow: hidden;
+  }
+
+  /* Layer 1: Deep Navy Surface, Grid, Subtle Gold Glow & Ambient Peripheral Particles */
+  .nox-bg-layer1 {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .nox-bg-grid {
+    position: absolute;
+    inset: -64px;
+    background-image:
+      linear-gradient(to right, rgba(200, 150, 65, 0.065) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 82% 84% at 50% 42%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.9) 82%);
+    -webkit-mask-image: radial-gradient(ellipse 82% 84% at 50% 42%, rgba(0, 0, 0, 0.08) 22%, rgba(0, 0, 0, 0.9) 82%);
+    transform: translate3d(calc(var(--px) * 0.45), calc(var(--py) * 0.45), 0);
+    will-change: transform;
+  }
+
+  .nox-bg-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(72px);
+    opacity: 0.42;
+    transform: translate3d(var(--px), var(--py), 0);
+    will-change: transform, opacity;
+  }
+
+  .nox-bg-glow--left {
+    width: 440px;
+    height: 440px;
+    left: -120px;
+    top: 80px;
+    background: radial-gradient(circle, rgba(200, 150, 65, 0.28) 0%, rgba(13, 122, 114, 0.1) 55%, transparent 72%);
+  }
+
+  .nox-bg-glow--right {
+    width: 480px;
+    height: 480px;
+    right: -130px;
+    bottom: 20px;
+    background: radial-gradient(circle, rgba(234, 196, 123, 0.24) 0%, rgba(13, 122, 114, 0.14) 55%, transparent 72%);
+  }
+
+  .nox-bg-particles {
+    position: absolute;
+    inset: 0;
+  }
+
+  .nox-pt {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .nox-pt.is-gold { background: #eac47b; box-shadow: 0 0 8px rgba(234, 196, 123, 0.55); }
+  .nox-pt.is-teal { background: #5eead4; box-shadow: 0 0 8px rgba(94, 234, 212, 0.45); }
+
+  /* Strictly peripheral coordinates so particles never cross central headline text */
+  .nox-pt.p1 { left: 6%; top: 24%; animation-delay: 0s; }
+  .nox-pt.p2 { left: 11%; top: 58%; animation-delay: -3.2s; }
+  .nox-pt.p3 { left: 16%; top: 38%; animation-delay: -6.4s; }
+  .nox-pt.p4 { left: 8%; top: 76%; animation-delay: -9.5s; }
+  .nox-pt.p5 { left: 18%; top: 18%; animation-delay: -12.1s; }
+  .nox-pt.p6 { left: 84%; top: 20%; animation-delay: -1.6s; }
+  .nox-pt.p7 { left: 91%; top: 36%; animation-delay: -4.8s; }
+  .nox-pt.p8 { left: 86%; top: 68%; animation-delay: -7.9s; }
+  .nox-pt.p9 { left: 94%; top: 54%; animation-delay: -11.3s; }
+  .nox-pt.p10 { left: 88%; top: 82%; animation-delay: -14s; }
+
+  /* Layer 2: Product Storytelling Backdrop SVG & Golden Flow Trails */
+  .nox-bg-layer2 {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+    transform: translate3d(calc(var(--px) * 1.15), calc(var(--py) * 0.85), 0);
+    will-change: transform;
+  }
+
+  .nox-bg-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .nox-trail-base {
+    stroke: rgba(234, 196, 123, 0.28);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 5;
+  }
+
+  .nox-trail-pulse {
+    stroke: url(#noxGoldTrail);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-dasharray: 22 78;
+    stroke-dashoffset: 100;
+    opacity: 0.85;
+  }
+
+  .nox-eco-node {
+    opacity: 0.72;
+    transition: opacity 420ms ease;
+  }
+
+  /* Layer 3 Foreground Stage & Center Calm Contrast Protection */
+  .nox-v-hero-fg {
+    position: relative;
+    z-index: 3;
   }
 
   .nox-v-hero-head {
     max-width: 1020px;
-    margin: 0 auto clamp(30px, 3.2vw, 42px);
+    margin: 0 auto clamp(28px, 3vw, 38px);
     text-align: center;
+    padding: 8px 16px;
+    background: radial-gradient(ellipse 90% 80% at 50% 50%, rgba(12, 21, 30, 0.78) 0%, transparent 76%);
+  }
+
+  .nox-bg-bar {
+    margin: 22px auto 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 14px;
+    padding: 7px 12px 7px 14px;
+    border-radius: 999px;
+    background: rgba(15, 26, 36, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+  }
+
+  .nox-bg-stages {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    color: var(--thx-on-dark-muted);
+  }
+
+  .nox-bg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: #cbd5e1;
+    transition: background-color 260ms ease, color 260ms ease;
+  }
+
+  .nox-bg-pill em {
+    font-style: normal;
+    font: 600 0.65rem/1.1 var(--thx-font-mono);
+    text-transform: uppercase;
+    opacity: 0.82;
+  }
+
+  .nox-bg-pill.is-active {
+    background: rgba(234, 196, 123, 0.16);
+    color: var(--thx-brand-ink);
+  }
+
+  .nox-bg-sep {
+    color: rgba(200, 150, 65, 0.65);
+    font-weight: 700;
+  }
+
+  .nox-bg-toggle {
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    font: 700 0.72rem/1.2 var(--thx-font-sans);
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .nox-bg-toggle:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--thx-brand-ink);
+  }
+
+  .nox-bg-toggle[aria-pressed="true"] {
+    background: rgba(234, 196, 123, 0.22);
+    border-color: var(--thx-gold);
+    color: var(--thx-brand-ink);
+  }
+
+  /* Synchronize Showcase Cards & Peripheral Eco Nodes cleanly per 16s stage */
+  .nox-v-hero[data-cycle-stage="0"] .eco-prepare,
+  .nox-v-hero[data-cycle-stage="1"] .eco-stamp,
+  .nox-v-hero[data-cycle-stage="2"] .eco-sign {
+    opacity: 1;
+  }
+
+  .nox-v-hero[data-cycle-stage="0"] [data-hero-card="0"],
+  .nox-v-hero[data-cycle-stage="1"] [data-hero-card="1"],
+  .nox-v-hero[data-cycle-stage="2"] [data-hero-card="2"],
+  .nox-v-hero[data-cycle-stage="3"] [data-hero-card="3"] {
+    border-color: var(--thx-gold);
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(234, 196, 123, 0.35);
   }
 
   .nox-desktop .nox-v-hero-head h1 {
@@ -655,6 +870,7 @@
   }
 
   .nox-v-wf-step {
+    position: relative;
     padding: 18px 20px;
     border: 0;
     border-right: 1px solid var(--thx-border);
@@ -664,6 +880,29 @@
     display: grid;
     gap: 4px;
     transition: background-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .nox-v-wf-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid var(--thx-gold);
+    border-right: 2px solid var(--thx-gold);
+    background: var(--thx-surface);
+    transform-origin: center;
+    transform: translate(50%, -50%) rotate(45deg);
+    z-index: 2;
+    opacity: 0.45;
+    transition: opacity 260ms ease, border-color 260ms ease;
+  }
+
+  .nox-v-wf-step.is-active:not(:last-child)::after {
+    opacity: 1;
+    border-color: var(--thx-gold-deep);
   }
 
   .nox-v-wf-step:last-child { border-right: 0; }
@@ -841,7 +1080,15 @@
 
   .nox-v-tk-ico.is-available { background: var(--thx-teal-soft); border-color: #a6dbd4; color: var(--thx-teal); }
   .nox-v-tk-ico.is-preview { background: var(--thx-gold-soft); border-color: #e4cf9f; color: var(--thx-gold-deep); }
-  .nox-v-tk-ico svg { width: 22px; height: 22px; }
+  .nox-v-tk-ico svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 180ms var(--ease-standard);
+  }
+
+  .nox-v-tk-card:hover .nox-v-tk-ico svg {
+    transform: scale(1.1);
+  }
 
   .nox-v-tk-card h3 {
     margin: 4px 0 0;
@@ -1076,6 +1323,26 @@
     margin-bottom: 32px;
   }
 
+  .nox-v-priv-visual {
+    position: relative;
+    border-radius: var(--radius-xl);
+  }
+
+  .nox-v-priv-visual::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: calc(var(--radius-xl) + 3px);
+    border: 1px solid rgba(13, 122, 114, 0.25);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 420ms ease;
+  }
+
+  .nox-v-priv-visual.is-inview::after {
+    opacity: 1;
+  }
+
   .nox-v-priv-visual img {
     width: 100%;
     height: auto;
@@ -1212,6 +1479,10 @@
 
   /* Responsive Tuning across 1024px .. 1279px */
   @media (max-width: 1220px) {
+    .nox-eco-node {
+      opacity: 0.16 !important;
+    }
+
     .nox-v-showcase {
       grid-template-columns: 212px minmax(0, 1fr) 222px;
       gap: 14px;
@@ -1245,18 +1516,70 @@
     }
   }
 
-  /* Subtle Float & Entrance Animations (§15 — Motion-Safe) */
+  /* 16-Second Ecosystem Loop, Ambient Particles, Parallax & Scroll Animations (§15 + Background Spec) */
   @keyframes noxVisualFloat {
     0%, 100% { transform: translateY(10px); }
-    50% { transform: translateY(3px); }
+    50% { transform: translateY(2px); }
   }
 
   @keyframes noxVisualStackFloat {
     0%, 100% { transform: translateY(-6px); }
-    50% { transform: translateY(0px); }
+    50% { transform: translateY(1px); }
+  }
+
+  @keyframes noxBgGridDrift {
+    0% { background-position: 0 0; }
+    100% { background-position: 64px 64px; }
+  }
+
+  @keyframes noxParticleFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.18; }
+    50% { transform: translate3d(4px, -18px, 0); opacity: 0.62; }
+  }
+
+  @keyframes noxTrailFlow1 {
+    0% { stroke-dashoffset: 100; opacity: 0.15; }
+    12% { opacity: 0.9; }
+    35%, 100% { stroke-dashoffset: -100; opacity: 0.15; }
+  }
+
+  @keyframes noxTrailFlow2 {
+    0%, 22% { stroke-dashoffset: 100; opacity: 0.12; }
+    35% { opacity: 0.9; }
+    58%, 100% { stroke-dashoffset: -100; opacity: 0.12; }
+  }
+
+  @keyframes noxTrailFlow3 {
+    0%, 48% { stroke-dashoffset: 100; opacity: 0.12; }
+    62% { opacity: 0.85; }
+    82%, 100% { stroke-dashoffset: -100; opacity: 0.12; }
+  }
+
+  @keyframes noxTrailFlow4 {
+    0%, 68% { stroke-dashoffset: 100; opacity: 0.12; }
+    84% { opacity: 0.85; }
+    100% { stroke-dashoffset: -100; opacity: 0.12; }
+  }
+
+  @keyframes noxPrivPulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.85; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .nox-bg-grid {
+      animation: noxBgGridDrift 28s linear infinite;
+    }
+
+    .nox-pt {
+      animation: noxParticleFloat 14s ease-in-out infinite;
+    }
+
+    .nox-trail-pulse.pulse-1 { animation: noxTrailFlow1 16s linear infinite; }
+    .nox-trail-pulse.pulse-2 { animation: noxTrailFlow2 16s linear infinite; }
+    .nox-trail-pulse.pulse-3 { animation: noxTrailFlow3 16s linear infinite; }
+    .nox-trail-pulse.pulse-4 { animation: noxTrailFlow4 16s linear infinite; }
+
     .nox-v-float-doc {
       animation: noxVisualFloat 5.6s ease-in-out infinite;
     }
@@ -1264,16 +1587,57 @@
     .nox-v-float-stack {
       animation: noxVisualStackFloat 6.4s ease-in-out infinite;
     }
+
+    /* Scroll-revealed narrative blocks (never start at opacity: 0 to guarantee visibility) */
+    .nox-scroll-reveal {
+      opacity: 0.94;
+      transform: translateY(10px);
+      transition: transform 380ms var(--ease-standard), opacity 320ms var(--ease-standard);
+    }
+
+    .nox-scroll-reveal.is-inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nox-v-priv-visual.is-inview::after {
+      animation: noxPrivPulse 4s ease-in-out infinite;
+    }
+  }
+
+  /* Pause immediately when outside viewport, tab hidden, or user toggled Pause Background */
+  .nox-v-hero[data-bg-paused="true"] .nox-bg-grid,
+  .nox-v-hero[data-bg-paused="true"] .nox-pt,
+  .nox-v-hero[data-bg-paused="true"] .nox-trail-pulse,
+  .nox-v-hero[data-bg-paused="true"] .nox-v-float-doc,
+  .nox-v-hero[data-bg-paused="true"] .nox-v-float-stack {
+    animation-play-state: paused !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .nox-bg-grid,
+    .nox-pt,
+    .nox-trail-pulse,
     .nox-v-float-doc,
     .nox-v-float-stack,
     .nox-v-bento-card,
-    .nox-v-tk-card {
+    .nox-v-tk-card,
+    .nox-scroll-reveal,
+    .nox-v-priv-visual::after {
       animation: none !important;
       transition: none !important;
       transform: none !important;
+      opacity: 1 !important;
+    }
+
+    .nox-trail-pulse {
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+      opacity: 0.45;
+    }
+
+    .nox-pt {
+      opacity: 0.35;
     }
   }
 }

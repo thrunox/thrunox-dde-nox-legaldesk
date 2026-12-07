@@ -60,9 +60,90 @@ $noxUseCases = [
 ?>
 <div class="nox-desktop" id="noxDesktopLanding">
 
-  <!-- §6 Hero Section — Platform Brand Advertisement (No Merge upload box or Merge CTA here) -->
-  <section class="nox-v-hero" aria-labelledby="noxDesktopHomeTitle">
-    <div class="nox-v-container">
+  <!-- §6 Hero Section — Three-Layer Brand Advertisement + 16s Legal Ecosystem Loop -->
+  <section id="noxDesktopHero" class="nox-v-hero" data-bg-paused="false" data-cycle-stage="0" aria-labelledby="noxDesktopHomeTitle">
+    <!-- Layer 1: Deep Navy Surface, Subtle Architectural Grid, Soft Gold Lighting & Ambient Particles -->
+    <div class="nox-bg-layer1" aria-hidden="true">
+      <div class="nox-bg-grid"></div>
+      <div class="nox-bg-glow nox-bg-glow--left"></div>
+      <div class="nox-bg-glow nox-bg-glow--right"></div>
+      <div class="nox-bg-particles">
+        <span class="nox-pt is-gold p1"></span>
+        <span class="nox-pt is-teal p2"></span>
+        <span class="nox-pt is-gold p3"></span>
+        <span class="nox-pt is-gold p4"></span>
+        <span class="nox-pt is-teal p5"></span>
+        <span class="nox-pt is-gold p6"></span>
+        <span class="nox-pt is-teal p7"></span>
+        <span class="nox-pt is-gold p8"></span>
+        <span class="nox-pt is-gold p9"></span>
+        <span class="nox-pt is-teal p10"></span>
+      </div>
+    </div>
+
+    <!-- Layer 2: Legal Document Ecosystem Storytelling (16s Loop: Prepare -> E-Stamp -> E-Sign -> Contracts) -->
+    <div class="nox-bg-layer2" aria-hidden="true">
+      <!-- Flanking Peripheral Vector Compositions (Positioned strictly beside outer hero margins, never over text) -->
+      <svg class="nox-bg-svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMin slice" fill="none">
+        <defs>
+          <linearGradient id="noxGoldTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#eac47b" stop-opacity="0"/>
+            <stop offset="45%" stop-color="#eac47b" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="noxGoldLine" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c89641" stop-opacity="0.35"/>
+            <stop offset="50%" stop-color="#eac47b" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#0d7a72" stop-opacity="0.35"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Glowing Golden Workflow Connections Linking Prepare -> Stamp -> Sign -> Manage -->
+        <path class="nox-trail-base" d="M 190 190 C 310 190, 290 385, 370 435"/>
+        <path class="nox-trail-base" d="M 1050 435 C 1165 390, 1175 215, 1245 190"/>
+        <path class="nox-trail-base" d="M 1110 535 C 1200 535, 1215 475, 1265 445"/>
+        <path class="nox-trail-base" d="M 1125 630 C 1205 630, 1225 610, 1275 585"/>
+
+        <path class="nox-trail-pulse pulse-1" pathLength="100" d="M 190 190 C 310 190, 290 385, 370 435"/>
+        <path class="nox-trail-pulse pulse-2" pathLength="100" d="M 1050 435 C 1165 390, 1175 215, 1245 190"/>
+        <path class="nox-trail-pulse pulse-3" pathLength="100" d="M 1110 535 C 1200 535, 1215 475, 1265 445"/>
+        <path class="nox-trail-pulse pulse-4" pathLength="100" d="M 1125 630 C 1205 630, 1225 610, 1275 585"/>
+
+        <!-- Outer Left Wing: Organised Folder & Stacked Annexures (Stage 1 Visual) -->
+        <g class="nox-eco-node eco-prepare">
+          <rect x="34" y="114" width="154" height="122" rx="12" fill="#132433" fill-opacity="0.92" stroke="#3b5a74" stroke-width="1.3"/>
+          <path d="M 48 103 h 48 l 12 11 h -60 z" fill="#1e364a" stroke="#c89641" stroke-opacity="0.65"/>
+          <rect x="52" y="132" width="106" height="8" rx="4" fill="#eac47b" fill-opacity="0.88"/>
+          <rect x="52" y="150" width="90" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.45"/>
+          <rect x="52" y="162" width="102" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.35"/>
+          <rect x="52" y="174" width="78" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.28"/>
+          <rect x="52" y="196" width="114" height="24" rx="6" fill="#0d7a72" fill-opacity="0.3" stroke="#5eead4" stroke-opacity="0.65"/>
+          <text x="109" y="212" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="#5eead4">ANNEXURES · READY</text>
+        </g>
+
+        <!-- Outer Right Wing Top: Digital Stamp Preview Emblem (Stage 2 Visual) -->
+        <g class="nox-eco-node eco-stamp">
+          <rect x="1248" y="110" width="158" height="114" rx="12" fill="#132433" fill-opacity="0.92" stroke="#c89641" stroke-opacity="0.62"/>
+          <rect x="1264" y="126" width="126" height="24" rx="6" fill="#fcf5e8" fill-opacity="0.14" stroke="#eac47b" stroke-opacity="0.65"/>
+          <text x="1327" y="141" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#eac47b">E-STAMP · PREVIEW</text>
+          <rect x="1264" y="162" width="108" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.42"/>
+          <rect x="1264" y="174" width="84" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.3"/>
+          <rect x="1264" y="190" width="96" height="18" rx="5" fill="#1b3142" stroke="#c89641" stroke-opacity="0.35"/>
+          <text x="1312" y="202" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8" font-weight="600" fill="#f2ca81">SAMPLE PLACEMENT</text>
+        </g>
+
+        <!-- Outer Right Mid Digital Signature Curve Wave (Stage 3 Visual) -->
+        <g class="nox-eco-node eco-sign">
+          <rect x="1266" y="388" width="144" height="78" rx="10" fill="#132433" fill-opacity="0.9" stroke="#3b5a74" stroke-width="1.2"/>
+          <path d="M 1284 434 q 14 -18 24 -2 t 22 -8 t 26 4" stroke="#eac47b" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.82"/>
+          <line x1="1282" y1="446" x2="1390" y2="446" stroke="#94a3b8" stroke-opacity="0.5" stroke-dasharray="3 3"/>
+          <text x="1282" y="408" font-family="ui-monospace,monospace" font-size="8" font-weight="700" fill="#cbd5e1">E-SIGN · UPCOMING</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Layer 3: Foreground Branding, Calm Contrast Backdrop Mask, Headlines, CTAs & Accessible Controls -->
+    <div class="nox-v-container nox-v-hero-fg">
       <div class="nox-v-hero-head">
         <p class="nox-v-eyebrow">NOX LEGALDESK BY THRUNOX</p>
         <h1 id="noxDesktopHomeTitle" tabindex="-1">
@@ -74,12 +155,26 @@ $noxUseCases = [
           <a class="thx-btn thx-btn--primary" href="#noxDesktopCapabilities">Explore NOX LegalDesk</a>
           <a class="thx-btn thx-btn--ghost-dark" href="#noxDesktopWalkthrough">See how it works</a>
         </div>
+
+        <!-- Subtle 16s Narrative Stage Legend & Accessible Motion Toggle -->
+        <div class="nox-bg-bar" aria-label="Ecosystem animation controls">
+          <div class="nox-bg-stages" id="noxBgStagePills">
+            <span class="nox-bg-pill is-active" data-cycle-pill="0">1. Preparation <em>Available</em></span>
+            <span class="nox-bg-sep" aria-hidden="true">&rarr;</span>
+            <span class="nox-bg-pill" data-cycle-pill="1">2. E-Stamp <em>Preview</em></span>
+            <span class="nox-bg-sep" aria-hidden="true">&rarr;</span>
+            <span class="nox-bg-pill" data-cycle-pill="2">3. E-Sign <em>Upcoming</em></span>
+            <span class="nox-bg-sep" aria-hidden="true">&rarr;</span>
+            <span class="nox-bg-pill" data-cycle-pill="3">4. Contracts <em>Upcoming</em></span>
+          </div>
+          <button type="button" id="noxBgAnimToggle" class="nox-bg-toggle" aria-pressed="false">Pause Background</button>
+        </div>
       </div>
 
       <!-- Layered Multi-Panel Platform Showcase Visual -->
       <div class="nox-v-showcase" aria-label="NOX LegalDesk platform architecture preview using fictional data">
         <!-- Left Floating Document Preview Sheet -->
-        <div class="nox-v-float-doc" aria-hidden="true">
+        <div class="nox-v-float-doc" data-hero-card="0" aria-hidden="true">
           <div class="nox-v-doc-head">
             <span class="nox-v-mono-tag">FICTIONAL SAMPLE</span>
             <span class="nox-v-status is-available">Local Check</span>
@@ -99,7 +194,7 @@ $noxUseCases = [
         </div>
 
         <!-- Center Primary Workspace Screenshot (Actual App UI) -->
-        <div class="nox-v-main-frame">
+        <div class="nox-v-main-frame" data-hero-card="0">
           <div class="nox-v-frame-chrome">
             <div class="nox-v-frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
             <span class="nox-v-frame-label">NOX LegalDesk &bull; Document Preparation Workspace</span>
@@ -112,7 +207,7 @@ $noxUseCases = [
 
         <!-- Right Floating Stack: E-Stamp Preview + Upcoming E-Sign & Contract Management -->
         <div class="nox-v-float-stack">
-          <div class="nox-v-mini-panel is-preview-card">
+          <div class="nox-v-mini-panel is-preview-card" data-hero-card="1">
             <div class="nox-v-mini-top">
               <strong>E-Stamp Workspace</strong>
               <span class="nox-v-status is-preview">Preview</span>
@@ -124,7 +219,7 @@ $noxUseCases = [
             </div>
           </div>
 
-          <div class="nox-v-mini-panel is-upcoming-card">
+          <div class="nox-v-mini-panel is-upcoming-card" data-hero-card="2">
             <div class="nox-v-mini-top">
               <strong>E-Signature</strong>
               <span class="nox-v-status is-upcoming">Upcoming</span>
@@ -132,7 +227,7 @@ $noxUseCases = [
             <p>Sequential &amp; parallel signer flows.</p>
           </div>
 
-          <div class="nox-v-mini-panel is-upcoming-card">
+          <div class="nox-v-mini-panel is-upcoming-card" data-hero-card="3">
             <div class="nox-v-mini-top">
               <strong>Contract Management</strong>
               <span class="nox-v-status is-upcoming">Upcoming</span>

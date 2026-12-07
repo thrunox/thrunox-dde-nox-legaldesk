@@ -632,6 +632,83 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
     hydrated = true;
     loadDesktopVisuals();
 
+    // 0. Hero 16s Ecosystem Animation Lifecycle, Parallax & Accessible Pause Control
+    const heroEl = el('noxDesktopHero');
+    const bgToggle = el('noxBgAnimToggle');
+    if (heroEl) {
+      const pills = Array.from(heroEl.querySelectorAll('[data-cycle-pill]'));
+      let bgStage = 0;
+      let bgUserPaused = prefersReduced;
+      let bgOffscreen = false;
+      let tabHidden = document.hidden === true;
+      let bgTimer = null;
+      let pxRaf = 0;
+
+      const isBgPaused = () => prefersReduced || bgUserPaused || bgOffscreen || tabHidden;
+
+      function setHeroStage(idx) {
+        bgStage = ((idx % 4) + 4) % 4;
+        heroEl.setAttribute('data-cycle-stage', String(bgStage));
+        pills.forEach((pill, i) => pill.classList.toggle('is-active', i === bgStage));
+      }
+
+      function syncHeroBgState() {
+        const paused = isBgPaused();
+        heroEl.setAttribute('data-bg-paused', paused ? 'true' : 'false');
+        if (bgToggle) {
+          bgToggle.textContent = bgUserPaused ? 'Resume Background' : 'Pause Background';
+          bgToggle.setAttribute('aria-pressed', bgUserPaused ? 'true' : 'false');
+        }
+        if (bgTimer) {
+          clearInterval(bgTimer);
+          bgTimer = null;
+        }
+        if (paused) {
+          heroEl.style.setProperty('--px', '0px');
+          heroEl.style.setProperty('--py', '0px');
+          return;
+        }
+        bgTimer = setInterval(() => setHeroStage(bgStage + 1), 4000); // 4 × 4s = 16s loop
+      }
+
+      bgToggle?.addEventListener('click', () => {
+        if (prefersReduced) return;
+        bgUserPaused = !bgUserPaused;
+        syncHeroBgState();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        tabHidden = document.hidden === true;
+        syncHeroBgState();
+      });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          bgOffscreen = !entries[0].isIntersecting;
+          syncHeroBgState();
+        }, { threshold: 0.08 }).observe(heroEl);
+      }
+
+      heroEl.addEventListener('mousemove', (e) => {
+        if (isBgPaused()) return;
+        if (pxRaf) cancelAnimationFrame(pxRaf);
+        const cx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 16;
+        const cy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 12;
+        pxRaf = requestAnimationFrame(() => {
+          heroEl.style.setProperty('--px', `${cx.toFixed(1)}px`);
+          heroEl.style.setProperty('--py', `${cy.toFixed(1)}px`);
+        });
+      }, { passive: true });
+
+      heroEl.addEventListener('mouseleave', () => {
+        heroEl.style.setProperty('--px', '0px');
+        heroEl.style.setProperty('--py', '0px');
+      });
+
+      setHeroStage(0);
+      syncHeroBgState();
+    }
+
     // 1. Interactive Workflow Visual (§8: Prepare -> Stamp -> Sign -> Manage)
     const wfShell = el('noxWorkflowShell');
     const wfSec = el('noxDesktopExecute');
@@ -854,6 +931,35 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
 
       renderWtStep(0);
       syncWtTimer();
+    }
+
+    // 4. Scroll-Based Narrative Reveals & Privacy Shield Boundary Observer
+    if (!prefersReduced && 'IntersectionObserver' in window) {
+      const targets = Array.from(desktopRoot.querySelectorAll('.nox-v-bento-card, .nox-v-wf-shell, .nox-v-demo-viewer'));
+      targets.forEach((node) => {
+        if (node.getBoundingClientRect().top > window.innerHeight * 0.9) {
+          node.classList.add('nox-scroll-reveal');
+        } else {
+          node.classList.add('is-inview');
+        }
+      });
+
+      const scrollIo = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-inview');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      targets.forEach((node) => scrollIo.observe(node));
+
+      const privVis = desktopRoot.querySelector('.nox-v-priv-visual');
+      if (privVis) {
+        new IntersectionObserver((entries) => {
+          privVis.classList.toggle('is-inview', entries[0].isIntersecting);
+        }, { threshold: 0.2 }).observe(privVis);
+      }
     }
   }
 

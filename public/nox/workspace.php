@@ -112,6 +112,7 @@ $mobileServices = [
       <div class="noxm-wordmark"><img src="/1000081988-removebg-preview.png" alt=""><span>Thrunox Systems</span></div>
       <span id="noxMobileTitle">NOX <b>LegalDesk</b></span>
       <small id="noxMobileSubtitle">Digital Document Execution</small>
+      <span class="nox-desktop-by">By Thrunox</span>
     </div>
     <a id="noxMobileAccount" class="noxm-icon-button" href="/e-stamp/drafts/" aria-label="Account"><?= $mobileIcon('account') ?></a>
     <button id="noxMobileHelp" class="noxm-icon-button" type="button" aria-label="Help with PDF tools" data-open-limits hidden><?= $mobileIcon('help') ?></button>
@@ -127,6 +128,7 @@ $mobileServices = [
 
   <main class="noxm-content">
     <section id="noxMobileHome" data-nox-screen="home" aria-labelledby="noxMobileHomeTitle">
+      <div class="noxm-home-mobile">
       <div class="noxm-hero">
       <div class="noxm-intro">
         <h1 id="noxMobileHomeTitle" tabindex="-1">Prepare. Stamp. Sign. Manage.</h1>
@@ -169,6 +171,8 @@ $mobileServices = [
         require __DIR__ . '/../shared/landing/bottom_sections.php';
         ?>
       </details>
+      </div>
+<?php require __DIR__ . '/desktop-home.php'; ?>
     </section>
 
     <section data-nox-screen="toolkit" aria-labelledby="noxMobileToolkitTitle" hidden>

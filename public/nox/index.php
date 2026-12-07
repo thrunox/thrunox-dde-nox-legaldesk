@@ -17,6 +17,7 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/dde/dde.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/nox.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/workspace.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/nox/desktop-home.css') ?>" media="(min-width: 1024px)">
   <link rel="stylesheet" href="<?= $v('/nox/demo-entry.css') ?>">
 </head>
 <body class="thx-app-body nox-page">

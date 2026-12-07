@@ -225,7 +225,10 @@ function openInspector(guide) {
   if (!inspectorDialog.open) inspectorDialog.showModal();
 }
 
-el('noxOpenInspectorBtn').addEventListener('click', () => openInspector(inspectorGuide));
+el('noxOpenInspectorBtn')?.addEventListener('click', () => openInspector(inspectorGuide));
+document.querySelectorAll('[data-open-inspector]').forEach((button) => {
+  button.addEventListener('click', () => openInspector(inspectorGuide));
+});
 for (const button of document.querySelectorAll('[data-nox-preview]')) {
   button.addEventListener('click', () => openInspector(button.dataset));
 }
@@ -602,4 +605,252 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
 
   renderScreen(0, true);
   if (isActivelyPlaying()) scheduleFromElapsed();
+})();
+
+// Desktop NOX Experience Controller (lazily loads desktop walkthrough shots, hero queue demo, & subtle reveals)
+(() => {
+  const desktopRoot = el('noxDesktopLanding');
+  if (!desktopRoot) return;
+
+  const desktopMq = window.matchMedia && window.matchMedia('(min-width: 1024px)');
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hydrated = false;
+
+  function loadDesktopScreenshots() {
+    if (!desktopMq || !desktopMq.matches) return;
+    desktopRoot.querySelectorAll('img[data-desktop-src]').forEach((img) => {
+      const src = img.getAttribute('data-desktop-src');
+      if (src && img.getAttribute('src') !== src) {
+        img.setAttribute('src', src);
+      }
+    });
+  }
+
+  function bindDesktopInteractions() {
+    if (hydrated || !desktopMq || !desktopMq.matches) return;
+    hydrated = true;
+    loadDesktopScreenshots();
+
+    // 1. Hero Sequential Workflow Demonstration
+    const heroDemo = el('noxDesktopHeroDemo');
+    if (heroDemo) {
+      const stageTabs = Array.from(heroDemo.querySelectorAll('[data-hero-stage]'));
+      const docItems = Array.from(heroDemo.querySelectorAll('[data-demo-doc]'));
+      const pauseBtn = el('noxHeroDemoPause');
+      const orderA = el('noxHeroOrderA');
+      const orderB = el('noxHeroOrderB');
+      const summary = el('noxHeroDemoSummary');
+      const resultTitle = el('noxHeroDemoResultTitle');
+      const resultMeta = el('noxHeroDemoResultMeta');
+
+      let hStage = prefersReduced ? 2 : 0;
+      let hUserPaused = prefersReduced;
+      let hHoverPaused = false;
+      let hOffscreen = false;
+      let hTimer = null;
+
+      function renderHeroDemo(idx) {
+        hStage = ((idx % 3) + 3) % 3;
+        heroDemo.setAttribute('data-stage', String(hStage));
+        stageTabs.forEach((b, i) => {
+          const on = i === hStage;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        docItems.forEach((item, i) => {
+          item.classList.toggle('is-active', (hStage === 0 && i === 0) || (hStage === 1 && i === 2));
+        });
+        if (orderA && orderB) {
+          orderA.textContent = hStage === 0 ? '2' : '3';
+          orderB.textContent = hStage === 0 ? '3' : '2';
+        }
+        if (summary) {
+          summary.textContent = hStage === 1
+            ? 'Annexure B.pdf reordered to position 2 · 7 pages'
+            : '3 fictional PDFs · 7 pages';
+        }
+        if (resultTitle && resultMeta) {
+          resultTitle.textContent = hStage === 2
+            ? 'Merged_Document.pdf (Ready on Device)'
+            : 'Merged_Document.pdf (Sample Output)';
+          resultMeta.textContent = hStage === 2
+            ? '7 pages merged locally · Originals unchanged · Download ready'
+            : '7 pages verified locally · Click to merge real files';
+        }
+      }
+
+      function syncHeroTimer() {
+        if (hTimer) {
+          clearInterval(hTimer);
+          hTimer = null;
+        }
+        if (pauseBtn) {
+          pauseBtn.textContent = hUserPaused ? 'Resume' : 'Pause';
+          pauseBtn.setAttribute('aria-pressed', hUserPaused ? 'true' : 'false');
+        }
+        if (!prefersReduced && !hUserPaused && !hHoverPaused && !hOffscreen) {
+          hTimer = setInterval(() => renderHeroDemo(hStage + 1), 2800);
+        }
+      }
+
+      stageTabs.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          renderHeroDemo(idx);
+          syncHeroTimer();
+        });
+      });
+
+      if (pauseBtn) {
+        pauseBtn.addEventListener('click', () => {
+          if (prefersReduced) return;
+          hUserPaused = !hUserPaused;
+          syncHeroTimer();
+        });
+      }
+
+      heroDemo.addEventListener('mouseenter', () => { hHoverPaused = true; syncHeroTimer(); });
+      heroDemo.addEventListener('mouseleave', () => { hHoverPaused = false; syncHeroTimer(); });
+      heroDemo.addEventListener('focusin', () => { hHoverPaused = true; syncHeroTimer(); });
+      heroDemo.addEventListener('focusout', (e) => {
+        if (!e.relatedTarget || !heroDemo.contains(e.relatedTarget)) {
+          hHoverPaused = false;
+          syncHeroTimer();
+        }
+      });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          hOffscreen = !entries[0].isIntersecting;
+          syncHeroTimer();
+        }, { threshold: 0.2 }).observe(heroDemo);
+      }
+
+      renderHeroDemo(hStage);
+      syncHeroTimer();
+    }
+
+    // 2. Real Product Walkthrough (3 Actual Screenshots + Pause/Replay)
+    const wtBox = el('noxDesktopWalkthroughBox');
+    if (wtBox) {
+      const wtSteps = Array.from(wtBox.querySelectorAll('[data-dw-step]'));
+      const wtImgs = Array.from(wtBox.querySelectorAll('[data-dw-img]'));
+      const wtBadge = el('noxDwBadge');
+      const wtCaption = el('noxDwCaption');
+      const wtToggle = el('noxDwToggle');
+      const wtReplay = el('noxDwReplay');
+
+      const WT_CAPTIONS = [
+        'ACTUAL APP VIEW · STEP 1: SELECT FILES LOCALLY',
+        'ACTUAL APP VIEW · STEP 2: REORDER & REVIEW LOCALLY',
+        'ACTUAL APP VIEW · STEP 3: GENERATED DOCUMENT READY',
+      ];
+
+      let wIdx = 0;
+      let wPaused = prefersReduced;
+      let wHover = false;
+      let wFocus = false;
+      let wOffscreen = false;
+      let wTimer = null;
+
+      function renderWtStep(idx) {
+        wIdx = ((idx % wtSteps.length) + wtSteps.length) % wtSteps.length;
+        wtSteps.forEach((btn, i) => {
+          const on = i === wIdx;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        wtImgs.forEach((img, i) => {
+          const on = i === wIdx;
+          img.hidden = !on;
+          img.classList.toggle('is-active', on);
+        });
+        if (wtBadge) wtBadge.textContent = `Step 0${wIdx + 1} / 0${wtSteps.length}`;
+        if (wtCaption) wtCaption.textContent = WT_CAPTIONS[wIdx] || '';
+      }
+
+      function syncWtTimer() {
+        if (wTimer) {
+          clearInterval(wTimer);
+          wTimer = null;
+        }
+        if (wtToggle) {
+          wtToggle.textContent = wPaused ? 'Play' : 'Pause';
+          wtToggle.setAttribute('aria-pressed', wPaused ? 'true' : 'false');
+        }
+        if (!prefersReduced && !wPaused && !wHover && !wFocus && !wOffscreen) {
+          wTimer = setInterval(() => renderWtStep(wIdx + 1), 3800);
+        }
+      }
+
+      wtSteps.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          renderWtStep(i);
+          syncWtTimer();
+        });
+      });
+
+      wtToggle?.addEventListener('click', () => {
+        if (prefersReduced) return;
+        wPaused = !wPaused;
+        syncWtTimer();
+      });
+
+      wtReplay?.addEventListener('click', () => {
+        wPaused = prefersReduced;
+        wHover = false;
+        wFocus = false;
+        renderWtStep(0);
+        syncWtTimer();
+      });
+
+      const wtSec = el('noxDesktopWalkthrough') || wtBox;
+      wtSec.addEventListener('mouseenter', () => { wHover = true; syncWtTimer(); });
+      wtSec.addEventListener('mouseleave', () => { wHover = false; syncWtTimer(); });
+      wtSec.addEventListener('focusin', () => { wFocus = true; syncWtTimer(); });
+      wtSec.addEventListener('focusout', (e) => {
+        if (!e.relatedTarget || !wtSec.contains(e.relatedTarget)) {
+          wFocus = false;
+          syncWtTimer();
+        }
+      });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          wOffscreen = !entries[0].isIntersecting;
+          syncWtTimer();
+        }, { threshold: 0.2 }).observe(wtBox);
+      }
+
+      renderWtStep(0);
+      syncWtTimer();
+    }
+
+    // 3. Subtle Scroll-Triggered Section Reveals (below fold only, motion-safe)
+    if (!prefersReduced && 'IntersectionObserver' in window) {
+      const belowFold = Array.from(desktopRoot.querySelectorAll('.nox-d-section')).filter(
+        (sec) => sec.getBoundingClientRect().top > window.innerHeight * 0.92
+      );
+      if (belowFold.length) {
+        const revIo = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        belowFold.forEach((sec) => {
+          sec.classList.add('nox-d-reveal');
+          revIo.observe(sec);
+        });
+      }
+    }
+  }
+
+  bindDesktopInteractions();
+  desktopMq?.addEventListener('change', () => {
+    loadDesktopScreenshots();
+    bindDesktopInteractions();
+  });
 })();

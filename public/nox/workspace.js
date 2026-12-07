@@ -1,6 +1,7 @@
 import { MOBILE_BREAKPOINT, MOBILE_LIMITS, DESKTOP_LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
 
 const isMobile = matchMedia(MOBILE_BREAKPOINT);
+const isDesktop = matchMedia('(min-width: 1024px)');
 const el = id => document.getElementById('noxMobile' + id);
 const getLimits = () => isMobile.matches ? MOBILE_LIMITS : DESKTOP_LIMITS;
 const workspace = document.querySelector('.noxm');
@@ -24,11 +25,13 @@ function route(focus = false) {
     active = 'merge';
   }
   const home = active === 'home';
+  const desktop = home && isDesktop.matches;
   const execute = home && (hash === '#execute' || hash === '#services');
   const current = screens.find(screen => screen.dataset.noxScreen === active);
   const overview = el('Overview');
   const destination = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
-  const showOverview = home && destination && overview.contains(destination);
+  const showOverview = home && !desktop && destination && overview.contains(destination);
+  const directDesktopTarget = home && desktop && destination && !overview.contains(destination);
   if (showOverview) overview.open = true;
   screens.forEach(screen => { screen.hidden = screen !== current; });
 
@@ -46,11 +49,16 @@ function route(focus = false) {
     else link.removeAttribute('aria-current');
   });
 
-  if (showOverview) destination.scrollIntoView({block: 'start'});
+  if (showOverview || directDesktopTarget) destination.scrollIntoView({block: 'start'});
   else if (focus || execute) {
-    const target = execute ? el('Services') : current.querySelector('h1');
-    target.focus({preventScroll: true});
-    if (execute) target.scrollIntoView({block: 'start'});
+    const executeTarget = desktop
+      ? (hash === '#services' ? document.getElementById('noxDesktopActions') : document.getElementById('noxDesktopExecute'))
+      : el('Services');
+    const target = execute
+      ? (executeTarget || el('Services'))
+      : ([...current.querySelectorAll('h1')].find(h => h.offsetParent !== null) || current.querySelector('h1'));
+    target?.focus({preventScroll: true});
+    if (execute) target?.scrollIntoView({block: 'start'});
     else window.scrollTo(0, 0);
   }
 }

@@ -323,4 +323,9 @@ html:has(.nox-page) { scroll-behavior: auto; }
 .noxm .noxm-primary:hover:not(:disabled) { background: var(--thx-gold-btn-hover); }
 .noxm :is(.noxm-overview, #product-tour, #noxMobileServices) { scroll-margin-top: 87px; }
 .noxm-overview :is(.dde-compare-card, .dde-zone-card) { grid-template-columns: minmax(0, 1fr); }
+.nox-desktop,
+.nox-desktop-by {
+  display: none;
+}
+
 .noxm-overview :is(.dde-compare-card, .dde-zone-card) .thx-badge { max-width: 100%; white-space: normal; }

@@ -1,0 +1,1386 @@
+/* NOX LegalDesk — Desktop Branded Landing Experience (>= 1024px)
+   Strictly scoped to min-width: 1024px via <link media="(min-width: 1024px)"> and .nox-desktop selector. */
+
+@media (min-width: 1024px) {
+  .noxm-home-mobile {
+    display: none !important;
+  }
+
+  .nox-desktop {
+    display: block;
+    color: var(--thx-body);
+  }
+
+  /* Header adjustments for Desktop: "NOX LegalDesk / By Thrunox" + full nav reach */
+  .noxm-header {
+    padding-inline: max(24px, calc((100% - 1240px) / 2));
+    min-height: 72px;
+  }
+
+  .noxm-header-inner {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding-inline: 0;
+  }
+
+  .noxm-brand {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .nox-desktop-by {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--thx-on-dark-muted);
+    letter-spacing: 0.04em;
+    margin-top: 1px;
+  }
+
+  .noxm #noxMobileAccount {
+    display: none;
+  }
+
+  .noxm-bottom a {
+    font-size: 13px;
+    padding-inline: 12px;
+    min-height: 44px;
+  }
+
+  /* Full-width layout host for home landing sections; keep interactive sub-screens centered */
+  .noxm-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  .noxm-content > [data-nox-screen="toolkit"] {
+    max-width: 1208px;
+    margin: 0 auto;
+    padding: 36px 24px 72px;
+  }
+
+  .noxm-content > :is([data-nox-screen="merge"], [data-nox-screen="ready"]) {
+    padding: 36px 24px 72px;
+  }
+
+  .nox-d-container {
+    width: min(1240px, 100%);
+    margin: 0 auto;
+    padding-inline: clamp(24px, 3vw, 40px);
+  }
+
+  /* Reset base .noxm a / margin inherit overrides cleanly inside .nox-desktop */
+  .nox-desktop a.thx-btn--primary {
+    color: var(--thx-gold-ink);
+  }
+
+  .nox-desktop a.thx-btn--navy,
+  .nox-desktop a.nox-d-demo-open,
+  .nox-desktop a.nox-d-tk-btn.is-primary-link {
+    color: #ffffff;
+  }
+
+  .nox-desktop a.thx-btn--secondary,
+  .nox-desktop a.nox-d-tk-btn:not(.is-primary-link) {
+    color: var(--thx-ink);
+  }
+
+  .nox-desktop a.thx-btn--ghost-dark {
+    color: #f8fafc;
+  }
+
+  /* Shared Typography & Headers */
+  .nox-desktop .nox-d-eyebrow,
+  .nox-desktop .nox-d-kicker {
+    display: inline-block;
+    margin: 0 0 10px;
+    font: 700 0.72rem/1.3 var(--thx-font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .nox-d-eyebrow {
+    color: var(--thx-brand-ink);
+  }
+
+  .nox-d-kicker {
+    color: var(--thx-gold-deep);
+  }
+
+  .nox-d-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 28px;
+    margin-bottom: 28px;
+  }
+
+  .nox-desktop .nox-d-head > div:first-child {
+    flex: 1 1 440px;
+  }
+
+  .nox-desktop .nox-d-title {
+    margin: 0 0 8px;
+    font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--thx-navy);
+  }
+
+  .nox-desktop .nox-d-sub {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--thx-muted);
+    max-width: 64ch;
+  }
+
+  .nox-d-section {
+    background: var(--thx-surface);
+    padding: clamp(48px, 5vw, 72px) 0;
+    border-top: 1px solid var(--thx-border);
+    scroll-margin-top: 86px;
+  }
+
+  .nox-d-section--alt {
+    background: var(--thx-bg-subtle);
+  }
+
+  /* Status Pills (Strictly 3 approved labels: Available, Preview, Upcoming) */
+  .nox-d-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font: 700 0.68rem/1.2 var(--thx-font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .nox-d-status.is-available {
+    background: var(--thx-teal-soft);
+    color: var(--thx-teal);
+    border-color: #a6dbd4;
+  }
+
+  .nox-d-status.is-preview {
+    background: var(--thx-gold-soft);
+    color: var(--thx-gold-deep);
+    border-color: #e4cf9f;
+  }
+
+  .nox-d-status.is-upcoming {
+    background: #eef2f6;
+    color: var(--thx-muted);
+    border-color: var(--thx-border);
+  }
+
+  .nox-d-sample-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font: 700 0.68rem/1.2 var(--thx-font-mono);
+    background: var(--thx-gold-soft);
+    color: var(--thx-gold-deep);
+    border: 1px solid #e4cf9f;
+    white-space: nowrap;
+  }
+
+  /* 2. Desktop Branded Hero */
+  .nox-d-hero {
+    background: var(--thx-brand-header);
+    color: var(--thx-on-dark);
+    padding: clamp(38px, 4.2vw, 60px) 0;
+    border-bottom: 1px solid #223545;
+  }
+
+  .nox-d-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    align-items: center;
+    gap: clamp(28px, 4vw, 52px);
+  }
+
+  .nox-d-hero-copy h1 {
+    margin: 0 0 16px;
+    font-size: clamp(2.05rem, 3.1vw, 2.8rem);
+    font-weight: 850;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+
+  .nox-desktop .nox-d-hero-sub {
+    margin: 0 0 24px;
+    font-size: 1.04rem;
+    line-height: 1.6;
+    color: var(--thx-on-dark-muted);
+    max-width: 54ch;
+  }
+
+  .nox-d-hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .nox-d-hero .thx-btn--primary {
+    min-height: 48px;
+    padding: 12px 22px;
+    font-size: 0.96rem;
+    font-weight: 800;
+  }
+
+  .nox-d-hero .thx-btn--ghost-dark {
+    min-height: 48px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+  }
+
+  .nox-d-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.86rem;
+    color: var(--thx-on-dark-muted);
+  }
+
+  .nox-d-trust-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .nox-d-trust-inline svg {
+    width: 17px;
+    height: 17px;
+    color: #5eead4;
+  }
+
+  .nox-d-link-btn {
+    border: 0;
+    background: none;
+    padding: 4px 2px;
+    min-height: 36px;
+    color: var(--thx-brand-ink);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .nox-d-link-btn:hover {
+    color: #ffffff;
+  }
+
+  /* Hero Right Column: Product UI Merge Demo Card */
+  .nox-d-hero-demo {
+    background: var(--thx-surface);
+    color: var(--thx-ink);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-overlay);
+    overflow: hidden;
+  }
+
+  .nox-d-demo-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 18px;
+    background: var(--thx-bg-subtle);
+    border-bottom: 1px solid var(--thx-border);
+  }
+
+  .nox-d-demo-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nox-d-demo-title svg {
+    width: 22px;
+    height: 22px;
+    color: var(--thx-gold-deep);
+  }
+
+  .nox-d-demo-title strong {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-demo-title span {
+    display: block;
+    font: 600 0.7rem/1.25 var(--thx-font-mono);
+    color: var(--thx-teal);
+  }
+
+  .nox-d-demo-body {
+    padding: 16px 18px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .nox-d-demo-queue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--thx-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .nox-d-demo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .nox-d-demo-item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--thx-border);
+    background: var(--thx-surface);
+    transition: border-color var(--motion-standard) var(--ease-standard),
+      background-color var(--motion-standard) var(--ease-standard),
+      transform var(--motion-standard) var(--ease-standard);
+  }
+
+  .nox-d-demo-item.is-active {
+    border-color: var(--thx-gold);
+    background: var(--thx-gold-soft);
+    transform: translateX(3px);
+  }
+
+  .nox-d-thumb {
+    width: 36px;
+    height: 44px;
+    border-radius: 5px;
+    border: 1px solid var(--thx-border-strong);
+    background: linear-gradient(180deg, #ffffff 0%, #eef2f6 100%);
+    display: grid;
+    place-items: center;
+    font: 700 0.68rem/1 var(--thx-font-mono);
+    color: var(--thx-navy);
+    box-shadow: 0 1px 3px rgba(20, 33, 43, 0.08);
+  }
+
+  .nox-d-doc-info strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-doc-info span {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-doc-order {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nox-d-order-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+    display: grid;
+    place-items: center;
+    font: 700 0.72rem/1 var(--thx-font-mono);
+    color: var(--thx-navy);
+  }
+
+  .nox-d-key {
+    font: 600 0.75rem/1 var(--thx-font-mono);
+    color: var(--thx-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .nox-d-demo-review {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+    font-size: 0.78rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-demo-review strong {
+    color: var(--thx-navy);
+  }
+
+  .nox-d-demo-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--thx-border);
+    background: #f8fafc;
+    transition: border-color var(--motion-standard) var(--ease-standard),
+      background-color var(--motion-standard) var(--ease-standard);
+  }
+
+  .nox-d-hero-demo[data-stage="2"] .nox-d-demo-result {
+    background: var(--thx-success-bg);
+    border-color: var(--thx-success-border);
+  }
+
+  .nox-d-demo-result-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nox-d-demo-result-main svg {
+    width: 22px;
+    height: 22px;
+    color: var(--thx-success);
+    background: #ffffff;
+    border-radius: 50%;
+    padding: 3px;
+    border: 1px solid var(--thx-success-border);
+  }
+
+  .nox-d-demo-result-main strong {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-demo-result-main span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-demo-open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--thx-navy);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .nox-d-demo-open:hover {
+    background: var(--thx-navy-elev);
+  }
+
+  .nox-d-demo-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 18px;
+    background: var(--thx-bg-subtle);
+    border-top: 1px solid var(--thx-border);
+  }
+
+  .nox-d-demo-stages {
+    display: flex;
+    gap: 6px;
+  }
+
+  .nox-d-demo-stages button,
+  .nox-d-demo-pause {
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--thx-border);
+    background: var(--thx-surface);
+    color: var(--thx-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .nox-d-demo-stages button.is-active {
+    background: var(--thx-navy);
+    border-color: var(--thx-navy);
+    color: #ffffff;
+  }
+
+  .nox-d-demo-pause[aria-pressed="true"] {
+    background: var(--thx-gold-soft);
+    border-color: var(--thx-gold);
+    color: var(--thx-gold-deep);
+  }
+
+  /* 3. Trust Strip */
+  .nox-d-trust {
+    background: var(--thx-surface);
+    border-bottom: 1px solid var(--thx-border);
+    padding: 20px 0;
+  }
+
+  .nox-d-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .nox-d-trust-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+  }
+
+  .nox-d-trust-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--thx-border);
+    display: grid;
+    place-items: center;
+    color: var(--thx-navy);
+    flex-shrink: 0;
+  }
+
+  .nox-d-trust-ico svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nox-d-trust-item strong {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+    margin-bottom: 2px;
+  }
+
+  .nox-d-trust-item span:last-child {
+    display: block;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--thx-muted);
+  }
+
+  /* 4 & 8. Shared 4-Card Grids (Actions + Audiences) */
+  .nox-d-cards-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .nox-d-card {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard),
+      box-shadow var(--motion-fast) var(--ease-standard);
+  }
+
+  .nox-d-card:hover {
+    border-color: var(--thx-border-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .nox-d-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .nox-d-card-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+    display: grid;
+    place-items: center;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-card-ico svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nox-d-card h3 {
+    margin: 4px 0 0;
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-desktop .nox-d-card-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--thx-body);
+  }
+
+  .nox-desktop .nox-d-card-note {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-card-foot {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .nox-d-card-foot .thx-btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.88rem;
+  }
+
+  /* 5. Before vs After Problem Comparison */
+  .nox-d-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .nox-d-compare-card {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    padding: 26px;
+    display: grid;
+    gap: 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .nox-d-compare-card.is-nox {
+    border-top: 4px solid var(--thx-navy);
+  }
+
+  .nox-d-compare-head {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+
+  .nox-d-compare-head h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-compare-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .nox-d-compare-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--thx-bg-subtle);
+    border: 1px solid var(--thx-border);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--thx-ink);
+  }
+
+  .nox-d-compare-card.is-nox .nox-d-compare-list li {
+    background: #ffffff;
+  }
+
+  .nox-d-compare-list svg {
+    width: 18px;
+    height: 18px;
+    color: var(--thx-muted);
+    flex-shrink: 0;
+  }
+
+  .nox-d-compare-card.is-nox .nox-d-compare-list svg {
+    color: var(--thx-teal);
+  }
+
+  /* 6. Real Product Walkthrough */
+  .nox-d-wt-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nox-d-step-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--thx-gold-soft);
+    border: 1px solid #e4cf9f;
+    color: var(--thx-gold-deep);
+    font: 700 0.78rem/1.2 var(--thx-font-mono);
+  }
+
+  .nox-d-wt-shell {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.35fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .nox-d-wt-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nox-d-wt-step {
+    text-align: left;
+    padding: 16px 18px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--thx-border);
+    background: var(--thx-surface);
+    cursor: pointer;
+    display: grid;
+    gap: 6px;
+    transition: border-color var(--motion-fast) var(--ease-standard),
+      background-color var(--motion-fast) var(--ease-standard);
+  }
+
+  .nox-d-wt-step:hover {
+    border-color: var(--thx-border-strong);
+  }
+
+  .nox-d-wt-step.is-active {
+    border-color: var(--thx-navy);
+    border-left: 4px solid var(--thx-gold);
+    background: var(--thx-bg-subtle);
+  }
+
+  .nox-d-wt-num {
+    font: 700 0.72rem/1.2 var(--thx-font-mono);
+    text-transform: uppercase;
+    color: var(--thx-gold-deep);
+    letter-spacing: 0.06em;
+  }
+
+  .nox-d-wt-step strong {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-wt-step small {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-wt-cta {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nox-d-wt-viewer {
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    background: var(--thx-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nox-d-wt-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--thx-navy);
+    color: #f8fafc;
+    font: 600 0.74rem/1.2 var(--thx-font-mono);
+  }
+
+  .nox-d-wt-frame {
+    flex: 1;
+    background: #eef1f5;
+    padding: 20px;
+    min-height: 390px;
+    display: grid;
+    place-items: center;
+  }
+
+  .nox-d-wt-frame img {
+    max-width: 100%;
+    max-height: 410px;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--thx-border);
+    box-shadow: 0 8px 24px rgba(20, 33, 43, 0.09);
+  }
+
+  /* 7. Categorized Toolkit */
+  .nox-d-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .nox-d-tk-groups {
+    display: grid;
+    gap: 28px;
+  }
+
+  .nox-d-tk-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--thx-border);
+  }
+
+  .nox-d-tk-group-head h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-tk-group-head span {
+    font-size: 0.86rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-tk-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .nox-d-tk-group:first-child .nox-d-tk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nox-d-tk-card {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard);
+  }
+
+  .nox-d-tk-card:hover {
+    border-color: var(--thx-border-strong);
+    transform: translateY(-2px);
+  }
+
+  .nox-d-tk-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .nox-d-tk-card h4 {
+    margin: 4px 0 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-tk-card p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-tk-foot {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .nox-desktop .nox-d-tk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--thx-border-strong);
+    background: var(--thx-surface);
+    color: var(--thx-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .nox-d-tk-btn:hover {
+    border-color: var(--thx-navy);
+    background: var(--thx-bg-subtle);
+  }
+
+  .nox-d-tk-btn.is-primary-link {
+    background: var(--thx-navy);
+    border-color: var(--thx-navy);
+    color: #ffffff;
+  }
+
+  .nox-d-tk-btn.is-primary-link:hover {
+    background: var(--thx-navy-elev);
+  }
+
+  .nox-d-tk-planned {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font: 600 0.74rem/1.3 var(--thx-font-mono);
+    color: var(--thx-muted);
+  }
+
+  /* 9. Beyond Document Preparation */
+  .nox-desktop .nox-d-pipeline {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 16px 20px;
+    border-radius: var(--radius-xl);
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nox-d-pipeline li:not(.nox-d-pipe-arrow) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nox-d-pipeline li span {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--thx-navy);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font: 700 0.74rem/1 var(--thx-font-mono);
+  }
+
+  .nox-d-pipeline li strong {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-pipe-arrow {
+    font-weight: 800;
+    color: var(--thx-gold-deep);
+  }
+
+  .nox-d-future-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .nox-d-future-card {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nox-d-future-top {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+  }
+
+  .nox-d-future-top h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-future-card p {
+    margin: 0;
+    font-size: 0.83rem;
+    line-height: 1.48;
+    color: var(--thx-muted);
+    flex: 1;
+  }
+
+  .nox-desktop .nox-d-future-note {
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    font-size: 0.84rem;
+    color: var(--thx-muted);
+  }
+
+  /* 10. Two-Zone Privacy & Document Control */
+  .nox-d-privacy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .nox-d-zone-card {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .nox-d-zone-card.is-local {
+    border-top: 4px solid var(--thx-teal);
+  }
+
+  .nox-d-zone-card.is-future {
+    background: var(--thx-navy);
+    color: var(--thx-on-dark);
+    border-color: #243849;
+    border-top: 4px solid var(--thx-gold);
+  }
+
+  .nox-d-zone-head {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+  }
+
+  .nox-d-zone-head h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: inherit;
+  }
+
+  .nox-d-zone-card ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .nox-d-zone-card.is-future ul {
+    color: var(--thx-on-dark-muted);
+  }
+
+  .nox-d-zone-gate {
+    background: var(--thx-gold-soft);
+    border: 1px dashed var(--thx-gold);
+    border-radius: var(--radius-xl);
+    padding: 18px;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .nox-d-zone-gate strong {
+    font-size: 0.88rem;
+    color: var(--thx-navy);
+  }
+
+  .nox-d-zone-gate span {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--thx-gold-deep);
+  }
+
+  /* 11. DPIIT Credibility */
+  .nox-d-cred-box {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-xl);
+    padding: 22px 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .nox-d-cred-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    max-width: 72ch;
+  }
+
+  .nox-d-cred-left img {
+    width: 68px;
+    height: auto;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .nox-d-cred-left strong {
+    display: block;
+    font-size: 0.98rem;
+    color: var(--thx-navy);
+    margin-bottom: 3px;
+  }
+
+  .nox-d-cred-left span {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--thx-body);
+    margin-bottom: 4px;
+  }
+
+  .nox-d-cred-left small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--thx-muted);
+  }
+
+  .nox-d-cred-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* 12. FAQ, Closing Navy CTA & Footer */
+  .nox-d-faq-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .nox-d-faq-item {
+    background: var(--thx-surface);
+    border: 1px solid var(--thx-border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+  }
+
+  .nox-d-faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--thx-navy);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .nox-d-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nox-desktop .nox-d-faq-item p {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--thx-muted);
+    max-width: 78ch;
+  }
+
+  .nox-d-closing {
+    background: var(--thx-brand-header);
+    color: var(--thx-on-dark);
+    padding: clamp(52px, 6vw, 76px) 0;
+    text-align: center;
+  }
+
+  .nox-desktop .nox-d-closing h2 {
+    margin: 0 0 10px;
+    font-size: clamp(1.85rem, 2.8vw, 2.4rem);
+    font-weight: 850;
+    color: #ffffff;
+    letter-spacing: -0.025em;
+  }
+
+  .nox-desktop .nox-d-closing-sub {
+    margin: 0 auto 24px;
+    font-size: 1.04rem;
+    color: var(--thx-on-dark-muted);
+    max-width: 52ch;
+  }
+
+  .nox-d-closing-ctas {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .nox-desktop .nox-d-closing-brand {
+    margin: 0;
+    font: 600 0.84rem/1.4 var(--thx-font-mono);
+    color: var(--thx-brand-ink);
+  }
+
+  .nox-d-footer {
+    background: #0b141b;
+    color: var(--thx-on-dark-muted);
+    border-top: 1px solid #1e2d3b;
+    padding: 20px 0;
+    font-size: 0.82rem;
+  }
+
+  .nox-d-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .nox-d-footer strong {
+    color: #ffffff;
+  }
+
+  .nox-d-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .nox-d-footer a:hover {
+    color: var(--thx-brand-ink);
+    text-decoration: underline;
+  }
+
+  /* Breakpoint Tuning (1024px .. 1279px) */
+  @media (max-width: 1279px) {
+    .nox-d-tk-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .nox-d-future-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 1180px) {
+    .nox-d-cards-4,
+    .nox-d-trust-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nox-d-privacy-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Subtle Hero Entrance & Smooth Section Transitions (Always visible, zero hidden sections) */
+  @keyframes noxDesktopRise {
+    from { opacity: 0.94; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nox-d-hero-copy,
+    .nox-d-hero-demo {
+      animation: noxDesktopRise 280ms var(--ease-standard) both;
+    }
+
+    .nox-d-reveal {
+      transition: transform 280ms var(--ease-standard);
+    }
+
+    .nox-d-reveal:not(.is-revealed) {
+      transform: translateY(8px);
+    }
+
+    .nox-d-reveal.is-revealed {
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nox-d-reveal,
+    .nox-d-card,
+    .nox-d-tk-card,
+    .nox-d-demo-item {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { getDocument, GlobalWorkerOptions } from '../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
+import { getDocument, GlobalWorkerOptions, PDFWorker, AnnotationMode } from '../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
 
 const vendorBase = new URL('../e-stamp/vendor/pdfjs-6.5.438/', import.meta.url);
 GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.js', vendorBase).href;
@@ -27,8 +27,10 @@ export function checkMagicPdfHeader(bytes) {
   return new TextDecoder().decode(bytes.subarray(0, 1024)).includes('%PDF-');
 }
 
-export async function loadLocalPdf(data) {
-  const task = getDocument({
+export { AnnotationMode };
+
+export function startLocalPdf(data, options = {}) {
+  return getDocument({
     data,
     stopAtErrors: true,
     enableXfa: false,
@@ -39,7 +41,18 @@ export async function loadLocalPdf(data) {
     wasmUrl: new URL('wasm/', vendorBase).href,
     iccUrl: new URL('iccs/', vendorBase).href,
     maxImageSize: 32_000_000,
+    ...options,
   });
+}
+
+export function createLocalPdfWorker() {
+  const port = new Worker(GlobalWorkerOptions.workerSrc, {type: 'module'});
+  const worker = PDFWorker.create({port, verbosity: 0});
+  return {port, worker, destroy() { worker.destroy(); port.terminate(); }};
+}
+
+export async function loadLocalPdf(data) {
+  const task = startLocalPdf(data);
   try {
     return await task.promise;
   } catch (error) {

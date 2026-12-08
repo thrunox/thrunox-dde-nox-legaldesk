@@ -247,7 +247,8 @@ $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
           <h3>NOX LegalDesk</h3>
           <ul>
             <li><a href="<?= $isNoxPage ? '#nox-tools' : '/nox/' ?>">All Free PDF Tools</a></li>
-            <li><a href="<?= $isNoxPage ? '#tool-merge' : '/nox/#tool-merge' ?>">Merge &amp; Split PDF</a></li>
+            <li><a href="<?= $isNoxPage ? '#tool-merge' : '/nox/#tool-merge' ?>">Merge PDF</a></li>
+            <li><a href="/nox/split-pdf/">Split PDF</a></li>
             <li><a href="<?= $isNoxPage ? '#tool-legal-index' : '/nox/#tool-legal-index' ?>">Pagination &amp; Legal Index</a></li>
             <li><a href="/e-stamp/drafts/">Customer Portal / Drafts</a></li>
           </ul>

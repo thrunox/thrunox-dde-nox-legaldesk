@@ -18,6 +18,10 @@ let drag;
 
 function route(focus = false) {
   const hash = location.hash;
+  if (hash === '#tool-split') {
+    location.replace('/nox/split-pdf/');
+    return;
+  }
   const routes = {'#nox-tools': 'toolkit', '#tool-merge': 'merge', '#document-ready': 'ready'};
   let active = routes[hash] ?? (hash.startsWith('#tool-') ? 'toolkit' : 'home');
   if (active === 'ready' && !outputUrl) {

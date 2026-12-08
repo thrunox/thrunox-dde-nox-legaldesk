@@ -34,7 +34,7 @@ $mobileIcon = static fn(string $name): string => '<svg viewBox="0 0 24 24" fill=
 $mobileGroups = [
     'Organize' => ['Organize Documents', [
         ['Merge PDF', 'merge', 'merge', 'combine join'],
-        ['Split PDF', 'split', 'tool-split', 'separate ranges'],
+        ['Split PDF', 'split', '/nox/split-pdf/', 'separate ranges'],
         ['Rearrange', 'layers', 'tool-rearrange', 'sort reorder'],
         ['Extract Pages', 'copy', '', 'separate ranges'],
         ['Delete Pages', 'delete', '', 'remove'],
@@ -68,7 +68,6 @@ foreach ($mobileGroups as [, $tools]) {
     }
 }
 $previewGuides = [
-    'tool-split' => ['Split PDF', 'Extract explicit page ranges or separate sections accurately with validation against out-of-range inputs.', 'Local preflight checks page count above; range extractor unlocks in the upcoming core utilities release.'],
     'tool-rearrange' => ['Rearrange Pages', 'Drag-and-drop & keyboard page ordering, rotate, delete and undo with lazy thumbnail rendering.', 'Single-page inspection available above; three-panel thumbnail sorter unlocks in upcoming core utilities.'],
     'tool-pagination' => ['Pagination', 'Configure start number, placement position and index page exclusions directly before local output.', 'Local inspection available above; pagination stamping unlocks in the upcoming legal preparation release.'],
     'tool-legal-index' => ['Legal Index', 'Editable section titles and dynamically computed page ranges in a tabular legal index preview.', 'Unlocks in upcoming legal preparation module with stale-index safety guard.'],
@@ -80,11 +79,17 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
     [$name, $icon, $action, $keywords] = $tool;
     $status = match ($action) {
         'merge' => '',
+        '/nox/split-pdf/' => 'Available',
         '' => 'Upcoming',
         default => 'Preview',
     };
+    $url = match ($action) {
+        'merge' => '#tool-merge',
+        '/nox/split-pdf/' => $action,
+        default => '',
+    };
     ?>
-    <?php if ($action === 'merge'): ?><a class="noxm-tool" href="#tool-merge" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
+    <?php if ($url): ?><a class="noxm-tool" href="<?= htmlspecialchars($url) ?>" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
     <?php elseif ($action): ?>
       <?php [$toolName, $summary, $note] = $previewGuides[$action]; ?>
       <button class="noxm-tool" type="button" data-nox-preview="<?= htmlspecialchars($action) ?>"
@@ -94,7 +99,7 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
       <?= $mobileIcon($icon) ?>
       <span><?= htmlspecialchars($label ?? $name) ?></span>
       <?php if ($status): ?><small><?= $status ?></small><?php endif; ?>
-    <?php if ($action === 'merge'): ?></a><?php elseif ($action): ?></button><?php else: ?></div><?php endif; ?>
+    <?php if ($url): ?></a><?php elseif ($action): ?></button><?php else: ?></div><?php endif; ?>
     <?php
 };
 $mobileServices = [

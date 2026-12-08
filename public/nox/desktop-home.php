@@ -23,7 +23,7 @@ $noxStatusMeta = [
 $noxToolkitItems = [
     ['Inspect PDF', 'pdf', 'Check pages, SHA-256 & signatures locally.', 'available', 'organise', true, 'inspector', '', 'Open PDF inspection'],
     ['Merge PDF', 'merge', 'Combine PDFs in chosen order on-device.', 'available', 'organise', true, 'link', '#tool-merge', 'Merge PDFs'],
-    ['Split PDF', 'split', 'Inspect pages ahead of range split.', 'preview', 'organise', true, 'preview', 'tool-split', 'Open PDF inspection'],
+    ['Split PDF', 'split', 'Separate page ranges or extract selected pages on-device.', 'available', 'organise', true, 'link', '/nox/split-pdf/', 'Open Split PDF'],
     ['Rearrange PDF', 'layers', 'Check page order prior to sorting.', 'preview', 'organise', true, 'preview', 'tool-rearrange', 'Open PDF inspection'],
     ['Pagination', 'list', 'Preview numbering rules before output.', 'preview', 'legal', true, 'preview', 'tool-pagination', 'Open PDF inspection'],
     ['Legal Index', 'list', 'Inspect structured table of contents.', 'preview', 'legal', true, 'preview', 'tool-legal-index', 'Open PDF inspection'],

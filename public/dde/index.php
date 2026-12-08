@@ -55,7 +55,7 @@ require __DIR__ . '/../shared/landing/promos_ad.php';
             <span class="dde-tool-action">Select files &rarr;</span>
           </a>
 
-          <a class="dde-tool-card" href="/nox/#tool-split" data-search="split pdf extract pages range divide organise documents">
+          <a class="dde-tool-card" href="/nox/split-pdf/" data-search="split pdf extract pages range divide organise documents">
             <div>
               <span class="dde-tool-cat">Organise documents</span>
               <h3>Split PDF</h3>

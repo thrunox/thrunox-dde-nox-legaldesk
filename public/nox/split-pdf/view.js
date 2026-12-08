@@ -1,6 +1,7 @@
-import { AnnotationMode } from '../pdf-local.js';
 import { pageNumber } from './plan.js';
 import { PREVIEW_PIXELS } from './limits.js';
+
+const { AnnotationMode } = await import('../pdf-local.js' + new URL(import.meta.url).search);
 
 const element = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 const scissors = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg>';

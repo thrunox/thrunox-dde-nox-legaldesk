@@ -137,6 +137,20 @@ function newJob() {
   return job;
 }
 
+async function loadFeature() {
+  // Carry the entry script version through to the lazily loaded PDF modules.
+  const version = new URL(import.meta.url).search;
+  try {
+    const [processing, view] = await Promise.all([
+      import('./processing.js' + version),
+      import('./view.js' + version),
+    ]);
+    return {...processing, ...view};
+  } catch {
+    throw new SplitError('startup', 'The PDF workspace could not load. Reload this page and try again.');
+  }
+}
+
 async function readFiles(files) {
   if (state === 'validating' || state === 'processing') return;
   if (files.length !== 1) {
@@ -150,8 +164,7 @@ async function readFiles(files) {
   setState('validating');
   let viewer;
   try {
-    feature ??= await Promise.all([import('./processing.js'), import('./view.js')])
-      .then(([processing, view]) => ({...processing, ...view}));
+    feature ??= await loadFeature();
     controller.signal.throwIfAborted();
     viewer = await feature.inspectSource(file, limits, controller);
     if (job !== controller) return;

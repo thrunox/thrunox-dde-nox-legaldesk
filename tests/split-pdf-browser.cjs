@@ -157,6 +157,12 @@ async function main() {
   try {
     const context = await browser.newContext({viewport:{width:1440,height:950},acceptDownloads:true,reducedMotion:'reduce'});
     const audit = await monitor(context);
+    const cachedModules = new Set(['/nox/pdf-local.js', workspace + 'processing.js', workspace + 'view.js']);
+    await context.route(url => cachedModules.has(url.pathname) && !url.search, route => route.fulfill({
+      status: 200,
+      contentType: 'text/javascript',
+      body: '// Represents a cached copy from before the current PDF workspace release.',
+    }));
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     const before = await fixture(12);

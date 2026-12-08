@@ -1,6 +1,8 @@
-import { checkMagicPdfHeader, createLocalPdfWorker, startLocalPdf } from '../pdf-local.js';
 import { SplitError, validateSplitPlan } from './plan.js';
 import { formatBytes, INSPECTION_TIMEOUT, MAX_IMAGE_PIXELS, MAX_PAGE_POINTS, safetyMessages } from './limits.js';
+
+const { checkMagicPdfHeader, createLocalPdfWorker, startLocalPdf } =
+  await import('../pdf-local.js' + new URL(import.meta.url).search);
 
 function abortable(promise, signal) {
   if (signal.aborted) return Promise.reject(signal.reason);

@@ -13,11 +13,15 @@ function abortable(promise, signal) {
   });
 }
 
-function operateWorker(data, signal, transfer = []) {
+export function operateWorker(data, signal, transfer = [], url = new URL('./worker.js', import.meta.url), progress = () => {}) {
   signal.throwIfAborted();
-  const worker = new Worker(new URL('./worker.js', import.meta.url), {type: 'module'});
+  const worker = new Worker(url, {type: 'module'});
   const work = new Promise((resolve, reject) => {
-    worker.onmessage = ({data}) => data.error ? reject(new SplitError('worker', data.error)) : resolve(data.result);
+    worker.onmessage = ({data}) => {
+      if (data.phase) progress(data);
+      else if (data.error) reject(new SplitError('worker', data.error));
+      else resolve(data.result);
+    };
     worker.onerror = event => {
       event.preventDefault();
       reject(new SplitError('worker', 'Could not start local document processing. Reload this page and try again.'));
@@ -28,7 +32,7 @@ function operateWorker(data, signal, transfer = []) {
   return abortable(work, signal).finally(() => worker.terminate());
 }
 
-function createSession(signal) {
+export function createSession(signal) {
   const runner = createLocalPdfWorker();
   const failure = new AbortController();
   const sessionSignal = AbortSignal.any([signal, failure.signal]);
@@ -70,7 +74,7 @@ function createSession(signal) {
   };
 }
 
-async function readFile(file, signal) {
+export async function readFile(file, signal) {
   signal.throwIfAborted();
   return new Uint8Array(await abortable(file.arrayBuffer(), signal));
 }
@@ -80,7 +84,7 @@ function publicPdfError(error) {
   return new SplitError('unreadable', error.name === 'PasswordException' ? safetyMessages.encrypted : safetyMessages.unreadable);
 }
 
-function pageGeometry(page) {
+export function pageGeometry(page) {
   const {view, rotate, userUnit} = page;
   const [left, bottom, right, top] = view;
   if (![...view, rotate, userUnit].every(Number.isFinite) || right <= left || top <= bottom ||

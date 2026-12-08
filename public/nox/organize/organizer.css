@@ -1,0 +1,27 @@
+.org-body .sp-intro h1 { font-size: clamp(1.9rem, 4.7vw, 3.2rem); }
+.org-layout { display:grid; grid-template-columns:minmax(0, 3fr) minmax(260px, 1fr); align-items:start; gap:16px; }
+.org-settings, .org-pages { min-width:0; }
+.org-toolbar, .org-inline-form, .org-controls { margin-block: 8px 12px; }
+.org-inline-form { align-items:end; }
+.org-inline-form label { width: min(115px, 37%); }
+.org-controls .sp-actions { margin-bottom: 7px; }
+.org-output dd { overflow-wrap:anywhere; }
+.org-card { display:flex; flex-direction:column; gap:5px; }
+.org-card .sp-thumb { align-self:stretch; }
+.org-card label { display:flex; align-items:center; gap:4px; min-height:44px; }
+.org-card .sp-thumb-copy { pointer-events:none; }
+.org-card .sp-card-actions { display:flex; flex-wrap:wrap; }
+.org-card .sp-card-actions button { flex:1 1 44px; }
+.org-card .org-handle { cursor:grab; touch-action:none; border-style:dashed; }
+.org-card .org-handle:active { cursor:grabbing; }
+.org-card.is-drop-target { outline:3px solid var(--thx-gold-deep); }
+.org-deleted { display:flex; flex-wrap:wrap; gap:8px; padding-left:0; list-style:none; }
+.org-output .sp-note { max-height:9rem; overflow:auto; }
+.org-submit { position:sticky; bottom:0; background:var(--thx-surface); padding-block:8px; z-index:2; }
+.org-body .sp-layout { align-items:start; }
+@media (max-width: 840px) {
+  .org-layout { grid-template-columns:minmax(0, 1fr); }
+  .org-settings { grid-row:1; }
+  .org-submit { position:fixed; }
+  .org-body:has(#org-workspace:not([hidden])) .sp-main { padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
+}

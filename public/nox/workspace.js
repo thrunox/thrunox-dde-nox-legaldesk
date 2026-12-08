@@ -18,6 +18,10 @@ let drag;
 
 function route(focus = false) {
   const hash = location.hash;
+  if (hash === '#tool-rearrange') {
+    location.replace('/nox/organize/?mode=rearrange');
+    return;
+  }
   if (hash === '#tool-split') {
     location.replace('/nox/split-pdf/');
     return;

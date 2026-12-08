@@ -64,7 +64,7 @@ require __DIR__ . '/../shared/landing/promos_ad.php';
             <span class="dde-tool-action">Select files &rarr;</span>
           </a>
 
-          <a class="dde-tool-card" href="/nox/#tool-rearrange" data-search="rearrange pages reorder rotate delete undo thumbnails organise documents">
+          <a class="dde-tool-card" href="/nox/organize/?mode=rearrange" data-search="rearrange pages reorder rotate delete undo thumbnails organise documents">
             <div>
               <span class="dde-tool-cat">Organise documents</span>
               <h3>Rearrange Pages</h3>

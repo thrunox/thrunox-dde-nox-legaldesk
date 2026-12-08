@@ -6,12 +6,12 @@ const { AnnotationMode } = await import('../pdf-local.js' + new URL(import.meta.
 const element = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 const scissors = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg>';
 
-function renderCanvas(page, canvas, displayScale, pixelLimit) {
-  const unit = page.getViewport({scale: 1});
+export function renderCanvas(page, canvas, displayScale, pixelLimit, rotation = page.rotate) {
+  const unit = page.getViewport({scale: 1, rotation});
   const density = Math.min(devicePixelRatio || 1, 1.75);
   const scale = Math.min(displayScale * density, Math.sqrt(pixelLimit / (unit.width * unit.height)),
     4096 / Math.max(unit.height, unit.width));
-  const viewport = page.getViewport({scale});
+  const viewport = page.getViewport({scale, rotation});
   canvas.width = Math.max(1, Math.floor(viewport.width));
   canvas.height = Math.max(1, Math.floor(viewport.height));
   canvas.style.width = Math.max(1, Math.round(unit.width * displayScale)) + 'px';
@@ -25,7 +25,7 @@ function clearCanvas(canvas) {
   canvas.width = canvas.height = 0;
 }
 
-export class PageGrid {
+export class ThumbnailGrid {
   constructor(root, handlers) {
     this.root = root;
     this.handlers = handlers;
@@ -53,6 +53,76 @@ export class PageGrid {
     this.resizer.observe(root);
   }
 
+  setDocument(document) {
+    this.document = document;
+    this.refresh();
+  }
+
+  release(card) {
+    if (card.job) {
+      card.job.cancelled = true;
+      card.job.render?.cancel();
+    }
+    clearCanvas(card.canvas);
+    card.canvas = null;
+    card.failed = false;
+    card.placeholder.hidden = false;
+    card.placeholder.textContent = 'Preview pending';
+  }
+
+  refresh() {
+    for (const card of this.visible) this.release(card);
+    this.pump();
+  }
+
+  pump() {
+    if (!this.document) return;
+    while (this.running < 2) {
+      const card = [...this.visible].find(item => !item.canvas && !item.job && !item.failed);
+      if (!card) break;
+      void this.draw(card, this.document);
+    }
+  }
+
+  async draw(card, doc) {
+    const job = {cancelled: false};
+    card.job = job;
+    this.running++;
+    const canvas = element('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    let page;
+    try {
+      page = await doc.getPage(pageNumber(card.sourceIndex ?? card.index));
+      if (job.cancelled) return;
+      const rotation = card.rotation ?? page.rotate;
+      const viewport = page.getViewport({scale: 1, rotation});
+      const scale = Math.min((card.thumb.clientWidth - 14) / viewport.width, (card.thumb.clientHeight - 14) / viewport.height);
+      if (!(scale > 0)) {
+        card.failed = true;
+        return;
+      }
+      job.render = renderCanvas(page, canvas, scale, 165_000, rotation);
+      await job.render.promise;
+      if (job.cancelled) return;
+      card.canvas = canvas;
+      card.thumb.prepend(canvas);
+      card.placeholder.hidden = true;
+    } catch {
+      if (!job.cancelled) {
+        card.failed = true;
+        card.placeholder.textContent = 'Preview unavailable';
+      }
+    } finally {
+      if (card.canvas !== canvas) clearCanvas(canvas);
+      page?.cleanup();
+      card.job = null;
+      this.running--;
+      this.pump();
+    }
+  }
+}
+
+export class PageGrid extends ThumbnailGrid {
   mount(pageCount) {
     this.observer.disconnect();
     for (const card of this.cards) this.release(card);
@@ -84,11 +154,6 @@ export class PageGrid {
     });
     this.root.replaceChildren(...this.cards.map(item => item.card));
     for (const item of this.cards) this.observer.observe(item.thumb);
-  }
-
-  setDocument(document) {
-    this.document = document;
-    this.refresh();
   }
 
   update({mode, selection, boundaries, outputs, busy}) {
@@ -130,67 +195,6 @@ export class PageGrid {
     card.card.scrollIntoView({block: 'center', behavior: 'instant'});
   }
 
-  release(card) {
-    if (card.job) {
-      card.job.cancelled = true;
-      card.job.render?.cancel();
-    }
-    clearCanvas(card.canvas);
-    card.canvas = null;
-    card.failed = false;
-    card.placeholder.hidden = false;
-    card.placeholder.textContent = 'Preview pending';
-  }
-
-  refresh() {
-    for (const card of this.visible) this.release(card);
-    this.pump();
-  }
-
-  pump() {
-    if (!this.document) return;
-    while (this.running < 2) {
-      const card = [...this.visible].find(item => !item.canvas && !item.job && !item.failed);
-      if (!card) break;
-      void this.draw(card, this.document);
-    }
-  }
-
-  async draw(card, doc) {
-    const job = {cancelled: false};
-    card.job = job;
-    this.running++;
-    const canvas = element('canvas');
-    canvas.setAttribute('aria-hidden', 'true');
-    let page;
-    try {
-      page = await doc.getPage(pageNumber(card.index));
-      if (job.cancelled) return;
-      const viewport = page.getViewport({scale: 1});
-      const scale = Math.min((card.thumb.clientWidth - 14) / viewport.width, (card.thumb.clientHeight - 14) / viewport.height);
-      if (!(scale > 0)) {
-        card.failed = true;
-        return;
-      }
-      job.render = renderCanvas(page, canvas, scale, 165_000);
-      await job.render.promise;
-      if (job.cancelled) return;
-      card.canvas = canvas;
-      card.thumb.prepend(canvas);
-      card.placeholder.hidden = true;
-    } catch {
-      if (!job.cancelled) {
-        card.failed = true;
-        card.placeholder.textContent = 'Preview unavailable';
-      }
-    } finally {
-      if (card.canvas !== canvas) clearCanvas(canvas);
-      page?.cleanup();
-      card.job = null;
-      this.running--;
-      this.pump();
-    }
-  }
 }
 
 export class Preview {
@@ -238,7 +242,7 @@ export class Preview {
   controls() {
     const {page, next, prev, zoomIn, zoomOut, fit} = this.elements;
     const count = this.viewer && (this.order?.length ?? this.viewer.document.numPages);
-    page.textContent = count ? 'Page ' + pageNumber(this.index) + ' of ' + count + (this.order ? ' · source page ' + pageNumber(this.order[this.index]) : '') : 'Loading…';
+    page.textContent = count ? 'Page ' + pageNumber(this.index) + ' of ' + count + (this.order ? ' · source page ' + pageNumber(this.sourceIndex()) : '') : 'Loading…';
     prev.disabled = !count || this.index <= 0;
     next.disabled = !count || this.index >= count - 1;
     zoomIn.disabled = !count || this.scale >= 3;
@@ -258,6 +262,11 @@ export class Preview {
     void this.draw();
   }
 
+  sourceIndex() {
+    const entry = this.order?.[this.index];
+    return entry?.sourceIndex ?? entry ?? this.index;
+  }
+
   async draw() {
     this.controls();
     const {paper, status} = this.elements;
@@ -268,15 +277,16 @@ export class Preview {
     status.textContent = 'Rendering page…';
     let page;
     const canvas = element('canvas');
-    const number = pageNumber(this.order?.[this.index] ?? this.index);
+    const number = pageNumber(this.sourceIndex());
     canvas.setAttribute('aria-label', 'Rendered PDF page ' + number);
     this.canvas = canvas;
     try {
       page = await this.viewer.document.getPage(number);
       if (rendering !== this.generation) return;
-      const unit = page.getViewport({scale: 1});
+      const rotation = this.order?.[this.index]?.rotation ?? page.rotate;
+      const unit = page.getViewport({scale: 1, rotation});
       const width = Math.max(1, paper.clientWidth - 20);
-      const results = renderCanvas(page, canvas, Math.min(width / unit.width * this.scale, 6), PREVIEW_PIXELS);
+      const results = renderCanvas(page, canvas, Math.min(width / unit.width * this.scale, 6), PREVIEW_PIXELS, rotation);
       this.render = results;
       await results.promise;
       if (rendering !== this.generation) return;

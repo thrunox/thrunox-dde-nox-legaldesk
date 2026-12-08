@@ -24,13 +24,14 @@ $noxToolkitItems = [
     ['Inspect PDF', 'pdf', 'Check pages, SHA-256 & signatures locally.', 'available', 'organise', true, 'inspector', '', 'Open PDF inspection'],
     ['Merge PDF', 'merge', 'Combine PDFs in chosen order on-device.', 'available', 'organise', true, 'link', '#tool-merge', 'Merge PDFs'],
     ['Split PDF', 'split', 'Separate page ranges or extract selected pages on-device.', 'available', 'organise', true, 'link', '/nox/split-pdf/', 'Open Split PDF'],
-    ['Rearrange PDF', 'layers', 'Check page order prior to sorting.', 'preview', 'organise', true, 'preview', 'tool-rearrange', 'Open PDF inspection'],
+    ['Rearrange', 'layers', 'Change the order of pages on-device.', 'available', 'organise', true, 'link', '/nox/organize/?mode=rearrange', 'Open Rearrange'],
     ['Pagination', 'list', 'Preview numbering rules before output.', 'preview', 'legal', true, 'preview', 'tool-pagination', 'Open PDF inspection'],
     ['Legal Index', 'list', 'Inspect structured table of contents.', 'preview', 'legal', true, 'preview', 'tool-legal-index', 'Open PDF inspection'],
     ['Annexures', 'pdf', 'Review attached schedule dividers.', 'preview', 'legal', true, 'preview', 'tool-annexures', 'Open PDF inspection'],
     ['Compare PDF', 'copy', 'Spot text & layout diffs across revisions.', 'upcoming', 'advanced', true, 'none', '', ''],
-    ['Extract pages', 'copy', 'Pull selected pages into a separate PDF.', 'upcoming', 'organise', false, 'none', '', ''],
-    ['Rotate PDF', 'rotate', 'Fix landscape or sideways exhibits.', 'upcoming', 'organise', false, 'none', '', ''],
+    ['Extract Pages', 'copy', 'Save selected pages as one or more PDFs.', 'available', 'organise', false, 'link', '/nox/organize/?mode=extract', 'Open Extract Pages'],
+    ['Delete Pages', 'delete', 'Remove pages and review what remains.', 'available', 'organise', false, 'link', '/nox/organize/?mode=delete', 'Open Delete Pages'],
+    ['Rotate Pages', 'rotate', 'Correct sideways or upside-down pages.', 'available', 'organise', false, 'link', '/nox/organize/?mode=rotate', 'Open Rotate Pages'],
     ['Bookmarks', 'bookmark', 'Preview outline section navigation.', 'preview', 'legal', false, 'preview', 'tool-bookmarks', 'Open PDF inspection'],
     ['Court Formatting', 'legal', 'Format margins & filing bundles.', 'upcoming', 'legal', false, 'none', '', ''],
     ['OCR', 'scan', 'Recognise text in scanned documents.', 'upcoming', 'advanced', false, 'none', '', ''],
@@ -336,7 +337,7 @@ $noxUseCases = [
           <button type="button" role="tab" data-tk-cat="organise" aria-selected="false">Organise</button>
           <button type="button" role="tab" data-tk-cat="legal" aria-selected="false">Legal Prep</button>
           <button type="button" role="tab" data-tk-cat="advanced" aria-selected="false">Advanced</button>
-          <button type="button" role="tab" data-tk-cat="all" aria-selected="false">All (16)</button>
+          <button type="button" role="tab" data-tk-cat="all" aria-selected="false">All (<?= count($noxToolkitItems) ?>)</button>
         </div>
       </div>
 
@@ -372,7 +373,7 @@ $noxUseCases = [
       </div>
 
       <div class="nox-v-tk-more">
-        <button type="button" id="noxViewAllToolsBtn" class="thx-btn thx-btn--secondary">View All 16 Tools Inline</button>
+        <button type="button" id="noxViewAllToolsBtn" class="thx-btn thx-btn--secondary">View All <?= count($noxToolkitItems) ?> Tools Inline</button>
         <a class="thx-btn thx-btn--navy" href="#nox-tools">Open Full Toolkit Workspace &rarr;</a>
       </div>
     </div>

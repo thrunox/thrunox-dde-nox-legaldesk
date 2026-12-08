@@ -799,7 +799,7 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
           card.hidden = !show;
         });
         if (viewAllBtn) {
-          viewAllBtn.textContent = activeCat === 'all' ? 'Show Featured 8 Only' : 'View All 16 Tools Inline';
+          viewAllBtn.textContent = activeCat === 'all' ? 'Show Featured 8 Only' : 'View All ' + tkCards.length + ' Tools Inline';
         }
       }
 

@@ -35,10 +35,10 @@ $mobileGroups = [
     'Organize' => ['Organize Documents', [
         ['Merge PDF', 'merge', 'merge', 'combine join'],
         ['Split PDF', 'split', '/nox/split-pdf/', 'separate ranges'],
-        ['Rearrange', 'layers', 'tool-rearrange', 'sort reorder'],
-        ['Extract Pages', 'copy', '', 'separate ranges'],
-        ['Delete Pages', 'delete', '', 'remove'],
-        ['Rotate Pages', 'rotate', '', 'orientation'],
+        ['Rearrange', 'layers', '/nox/organize/?mode=rearrange', 'sort reorder'],
+        ['Extract Pages', 'copy', '/nox/organize/?mode=extract', 'separate ranges'],
+        ['Delete Pages', 'delete', '/nox/organize/?mode=delete', 'remove'],
+        ['Rotate Pages', 'rotate', '/nox/organize/?mode=rotate', 'orientation'],
     ]],
     'Legal' => ['Legal Document Preparation', [
         ['Pagination', 'list', 'tool-pagination', 'page numbers'],
@@ -68,7 +68,6 @@ foreach ($mobileGroups as [, $tools]) {
     }
 }
 $previewGuides = [
-    'tool-rearrange' => ['Rearrange Pages', 'Drag-and-drop & keyboard page ordering, rotate, delete and undo with lazy thumbnail rendering.', 'Single-page inspection available above; three-panel thumbnail sorter unlocks in upcoming core utilities.'],
     'tool-pagination' => ['Pagination', 'Configure start number, placement position and index page exclusions directly before local output.', 'Local inspection available above; pagination stamping unlocks in the upcoming legal preparation release.'],
     'tool-legal-index' => ['Legal Index', 'Editable section titles and dynamically computed page ranges in a tabular legal index preview.', 'Unlocks in upcoming legal preparation module with stale-index safety guard.'],
     'tool-annexures' => ['Annexures', 'Alphabetical or numeric annexure numbering with divider sheets and duplicate label detection.', 'Unlocks in the upcoming legal document preparation release.'],
@@ -77,13 +76,14 @@ $previewGuides = [
 ];
 $mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides): void {
     [$name, $icon, $action, $keywords] = $tool;
-    $status = match ($action) {
+    $isOrganizer = str_starts_with($action, '/nox/organize/?mode=');
+    $status = $isOrganizer ? 'Available' : match ($action) {
         'merge' => '',
         '/nox/split-pdf/' => 'Available',
         '' => 'Upcoming',
         default => 'Preview',
     };
-    $url = match ($action) {
+    $url = $isOrganizer ? $action : match ($action) {
         'merge' => '#tool-merge',
         '/nox/split-pdf/' => $action,
         default => '',

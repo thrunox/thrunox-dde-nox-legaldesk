@@ -38,10 +38,15 @@ function route(focus = false) {
   const current = screens.find(screen => screen.dataset.noxScreen === active);
   const overview = el('Overview');
   const destination = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+  const details = document.getElementById('nox-details');
+  const showDetails = desktop && destination && details.contains(destination);
+  const heroMode = desktop && execute ? (hash === '#services' ? 'explore' : 'workflow') : 'home';
   const showOverview = home && !desktop && destination && overview.contains(destination);
-  const directDesktopTarget = home && desktop && destination && !overview.contains(destination);
   if (showOverview) overview.open = true;
   screens.forEach(screen => { screen.hidden = screen !== current; });
+  details.hidden = !showDetails;
+  document.getElementById('noxDesktopHero').hidden = Boolean(showDetails);
+  workspace.dispatchEvent(new CustomEvent('nox:hero-route', {detail: {mode: heroMode, focus: focus && heroMode !== 'home'}}));
 
   el('Menu').hidden = !home;
   el('Back').hidden = home;
@@ -57,19 +62,24 @@ function route(focus = false) {
     else link.removeAttribute('aria-current');
   });
 
-  if (showOverview || directDesktopTarget) destination.scrollIntoView({block: 'start'});
+  if (showOverview || showDetails) destination.scrollIntoView({block: 'start'});
+  else if (desktop && execute) return;
   else if (focus || execute) {
-    const executeTarget = desktop
-      ? (hash === '#services' ? document.getElementById('noxDesktopCapabilities') : document.getElementById('noxDesktopExecute'))
-      : el('Services');
     const target = execute
-      ? (executeTarget || el('Services'))
+      ? el('Services')
       : ([...current.querySelectorAll('h1')].find(h => h.offsetParent !== null) || current.querySelector('h1'));
     target?.focus({preventScroll: true});
     if (execute) target?.scrollIntoView({block: 'start'});
     else window.scrollTo(0, 0);
   }
 }
+
+workspace.addEventListener('nox:hero-home', () => {
+  if (isDesktop.matches && ['#execute', '#services'].includes(location.hash)) {
+    history.replaceState(history.state, '', '#home');
+    route();
+  }
+});
 
 const menu = el('MenuDialog');
 const faqDialog = el('FaqDialog');
@@ -103,7 +113,9 @@ window.addEventListener('hashchange', () => {
   const leavingFaq = faqDialog.open;
   if (!syncFaq()) route(!leavingFaq);
 });
-isDesktop.addEventListener('change', () => { syncFaq(); });
+isDesktop.addEventListener('change', () => {
+  if (!syncFaq() && document.getElementById('noxDesktopHero').dataset.heroMode === 'home') route();
+});
 isMobile.addEventListener('change', updateLimits);
 workspace.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
@@ -132,24 +144,33 @@ faqDialog.addEventListener('close', () => {
 });
 
 const mobileHero = workspace.querySelector('.noxm-hero');
+const showcaseHero = document.getElementById('noxDesktopHero');
 const mobileMotion = matchMedia('(max-width: 1023px) and (prefers-reduced-motion: no-preference)');
 const motionButton = el('Motion');
-let heroVisible = false;
+const visibleHeroes = new Set();
 let motionPaused = false;
 
 function syncMobileMotion() {
   const enabled = mobileMotion.matches && 'IntersectionObserver' in window;
   mobileHero.toggleAttribute('data-motion-ready', enabled);
-  mobileHero.toggleAttribute('data-playing', enabled && heroVisible && !document.hidden && !motionPaused && !menu.open && !faqDialog.open);
+  showcaseHero.toggleAttribute('data-mobile-motion-ready', enabled);
+  const playing = enabled && !document.hidden && !motionPaused && !menu.open && !faqDialog.open;
+  mobileHero.toggleAttribute('data-playing', playing && visibleHeroes.has(mobileHero));
+  showcaseHero.toggleAttribute('data-mobile-playing', playing && visibleHeroes.has(showcaseHero));
   motionButton.hidden = !enabled;
   motionButton.textContent = motionPaused ? 'Resume background animation' : 'Pause background animation';
 }
 
 if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    heroVisible = entry.isIntersecting;
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting) visibleHeroes.add(target);
+      else visibleHeroes.delete(target);
+    }
     syncMobileMotion();
-  }).observe(mobileHero);
+  });
+  observer.observe(mobileHero);
+  observer.observe(showcaseHero);
 }
 motionButton.addEventListener('click', () => { motionPaused = !motionPaused; syncMobileMotion(); });
 for (const dialog of [menu, faqDialog]) dialog.addEventListener('close', syncMobileMotion);

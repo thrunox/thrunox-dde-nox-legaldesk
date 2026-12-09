@@ -82,8 +82,8 @@ async function track(context) {
   await page.goto(base+'/nox/');
   await heading(page,'From first draft to signed agreement.').waitFor();
   await shot(page,'02 Desktop NOX entry.png');
-  await page.getByRole('link',{name:'See how it works',exact:true}).click();
-  await page.getByRole('link',{name:'Try the sample agreement demo'}).click();
+  await btn(page,'See how it works').click();
+  await page.getByRole('link',{name:'Sample agreement demo',exact:true}).click();
   await heading(page,'Agreement templates').waitFor();
   await shot(page,'03 Desktop templates.png');
   await page.locator('.template-card').first().getByRole('button',{name:'Create document'}).click();
@@ -272,6 +272,9 @@ async function track(context) {
   }
   const desktopOverview=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   await desktopOverview.goto(base+'/nox/#execute');
+  await desktopOverview.getByRole('button',{name:/Apply digital stamp/}).click();
+  await heading(desktopOverview,'E-Stamp').waitFor();
+  await desktopOverview.goto(base+'/nox/#noxDesktopExecute');
   await desktopOverview.locator('#noxWorkflowShell').getByRole('tab',{name:/Stamp/}).click();
   await heading(desktopOverview,'Explore E-Stamp Placement').waitFor();
   await desktopOverview.close();

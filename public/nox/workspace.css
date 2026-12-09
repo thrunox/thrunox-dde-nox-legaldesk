@@ -394,19 +394,19 @@ html:has(.nox-page) { scroll-behavior: auto; }
     color: var(--thx-on-dark);
   }
   .noxm-hero .noxm-intro > p { color: var(--thx-on-dark-muted); }
-  .noxm-hero .nox-hero-grid { inset: 0; background-size: 40px 40px; }
-  .noxm-hero .nox-hero-dust { opacity: .45; }
+  :is(.noxm-hero, #noxDesktopHero) .nox-hero-grid { inset: 0; background-size: 40px 40px; }
+  :is(.noxm-hero, #noxDesktopHero) .nox-hero-dust { opacity: .45; }
 }
 
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  .noxm-hero[data-motion-ready] .nox-hero-dust {
+  :is(.noxm-hero[data-motion-ready], #noxDesktopHero[data-mobile-motion-ready]) .nox-hero-dust {
     --ambient-min: .4;
     --ambient-max: .6;
     --ambient-x: -4px;
     --ambient-y: -5px;
     animation: noxHeroDepth 16s ease-in-out infinite paused;
   }
-  .noxm-hero[data-playing] .nox-hero-dust { animation-play-state: running; }
+  :is(.noxm-hero[data-playing], #noxDesktopHero[data-mobile-playing]) .nox-hero-dust { animation-play-state: running; }
 }
 
 @media (max-width: 767px), (max-width: 1023px) and (max-height: 499px) {

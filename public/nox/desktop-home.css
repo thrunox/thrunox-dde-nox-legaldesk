@@ -1335,7 +1335,7 @@
     .nox-hero-stage:nth-child(3), .nox-hero-trail:nth-of-type(3) { --hero-offset: -8s; }
     .nox-hero-stage:nth-child(4) { --hero-offset: -4s; }
 
-    .nox-v-hero[data-motion-ready] .nox-hero-art {
+    .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-art {
       animation: noxHeroStage var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);
     }
 
@@ -1348,11 +1348,11 @@
     .nox-hero-pen { --detail-y: -7px; }
     .nox-hero-file { --detail-y: -10px; }
 
-    .nox-v-hero[data-motion-ready] :is(.nox-hero-annexure, .nox-hero-stamp, .nox-hero-pen, .nox-hero-file) {
+    .nox-v-hero[data-motion-ready] .nox-hero-home :is(.nox-hero-annexure, .nox-hero-stamp, .nox-hero-pen, .nox-hero-file) {
       animation: noxHeroDetail var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);
     }
 
-    .nox-v-hero[data-motion-ready] .nox-hero-ink {
+    .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-ink {
       stroke-dasharray: 100;
       animation: noxHeroInk var(--hero-cycle) linear var(--hero-offset) infinite var(--hero-play);
     }

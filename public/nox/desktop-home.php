@@ -71,6 +71,7 @@ $noxUseCases = [
 
   <?php require __DIR__ . '/desktop-hero.php'; ?>
 
+  <div id="nox-details" tabindex="-1" hidden>
   <!-- §7 Platform Capabilities — Visual Bento Grid -->
   <section id="noxDesktopCapabilities" class="nox-v-section" tabindex="-1" aria-labelledby="noxCapHeading">
     <div class="nox-v-container">
@@ -510,6 +511,7 @@ $noxUseCases = [
       <div><strong>Thrunox Systems LLP</strong> &bull; NOX LegalDesk by Thrunox</div>
       <nav aria-label="Footer links">
         <a href="/support/">Support</a>
+        <a href="/dde/#faq">FAQs</a>
         <a href="/roadmap/">Roadmap</a>
         <a href="/e-stamp/drafts/">Customer Portal</a>
         <a href="/privacy-policy.pdf" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
@@ -519,4 +521,5 @@ $noxUseCases = [
     </div>
   </footer>
 
+  </div>
 </div>

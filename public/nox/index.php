@@ -20,6 +20,7 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/nox/hero-atmosphere.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/desktop-home.css') ?>" media="(min-width: 1024px)">
   <link rel="stylesheet" href="<?= $v('/nox/demo-entry.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/nox/hero-showcase.css') ?>">
 </head>
 <body class="thx-app-body nox-page">
 <?php require __DIR__ . '/workspace.php'; ?>
@@ -109,5 +110,6 @@ $routeKey = 'nox';
   <script src="<?= $v('/dde/dde.js') ?>" defer></script>
   <script type="module" src="<?= $v('/nox/nox.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/workspace.js') ?>"></script>
+  <script type="module" src="<?= $v('/nox/hero-showcase.js') ?>"></script>
 </body>
 </html>

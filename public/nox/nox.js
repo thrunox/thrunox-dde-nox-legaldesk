@@ -673,7 +673,7 @@ setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIM
       new IntersectionObserver(([entry]) => {
         heroVisible = entry.isIntersecting;
         syncHero();
-      }, { rootMargin: '-76px 0px 0px' }).observe(scene.querySelector('.nox-hero-stages'));
+      }, { rootMargin: '-76px 0px 0px' }).observe(hero);
     }
 
     document.addEventListener('visibilitychange', syncHero);

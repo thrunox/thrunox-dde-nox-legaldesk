@@ -141,6 +141,10 @@ $mobileServices = [
         <p>Use each service on its own or combine services in one document workflow.</p>
         <p class="noxm-local"><?= $mobileIcon('check') ?> Free PDF tools keep files on your device.</p>
       </div>
+      <div class="noxm-hero-actions">
+        <button type="button" class="thx-btn thx-btn--primary" data-hero-open="explore">Explore NOX LegalDesk</button>
+        <button type="button" class="thx-btn thx-btn--ghost-dark" data-hero-open="workflow">See how it works</button>
+      </div>
       <?php $demoEntryCompact = true; require __DIR__ . '/demo-entry.php'; ?>
       </div>
       <h2 class="noxm-section-title" id="noxMobileServices" tabindex="-1">Digital Execution Services</h2>

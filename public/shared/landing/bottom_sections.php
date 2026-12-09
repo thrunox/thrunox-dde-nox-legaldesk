@@ -170,7 +170,7 @@ $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
     </section>
 
     <!-- FAQSection (§13) -->
-    <section id="faq" class="dde-faq-section" aria-labelledby="faq-heading">
+    <section id="faq" class="dde-faq-section" tabindex="-1" aria-labelledby="faq-heading">
       <div class="thx-container">
         <div class="dde-section-head">
           <div>

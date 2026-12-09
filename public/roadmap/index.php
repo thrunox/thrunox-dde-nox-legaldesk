@@ -51,7 +51,7 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
 
   <header class="thx-header">
     <div class="thx-container thx-header-inner">
-      <a class="thx-brand" href="/dde/" aria-label="Thrunox Digital Document Execution Home">
+      <a class="thx-brand" href="/nox/" aria-label="Thrunox Digital Document Execution Home">
         <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems LLP">
         <span class="thx-brand-divider" aria-hidden="true"></span>
         <span class="thx-product-id">
@@ -61,7 +61,6 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
       </a>
 
       <nav class="thx-nav" aria-label="Primary navigation">
-        <a class="thx-nav-link" href="/dde/">DDE Product Home</a>
         <a class="thx-nav-link" href="/nox/">NOX LegalDesk</a>
         <a class="thx-nav-link" href="/e-stamp/">E-Stamp Preview</a>
         <a class="thx-nav-link" href="/support/">Enterprise Support</a>
@@ -82,7 +81,6 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
 
     <div id="thxDrawer" class="thx-drawer">
       <nav class="thx-drawer-links" aria-label="Mobile navigation">
-        <a href="/dde/">Thrunox DDE Product Home</a>
         <a href="/nox/">NOX LegalDesk</a>
         <a href="/e-stamp/">E-Stamp Staging Preview</a>
         <a href="/support/">Enterprise Support</a>
@@ -159,7 +157,7 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
     <div class="thx-container">
       <div class="thx-footer-bottom" style="margin-top:0;border-top:0;padding-top:0;">
         <span>&copy; 2026 Thrunox Systems LLP. DPIIT Recognised Startup (DIPP291502).</span>
-        <span><a href="/dde/">Back to Thrunox DDE</a> &bull; <a href="/support/">Enterprise Support</a></span>
+        <span><a href="/nox/">Back to NOX LegalDesk</a> &bull; <a href="/support/">Enterprise Support</a></span>
       </div>
     </div>
   </footer>

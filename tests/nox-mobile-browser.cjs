@@ -28,14 +28,21 @@ async function main() {
       const page = await browser.newPage({viewport, isMobile: !desktop, hasTouch: !desktop, reducedMotion: 'reduce'});
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto(`${base}/nox/`);
+      const redirect = await page.request.get(`${base}/dde/`, {maxRedirects: 0});
+      assert.equal(redirect.status(), 301);
+      assert.equal(redirect.headers().location, '/nox/');
+      await page.goto(`${base}/dde/`);
+      assert.equal(new URL(page.url()).pathname, '/nox/');
       await noOverflow(page, viewport.width);
       const menu = page.getByRole('button', {name: 'Menu', exact: true});
       if (desktop) {
         await page.locator('#noxDesktopHero').waitFor();
         assert.equal(await page.locator('.noxm-hero').isVisible(), false);
         if (viewport.width === 1440) await shot(page, 'desktop-home');
-        await page.goto(`${base}/nox/#faq`);
+        await page.goto(`${base}/dde/#faq`);
+        await page.waitForURL('**/nox/#faq');
+        await page.locator('#noxDesktopFaqContent #faq').waitFor();
+        assert.equal(await page.locator('#faq details').count(), 5);
         assert.equal(await page.locator('#noxMobileFaqDialog').isVisible(), false);
       } else {
         const hero = page.locator('.noxm-hero');
@@ -72,12 +79,14 @@ async function main() {
         await faq.waitFor();
         await page.keyboard.press('Escape');
         await faq.waitFor({state: 'hidden'});
-        await page.goto(`${base}/nox/#faq`);
+        await page.goto(`${base}/dde/#faq`);
+        await page.waitForURL('**/nox/#faq');
         await faq.waitFor();
         await faq.getByRole('button', {name: 'Close FAQs'}).click();
         await faq.waitFor({state: 'hidden'});
 
-        await page.goto(`${base}/nox/#nox-tools`);
+        await page.goto(`${base}/dde/#nox-tools`);
+        await page.waitForURL('**/nox/#nox-tools');
         await page.getByRole('heading', {name: 'Professional Document Utilities'}).waitFor();
         await noOverflow(page, viewport.width);
         if (record) await shot(page, 'mobile-pdf-tools');

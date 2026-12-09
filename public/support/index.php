@@ -76,7 +76,7 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
 
   <header class="thx-header">
     <div class="thx-container thx-header-inner">
-      <a class="thx-brand" href="/dde/" aria-label="Thrunox Digital Document Execution Home">
+      <a class="thx-brand" href="/nox/" aria-label="Thrunox Digital Document Execution Home">
         <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems LLP">
         <span class="thx-brand-divider" aria-hidden="true"></span>
         <span class="thx-product-id">
@@ -93,9 +93,9 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
           </button>
           <div id="supExecDropdown" class="thx-dropdown" role="menu">
             <a href="/e-stamp/" role="menuitem"><span>E-Stamp</span><span class="thx-badge thx-badge--upcoming" style="background:rgba(234,196,123,.2);color:var(--thx-gold-deep);border-color:#d4bf98;">Staging Preview</span></a>
-            <a href="/dde/#services" role="menuitem"><span>E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
-            <a href="/dde/#services" role="menuitem"><span>E-Stamp + E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
-            <a href="/dde/#services" role="menuitem"><span>Contract Management</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
+            <a href="/nox/#services" role="menuitem"><span>E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
+            <a href="/nox/#services" role="menuitem"><span>E-Stamp + E-Sign</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
+            <a href="/nox/#services" role="menuitem"><span>Contract Management</span><span class="thx-badge thx-badge--upcoming">Upcoming</span></a>
           </div>
         </div>
         <a class="thx-nav-link" href="/nox/">NOX LegalDesk</a>
@@ -119,8 +119,8 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
 
     <div id="thxDrawer" class="thx-drawer">
       <nav class="thx-drawer-links" aria-label="Mobile navigation">
-        <a href="/dde/">Thrunox DDE Product Home</a>
-        <a href="/nox/">NOX LegalDesk (Free PDF Tools)</a>
+        <a href="/nox/">NOX LegalDesk Home</a>
+        <a href="/nox/#nox-tools">Free PDF Tools</a>
         <a href="/e-stamp/">E-Stamp Staging Preview</a>
         <a href="/e-stamp/drafts/">Track Order / Sign In</a>
         <a href="/roadmap/">Release Roadmap</a>
@@ -197,7 +197,7 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
 
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
             <button id="supSubmitBtn" type="submit" class="thx-btn thx-btn--primary">Submit Inquiry</button>
-            <a class="thx-btn thx-btn--secondary" href="/dde/">Back to Thrunox DDE</a>
+            <a class="thx-btn thx-btn--secondary" href="/nox/">Back to NOX LegalDesk</a>
           </div>
 
           <div id="supStatusBox" class="sup-status" role="status" aria-live="polite" hidden></div>
@@ -248,8 +248,8 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
         <div>
           <h3>Platform</h3>
           <ul>
-            <li><a href="/dde/">Thrunox DDE Home</a></li>
-            <li><a href="/nox/">NOX LegalDesk</a></li>
+            <li><a href="/nox/">NOX LegalDesk Home</a></li>
+            <li><a href="/nox/#nox-tools">Free PDF Tools</a></li>
             <li><a href="/e-stamp/">E-Stamp Staging Preview</a></li>
           </ul>
         </div>

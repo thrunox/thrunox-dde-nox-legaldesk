@@ -23,7 +23,7 @@ $productSub = $isNoxPage ? 'Free PDF &amp; DDE Suite' : 'Legal Document Suite';
   <!-- 2. Global Sticky Header (72px Desktop / 64px Mobile) -->
   <header class="thx-header">
     <div class="thx-container thx-header-inner">
-      <a class="thx-brand" href="<?= $isNoxPage ? '/nox/' : '/dde/' ?>" aria-label="<?= $isNoxPage ? 'NOX LegalDesk and Thrunox DDE Home' : 'Thrunox Digital Document Execution Home' ?>">
+      <a class="thx-brand" href="/nox/" aria-label="<?= $isNoxPage ? 'NOX LegalDesk and NOX LegalDesk Home' : 'Thrunox Digital Document Execution Home' ?>">
         <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems LLP">
         <span class="thx-brand-divider" aria-hidden="true"></span>
         <span class="thx-product-id">

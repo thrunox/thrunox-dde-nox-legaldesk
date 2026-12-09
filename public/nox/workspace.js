@@ -39,6 +39,9 @@ function route(focus = false) {
   const overview = el('Overview');
   const destination = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
   const details = document.getElementById('nox-details');
+  if (desktop && destination === faq) {
+    if (faq.parentNode !== desktopFaqContent) desktopFaqContent.append(faq);
+  } else if (faq.parentNode === desktopFaqContent) faqOrigin.insertBefore(faq, faqNext);
   const showDetails = desktop && destination && details.contains(destination);
   const heroMode = desktop && execute ? (hash === '#services' ? 'explore' : 'workflow') : 'home';
   const showOverview = home && !desktop && destination && overview.contains(destination);
@@ -62,7 +65,10 @@ function route(focus = false) {
     else link.removeAttribute('aria-current');
   });
 
-  if (showOverview || showDetails) destination.scrollIntoView({block: 'start'});
+  if (showOverview || showDetails) {
+    if (focus && destination === faq) faq.focus({preventScroll: true});
+    destination.scrollIntoView({block: 'start'});
+  }
   else if (desktop && execute) return;
   else if (focus || execute) {
     const target = execute
@@ -84,6 +90,7 @@ workspace.addEventListener('nox:hero-home', () => {
 const menu = el('MenuDialog');
 const faqDialog = el('FaqDialog');
 const faq = document.getElementById('faq');
+const desktopFaqContent = document.getElementById('noxDesktopFaqContent');
 const faqOrigin = faq.parentNode;
 const faqNext = faq.nextSibling;
 

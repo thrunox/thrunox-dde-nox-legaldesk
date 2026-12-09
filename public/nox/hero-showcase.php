@@ -62,7 +62,7 @@ $showcaseStages = [
   </div>
   <nav class="nox-showcase-links" aria-label="Product resources">
     <a href="/nox/demo/?mode=create">Sample agreement demo</a>
-    <a href="/dde/#faq">FAQs</a>
+    <a href="#faq">FAQs</a>
     <a href="/privacy-policy.pdf">Privacy</a>
     <a href="/terms-and-conditions.pdf">Terms</a>
     <a href="/support/">Contact Enterprise Desk</a>

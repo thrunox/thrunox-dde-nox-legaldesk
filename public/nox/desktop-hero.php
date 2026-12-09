@@ -1,9 +1,5 @@
 <section id="noxDesktopHero" class="nox-v-hero" aria-labelledby="noxDesktopHomeTitle">
-  <div class="nox-hero-atmosphere" aria-hidden="true">
-    <div class="nox-hero-grid"></div>
-    <div class="nox-hero-light"></div>
-    <div class="nox-hero-dust"></div>
-  </div>
+  <?php require __DIR__ . '/hero-atmosphere.php'; ?>
 
   <div class="nox-v-container">
     <div class="nox-v-hero-head">

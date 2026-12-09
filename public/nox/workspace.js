@@ -71,20 +71,93 @@ function route(focus = false) {
   }
 }
 
-window.addEventListener('hashchange', () => route(true));
+const menu = el('MenuDialog');
+const faqDialog = el('FaqDialog');
+const faq = document.getElementById('faq');
+const faqOrigin = faq.parentNode;
+const faqNext = faq.nextSibling;
+
+function syncFaq() {
+  const show = !isDesktop.matches && location.hash === '#faq';
+  if (show && !faqDialog.open) {
+    menu.close();
+    el('FaqContent').append(faq);
+    faqDialog.showModal();
+    faqDialog.scrollTop = 0;
+  } else if (!show && faqDialog.open) {
+    faqDialog.close();
+    faqOrigin.insertBefore(faq, faqNext);
+  }
+  return show;
+}
+
+function closeFaq() {
+  if (history.state?.noxFaq) history.back();
+  else {
+    history.replaceState(history.state, '', '#home');
+    syncFaq();
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  const leavingFaq = faqDialog.open;
+  if (!syncFaq()) route(!leavingFaq);
+});
+isDesktop.addEventListener('change', () => { syncFaq(); });
 isMobile.addEventListener('change', updateLimits);
 workspace.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
-  if (link && link.hash === location.hash) {
+  if (link && link !== el('FaqLink') && link.hash === location.hash) {
     event.preventDefault();
     route(true);
   }
 });
 
-el('Menu').addEventListener('click', () => el('MenuDialog').showModal());
-el('MenuDialog').addEventListener('click', event => {
-  if (event.target === el('MenuDialog') || event.target.closest('a')) el('MenuDialog').close();
+el('Menu').addEventListener('click', () => menu.showModal());
+el('FaqLink').addEventListener('click', event => {
+  event.preventDefault();
+  history.pushState({noxFaq: true}, '', '#faq');
+  syncFaq();
 });
+menu.addEventListener('click', event => {
+  if (event.target === menu || event.target.closest('a')) menu.close();
+});
+el('FaqBack').addEventListener('click', closeFaq);
+faqDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeFaq();
+});
+faqDialog.addEventListener('close', () => {
+  if (!isDesktop.matches && !el('Menu').hidden) el('Menu').focus({preventScroll: true});
+});
+
+const mobileHero = workspace.querySelector('.noxm-hero');
+const mobileMotion = matchMedia('(max-width: 1023px) and (prefers-reduced-motion: no-preference)');
+const motionButton = el('Motion');
+let heroVisible = false;
+let motionPaused = false;
+
+function syncMobileMotion() {
+  const enabled = mobileMotion.matches && 'IntersectionObserver' in window;
+  mobileHero.toggleAttribute('data-motion-ready', enabled);
+  mobileHero.toggleAttribute('data-playing', enabled && heroVisible && !document.hidden && !motionPaused && !menu.open && !faqDialog.open);
+  motionButton.hidden = !enabled;
+  motionButton.textContent = motionPaused ? 'Resume background animation' : 'Pause background animation';
+}
+
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting;
+    syncMobileMotion();
+  }).observe(mobileHero);
+}
+motionButton.addEventListener('click', () => { motionPaused = !motionPaused; syncMobileMotion(); });
+for (const dialog of [menu, faqDialog]) dialog.addEventListener('close', syncMobileMotion);
+el('Menu').addEventListener('click', syncMobileMotion);
+el('FaqLink').addEventListener('click', syncMobileMotion);
+window.addEventListener('hashchange', syncMobileMotion);
+document.addEventListener('visibilitychange', syncMobileMotion);
+mobileMotion.addEventListener('change', syncMobileMotion);
 function filterTools() {
   const terms = el('Search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   let results = 0;
@@ -368,4 +441,6 @@ function updateLimits() {
   syncForm();
 }
 updateLimits();
+syncFaq();
 route();
+syncMobileMotion();

@@ -208,48 +208,6 @@
     background-image: radial-gradient(ellipse at 50% 104%, #203549, transparent 66%);
   }
 
-  .nox-hero-atmosphere {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  .nox-hero-grid {
-    position: absolute;
-    inset: -64px;
-    background:
-      linear-gradient(90deg, #b9a78517 1px, transparent 1px),
-      linear-gradient(#b9a78517 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse at 50% 25%, transparent 24%, #000 100%);
-  }
-
-  .nox-hero-light {
-    position: absolute;
-    inset: 22% -3% -14%;
-    background:
-      radial-gradient(ellipse at 12% 54%, #c4975630, transparent 32%),
-      radial-gradient(ellipse at 88% 72%, #d6a96025, transparent 33%);
-  }
-
-  .nox-hero-dust {
-    position: absolute;
-    inset: 0;
-    opacity: .56;
-    background:
-      radial-gradient(circle at 7% 24%, #efcc8a 0 1px, transparent 2px),
-      radial-gradient(circle at 16% 37%, #c39658 0 1px, transparent 2px),
-      radial-gradient(circle at 26% 16%, #efcc8a 0 .6px, transparent 1.5px),
-      radial-gradient(circle at 5% 73%, #c39658 0 .8px, transparent 2px),
-      radial-gradient(circle at 27% 70%, #efcc8a 0 .7px, transparent 2px),
-      radial-gradient(circle at 74% 17%, #efcc8a 0 .6px, transparent 1.5px),
-      radial-gradient(circle at 87% 22%, #efcc8a 0 1px, transparent 2px),
-      radial-gradient(circle at 94% 38%, #c39658 0 .8px, transparent 2px),
-      radial-gradient(circle at 96% 72%, #efcc8a 0 1px, transparent 2px);
-  }
-
   .nox-v-hero-head {
     position: relative;
     max-width: 760px;
@@ -1295,16 +1253,6 @@
     .nox-v-priv-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-  }
-
-  @keyframes noxHeroGrid {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    50% { transform: translate3d(5px, -5px, 0); }
-  }
-
-  @keyframes noxHeroDepth {
-    0%, 100% { transform: translate3d(0, 0, 0); opacity: var(--ambient-min); }
-    50% { transform: translate3d(var(--ambient-x), var(--ambient-y), 0); opacity: var(--ambient-max); }
   }
 
   @keyframes noxHeroStage {

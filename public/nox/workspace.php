@@ -135,6 +135,7 @@ $mobileServices = [
     <section id="noxMobileHome" data-nox-screen="home" aria-labelledby="noxMobileHomeTitle">
       <div class="noxm-home-mobile">
       <div class="noxm-hero">
+      <?php require __DIR__ . '/hero-atmosphere.php'; ?>
       <div class="noxm-intro">
         <h1 id="noxMobileHomeTitle" tabindex="-1">Prepare. Stamp. Sign. Manage.</h1>
         <p>Use each service on its own or combine services in one document workflow.</p>
@@ -265,7 +266,19 @@ $mobileServices = [
     <div class="noxm-heading-row"><h2 id="noxMobileMenuTitle">NOX LegalDesk</h2><form method="dialog"><button class="noxm-icon-button" aria-label="Close menu">×</button></form></div>
     <nav aria-label="NOX menu">
       <a href="#home">Home</a><a href="#execute">Digital Execution</a><a href="#nox-tools">PDF &amp; Legal Toolkit</a>
-      <a href="/e-stamp/drafts/">Track or sign in</a><a href="#product-tour">Product walkthrough</a><a href="/support/">Help &amp; Support</a><a href="/roadmap/">Release roadmap</a><a href="/privacy-policy.pdf">Privacy policy</a><a href="https://thrunoxsystems.in/">Thrunox corporate site</a>
+      <a href="/e-stamp/drafts/">Track or sign in</a><a href="#product-tour">Product walkthrough</a><div class="noxm-menu-support">
+        <h3 class="noxm-mobile-menu-item">Help &amp; Support</h3>
+        <a class="noxm-mobile-menu-item" href="#faq" id="noxMobileFaqLink" aria-haspopup="dialog">FAQs</a>
+        <a href="/support/"><span class="noxm-desktop-menu-item">Help &amp; Support</span><span class="noxm-mobile-menu-item">Contact Enterprise Desk</span></a>
+      </div><a href="/roadmap/">Release roadmap</a><a href="/privacy-policy.pdf">Privacy policy</a><a href="https://thrunoxsystems.in/">Thrunox corporate site</a>
     </nav>
+    <button type="button" id="noxMobileMotion" class="noxm-mobile-menu-item noxm-motion-toggle">Pause background animation</button>
+  </dialog>
+  <dialog id="noxMobileFaqDialog" aria-labelledby="faq-heading">
+    <div class="noxm-faq-bar">
+      <button type="button" id="noxMobileFaqBack" class="noxm-icon-button" aria-label="Close FAQs" autofocus><?= $mobileIcon('back') ?></button>
+      <span>Help &amp; Support</span>
+    </div>
+    <div id="noxMobileFaqContent" class="noxm-faq-content"></div>
   </dialog>
 </div>

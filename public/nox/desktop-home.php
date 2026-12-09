@@ -20,7 +20,7 @@ $noxStatusMeta = [
 ];
 
 // Full curated PDF & Legal Toolkit inventory (Merge PDF lives strictly in this section)
-$noxToolkitItems = [
+$noxToolkitItems = array_map($withToolDescription, [
     ['Inspect PDF', 'pdf', 'Check pages, SHA-256 & signatures locally.', 'available', 'organise', true, 'inspector', '', 'Open PDF inspection'],
     ['Merge PDF', 'merge', 'Combine PDFs in chosen order on-device.', 'available', 'organise', true, 'link', '#tool-merge', 'Merge PDFs'],
     ['Split PDF', 'split', 'Separate page ranges or extract selected pages on-device.', 'available', 'organise', true, 'link', '/nox/split-pdf/', 'Open Split PDF'],
@@ -38,7 +38,7 @@ $noxToolkitItems = [
     ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'upcoming', 'advanced', false, 'none', '', ''],
     ['Compress PDF', 'layers', 'Reduce PDF weight for filings.', 'upcoming', 'advanced', false, 'none', '', ''],
     ['Watermark', 'stamp', 'Apply draft/confidentiality overlays.', 'upcoming', 'advanced', false, 'none', '', ''],
-];
+]);
 
 $noxUseCases = [
     [
@@ -343,10 +343,12 @@ $noxUseCases = [
       </div>
 
       <div class="nox-v-tk-grid" id="noxDesktopToolkitGrid">
-        <?php foreach ($noxToolkitItems as $idx => [$tName, $tIcon, $tBenefit, $tStatus, $tCat, $isFeat, $tActionType, $tTarget, $tCta]):
+        <?php foreach ($noxToolkitItems as $tool):
+            [$tName, $tIcon, $tBenefit, $tStatus, $tCat, $isFeat, $tActionType, $tTarget, $tCta] = $tool;
             [$stLabel, $stClass] = $noxStatusMeta[$tStatus];
         ?>
           <article class="nox-v-tk-card" data-tk-item data-cat="<?= $tCat ?>" data-featured="<?= $isFeat ? '1' : '0' ?>"<?= $isFeat ? '' : ' hidden' ?>>
+            <?php $toolInfoTooltip($tName, $tool['description'], $tStatus); ?>
             <div class="nox-v-tk-head">
               <span class="nox-v-tk-ico is-<?= $tStatus ?>" aria-hidden="true"><?= $mobileIcon($tIcon) ?></span>
               <span class="nox-v-status <?= $stClass ?>"><?= $stLabel ?></span>

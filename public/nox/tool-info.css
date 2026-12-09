@@ -1,0 +1,71 @@
+.noxm-tool-slot, .nox-v-tk-card { position: relative; min-width: 0; }
+.noxm-tool-slot { display: grid; }
+
+.noxm .nox-tool-info {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: start end;
+  width: 36px;
+  height: 36px;
+  padding: 5px 6px 0 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--thx-gold-deep);
+  cursor: pointer;
+}
+.noxm .nox-tool-info svg { width: 16px; height: 16px; pointer-events: none; }
+.noxm .nox-tool-info:is(:hover, [aria-expanded="true"]) svg { background: var(--thx-gold-soft); border-radius: 50%; }
+@media (any-pointer: coarse) {
+  .noxm .nox-tool-info { width: 44px; height: 44px; }
+}
+
+#noxToolInfoPopup {
+  position: fixed;
+  z-index: 100;
+  inset: auto;
+  top: var(--tool-info-top, 0px);
+  left: var(--tool-info-left, 0px);
+  width: max-content;
+  max-width: min(260px, var(--tool-info-max-width, calc(100vw - 16px)));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--thx-on-dark);
+}
+#noxToolInfoPopup[hidden] { display: none; }
+.nox-tool-info-bubble {
+  position: relative;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--thx-gold) 55%, var(--thx-navy));
+  border-radius: 8px;
+  background: var(--thx-navy);
+  box-shadow: var(--shadow-overlay);
+  font: 500 .81rem/1.4 var(--thx-font-sans);
+  overflow-wrap: anywhere;
+}
+.nox-tool-info-bubble strong { color: var(--thx-brand-ink, var(--thx-gold-btn-hover)); font-weight: 800; }
+.nox-tool-info-bubble p { margin: 3px 0 0; }
+.nox-tool-info-bubble::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: var(--tool-info-arrow, 50%);
+  width: 7px;
+  height: 7px;
+  border: inherit;
+  border-width: 1px 0 0 1px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+#noxToolInfoPopup[data-above] .nox-tool-info-bubble::before { top: auto; bottom: -4px; transform: translateX(-50%) rotate(225deg); }
+@media (prefers-reduced-motion: no-preference) {
+  #noxToolInfoPopup:not([hidden]) .nox-tool-info-bubble { animation: noxToolInfoEnter 140ms ease-out both; }
+  @keyframes noxToolInfoEnter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}

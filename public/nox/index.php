@@ -21,10 +21,14 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/nox/desktop-home.css') ?>" media="(min-width: 1024px)">
   <link rel="stylesheet" href="<?= $v('/nox/demo-entry.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/hero-showcase.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/nox/tool-info.css') ?>">
 </head>
 <body class="thx-app-body nox-page">
 <?php require __DIR__ . '/workspace.php'; ?>
 <?php require __DIR__ . '/../shared/landing/dialogs.php'; ?>
+  <div id="noxToolInfoPopup" popover="manual" hidden aria-hidden="true">
+    <div class="nox-tool-info-bubble"><strong></strong><p></p></div>
+  </div>
   <!-- On-Demand Local PDF Preflight Dialog (Opens when user selects a tool or clicks Inspect PDF Locally) -->
   <dialog id="noxInspectorDialog" class="nox-inspector-dialog" aria-labelledby="noxWbToolLabel">
     <div class="nox-workbench" id="nox-workbench">
@@ -111,5 +115,6 @@ $routeKey = 'nox';
   <script type="module" src="<?= $v('/nox/nox.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/workspace.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/hero-showcase.js') ?>"></script>
+  <script type="module" src="<?= $v('/nox/tool-info.js') ?>"></script>
 </body>
 </html>

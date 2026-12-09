@@ -3,6 +3,7 @@ $mobileIcons = [
     'menu' => '<path d="M3 6h18M3 12h18M3 18h18"/>',
     'back' => '<path d="m12 5-7 7 7 7M5 12h15"/>',
     'account' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
     'help' => '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.8C12.5 12 12 12 12 14m0 3h.01"/>',
     'home' => '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
     'stamp' => '<path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/>',
@@ -31,6 +32,7 @@ $mobileIcons = [
     'grid' => '<path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>',
 ];
 $mobileIcon = static fn(string $name): string => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $mobileIcons[$name] . '</svg>';
+require __DIR__ . '/tool-info.php';
 $mobileGroups = [
     'Organize' => ['Organize Documents', [
         ['Merge PDF', 'merge', 'merge', 'combine join'],
@@ -62,7 +64,9 @@ $mobileGroups = [
     ]],
 ];
 $mobileTools = [];
-foreach ($mobileGroups as [, $tools]) {
+foreach ($mobileGroups as $category => [$heading, $tools]) {
+    $tools = array_map($withToolDescription, $tools);
+    $mobileGroups[$category] = [$heading, $tools];
     foreach ($tools as $tool) {
         $mobileTools[$tool[0]] = $tool;
     }
@@ -74,7 +78,7 @@ $previewGuides = [
     'tool-bookmarks' => ['Bookmarks', 'Editable document outline titles and destination page mapping validated for clickable reader outlines.', 'Scheduled for upcoming release following reader outline compatibility checks.'],
     'tool-regenerate' => ['Regenerate Index', 'Contextual workbench action recomputing page offsets, pagination and outlines whenever pages change.', 'Contextual action inside the assembly workbench blocking stale index exports until regenerated.'],
 ];
-$mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides): void {
+$mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides, $toolInfoTooltip): void {
     [$name, $icon, $action, $keywords] = $tool;
     $isOrganizer = str_starts_with($action, '/nox/organize/?mode=');
     $status = $isOrganizer ? 'Available' : match ($action) {
@@ -89,17 +93,20 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
         default => '',
     };
     ?>
-    <?php if ($url): ?><a class="noxm-tool" href="<?= htmlspecialchars($url) ?>" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
+    <div class="noxm-tool-slot" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
+    <?php if ($url): ?><a class="noxm-tool" href="<?= htmlspecialchars($url) ?>">
     <?php elseif ($action): ?>
       <?php [$toolName, $summary, $note] = $previewGuides[$action]; ?>
       <button class="noxm-tool" type="button" data-nox-preview="<?= htmlspecialchars($action) ?>"
         data-tool-name="<?= htmlspecialchars($toolName) ?>" data-tool-summary="<?= htmlspecialchars($summary) ?>"
-        data-tool-status-note="<?= htmlspecialchars($note) ?>" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
-    <?php else: ?><div class="noxm-tool" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>"><?php endif; ?>
+        data-tool-status-note="<?= htmlspecialchars($note) ?>">
+    <?php else: ?><div class="noxm-tool"><?php endif; ?>
       <?= $mobileIcon($icon) ?>
       <span><?= htmlspecialchars($label ?? $name) ?></span>
       <?php if ($status): ?><small><?= $status ?></small><?php endif; ?>
     <?php if ($url): ?></a><?php elseif ($action): ?></button><?php else: ?></div><?php endif; ?>
+    <?php $toolInfoTooltip($label ?? $name, $tool['description'], $status); ?>
+    </div>
     <?php
 };
 $mobileServices = [

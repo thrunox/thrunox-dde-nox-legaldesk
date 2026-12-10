@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../pdf-security/privacy.php';
+require_once __DIR__ . '/../pdf-security/faq.php';
 header("Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
@@ -67,7 +68,7 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
         <section><h2>How to use the organizer</h2><ol><li>Open one PDF.</li><li>Use the page thumbnails and switch tools as needed.</li><li>Review the source page numbers and save your output.</li></ol></section>
         <section><h2>Frequently asked questions</h2>
           <details><summary>What happens to my original file?</summary><p>The organizer creates a new PDF. Keep the original with your records.</p></details>
-          <details><summary>Which documents can I edit?</summary><p>You can edit a signed PDF after review. Protected PDFs require authorized credentials and consent to create an unencrypted copy. Certification, locked fields and some interactive features can prevent editing.</p></details>
+          <?php renderNoxPdfSupportFaq(); ?>
           <details><summary>Which page numbers do selections use?</summary><p>Ranges and odd/even shortcuts use the current retained positions. Each thumbnail also shows its original page number.</p></details>
           <details><summary>Can I use deletion to redact content?</summary><p>Page removal can leave shared resources in the output. Use a verified redaction workflow for confidential content.</p></details>
         </section>

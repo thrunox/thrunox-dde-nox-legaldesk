@@ -42,7 +42,7 @@ async function main() {
         await page.goto(`${base}/dde/#faq`);
         await page.waitForURL('**/nox/#faq');
         await page.locator('#noxDesktopFaqContent #faq').waitFor();
-        assert.equal(await page.locator('#faq details').count(), 5);
+        assert.equal(await page.locator('#faq details').count(), 9);
         assert.equal(await page.locator('#noxMobileFaqDialog').isVisible(), false);
       } else {
         const hero = page.locator('.noxm-hero');
@@ -65,7 +65,11 @@ async function main() {
         await noOverflow(page, viewport.width);
         assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
         assert.equal(await page.locator('#faq').count(), 1);
-        assert.equal(await faq.locator('details').count(), 5);
+        assert.equal(await faq.locator('details').count(), 9);
+        const blocked = faq.locator('details').filter({hasText: 'Which PDFs are blocked from editing?'});
+        await blocked.locator('summary').click();
+        await blocked.getByText(/Certified PDFs and PDFs with locked form fields/).waitFor();
+        await blocked.locator('summary').click();
         assert.equal(await faq.getByRole('link', {name: /Contact Enterprise Desk/}).getAttribute('href'), '/support/');
         const question = faq.locator('summary').nth(1);
         await question.focus();

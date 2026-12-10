@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../pdf-security/privacy.php';
+require_once __DIR__ . '/../pdf-security/faq.php';
 
 header("Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
 header('Referrer-Policy: no-referrer');
@@ -89,7 +90,7 @@ $methods = [
           <p>The splitter uses your browser to read, preview and create copies. It does not require an account and does not transmit the PDF or save it to browser storage. You choose when to download the results.</p>
         </section>
         <section aria-labelledby="sp-faq"><h2 id="sp-faq">Frequently asked questions</h2>
-          <details><summary>Can I split a signed or protected PDF?</summary><p>Signed PDFs can be split after review. Protected PDFs require an authorized password and consent to create an unencrypted copy. Certification and locked fields can prevent splitting.</p></details>
+          <?php renderNoxPdfSupportFaq(); ?>
           <details><summary>What page numbers does the splitter use?</summary><p>Page numbering starts at the first physical page. Numbering printed on a page or shown in a document’s bookmarks may differ.</p></details>
           <details><summary>Can I recover skipped pages from the original?</summary><p>Yes. The splitter creates new files and leaves your source PDF unchanged. Extracting pages is not a redaction or sanitization method.</p></details>
         </section>

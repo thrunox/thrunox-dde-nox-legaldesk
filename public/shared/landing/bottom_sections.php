@@ -1,6 +1,9 @@
 <?php
 $isNoxPage = ($routeKey ?? 'dde') === 'nox';
 $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
+if ($isNoxPage) {
+    require_once __DIR__ . '/../../nox/pdf-security/faq.php';
+}
 ?>
     <!-- BeforeAfterComparison (§7) -->
     <section id="comparison" class="dde-compare-section" aria-labelledby="compare-heading">
@@ -197,6 +200,7 @@ $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
             <summary><span>What file size caps apply to free browser-local NOX PDF preparation?</span><span aria-hidden="true">+</span></summary>
             <p>Configurable device safety limits are 40 MB per file / 100 MB combined / 20 files / 300 pages on desktop, and 15 MB per file / 30 MB combined / 10 files / 100 pages on mobile.</p>
           </details>
+          <?php if ($isNoxPage) renderNoxPdfSupportFaq(true); ?>
           <details class="dde-faq-item">
             <summary><span>How do WhatsApp updates and email notifications work?</span><span aria-hidden="true">+</span></summary>
             <p>WhatsApp execution notifications are strictly opt-in from your customer profile. Customers who prefer not to use WhatsApp continue receiving updates via email and portal order status.</p>

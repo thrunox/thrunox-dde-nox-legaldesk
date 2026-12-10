@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/pdf-security/privacy.php';
 $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $rel) ?: '20261204');
 $routeKey = 'nox';
 ?>
@@ -22,6 +23,7 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/nox/demo-entry.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/hero-showcase.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/tool-info.css') ?>">
+  <link rel="stylesheet" href="/nox/pdf-security/security.css">
 </head>
 <body class="thx-app-body nox-page">
 <?php require __DIR__ . '/workspace.php'; ?>
@@ -55,9 +57,10 @@ $routeKey = 'nox';
           </div>
 
           <div id="noxSigWarning" class="nox-wb-status is-warning" hidden>
-            Digital signature marker detected. Free inspection leaves originals intact; editing signed PDFs will invalidate prior cryptographic signatures.
+            Digital signatures detected. Inspection leaves the original unchanged. Signature validity has not been verified.
           </div>
 
+          <p class="nox-wb-status"><?= NOX_PDF_PRIVACY ?></p>
           <ul id="noxFileList" class="nox-file-list" aria-live="polite"></ul>
         </div>
 

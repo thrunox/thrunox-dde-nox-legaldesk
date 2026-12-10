@@ -1,3 +1,5 @@
+import { acknowledgeDocuments, showSecurity } from '../pdf-security/dialog.js';
+import { permissionIssue } from '../pdf-security/permissions.js';
 import {
   createPages, retained, finalRotation, History, selectPages, selectionRange, movePages,
   moveStep, reorder, rotatePages, setDeleted, outputPlan, MODES,
@@ -260,9 +262,9 @@ async function inspect(file) {
     ]).then(([processing, view, layout]) => ({...processing,...view,...layout}))
       .catch(() => { throw new SplitError('startup', 'The PDF workspace could not load. Reload the page and try again.'); });
     const limits = matchMedia('(max-width: 767px), (pointer: coarse)').matches ? MOBILE_LIMIT : DESKTOP_LIMIT;
-    unclaimed = await loaded.inspectSource(file, limits, active);
+    unclaimed = await loaded.inspectSource(file, limits, active, mode);
     active.signal.throwIfAborted();
-    source = {id:crypto.randomUUID(), file, pageCount:unclaimed.pageCount, geometry:unclaimed.geometry,
+    source = {id:crypto.randomUUID(), file, workingFile:unclaimed.workingFile, security:unclaimed.security, pageCount:unclaimed.pageCount, geometry:unclaimed.geometry,
       review:unclaimed.review, viewer:unclaimed, limits};
     unclaimed = null;
     history = new History(createPages(source.id, source.geometry));
@@ -276,12 +278,12 @@ async function inspect(file) {
     $('output-details').open = !matchMedia('(max-width: 840px)').matches;
     $('output-name').value = safeStem(file.name) + '-organized.pdf';
     write('filename', file.name);
+    showSecurity($('security'), source, checked => { source.manualStamp = checked; });
     screen = 'workspace';
     clearMessages();
   } catch (error) {
-    if (error?.code === 'signature') {
-      showError(new SplitError('signature', 'This PDF contains a digital signature or certification. Editing can invalidate the signature. Retain the signed original and use an unsigned copy.'));
-    } else if (error?.name !== 'AbortError') showError(error);
+    if (error?.name !== 'AbortError') showError(error);
+    else if (controller === active) write('status', 'PDF selection cancelled. Select a PDF to try again.');
   } finally {
     unclaimed?.dispose();
     if (controller === active) {
@@ -377,7 +379,10 @@ async function save() {
   refresh();
   let verification;
   try {
-    const bytes = await loaded.readFile(source.file, signal);
+    const issue = permissionIssue(source.security, mode);
+    if (issue) throw new SplitError('permissions', issue);
+    if (!await acknowledgeDocuments([source], signal)) throw new DOMException('Review cancelled.', 'AbortError');
+    const bytes = await loaded.readFile(source.workingFile, signal);
     const blobs = await loaded.operateWorker({
       bytes, sourceId:source.id, count:source.pageCount, plan, byteLimit:source.limits.outputBytes,
     }, signal, [bytes.buffer], new URL('./worker.js' + version, import.meta.url), ({index}) => {

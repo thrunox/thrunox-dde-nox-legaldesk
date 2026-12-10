@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../pdf-security/privacy.php';
 
 header("Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
 header('Referrer-Policy: no-referrer');
@@ -36,6 +37,7 @@ $methods = [
   <link rel="stylesheet" href="/shared/shell.css">
   <link rel="stylesheet" href="<?= $asset('split.css') ?>">
   <script type="module" src="<?= $asset('split.js') ?>"></script>
+  <link rel="stylesheet" href="/nox/pdf-security/security.css">
 </head>
 <body class="sp-body">
   <a class="sp-skip" href="#sp-main">Skip to Split PDF</a>
@@ -67,7 +69,7 @@ $methods = [
       </div>
       <p class="sp-privacy" id="sp-local-claim" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5l-8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
-        Your files stay on your device. No document uploads required.
+        <?= NOX_PDF_PRIVACY ?>
       </p>
       <noscript><p class="sp-message sp-error">Enable JavaScript to process PDFs on this device.</p></noscript>
 
@@ -87,7 +89,7 @@ $methods = [
           <p>The splitter uses your browser to read, preview and create copies. It does not require an account and does not transmit the PDF or save it to browser storage. You choose when to download the results.</p>
         </section>
         <section aria-labelledby="sp-faq"><h2 id="sp-faq">Frequently asked questions</h2>
-          <details><summary>Can I split a signed or protected PDF?</summary><p>The workspace blocks signed, certified, encrypted and restricted PDFs. Keep the original and use an authorized unsigned and unencrypted copy.</p></details>
+          <details><summary>Can I split a signed or protected PDF?</summary><p>Signed PDFs can be split after review. Protected PDFs require an authorized password and consent to create an unencrypted copy. Certification and locked fields can prevent splitting.</p></details>
           <details><summary>What page numbers does the splitter use?</summary><p>Page numbering starts at the first physical page. Numbering printed on a page or shown in a document’s bookmarks may differ.</p></details>
           <details><summary>Can I recover skipped pages from the original?</summary><p>Yes. The splitter creates new files and leaves your source PDF unchanged. Extracting pages is not a redaction or sanitization method.</p></details>
         </section>
@@ -101,6 +103,7 @@ $methods = [
           <h1 id="sp-workspace-title" tabindex="-1">Split PDF</h1>
           <strong id="sp-source-name" class="sp-filename"></strong>
           <span id="sp-source-meta"></span>
+          <div id="sp-security"></div>
         </div>
         <div class="sp-actions">
           <button type="button" class="thx-btn thx-btn--secondary" id="sp-source-preview" data-lock>Preview PDF</button>

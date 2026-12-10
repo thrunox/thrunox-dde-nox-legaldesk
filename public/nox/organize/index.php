@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../pdf-security/privacy.php';
 header("Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
@@ -32,6 +33,7 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
   <link rel="stylesheet" href="../split-pdf/split.css">
   <link rel="stylesheet" href="organizer.css?v=<?= filemtime(__DIR__ . '/organizer.css') ?>">
   <script type="module" src="organizer.js?v=<?= $version ?>"></script>
+  <link rel="stylesheet" href="/nox/pdf-security/security.css">
 </head>
 <body class="sp-body org-body">
   <a class="sp-skip" href="#org-main">Skip to organizer</a>
@@ -59,13 +61,13 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
         <input id="org-file" type="file" accept=".pdf,application/pdf" hidden>
         <p id="org-limits">One PDF · 50 MB desktop / 25 MB touch or mobile · Up to 300 pages</p>
       </div>
-      <p class="sp-privacy">Your files stay on your device. No sign-in or upload is required.</p>
+      <p class="sp-privacy"><?= NOX_PDF_PRIVACY ?></p>
       <noscript><p class="sp-message sp-error">Enable JavaScript to organize PDFs on this device.</p></noscript>
       <div class="sp-information">
         <section><h2>How to use the organizer</h2><ol><li>Open one PDF.</li><li>Use the page thumbnails and switch tools as needed.</li><li>Review the source page numbers and save your output.</li></ol></section>
         <section><h2>Frequently asked questions</h2>
           <details><summary>What happens to my original file?</summary><p>The organizer creates a new PDF. Keep the original with your records.</p></details>
-          <details><summary>Which documents can I edit?</summary><p>Use an unsigned, unencrypted PDF. Files with signatures, permission restrictions, forms, annotations, attachments or unsupported structures are blocked.</p></details>
+          <details><summary>Which documents can I edit?</summary><p>You can edit a signed PDF after review. Protected PDFs require authorized credentials and consent to create an unencrypted copy. Certification, locked fields and some interactive features can prevent editing.</p></details>
           <details><summary>Which page numbers do selections use?</summary><p>Ranges and odd/even shortcuts use the current retained positions. Each thumbnail also shows its original page number.</p></details>
           <details><summary>Can I use deletion to redact content?</summary><p>Page removal can leave shared resources in the output. Use a verified redaction workflow for confidential content.</p></details>
         </section>
@@ -75,7 +77,7 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
 
     <section id="org-workspace" hidden aria-labelledby="org-work-title">
       <header class="sp-source">
-        <div><h1 id="org-work-title" tabindex="-1">Page Organizer</h1><strong class="sp-filename" id="org-filename"></strong><span id="org-meta"></span></div>
+        <div><h1 id="org-work-title" tabindex="-1">Page Organizer</h1><strong class="sp-filename" id="org-filename"></strong><span id="org-meta"></span><div id="org-security"></div></div>
         <div class="sp-actions">
           <button type="button" data-action="preview" class="thx-btn thx-btn--secondary">Document preview</button>
           <button type="button" data-action="reset" class="thx-btn thx-btn--secondary">Reset document</button>

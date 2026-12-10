@@ -1,3 +1,5 @@
+import { acknowledgeDocuments, showSecurity } from '../pdf-security/dialog.js';
+import { permissionIssue } from '../pdf-security/permissions.js';
 import { createSplitPlan, MAX_OUTPUTS, pageIndex, parseRange, pageList, safeFilename, safeStem, SplitError } from './plan.js';
 import { DESKTOP_LIMIT, MOBILE_LIMIT, JOB_TIMEOUT, documentFeatureWarning, formatBytes } from './limits.js';
 
@@ -166,11 +168,11 @@ async function readFiles(files) {
   try {
     feature ??= await loadFeature();
     controller.signal.throwIfAborted();
-    viewer = await feature.inspectSource(file, limits, controller);
+    viewer = await feature.inspectSource(file, limits, controller, 'split');
     if (job !== controller) return;
     releaseOutputs();
     disconnectViewer();
-    source = {id: crypto.randomUUID(), file, pageCount: viewer.pageCount, geometry: viewer.geometry, review: viewer.review, limits, viewer};
+    source = {id: crypto.randomUUID(), file, workingFile: viewer.workingFile, security: viewer.security, pageCount: viewer.pageCount, geometry: viewer.geometry, review: viewer.review, limits, viewer};
     viewer = null;
     pageGrid ??= new feature.PageGrid($('grid'), {cut: toggleCut, pick: toggleSelection, preview: previewSource});
     preview ??= new feature.Preview({
@@ -181,6 +183,7 @@ async function readFiles(files) {
     pageGrid.setDocument(source.viewer.document);
     initializeSettings();
     setSourceLabels();
+    showSecurity($('security'), source, checked => { source.manualStamp = checked; });
     setState('ready');
     describe();
     $('workspace-title').focus();
@@ -200,7 +203,7 @@ function restoreViewer() {
   const original = source;
   const controller = new AbortController();
   reopen = controller;
-  void feature.openVerifiedPdf(original.file, controller.signal, original.pageCount).then(viewer => {
+  void feature.openVerifiedPdf(original.workingFile, controller.signal, original.pageCount).then(viewer => {
     if (source !== original || reopen !== controller) {
       viewer.dispose();
       return;
@@ -216,8 +219,8 @@ function restoreViewer() {
 
 function previewSource(index = 0, output = null) {
   if (!source || ['processing', 'validating'].includes(state)) return;
-  const {file, viewer, pageCount} = source;
-  const openDocument = async signal => viewer ? {document: viewer.document} : feature.openVerifiedPdf(file, signal, pageCount);
+  const {file, workingFile, viewer, pageCount} = source;
+  const openDocument = async signal => viewer ? {document: viewer.document} : feature.openVerifiedPdf(workingFile, signal, pageCount);
   preview.open(output?.filename ?? file.name, index, openDocument, output?.sourcePageIndices);
 }
 
@@ -418,6 +421,9 @@ async function process() {
   setState('processing');
   $('cancel').focus();
   try {
+    const issue = permissionIssue(source.security, 'split');
+    if (issue) throw new SplitError('permissions', issue);
+    if (!await acknowledgeDocuments([source], controller.signal)) throw new DOMException('Review cancelled.', 'AbortError');
     const result = await feature.generateSplit(source, activePlan, source.limits, controller.signal, progress);
     if (job !== controller) return;
     outputs = result.results;

@@ -336,13 +336,10 @@ async function main() {
       p.node.set(PDFName.of('Annots'),doc.context.obj([{Type:'Annot',Subtype:'Link',Rect:[20,20,40,40],Dest:[p.ref,'Fit']}]));
     });
     for (const [buffer, expected] of [
-      [Buffer.from('not a pdf'),/invalid PDF header/],
-      [before.subarray(0,100),/invalid PDF header/],
-      [Buffer.from('%PDF-1.7\ninvalid stream\n%%EOF\n'),/Could not reliably inspect/],
-      [passwordProtected,/encrypted or has document permission restrictions/],
-      [restricted,/encrypted or has document permission restrictions/],
-      [await signedFixture(false),/digital signature or certification/],
-      [await signedFixture(true),/digital signature or certification/],
+      [Buffer.from('not a pdf'),/Invalid PDF file/],
+      [before.subarray(0,100),/Damaged PDF structure/],
+      [Buffer.from('%PDF-1.7\ninvalid stream\n%%EOF\n'),/Damaged PDF structure/],
+      [await signedFixture(true),/DocMDP certification/],
       [await fixture(2,doc => {
         const field = doc.context.register(doc.context.obj({FT:'Sig', T:PDFHexString.fromText('Empty signature field')}));
         doc.catalog.set(PDFName.of('AcroForm'),doc.context.obj({Fields:[field]}));
@@ -361,6 +358,40 @@ async function main() {
       assert.match(await page.locator('#sp-error').textContent(),expected);
       assert(await page.locator('#sp-results').isHidden());
     }
+
+    await input(page,passwordProtected);
+    await page.getByRole('dialog',{name:'Password required'}).getByLabel('PDF password').fill('open-password');
+    await btn(page,'Unlock PDF').click();
+    const ownerDialog = page.getByRole('dialog',{name:'Owner password required'});
+    await ownerDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+    await state(page,'error');
+    assert.match(await page.locator('#sp-error').textContent(),/owner \/ permissions password/);
+    await input(page,restricted);
+    await ownerDialog.getByLabel('PDF password').fill('owner');
+    await btn(page,'Unlock PDF').click();
+    await state(page,'ready');
+    await mode.selectOption('odd-even');
+    await btn(page,'Split PDF').click();
+    const review = page.getByRole('dialog',{name:'Review document protection'});
+    await review.getByRole('button',{name:'Cancel',exact:true}).click();
+    await state(page,'cancelled');
+
+    const signed = await signedFixture(false);
+    const originalSigned = Buffer.from(signed);
+    await input(page,signed);
+    await state(page,'ready');
+    await btn(page,'Split after page 1').click();
+    await btn(page,'Split PDF').click();
+    await review.getByRole('button',{name:'Cancel',exact:true}).click();
+    await state(page,'cancelled');
+    await btn(page,'Split PDF').click();
+    await review.getByRole('checkbox').check();
+    await review.getByRole('button',{name:'Continue',exact:true}).click();
+    await state(page,'success');
+    const unsigned = await download(page,page.locator('#sp-output-list a[download]').first());
+    assert.deepEqual(identifiers(unsigned.data),[1]);
+    assert(!unsigned.data.includes(Buffer.from('/ByteRange')));
+    assert(signed.equals(originalSigned));
 
     const oversized = join(scratch,'oversized.pdf');
     writeFileSync(oversized,'%PDF-1.7');

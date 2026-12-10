@@ -12,9 +12,8 @@ export const formatBytes = bytes => {
 };
 
 export const safetyMessages = {
-  signature: 'This document contains a digital signature or certification. Splitting it may invalidate the original signature. Please retain the original signed document and use an unsigned copy.',
   'signature-field': 'This PDF contains a signature field. Use a copy without signature fields to protect the original document structure.',
-  encrypted: 'This PDF is encrypted or has document permission restrictions. Choose a permitted, unencrypted copy.',
+  encrypted: 'This PDF requires local authentication.',
   form: 'This PDF contains interactive form fields or XFA. Use a copy prepared for page extraction to protect its field values and appearance.',
   annotation: 'This PDF contains annotations or links. This workspace blocks splitting when their content or destinations could change.',
   attachment: 'This PDF contains embedded files or associated documents. Use a permitted copy where page extraction preserves the information you need.',

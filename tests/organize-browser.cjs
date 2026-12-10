@@ -194,7 +194,7 @@ const path = '/nox/organize/';
     await btn(page,'Select PDF file').waitFor();
     assert.equal(workers.size,0);
     for (const [bytes, error] of [
-      [Buffer.alloc(0),/Select a PDF/], [Buffer.from('not a PDF'),/invalid PDF header/],
+      [Buffer.alloc(0),/Invalid PDF file/], [Buffer.from('not a PDF'),/Invalid PDF file/],
       [await fixture(2,'signature'),/signature/], [await fixture(2,'form'),/interactive form/],
       [await fixture(2,'script'),/document actions/],
     ]) {

@@ -196,7 +196,7 @@ $mobileServices = [
       <div class="noxm-intro">
         <h1 id="noxMobileToolkitTitle" tabindex="-1">Professional Document Utilities</h1>
         <p>Organize and prepare documents for execution.</p>
-        <p class="noxm-local"><?= $mobileIcon('check') ?> Files stay on your device.</p>
+        <p class="noxm-local"><?= $mobileIcon('check') ?> <?= NOX_PDF_PRIVACY ?></p>
         <button id="noxOpenInspectorBtn" class="noxm-inspect" type="button">Inspect PDF locally</button>
       </div>
       <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF &amp; legal tools"></label>
@@ -235,10 +235,9 @@ $mobileServices = [
           <ol id="noxMobileFiles" class="noxm-files"></ol>
           <p class="noxm-note">Drag the grip or use the arrows to set the page order.</p>
         </div>
-        <p id="noxMobileSignature" class="noxm-note" hidden>Merging creates a copy and invalidates existing digital signatures in the output.</p>
         <label class="noxm-filename" for="noxMobileFilename">Output file name</label>
         <input id="noxMobileFilename" type="text" value="Merged_Document.pdf" maxlength="120" required>
-        <p class="noxm-local"><?= $mobileIcon('check') ?> Processing stays on your device. Originals stay unchanged.</p>
+        <p class="noxm-local"><?= $mobileIcon('check') ?> <?= NOX_PDF_PRIVACY ?></p>
         <p id="noxMobileStatus" class="noxm-status" role="status" hidden></p>
         <button id="noxMobileGenerate" class="noxm-primary" type="submit" disabled><?= $mobileIcon('pdf') ?> Generate PDF</button>
         <p id="noxMobileLimits" class="noxm-limits"></p>

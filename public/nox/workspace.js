@@ -1,4 +1,9 @@
-import { MOBILE_BREAKPOINT, MOBILE_LIMITS, DESKTOP_LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
+import { inspectFile, classifyPreview } from './pdf-security/inspection.js';
+import { acknowledgeDocuments, showSecurity } from './pdf-security/dialog.js';
+import { permissionIssue } from './pdf-security/permissions.js';
+import { SplitError } from './split-pdf/plan.js';
+import { openVerifiedPdf } from './split-pdf/processing.js';
+import { MOBILE_BREAKPOINT, MOBILE_LIMITS, DESKTOP_LIMITS, loadLocalPdf } from './pdf-local.js';
 
 const isMobile = matchMedia(MOBILE_BREAKPOINT);
 const isDesktop = matchMedia('(min-width: 1024px)');
@@ -11,6 +16,7 @@ const groups = [...workspace.querySelectorAll('[data-nox-group]')];
 const categories = [...workspace.querySelectorAll('[data-nox-category]')];
 
 const files = [];
+const mergeReady = () => files.length >= 2 && files.every(item => item.workingFile && !permissionIssue(item.security, 'merge'));
 let category = 'All';
 let busy = '';
 let outputUrl;
@@ -250,7 +256,7 @@ function syncForm() {
   });
   el('Pick').disabled = Boolean(busy);
   el('Filename').disabled = Boolean(busy);
-  el('Generate').disabled = Boolean(busy) || files.length < 2 || !filename() || exceedsCurrentLimits();
+  el('Generate').disabled = Boolean(busy) || !mergeReady() || !filename() || exceedsCurrentLimits();
   el('MergeForm').setAttribute('aria-busy', String(Boolean(busy)));
   el('Files').querySelectorAll('button').forEach(button => {
     button.disabled = Boolean(busy) || button.dataset.disabled === 'true';
@@ -261,7 +267,6 @@ function renderFiles(focusIndex = -1, preferredAction = '') {
   const { bytes } = totals();
   el('FilesPanel').hidden = files.length === 0;
   el('FilesSummary').textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'} · ${formatBytes(bytes)}`;
-  el('Signature').hidden = !files.some(file => file.signed);
   el('Files').replaceChildren(...files.map((item, index) => {
     const row = document.createElement('li');
     row.dataset.index = index;
@@ -274,7 +279,10 @@ function renderFiles(focusIndex = -1, preferredAction = '') {
     name.textContent = item.file.name;
     const meta = document.createElement('small');
     meta.textContent = `${item.pages} ${item.pages === 1 ? 'page' : 'pages'} · ${formatBytes(item.file.size)}`;
-    description.append(name, meta);
+    if (!item.pages) meta.textContent = formatBytes(item.file.size);
+    const badge = document.createElement('span');
+    showSecurity(badge, item, item.workingFile ? checked => { item.manualStamp = checked; } : null);
+    description.append(name, meta, badge);
     const controls = document.createElement('span');
     controls.className = 'noxm-file-controls';
     for (const [action, symbol, unavailable] of [
@@ -290,6 +298,16 @@ function renderFiles(focusIndex = -1, preferredAction = '') {
       button.dataset.disabled = unavailable;
       button.setAttribute('aria-label', `${action}: ${item.file.name}`);
       controls.append(button);
+    }
+    if (item.passwordRequired || (item.issue && item.security?.encrypted && item.security.mdpKnown && !item.security.certified && !item.security.fieldRestricted)) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'thx-btn thx-btn--secondary nox-pdf-retry';
+      retry.textContent = 'Unlock PDF';
+      retry.dataset.action = 'Unlock PDF';
+      retry.dataset.index = index;
+      retry.setAttribute('aria-label', 'Unlock PDF: ' + item.file.name);
+      badge.append(retry);
     }
     row.append(grip, description, controls);
     return row;
@@ -315,6 +333,10 @@ el('Files').addEventListener('click', event => {
   if (!button || busy) return;
   const index = Number(button.dataset.index);
   const action = button.dataset.action;
+  if (action === 'Unlock PDF') {
+    void retryFile(index);
+    return;
+  }
   const destination = action === 'Remove' ? index : index + (action === 'Move up' ? -1 : 1);
   changeFileOrder(index, destination, action);
 });
@@ -361,22 +383,32 @@ el('Filename').addEventListener('input', () => {
 el('Pick').addEventListener('click', () => el('File').click());
 
 async function validate(file) {
-  const data = new Uint8Array(await file.arrayBuffer());
-  if (!checkMagicPdfHeader(data)) throw new Error(`${file.name} is not a valid PDF.`);
-  const signed = hasPdfSignatureMarker(data);
-  let doc;
+  let viewer;
   try {
-    doc = await loadLocalPdf(data);
-    if ((await doc.getMetadata()).info?.EncryptFilterName) {
-      throw new DOMException('Encrypted PDF', 'PasswordException');
-    }
-    return {file, pages: doc.numPages, signed};
+    const checked = await inspectFile(file, 'merge', getLimits().maxFileBytes);
+    const item = {file, pages: 0, ...checked};
+    if (!item.workingFile) return item;
+    const deadline = AbortSignal.timeout(25_000);
+    viewer = await openVerifiedPdf(item.workingFile, deadline, item.pageCount);
+    if (await viewer.document.hasJSActions()) throw new SplitError('active', 'This PDF contains unsupported document actions.');
+    await classifyPreview(viewer.document, item.security);
+    return {...item, pages: item.pageCount};
   } catch (error) {
-    throw new Error(error.name === 'PasswordException'
-      ? `${file.name} is encrypted. Choose an unencrypted PDF.`
-      : `Could not read ${file.name}. Choose a readable PDF.`);
+    return {file, pages: 0, error: error instanceof SplitError ? error.message : 'Unable to read PDF pages. Select another file.'};
   } finally {
-    await doc?.loadingTask.destroy().catch(() => {});
+    viewer?.dispose();
+  }
+}
+
+async function retryFile(index) {
+  busy = 'select';
+  syncForm();
+  try {
+    files[index] = await validate(files[index].file);
+  } finally {
+    busy = '';
+    renderFiles(index, 'Unlock PDF');
+    updateLimits();
   }
 }
 
@@ -389,7 +421,7 @@ el('File').addEventListener('change', async () => {
   setStatus('Checking selected files locally…');
   try {
     const limits = getLimits();
-    const {bytes, pages} = totals();
+    const {bytes} = totals();
     if (files.length + incoming.length > limits.maxFiles) throw new Error(`Select up to ${limits.maxFiles} PDFs.`);
     const large = incoming.find(file => file.size > limits.maxFileBytes);
     if (large) throw new Error(`${large.name} exceeds the ${limits.maxFileBytes / 1_000_000} MB file limit.`);
@@ -397,12 +429,8 @@ el('File').addEventListener('change', async () => {
       throw new Error(`The selected files exceed the ${limits.maxJobBytes / 1_000_000} MB combined limit.`);
     }
     const accepted = [];
-    let runningPages = pages;
     for (const file of incoming) {
-      const item = await validate(file);
-      runningPages += item.pages;
-      if (runningPages > limits.maxPages) throw new Error(`The selected files exceed ${limits.maxPages} total pages.`);
-      accepted.push(item);
+      accepted.push(await validate(file));
     }
     files.push(...accepted);
     discardOutput();
@@ -418,7 +446,7 @@ el('File').addEventListener('change', async () => {
 
 el('MergeForm').addEventListener('submit', async event => {
   event.preventDefault();
-  if (busy || files.length < 2 || !filename() || exceedsCurrentLimits()) return;
+  if (busy || !mergeReady() || !filename() || exceedsCurrentLimits()) return;
   const name = filename();
   const {pages} = totals();
   busy = 'generate';
@@ -427,10 +455,14 @@ el('MergeForm').addEventListener('submit', async event => {
   let first;
   let merged;
   try {
-    first = await loadLocalPdf(new Uint8Array(await files[0].file.arrayBuffer()));
+    if (!await acknowledgeDocuments(files)) {
+      setStatus('Review cancelled. Your selected documents are ready for another attempt.');
+      return;
+    }
+    first = await loadLocalPdf(new Uint8Array(await files[0].workingFile.arrayBuffer()));
     const pageInfos = [{document: null}];
     for (const item of files.slice(1)) {
-      pageInfos.push({document: new Uint8Array(await item.file.arrayBuffer())});
+      pageInfos.push({document: new Uint8Array(await item.workingFile.arrayBuffer())});
     }
     const data = await first.extractPages(pageInfos);
     if (!data?.length) throw new Error('No generated data');
@@ -443,7 +475,7 @@ el('MergeForm').addEventListener('submit', async event => {
     el('ResultMeta').textContent = `${merged.numPages} pages · ${formatBytes(result.size)}`;
     el('Download').href = outputUrl;
     el('Download').download = name;
-    setStatus('');
+    setStatus('Processing completed.');
     if (location.hash === '#tool-merge') location.hash = '#document-ready';
   } catch {
     setStatus('Could not generate a complete PDF. Try removing a file or choosing a different PDF.', true);

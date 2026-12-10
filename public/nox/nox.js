@@ -1,12 +1,19 @@
 import { AnnotationMode } from '../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
-import { LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
+import { LIMITS } from './pdf-local.js';
+import { inspectFile, classifyPreview } from './pdf-security/inspection.js';
+import { securityLabels, stampWarning } from './pdf-security/permissions.js';
+import { openVerifiedPdf } from './split-pdf/processing.js';
+import { SplitError } from './split-pdf/plan.js';
+import { PREVIEW_PIXELS } from './split-pdf/limits.js';
 
 const state = {
-  files: [], // [{ name, bytes, pageCount, sha256, buffer, pdfDoc, hasSig }]
+  files: [],
   activeFileIdx: 0,
   activePage: 1,
   scale: 1,
-  processing: false,
+  inspection: null,
+  renderTask: null,
+  renderVersion: 0,
 };
 
 const el = (id) => document.getElementById(id);
@@ -29,6 +36,11 @@ function bytesToHex(buf) {
 }
 
 async function renderCurrentPage() {
+  const version = ++state.renderVersion;
+  const previous = state.renderTask;
+  previous?.cancel();
+  await previous?.promise.catch(() => {});
+  if (version !== state.renderVersion) return;
   const fileEntry = state.files[state.activeFileIdx];
   const emptyEl = el('noxEmptyCanvas');
   const canvasWrap = el('noxCanvasWrap');
@@ -46,47 +58,82 @@ async function renderCurrentPage() {
   if (canvasWrap) canvasWrap.hidden = false;
   if (toolbar) toolbar.hidden = false;
 
-  const page = await fileEntry.pdfDoc.getPage(state.activePage);
-  const baseVp = page.getViewport({ scale: 1 });
-  const containerW = Math.max(260, (el('noxCanvasStage')?.clientWidth || 540) - 32);
-  const fitScale = Math.min(containerW / baseVp.width, 1.5);
-  const viewport = page.getViewport({ scale: fitScale * state.scale });
+  try {
+    const page = await fileEntry.pdfDoc.getPage(state.activePage);
+    if (version !== state.renderVersion) return;
+    const baseVp = page.getViewport({ scale: 1 });
+    const containerW = Math.max(260, (el('noxCanvasStage')?.clientWidth || 540) - 32);
+    const fitScale = Math.min(containerW / baseVp.width, 1.5);
+    const scale = Math.min(fitScale * state.scale, Math.sqrt(PREVIEW_PIXELS / (baseVp.width * baseVp.height)),
+      4096 / Math.max(baseVp.width, baseVp.height));
+    const viewport = page.getViewport({ scale });
 
-  canvas.width = Math.round(viewport.width);
-  canvas.height = Math.round(viewport.height);
-  const ctx = canvas.getContext('2d');
-  await page.render({ canvasContext: ctx, viewport, annotationMode: AnnotationMode.ENABLE }).promise;
-  page.cleanup();
-
-  el('noxPageIndicator').textContent = `Page ${state.activePage} of ${fileEntry.pageCount}`;
-  el('noxPrevPage').disabled = state.activePage <= 1;
-  el('noxNextPage').disabled = state.activePage >= fileEntry.pageCount;
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext('2d');
+    const task = page.render({ canvasContext: ctx, viewport, annotationMode: AnnotationMode.ENABLE });
+    state.renderTask = task;
+    try {
+      await task.promise;
+    } finally {
+      if (state.renderTask === task) state.renderTask = null;
+      page.cleanup();
+    }
+    if (version !== state.renderVersion) return;
+    el('noxPageIndicator').textContent = `Page ${state.activePage} of ${fileEntry.pageCount}`;
+    el('noxPrevPage').disabled = state.activePage <= 1;
+    el('noxNextPage').disabled = state.activePage >= fileEntry.pageCount;
+  } catch {
+    if (version === state.renderVersion && state.files.includes(fileEntry)) setStatus('error', 'Unable to render this PDF page. Try another page or file.');
+  }
 }
 
 function updateSummaryUI() {
   const listEl = el('noxFileList');
   const totalBytes = state.files.reduce((acc, f) => acc + f.bytes, 0);
   const totalPages = state.files.reduce((acc, f) => acc + f.pageCount, 0);
-  const anySig = state.files.some((f) => f.hasSig);
+  const anySig = state.files.some((f) => f.security.signed);
 
   if (listEl) {
     listEl.innerHTML = '';
     state.files.forEach((f, idx) => {
       const li = document.createElement('li');
       li.className = 'nox-file-row';
-      li.innerHTML = `<strong></strong><div class="nox-file-meta"></div>`;
-      li.querySelector('strong').textContent = f.name;
-      li.querySelector('.nox-file-meta').textContent =
-        `${f.pageCount} page(s) · ${formatMB(f.bytes)} · SHA-256 ${f.sha256.slice(0, 12)}…`;
+      const select = document.createElement('button');
+      select.type = 'button';
+      select.className = 'thx-btn thx-btn--ghost';
+      select.textContent = f.name;
+      const details = document.createElement('div');
+      details.className = 'nox-file-meta';
+      details.textContent = [
+        f.pageCount + ' page(s)', formatMB(f.bytes), 'SHA-256 ' + f.sha256.slice(0, 12) + '…',
+        ...securityLabels(f.security),
+      ].join(' · ');
       if (idx === state.activeFileIdx) {
         li.style.borderColor = 'var(--thx-teal)';
+        select.setAttribute('aria-current', 'true');
       }
-      li.addEventListener('click', () => {
+      select.addEventListener('click', () => {
         state.activeFileIdx = idx;
         state.activePage = 1;
         updateSummaryUI();
-        renderCurrentPage();
+        listEl.children[idx]?.querySelector('button').focus();
+        void renderCurrentPage();
       });
+      const label = document.createElement('label');
+      const manual = document.createElement('input');
+      manual.type = 'checkbox';
+      manual.checked = Boolean(f.manualStamp);
+      const advisory = document.createElement('p');
+      advisory.className = 'nox-file-meta';
+      advisory.textContent = stampWarning;
+      advisory.hidden = !f.security.stamped && !manual.checked;
+      manual.onchange = () => {
+        f.manualStamp = manual.checked;
+        advisory.hidden = !f.security.stamped && !manual.checked;
+      };
+      label.append(manual, ' This document is e-stamped');
+      li.append(select, details, label, advisory);
       listEl.appendChild(li);
     });
   }
@@ -104,8 +151,10 @@ function updateSummaryUI() {
 }
 
 async function handleSelectedFiles(fileList) {
-  if (!fileList || fileList.length === 0 || state.processing) return;
-  state.processing = true;
+  if (!fileList || fileList.length === 0 || state.inspection) return;
+  const controller = new AbortController();
+  state.inspection = controller;
+  const {signal} = controller;
   setStatus('', 'Inspecting selected PDF(s) inside browser memory (0 bytes uploaded)...');
 
   try {
@@ -128,50 +177,35 @@ async function handleSelectedFiles(fileList) {
         return;
       }
 
-      const buffer = await file.arrayBuffer();
-      const uint8 = new Uint8Array(buffer);
-      if (!checkMagicPdfHeader(uint8)) {
-        setStatus('error', `${file.name} is not a valid PDF file (%PDF header missing).`);
-        return;
-      }
-
-      let pdfDoc;
+      let viewer;
       try {
-        pdfDoc = await loadLocalPdf(uint8.slice());
-        const metadata = await pdfDoc.getMetadata();
-        if (metadata?.info?.EncryptFilterName) {
-          await pdfDoc.loadingTask.destroy();
-          setStatus('error', `${file.name} is encrypted. Decrypt locally before loading.`);
+        const checked = await inspectFile(file, 'inspect', LIMITS.maxFileBytes, signal);
+        if (checked.passwordRequired) {
+          setStatus('error', 'PDF selection cancelled. Select the file again to unlock it.');
           return;
         }
-      } catch (err) {
-        const msg = (err && err.name === 'PasswordException')
-          ? `${file.name} is password-encrypted. Decrypt locally before loading.`
-          : `Could not parse ${file.name} locally (${err?.message || 'malformed PDF'}).`;
-        setStatus('error', msg);
+        if (runningPages + checked.pageCount > LIMITS.maxPages) {
+          setStatus('error', 'The selected PDFs exceed the workspace page limit. Select fewer files.');
+          return;
+        }
+        viewer = await openVerifiedPdf(checked.workingFile, signal, checked.pageCount);
+        await classifyPreview(viewer.document, checked.security);
+        const sha256 = bytesToHex(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+        signal.throwIfAborted();
+        state.files.push({
+          name: file.name, bytes: file.size, pageCount: checked.pageCount, sha256,
+          pdfDoc: viewer.document, dispose: viewer.dispose, security: checked.security,
+        });
+        viewer = null;
+        runningPages += checked.pageCount;
+      } catch (error) {
+        if (!signal.aborted) setStatus('error', error instanceof SplitError ? error.message : 'Unable to read PDF pages. Select another file.');
         return;
+      } finally {
+        viewer?.dispose();
+        updateSummaryUI();
       }
-
-      if (runningPages + pdfDoc.numPages > LIMITS.maxPages) {
-        await pdfDoc.loadingTask.destroy();
-        setStatus('error', `Total pages would exceed ${LIMITS.label} cap (${LIMITS.maxPages} pages max).`);
-        return;
-      }
-
-      const hashBuf = await crypto.subtle.digest('SHA-256', uint8);
-      const sha256 = bytesToHex(hashBuf);
-      const hasSig = hasPdfSignatureMarker(uint8);
-
-      state.files.push({
-        name: file.name,
-        bytes: file.size,
-        pageCount: pdfDoc.numPages,
-        sha256,
-        pdfDoc,
-        hasSig,
-      });
       runningBytes += file.size;
-      runningPages += pdfDoc.numPages;
     }
 
     state.activeFileIdx = Math.max(0, state.files.length - 1);
@@ -181,18 +215,14 @@ async function handleSelectedFiles(fileList) {
     await renderCurrentPage();
     setStatus('success', `Loaded cleanly on-device (${state.files.length} file(s) ready · 0 bytes uploaded).`);
   } finally {
-    state.processing = false;
+    if (state.inspection === controller) state.inspection = null;
   }
 }
 
 async function clearWorkspace() {
-  for (const f of state.files) {
-    try {
-      await f.pdfDoc?.loadingTask.destroy();
-    } catch {
-      // ignore cleanup error
-    }
-  }
+  state.inspection?.abort();
+  state.inspection = null;
+  for (const file of state.files) file.dispose();
   state.files = [];
   state.activeFileIdx = 0;
   state.activePage = 1;
@@ -232,6 +262,7 @@ document.querySelectorAll('[data-open-inspector]').forEach((button) => {
 for (const button of document.querySelectorAll('[data-nox-preview]')) {
   button.addEventListener('click', () => openInspector(button.dataset));
 }
+inspectorDialog.addEventListener('close', () => { void clearWorkspace(); });
 el('noxInspectorClose').addEventListener('click', () => inspectorDialog.close());
 inspectorDialog.addEventListener('click', event => {
   if (event.target === inspectorDialog) inspectorDialog.close();
@@ -244,7 +275,11 @@ const dropzone = el('noxDropzone');
 
 if (selectBtn && fileInput) {
   selectBtn.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (e) => handleSelectedFiles(e.target.files));
+  fileInput.addEventListener('change', event => {
+    const files = [...event.target.files];
+    event.target.value = '';
+    void handleSelectedFiles(files);
+  });
 }
 
 if (dropzone) {

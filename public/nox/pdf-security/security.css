@@ -1,0 +1,35 @@
+.nox-pdf-dialog {
+  width: min(32rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  border: 1px solid var(--thx-border, #d5dce3);
+  border-radius: 12px;
+  padding: clamp(16px, 4vw, 24px);
+  background: var(--thx-surface, #fff);
+  color: var(--thx-navy, #10233c);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.nox-pdf-dialog::backdrop { background: rgb(10 25 44 / 72%); }
+.nox-pdf-dialog h2 { margin: 0; font-size: 1.3rem; }
+.nox-pdf-dialog h3 { margin-block: 12px 4px; font-size: 1rem; }
+.nox-pdf-filename { font-weight: 700; }
+.nox-pdf-filename:empty, .nox-pdf-dialog [data-feedback]:empty { display: none; }
+.nox-pdf-dialog [data-feedback] { font-weight: 650; }
+.nox-pdf-dialog label, .nox-pdf-security label { display: block; }
+.nox-pdf-password, .nox-pdf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nox-pdf-actions { justify-content: flex-end; margin-top: 16px; }
+.nox-pdf-dialog :is(input, button):focus-visible, .nox-pdf-security input:focus-visible {
+  outline: 2px solid var(--thx-gold-deep, #87621b);
+  outline-offset: 2px;
+}
+.nox-pdf-password input { flex: 1 1 12rem; min-width: 0; min-height: 44px; font: inherit; padding: 6px; }
+.nox-pdf-security { overflow-wrap: anywhere; }
+.nox-pdf-security small { display: block; font-weight: 700; }
+.nox-pdf-security label { font-size: .8rem; }
+.nox-pdf-security [data-security-state="review"], .nox-pdf-security [data-security-state="password"] { color: var(--thx-gold-deep, #87621b); }
+.nox-pdf-security [data-security-state="restricted"], .nox-pdf-security [data-security-state="unsupported"] { color: var(--thx-danger, #962f2f); }
+@media (prefers-reduced-motion: no-preference) {
+  .nox-pdf-dialog[open] { animation: nox-pdf-enter 150ms ease-out; }
+  @keyframes nox-pdf-enter { from { opacity: .75; transform: translateY(5px); } }
+}
+.nox-pdf-security .nox-pdf-retry { min-height: 44px; margin-top: 4px; font-size: .8rem; }

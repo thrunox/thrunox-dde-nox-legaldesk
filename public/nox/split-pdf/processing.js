@@ -4,33 +4,9 @@ import { formatBytes, INSPECTION_TIMEOUT, MAX_IMAGE_PIXELS, MAX_PAGE_POINTS, saf
 const { checkMagicPdfHeader, createLocalPdfWorker, startLocalPdf } =
   await import('../pdf-local.js' + new URL(import.meta.url).search);
 
-function abortable(promise, signal) {
-  if (signal.aborted) return Promise.reject(signal.reason);
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    signal.addEventListener('abort', abort, {once: true});
-    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
-  });
-}
-
-export function operateWorker(data, signal, transfer = [], url = new URL('./worker.js', import.meta.url), progress = () => {}) {
-  signal.throwIfAborted();
-  const worker = new Worker(url, {type: 'module'});
-  const work = new Promise((resolve, reject) => {
-    worker.onmessage = ({data}) => {
-      if (data.phase) progress(data);
-      else if (data.error) reject(new SplitError('worker', data.error));
-      else resolve(data.result);
-    };
-    worker.onerror = event => {
-      event.preventDefault();
-      reject(new SplitError('worker', 'Could not start local document processing. Reload this page and try again.'));
-    };
-    worker.onmessageerror = () => reject(new SplitError('worker', 'Could not read the local processing result.'));
-    worker.postMessage(data, transfer);
-  });
-  return abortable(work, signal).finally(() => worker.terminate());
-}
+import { abortable, operateWorker } from '../pdf-security/worker-client.js';
+import { inspectFile, classifyPreview } from '../pdf-security/inspection.js';
+export { operateWorker };
 
 export function createSession(signal) {
   const runner = createLocalPdfWorker();
@@ -81,7 +57,7 @@ export async function readFile(file, signal) {
 
 function publicPdfError(error) {
   if (error instanceof SplitError || error.name === 'AbortError') return error;
-  return new SplitError('unreadable', error.name === 'PasswordException' ? safetyMessages.encrypted : safetyMessages.unreadable);
+  return new SplitError('unreadable', error.name === 'PasswordException' ? 'Unsupported encryption.' : 'Unable to read PDF pages. Select another file.');
 }
 
 export function pageGeometry(page) {
@@ -94,15 +70,17 @@ export function pageGeometry(page) {
   return [...view, rotate, userUnit];
 }
 
+async function verifyUnencrypted(session, document) {
+  const [metadata, permissions] = await session.step(Promise.all([document.getMetadata(), document.getPermissions()]));
+  if (metadata.info?.EncryptFilterName || permissions !== null) {
+    throw new SplitError('encrypted', 'The PDF engines disagree about this file’s encryption. Select another file or obtain an authorized copy.');
+  }
+}
+
 async function validateRenderer(session, document, pageCount) {
   if (document.numPages !== pageCount) throw new SplitError('unreadable', safetyMessages.unreadable);
-  const [metadata, permissions, signatures, actions] = await session.step(Promise.all([
-    document.getMetadata(), document.getPermissions(), document.getSignatures(), document.hasJSActions(),
-  ]));
-  if (metadata.info?.EncryptFilterName || permissions !== null) throw new SplitError('encrypted', safetyMessages.encrypted);
-  if (signatures?.length || metadata.info?.IsSignaturesPresent) throw new SplitError('signature', safetyMessages.signature);
-  if (document.isPureXfa || metadata.info?.IsAcroFormPresent || metadata.info?.IsXFAPresent) throw new SplitError('form', safetyMessages.form);
-  if (actions) throw new SplitError('active', safetyMessages.active);
+  await verifyUnencrypted(session, document);
+  if (document.isPureXfa || await session.step(document.hasJSActions())) throw new SplitError('active', safetyMessages.active);
   // Request geometry without rendering or decoding page images.
   const geometry = [];
   for (let from = 1; from <= pageCount; from += 12) {
@@ -112,24 +90,21 @@ async function validateRenderer(session, document, pageCount) {
   return geometry;
 }
 
-export async function inspectSource(file, limits, controller) {
-  if (!file.size || file.size > limits.sourceBytes) {
-    throw new SplitError('limit', 'Select a PDF between 1 byte and ' + formatBytes(limits.sourceBytes) + '.');
-  }
+export async function inspectSource(file, limits, controller, operation) {
   const {signal} = controller;
-  const timeout = setTimeout(() => controller.abort(new SplitError('timeout', 'Document inspection timed out. Try a smaller or simpler PDF.')), INSPECTION_TIMEOUT);
+  const checked = await inspectFile(file, operation, limits.sourceBytes, signal);
+  if (checked.issue) throw new SplitError('permissions', checked.issue);
+  if (checked.passwordRequired) throw new DOMException('Password entry cancelled.', 'AbortError');
+  const deadline = new AbortController();
+  const scoped = AbortSignal.any([signal, deadline.signal]);
+  const timeout = setTimeout(() => deadline.abort(new SplitError('timeout', 'Document inspection timed out. Try a smaller or simpler PDF.')), INSPECTION_TIMEOUT);
   let session;
   try {
-    const bytes = await readFile(file, signal);
-    const trailer = new TextDecoder().decode(bytes.subarray(-2_048));
-    if (!checkMagicPdfHeader(bytes) || !/%%EOF[\x00\x09\x0a\x0c\x0d\x20]*$/.test(trailer)) {
-      throw new SplitError('header', 'Select a readable PDF file. This file has an invalid PDF header or ending.');
-    }
-    const {pageCount, review} = await operateWorker({operation: 'inspect', bytes}, signal, [bytes.buffer]);
-    session = createSession(signal);
-    const document = await session.open(await readFile(file, signal));
-    const geometry = await validateRenderer(session, document, pageCount);
-    return {document, geometry, pageCount, review, dispose: session.dispose};
+    session = createSession(scoped);
+    const document = await session.open(await readFile(checked.workingFile, scoped));
+    const geometry = await validateRenderer(session, document, checked.pageCount);
+    await classifyPreview(document, checked.security, session.step);
+    return {...checked, document, geometry, dispose: session.dispose};
   } catch (error) {
     session?.dispose();
     throw publicPdfError(error);
@@ -144,7 +119,7 @@ export async function generateSplit(source, plan, limits, signal, progress) {
   const results = [];
   let totalSize = 0;
   try {
-    const document = await session.open(await readFile(source.file, signal));
+    const document = await session.open(await readFile(source.workingFile, signal));
     if (document.numPages !== source.pageCount) throw new SplitError('unreadable', safetyMessages.unreadable);
     for (const [index, entry] of plan.outputs.entries()) {
       const {sourcePageIndices, filename} = entry;
@@ -193,6 +168,7 @@ export async function openVerifiedPdf(blob, signal, expectedPages) {
   try {
     const document = await session.open(await readFile(blob, scoped));
     if (document.numPages !== expectedPages) throw new SplitError('verification', safetyMessages.unreadable);
+    await verifyUnencrypted(session, document);
     return {document, dispose: session.dispose};
   } catch (error) {
     session.dispose();

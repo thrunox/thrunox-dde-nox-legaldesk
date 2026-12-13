@@ -26,7 +26,7 @@ function route(focus = false) {
     location.replace('/nox/split-pdf/');
     return;
   }
-  const routes = {'#nox-tools': 'toolkit', '#tool-merge': 'merge', '#document-ready': 'ready'};
+  const routes = {'#manage': 'manage', '#nox-tools': 'toolkit', '#tool-merge': 'merge', '#document-ready': 'ready'};
   let active = routes[hash] ?? (hash.startsWith('#tool-') ? 'toolkit' : 'home');
   if (active === 'ready' && !outputUrl) {
     history.replaceState(null, '', '#tool-merge');
@@ -55,12 +55,12 @@ function route(focus = false) {
   el('Back').hidden = home;
   el('Back').href = {toolkit: '#home', merge: '#nox-tools', ready: '#tool-merge'}[active] || '#home';
   el('Account').hidden = !home;
-  el('Help').hidden = home;
+  el('Help').hidden = home || active === 'manage';
   el('Title').innerHTML = active === 'merge' ? 'Merge PDF' : 'NOX <b>LegalDesk</b>';
-  el('Subtitle').textContent = home ? 'Digital Document Execution' : 'PDF & Legal Toolkit';
+  el('Subtitle').textContent = home || active === 'manage' ? 'Digital Document Execution' : 'PDF & Legal Toolkit';
 
   workspace.querySelectorAll('[data-nox-tab]').forEach(link => {
-    const selected = home ? (execute ? 'execute' : 'home') : 'toolkit';
+    const selected = active === 'manage' ? 'manage' : home ? (execute ? 'execute' : 'home') : 'toolkit';
     if (link.dataset.noxTab === selected) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });

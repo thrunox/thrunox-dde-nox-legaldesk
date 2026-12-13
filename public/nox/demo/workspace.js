@@ -11,7 +11,7 @@ const urls=new Set();
 const mobile=matchMedia('(max-width: 1023px)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const heading=id=>el(id).querySelector('h1');
-const names={create:'Service Agreement',upload:'Review an existing PDF'};
+const names={create:'Service Agreement',upload:'Document Execution Workspace'};
 let mode, draft, upload, revision, ordinal=0, epoch=0, processing;
 let page=0, zoom=1, canvases=[], draw=0, frame, waiting;
 let chatEpoch=0;
@@ -72,7 +72,7 @@ function resetChat() {
   waiting=undefined;
   el('chat').replaceChildren();
   el('chat-input').value='';
-  message('assistant','I can guide you through the agreement, explain clauses, or review missing details. This demo runs locally.');
+  message('assistant','I can guide you through the agreement, explain clauses, or review missing details. Use sample documents only.');
 }
 function resetWork() {
   invalidate();
@@ -93,6 +93,8 @@ function start(kind) {
 }
 function openEditor(kind) {
   mode=kind;
+  el('ld-steps').hidden=el('ld-execution').hidden=kind!=='upload';
+  el('review').hidden=kind==='upload';
   el('editor-title').textContent=names[kind];
   el('create-controls').hidden=kind!=='create';
   el('upload-controls').hidden=kind!=='upload';
@@ -226,7 +228,8 @@ function update() {
 }
 function refreshActions() {
   const ready=mode==='create' || Boolean(upload);
-  el('review').disabled=processing || !ready;
+  el('review').disabled=Boolean(processing) || !ready || (mode==='create' && issues(draft).length>0);
+  el('ld-stamp').disabled=Boolean(processing) || mode!=='upload' || !upload;
   el('download-draft').disabled=processing || !ready;
   for(const id of ['browse-file','sample-file','remove-file','load-sample']) el(id).disabled=processing;
 }
@@ -237,7 +240,10 @@ function filename() {
 }
 async function chooseFile(file, sample=false) {
   if ((!file && !sample) || processing) return;
-  el('upload-status').textContent='Checking PDF on this device…';
+  clearUpload();
+  invalidate();
+  void displayPage();
+  el('upload-status').textContent='Checking PDF…';
   el('upload-status').classList.remove('error');
   const version=epoch;
   const operation=Symbol();
@@ -247,12 +253,17 @@ async function chooseFile(file, sample=false) {
     if (epoch!==version) {await checked.doc.loadingTask.destroy();return;}
     clearUpload();
     upload=checked;
+    el('ld-signature').textContent=(upload.signed ? 'Signature markers detected' : 'No signature markers detected')+' · Unencrypted';
+    el('ld-hash').textContent='Calculating…';
+    void checked.file.arrayBuffer().then(data=>crypto.subtle.digest('SHA-256',data)).then(hash=>{
+      if(upload===checked) el('ld-hash').textContent=Array.from(new Uint8Array(hash), b=>b.toString(16).padStart(2,'0')).join('');
+    }).catch(()=>{if(upload===checked) el('ld-hash').textContent='Unavailable';});
     invalidate();
     el('uploaded-file').hidden=false;
     el('browse-file').textContent='Replace PDF';
     el('upload-name').textContent=upload.file.name;
     el('upload-meta').textContent=`${upload.doc.numPages} pages · ${Math.max(1,Math.round(upload.file.size/1024))} KB`;
-    el('upload-status').textContent=upload.signed ? 'Existing signature markers detected. Signed PDFs require review.' : 'PDF loaded locally.';
+    el('upload-status').textContent=upload.signed ? 'Existing signature markers detected. Signed PDFs require review.' : 'PDF validated for preview.';
     pane('preview');
   } catch(error) {
     if(epoch===version) {el('upload-status').textContent=error.message;el('upload-status').classList.add('error');}
@@ -340,6 +351,7 @@ async function prepare(review) {
   }
 }
 el('download-draft').addEventListener('click',()=>prepare(false));
+el('ld-stamp').addEventListener('click',()=>prepare(true));
 el('review').addEventListener('click',()=>prepare(true));
 el('back-editor').addEventListener('click',()=>show('editor'));
 

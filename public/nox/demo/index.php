@@ -16,6 +16,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="stylesheet" href="<?= $asset('/shared/tokens.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/shared/nox-brand.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/workspace.css') ?>">
+  <link rel="stylesheet" href="<?= $asset('/nox/legaldesk.css') ?>">
   <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>"></script>
 </head>
 <body>
@@ -43,10 +44,24 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   </section>
 
   <section id="editor" aria-labelledby="editor-title" hidden>
+    <div id="ld-steps" hidden><nav class="ld-nav" aria-label="Document workflow">
+        <a href="/nox/#nox-tools">01. Prepare</a>
+        <a href="/nox/demo/?mode=upload" aria-current="step">02. Execute</a>
+        <a href="/nox/#manage">03. Manage</a>
+      </nav></div>
     <div class="workspace-heading">
       <div><h1 id="editor-title" tabindex="-1">Service Agreement</h1><p id="doc-status" role="status">Draft in this tab</p></div>
-      <div class="actions"><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" class="btn primary" type="button">Review &amp; stamp</button></div>
+      <div class="actions"><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Review &amp; stamp</button></div>
     </div>
+    <section id="ld-execution" hidden aria-labelledby="ld-choose">
+      <h2 id="ld-choose">Choose your execution</h2>
+      <div class="ld-options">
+        <button type="button" class="ld-action" id="ld-stamp" disabled>Proceed to E-Stamping · Preview</button>
+        <button type="button" class="ld-action" disabled>E-Signing · Upcoming</button>
+        <button type="button" class="ld-action" disabled>E-Stamp &amp; E-Sign · Provisional</button>
+      </div>
+      <p>Choose a valid PDF to unlock the stamping simulation. No certificate will be issued.</p>
+    </section>
     <nav class="mobile-tabs" aria-label="Workspace views">
       <button type="button" data-pane="details" aria-pressed="true">Details</button>
       <button type="button" data-pane="preview" aria-pressed="false">Document preview</button>
@@ -71,6 +86,8 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
             <p id="upload-status" role="status"></p>
             <div id="uploaded-file" hidden>
               <b id="upload-name"></b><p id="upload-meta"></p>
+              <p id="ld-signature"></p>
+              <details><summary>SHA-256 fingerprint</summary><code id="ld-hash"></code></details>
               <button id="remove-file" class="btn" type="button">Remove PDF</button>
             </div>
           </div>
@@ -124,6 +141,6 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <h2 id="reset-title">Reset this demo?</h2><p>This clears the document, assistant messages, and simulated order in this tab.</p>
   <div class="actions"><button type="button" data-close="reset-dialog" class="btn">Keep working</button><button type="button" id="confirm-reset" class="btn primary">Reset demo</button></div>
 </dialog>
-<noscript><p class="warning">Enable JavaScript to use the local document demo.</p></noscript>
+<noscript><p class="warning">Enable JavaScript to use the document demo.</p></noscript>
 </body>
 </html>

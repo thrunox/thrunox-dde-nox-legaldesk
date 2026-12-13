@@ -1,9 +1,10 @@
 <?php
 $showcaseStages = [
-    ['PDF Tools', 'Organize pages in your browser', 'Available', 'available', 'layers', 'Merge, split, reorder, extract, delete or rotate PDF pages locally.', '#nox-tools', 'Open PDF Tools', 'Prepare your document', 'Organize the agreement and its supporting pages.'],
-    ['E-Stamp', 'Review sample stamp placement', 'Preview', 'preview', 'stamp', 'Simulate stamp placement. Staging does not issue statutory certificates.', '/nox/demo/?mode=create', 'Try the E-Stamp simulation', 'Apply digital stamp', 'Review where a sample e-stamp sits on the agreement.'],
-    ['E-Sign', 'Preview the signing experience', 'Upcoming', 'upcoming', 'sign', 'See an illustrated signing step. Digital execution is upcoming.', '/roadmap/', 'View the release roadmap', 'Sign the agreement', 'See a sample signature stroke on the prepared agreement.'],
-    ['Contract Management', 'Keep agreements organized', 'Upcoming', 'upcoming', 'folder', 'See how agreements and annexures could be filed together.', '/roadmap/', 'View the release roadmap', 'Manage the contract', 'See how the agreement and annexures could be filed together.'],
+    ['Document Preparation', 'Organize and prepare your documents.', 'Available', 'available', 'layers', 'Merge, split, reorder, extract, delete or rotate PDF pages in your browser.', '#nox-tools', 'Prepare your document'],
+    ['E-Stamping', 'Preview digital stamp placement.', 'Preview', 'preview', 'stamp', 'Use a sample PDF to try the stamping process. This simulation does not issue a certificate.', '/nox/demo/?mode=upload', 'Preview E-Stamping'],
+    ['E-Signing', 'Explore electronic signatures.', 'Upcoming', 'upcoming', 'sign', 'See a sample signature on an agreement. Electronic signing is not yet available.', '/roadmap/', 'View roadmap'],
+    ['E-Stamp &amp; E-Sign', 'Explore both services together.', 'Provisional', 'upcoming', 'legal', 'The proposed combined service would let you stamp and sign one agreement. Availability is unconfirmed.', '/roadmap/', 'View roadmap'],
+    ['Contract Management', 'Track and organize agreements.', 'Upcoming', 'upcoming', 'folder', 'Access saved drafts and explore planned contract management features.', '#manage', 'Manage your documents'],
 ];
 ?>
 <div id="noxHeroShowcase" class="nox-showcase" hidden>
@@ -22,17 +23,38 @@ $showcaseStages = [
     <div class="nox-showcase-navigation">
       <?php foreach (['explore' => 'Product features', 'workflow' => 'Document lifecycle steps'] as $mode => $label): ?>
         <div class="nox-showcase-options" data-hero-options="<?= $mode ?>" role="group" aria-label="<?= $label ?>" hidden>
-        <?php foreach ($showcaseStages as $i => [$title, $benefit, $status, $statusKey, $icon, , , , $step, $instruction]): ?>
+        <?php if ($mode === 'explore'): ?>
+        <?php foreach ($showcaseStages as $i => [$title, $benefit, $status, $statusKey, $icon]): ?>
           <button type="button" data-hero-select="<?= $i ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>" aria-controls="noxShowcaseFeature<?= $i ?>">
             <span class="nox-showcase-icon"><?= $mobileIcon($icon) ?></span>
-            <span class="nox-showcase-option-copy"><strong><?= $mode === 'explore' ? $title : sprintf('%02d. %s', $i + 1, $step) ?></strong><small><?= $mode === 'explore' ? $benefit : $instruction ?></small></span>
+            <span class="nox-showcase-option-copy"><strong><?= $title ?></strong><small><?= $benefit ?></small></span>
             <?php if ($mode === 'explore'): ?><span class="nox-hero-status is-<?= $statusKey ?>"><?= $status ?></span><?php endif; ?>
           </button>
         <?php endforeach; ?>
+        <?php else: ?>
+          <?php foreach ([
+            ['Prepare your document', 'Already have a PDF? Skip to execution.', [0]],
+            ['Choose your execution', 'Choose one service or explore both.', [1, 2, 3]],
+            ['Manage your documents', 'Access saved drafts and review planned services.', [4]]
+          ] as $stage => [$heading, $hint, $choices]): ?>
+            <section class="ld-stage">
+              <h3>0<?= $stage + 1 ?>. <?= $heading ?></h3>
+              <p><?= $hint ?></p>
+              <div class="ld-options">
+                <?php foreach ($choices as $choice): ?>
+                  <button type="button" data-hero-select="<?= $choice ?>" aria-controls="noxShowcaseFeature<?= $choice ?>" aria-pressed="false">
+                    <?= $mobileIcon($showcaseStages[$choice][4]) ?>
+                    <?= ['Prepare your document','E-Stamp','E-Sign','Both','Manage your documents'][$choice] ?>
+                  </button>
+                <?php endforeach; ?>
+              </div>
+            </section>
+          <?php endforeach; ?>
+        <?php endif; ?>
         </div>
       <?php endforeach; ?>
       <div class="nox-showcase-playback" data-hero-playback hidden>
-        <div class="nox-showcase-progress"><progress max="4" value="1" aria-label="Workflow progress"></progress><span data-hero-count>Step 1 of 4</span></div>
+        <div class="nox-showcase-progress"><progress max="3" value="1" aria-label="Workflow progress"></progress><span data-hero-count>Step 1 of 3</span></div>
         <div class="nox-showcase-controls" role="group" aria-label="Workflow playback">
           <button type="button" class="nox-showcase-control" data-hero-previous>Previous</button>
           <button type="button" class="nox-showcase-control" data-hero-next>Next</button>
@@ -45,14 +67,14 @@ $showcaseStages = [
       <svg class="nox-showcase-paint" width="0" height="0" aria-hidden="true" focusable="false"><?php $noxHeroPaint('noxShowcase'); ?></svg>
       <?php foreach ($showcaseStages as $i => [$title, , $status, $statusKey, , $description, $url, $cta]): ?>
         <article id="noxShowcaseFeature<?= $i ?>" data-hero-feature="<?= $i ?>"<?= $i > 0 ? ' hidden' : '' ?>>
-          <div class="nox-showcase-art" aria-hidden="true"><?php $noxHeroArt($i, 'noxShowcase', false); ?></div>
+          <div class="nox-showcase-art" aria-hidden="true"><?php $noxHeroArt([0,1,2,1,3][$i], 'noxShowcase', false); ?></div>
           <div class="nox-showcase-description">
             <span class="nox-hero-status is-<?= $statusKey ?>"><?= $status ?></span>
             <h3><?= $title ?></h3>
             <p><?= $description ?></p>
             <div class="nox-showcase-actions">
               <a class="thx-btn thx-btn--primary" href="<?= htmlspecialchars($url) ?>"><?= $cta ?></a>
-              <?php if ($i === 3): ?><a class="thx-btn thx-btn--ghost-dark" href="#nox-tools" data-hero-finish hidden>Start with PDF Tools</a><?php endif; ?>
+              <?php if ($i === 4): ?><a class="thx-btn thx-btn--ghost-dark" href="#nox-tools" data-hero-finish hidden>Start with PDF Tools</a><?php endif; ?>
             </div>
           </div>
         </article>

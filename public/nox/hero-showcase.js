@@ -86,12 +86,12 @@ function syncPlayback() {
   deadline = performance.now() + remaining;
   timer = setTimeout(() => {
     timer = undefined;
-    if (step < last) selectStep(step + 1);
+    if (step < last) selectStep(step === 0 ? 1 : last);
     else {
       playing = false;
       complete = true;
       remaining = stageDuration;
-      announcement.textContent = 'Workflow complete. Start with PDF Tools when you are ready.';
+      announcement.textContent = 'Workflow complete. Choose a stage to continue.';
       syncPlayback();
     }
   }, remaining);
@@ -107,13 +107,14 @@ function selectStep(index, {manual = false, replay = false} = {}) {
   features.forEach((feature, index) => { feature.hidden = step !== index; });
   previous.disabled = step === 0;
   next.disabled = step === last;
-  progress.value = step + 1;
-  count.textContent = `Step ${step + 1} of ${features.length}`;
+  const stage = step === 0 ? 1 : step === last ? 3 : 2;
+  progress.value = stage;
+  count.textContent = `Step ${stage} of 3`;
   panel.querySelector('[data-hero-finish]').hidden = mode !== 'workflow' || step !== last;
   if (mode === 'workflow') announcement.textContent = `${count.textContent}. ${features[step].querySelector('h3').textContent}.`;
   else announcement.textContent = manual ? `${features[step].querySelector('h3').textContent} preview` : '';
   if (replay) features[step].getAnimations?.({subtree: true}).forEach(animation => { animation.currentTime = 0; });
-  if (manual) void playCue([400, 340, 490, 560][step]);
+  if (manual) void playCue([400, 340, 490, 520, 560][step]);
   syncPlayback();
 }
 
@@ -162,8 +163,8 @@ cards.forEach(card => card.addEventListener('click', () => {
   playing = false;
   selectStep(Number(card.dataset.heroSelect), {manual: true});
 }));
-previous.addEventListener('click', () => { playing = false; selectStep(step - 1, {manual: true}); });
-next.addEventListener('click', () => { playing = false; selectStep(step + 1, {manual: true}); });
+previous.addEventListener('click', () => { playing = false; selectStep(step === last ? 1 : 0, {manual: true}); });
+next.addEventListener('click', () => { playing = false; selectStep(step === 0 ? 1 : last, {manual: true}); });
 playButton.addEventListener('click', () => {
   playing = !playing;
   paused = !playing;

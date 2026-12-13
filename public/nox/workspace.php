@@ -131,9 +131,9 @@ $mobileServices = [
   </div>
   <nav class="noxm-bottom" aria-label="NOX navigation">
     <a href="#home" data-nox-tab="home" aria-current="page"><?= $mobileIcon('home') ?>Home</a>
-    <a href="#execute" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
+    <a href="/nox/demo/?mode=upload" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
     <a href="#nox-tools" data-nox-tab="toolkit"><?= $mobileIcon('folder') ?>PDF Tools</a>
-    <a href="/e-stamp/drafts/"><?= $mobileIcon('track') ?>Track</a>
+    <a href="#manage" data-nox-tab="manage"><?= $mobileIcon('track') ?>Manage</a>
     <a href="/e-stamp/drafts/"><?= $mobileIcon('account') ?>Account</a>
   </nav>
   </header>
@@ -192,12 +192,48 @@ $mobileServices = [
 <?php require __DIR__ . '/desktop-home.php'; ?>
     </section>
 
-    <section data-nox-screen="toolkit" aria-labelledby="noxMobileToolkitTitle" hidden>
+    <section data-nox-screen="manage" hidden aria-labelledby="ld-manage">
+      <nav class="ld-nav" aria-label="Document workflow">
+        <a href="/nox/#nox-tools">01. Prepare</a>
+        <a href="/nox/demo/?mode=upload">02. Execute</a>
+        <a href="/nox/#manage" aria-current="step">03. Manage</a>
+      </nav>
       <div class="noxm-intro">
-        <h1 id="noxMobileToolkitTitle" tabindex="-1">Professional Document Utilities</h1>
+        <h1 id="ld-manage" tabindex="-1">Document Management Workspace</h1>
+        <p>Track, access and manage your document execution activities.</p>
+      </div>
+      <div class="ld-grid">
+        <?php foreach ([
+          ['track', 'Track Documents', 'Monitor execution progress. Saved E-Stamp drafts are available after sign-in.', '/e-stamp/drafts/', 'View drafts'],
+          ['download', 'Download Documents', 'Access completed documents.', '/roadmap/', 'View roadmap'],
+          ['list', 'Transaction History', 'View previous transactions.', '/roadmap/', 'View roadmap'],
+          ['folder', 'Contract Management', 'Manage your contract lifecycle.', '/roadmap/', 'View roadmap']
+        ] as [$icon, $name, $summary, $url, $label]): ?>
+          <article>
+            <?= $mobileIcon($icon) ?>
+            <h2><?= $name ?></h2>
+            <p><?= $summary ?></p>
+            <small>Planned feature</small>
+            <a class="ld-action" href="<?= $url ?>" aria-label="<?= $label ?> for <?= $name ?>"><?= $label ?> &rarr;</a>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
+    <section data-nox-screen="toolkit" aria-labelledby="noxMobileToolkitTitle" hidden>
+      <nav class="ld-nav" aria-label="Document workflow">
+        <a href="/nox/#nox-tools" aria-current="step">01. Prepare</a>
+        <a href="/nox/demo/?mode=upload">02. Execute</a>
+        <a href="/nox/#manage">03. Manage</a>
+      </nav>
+      <div class="noxm-intro">
+        <h1 id="noxMobileToolkitTitle" tabindex="-1">Document Preparation Workspace</h1>
         <p>Organize and prepare documents for execution.</p>
-        <p class="noxm-local"><?= $mobileIcon('check') ?> Files stay on your device.</p>
+        <p class="noxm-local"><?= $mobileIcon('check') ?> These preparation utilities process files on your device.</p>
         <button id="noxOpenInspectorBtn" class="noxm-inspect" type="button">Inspect PDF locally</button>
+      </div>
+      <div class="ld-ready">
+        <div><strong>Already have your document ready?</strong><p>Skip preparation and select a sample PDF for the execution preview.</p></div>
+        <a class="ld-action" href="/nox/demo/?mode=upload">Prepare &amp; Execute &rarr;</a>
       </div>
       <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF &amp; legal tools"></label>
       <div class="noxm-categories" role="group" aria-label="Tool category">

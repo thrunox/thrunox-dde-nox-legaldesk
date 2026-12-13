@@ -26,7 +26,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <button type="button" id="reset" class="btn subtle">Reset demo</button>
 </header>
 <main id="workspace">
-  <div class="notice"><span class="tag">Internal demo</span><span>Use fictional data and sample files only. Keep sensitive and real customer documents out of this demo.</span></div>
+  <div class="notice"><span class="tag">Internal demo</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
   <section id="entry" class="entry" aria-labelledby="entry-title" hidden>
     <h1 id="entry-title" tabindex="-1">Prepare a document</h1>
     <p>Start with a PDF or build an agreement for the simulated E-Stamp workflow.</p>
@@ -53,18 +53,9 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
       <div><h1 id="editor-title" tabindex="-1">Service Agreement</h1><p id="doc-status" role="status">Draft in this tab</p></div>
       <div class="actions"><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Review &amp; stamp</button></div>
     </div>
-    <section id="ld-execution" hidden aria-labelledby="ld-choose">
-      <h2 id="ld-choose">Choose your execution</h2>
-      <div class="ld-options">
-        <button type="button" class="ld-action" id="ld-stamp" disabled>Proceed to E-Stamping · Preview</button>
-        <button type="button" class="ld-action" disabled>E-Signing · Upcoming</button>
-        <button type="button" class="ld-action" disabled>E-Stamp &amp; E-Sign · Provisional</button>
-      </div>
-      <p>Choose a valid PDF to unlock the stamping simulation. No certificate will be issued.</p>
-    </section>
     <nav class="mobile-tabs" aria-label="Workspace views">
       <button type="button" data-pane="details" aria-pressed="true">Details</button>
-      <button type="button" data-pane="preview" aria-pressed="false">Document preview</button>
+      <button type="button" data-pane="preview" aria-pressed="false">Preview</button>
       <button type="button" data-pane="assistant" aria-pressed="false">Assistant</button>
     </nav>
     <div id="editor-grid" class="editor-grid" data-pane="details">
@@ -78,25 +69,35 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
           <div class="panel-heading"><b>Document upload</b><span>PDF only</span></div>
           <div class="panel-padding">
             <div id="dropzone" class="dropzone">
-              <b>Drop a PDF here</b><span id="upload-limits"></span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M4 15v5h16v-5"/></svg><b>Select a PDF or drop it here</b><span id="upload-limits"></span>
               <label for="pick-file" class="sr">Choose PDF</label><input id="pick-file" type="file" accept=".pdf,application/pdf" hidden>
               <button id="browse-file" class="btn primary" type="button">Browse files</button>
             </div>
             <button id="sample-file" class="btn" type="button">Use a sample PDF</button>
             <p id="upload-status" role="status"></p>
             <div id="uploaded-file" hidden>
-              <b id="upload-name"></b><p id="upload-meta"></p>
-              <p id="ld-signature"></p>
-              <details><summary>SHA-256 fingerprint</summary><code id="ld-hash"></code></details>
               <button id="remove-file" class="btn" type="button">Remove PDF</button>
             </div>
+
           </div>
         </div>
         <p id="validation" class="panel-padding validation" role="status" hidden></p>
       </section>
 
+      <section class="panel details ld-summary" hidden id="ld-summary" aria-label="Document properties">
+            <h2 class="panel-heading">Document properties</h2>
+            <dl class="ld-data">
+              <div><dt>File name</dt><dd id="upload-name">—</dd></div>
+              <div><dt>File size</dt><dd id="upload-meta">—</dd></div>
+              <div><dt>Pages</dt><dd id="ld-pages">—</dd></div>
+              <div><dt>Signature markers</dt><dd id="ld-signature">—</dd></div>
+              <div><dt>Encryption</dt><dd id="ld-encryption">—</dd></div>
+              <div><dt>SHA-256</dt><dd id="ld-hash">—</dd></div>
+            </dl>
+      </section>
+
       <section class="panel preview" aria-label="Document preview">
-        <div class="panel-heading"><b>Document preview</b><span>A4 for generated agreements</span></div>
+        <div class="panel-heading"><b>Document preview</b><span id="ld-paper-size">A4 for generated agreements</span></div>
         <div class="preview-bar">
           <div class="actions"><button id="prev-page" type="button" class="btn icon" aria-label="Previous page">‹</button><span id="page-indicator">No PDF loaded</span><button id="next-page" type="button" class="btn icon" aria-label="Next page">›</button></div>
           <div class="actions"><button id="zoom-out" type="button" class="btn icon" aria-label="Zoom out">−</button><button id="zoom-in" type="button" class="btn icon" aria-label="Zoom in">+</button><button id="fit" type="button" class="btn">Fit width</button><button id="fullscreen" type="button" class="btn">Fullscreen</button></div>
@@ -115,6 +116,15 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
         </div>
       </section>
     </div>
+    <section id="ld-execution" hidden aria-labelledby="ld-choose">
+      <h2 id="ld-choose">Choose your execution</h2>
+      <div class="ld-options">
+        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>E-Stamping<small>Preview</small></span></button>
+        <button type="button" class="ld-action" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>E-Signing<small>Upcoming</small></span></button>
+        <button type="button" class="ld-action" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>E-Stamp &amp; E-Sign<small>Provisional</small></span></button>
+      </div>
+      <p role="status" id="ld-hint">Select a sample PDF to preview stamping. No certificate will be issued.</p>
+    </section>
   </section>
 
   <section id="workflow" class="workflow" aria-labelledby="workflow-title" hidden>

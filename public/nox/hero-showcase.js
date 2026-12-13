@@ -20,6 +20,7 @@ const last = features.length - 1;
 
 let mode = 'home';
 let step = 0;
+let lastExecution = 1;
 let opener;
 let playing = false;
 let paused = false;
@@ -86,7 +87,7 @@ function syncPlayback() {
   deadline = performance.now() + remaining;
   timer = setTimeout(() => {
     timer = undefined;
-    if (step < last) selectStep(step === 0 ? 1 : last);
+    if (step < last) selectStep(step === 0 ? lastExecution : last);
     else {
       playing = false;
       complete = true;
@@ -105,6 +106,7 @@ function selectStep(index, {manual = false, replay = false} = {}) {
   complete = false;
   cards.forEach(card => card.setAttribute('aria-pressed', String(Number(card.dataset.heroSelect) === step)));
   features.forEach((feature, index) => { feature.hidden = step !== index; });
+  if (mode === 'workflow' && step > 0 && step < last) lastExecution = step;
   previous.disabled = step === 0;
   next.disabled = step === last;
   const stage = step === 0 ? 1 : step === last ? 3 : 2;
@@ -162,9 +164,15 @@ workspace.addEventListener('keydown', event => {
 cards.forEach(card => card.addEventListener('click', () => {
   playing = false;
   selectStep(Number(card.dataset.heroSelect), {manual: true});
+  if (!desktop.matches) {
+    const target = features[step].querySelector('h3');
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    panel.querySelector('.nox-showcase-preview').scrollIntoView({block:'nearest'});
+  }
 }));
-previous.addEventListener('click', () => { playing = false; selectStep(step === last ? 1 : 0, {manual: true}); });
-next.addEventListener('click', () => { playing = false; selectStep(step === 0 ? 1 : last, {manual: true}); });
+previous.addEventListener('click', () => { playing = false; selectStep(step === last ? lastExecution : 0, {manual: true}); });
+next.addEventListener('click', () => { playing = false; selectStep(step === 0 ? lastExecution : last, {manual: true}); });
 playButton.addEventListener('click', () => {
   playing = !playing;
   paused = !playing;

@@ -53,7 +53,7 @@ function invalidate() {
   stamp.reset();
   el('doc-status').textContent=hadOrder
     ? 'Document updated. Review the new revision to calculate another quote.'
-    : 'Draft in this tab';
+    : mode==='upload' ? 'Review a sample PDF before stamping.' : 'Draft in this tab';
   status('');
 }
 function clearUpload() {
@@ -61,6 +61,8 @@ function clearUpload() {
   upload=undefined;
   previous?.doc.loadingTask.destroy().catch(()=>{});
   el('uploaded-file').hidden=true;
+  el('editor').classList.remove('ld-loaded');
+  for (const id of ['upload-name','upload-meta','ld-pages','ld-signature','ld-encryption','ld-hash']) el(id).textContent='—';
   el('browse-file').textContent='Browse files';
   el('pick-file').value='';
   el('upload-status').textContent='';
@@ -93,9 +95,14 @@ function start(kind) {
 }
 function openEditor(kind) {
   mode=kind;
+  el('editor').classList.toggle('ld-upload',kind==='upload');
+  el('ld-summary').hidden=kind!=='upload';
+  el('ld-paper-size').hidden=kind==='upload';
+  if (el('assistant-body').hidden !== (kind==='upload' && !mobile.matches)) el('assistant-toggle').click();
   el('ld-steps').hidden=el('ld-execution').hidden=kind!=='upload';
   el('review').hidden=kind==='upload';
   el('editor-title').textContent=names[kind];
+  el('doc-status').textContent=kind==='upload'?'Review a sample PDF before stamping.':'Draft in this tab';
   el('create-controls').hidden=kind!=='create';
   el('upload-controls').hidden=kind!=='upload';
   el('download-draft').textContent=kind==='upload'?'Download original':'Download draft';
@@ -230,6 +237,10 @@ function refreshActions() {
   const ready=mode==='create' || Boolean(upload);
   el('review').disabled=Boolean(processing) || !ready || (mode==='create' && issues(draft).length>0);
   el('ld-stamp').disabled=Boolean(processing) || mode!=='upload' || !upload;
+  el('ld-hint').textContent=processing ? 'Processing your PDF…' : upload
+    ? 'Ready for the stamping simulation. No certificate will be issued.'
+    : 'Select a sample PDF to preview stamping. No certificate will be issued.';
+  el('download-draft').hidden=mode==='upload' && !upload;
   el('download-draft').disabled=processing || !ready;
   for(const id of ['browse-file','sample-file','remove-file','load-sample']) el(id).disabled=processing;
 }
@@ -253,7 +264,10 @@ async function chooseFile(file, sample=false) {
     if (epoch!==version) {await checked.doc.loadingTask.destroy();return;}
     clearUpload();
     upload=checked;
-    el('ld-signature').textContent=(upload.signed ? 'Signature markers detected' : 'No signature markers detected')+' · Unencrypted';
+    el('editor').classList.add('ld-loaded');
+    el('ld-signature').textContent=upload.signed ? 'Detected' : 'None detected';
+    el('ld-encryption').textContent='Unencrypted';
+    el('ld-pages').textContent=String(upload.doc.numPages);
     el('ld-hash').textContent='Calculating…';
     void checked.file.arrayBuffer().then(data=>crypto.subtle.digest('SHA-256',data)).then(hash=>{
       if(upload===checked) el('ld-hash').textContent=Array.from(new Uint8Array(hash), b=>b.toString(16).padStart(2,'0')).join('');
@@ -262,9 +276,9 @@ async function chooseFile(file, sample=false) {
     el('uploaded-file').hidden=false;
     el('browse-file').textContent='Replace PDF';
     el('upload-name').textContent=upload.file.name;
-    el('upload-meta').textContent=`${upload.doc.numPages} pages · ${Math.max(1,Math.round(upload.file.size/1024))} KB`;
+    el('upload-meta').textContent=`${Math.max(1,Math.round(upload.file.size/1024))} KB`;
     el('upload-status').textContent=upload.signed ? 'Existing signature markers detected. Signed PDFs require review.' : 'PDF validated for preview.';
-    pane('preview');
+    pane('preview',true);
   } catch(error) {
     if(epoch===version) {el('upload-status').textContent=error.message;el('upload-status').classList.add('error');}
   } finally {
@@ -280,7 +294,11 @@ for (const event of ['dragover','dragleave','drop']) el('dropzone').addEventList
   e.preventDefault();
   el('dropzone').classList.toggle('active',event==='dragover');
   if(event==='drop' && e.dataTransfer.files.length===1) void chooseFile(e.dataTransfer.files[0]);
-  else if(event==='drop' && e.dataTransfer.files.length>1) el('upload-status').textContent='Choose one PDF at a time.';
+  else if(event==='drop' && e.dataTransfer.files.length>1 && !processing) {
+    clearUpload(); invalidate(); refreshActions(); void displayPage();
+    el('upload-status').textContent='Choose one PDF at a time.';
+    el('upload-status').classList.add('error');
+  }
 });
 
 async function displayPage() {

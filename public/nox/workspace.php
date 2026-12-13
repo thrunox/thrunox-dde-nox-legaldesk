@@ -103,7 +103,7 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
     <?php else: ?><div class="noxm-tool"><?php endif; ?>
       <?= $mobileIcon($icon) ?>
       <span><?= htmlspecialchars($label ?? $name) ?></span>
-      <?php if ($status): ?><small><?= $status ?></small><?php endif; ?>
+      <?php if ($status || $url): ?><small><?= $url ? 'Open tool &rarr;' : $status ?></small><?php endif; ?>
     <?php if ($url): ?></a><?php elseif ($action): ?></button><?php else: ?></div><?php endif; ?>
     <?php $toolInfoTooltip($label ?? $name, $tool['description'], $status); ?>
     </div>
@@ -213,7 +213,7 @@ $mobileServices = [
             <?= $mobileIcon($icon) ?>
             <h2><?= $name ?></h2>
             <p><?= $summary ?></p>
-            <small>Planned feature</small>
+            <small><?= $icon === 'track' ? 'Draft access available' : 'Planned feature' ?></small>
             <a class="ld-action" href="<?= $url ?>" aria-label="<?= $label ?> for <?= $name ?>"><?= $label ?> &rarr;</a>
           </article>
         <?php endforeach; ?>

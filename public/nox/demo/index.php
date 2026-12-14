@@ -10,7 +10,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Document workspace demo | Thrunox NOX LegalDesk</title>
+  <title>Document workspace | Thrunox NOX LegalDesk</title>
   <link rel="icon" href="/logo.png">
   <link rel="stylesheet" href="<?= $asset('/shared/fonts.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/shared/tokens.css') ?>">
@@ -19,22 +19,22 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="stylesheet" href="<?= $asset('/nox/legaldesk.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/execution.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/placement.css') ?>">
-  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
+  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/draft.js'),filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/nox/"><span class="brand-mark"><img src="/1000081988-removebg-preview.png" alt=""></span><span>NOX <b>LegalDesk</b><small>Thrunox Systems LLP</small></span></a>
   <a class="back-link" href="/nox/">← Back to NOX</a>
-  <button type="button" id="reset" class="btn subtle">Reset demo</button>
+  <button type="button" id="reset" class="btn subtle">Reset</button>
 </header>
 <main id="workspace">
-  <div class="notice"><span class="tag">Test workspace</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
+  <div class="notice"><span class="tag">Leegality sandbox</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
   <div class="saved-bar" id="saved-bar" hidden>
     <span id="saved-label"></span><button class="btn" id="resume">Resume draft</button><button id="forget" class="text-button">Delete</button>
   </div>
   <section id="entry" class="entry" aria-labelledby="entry-title" hidden>
     <h1 id="entry-title" tabindex="-1">Prepare a document</h1>
-    <p>Start with a PDF or build an agreement to preview stamping, signing or both.</p>
+    <p>Upload a sample PDF or prepare an agreement for signing with Leegality.</p>
     <div class="entry-options">
       <button type="button" class="entry-option" data-start="upload"><b>Upload an existing document</b><span>Review a PDF from your device or try a sample.</span></button>
       <button type="button" class="entry-option" data-start="create"><b>Create a new document</b><span>Choose a template, enter the terms, and preview your agreement.</span></button>
@@ -50,11 +50,11 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
 
   <section id="editor" aria-labelledby="editor-title" hidden>
     <div id="ld-steps" hidden><nav aria-label="Document workflow" class="journey">
-      <a href="/nox/#nox-tools">← PDF tools</a><b aria-current="step">1 &nbsp; Document</b><span>2 &nbsp; Details</span><span>3 &nbsp; Review</span><span>4 &nbsp; Result</span>
+      <a href="/nox/#nox-tools">← PDF tools</a><b aria-current="step">1 &nbsp; Document</b><span>2 &nbsp; Signer</span><span>3 &nbsp; Sign</span><span>4 &nbsp; Download</span>
     </nav></div>
     <div class="workspace-heading">
       <div><h1 id="editor-title" tabindex="-1">Service Agreement</h1><p id="doc-status" role="status">Draft in this tab</p></div>
-      <div class="actions"><a id="use-template" class="btn" href="?mode=create">Use a template</a><button id="save-local" class="btn" type="button">Save draft</button><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Choose execution</button></div>
+      <div class="actions"><a id="use-template" class="btn" href="?mode=create">Use a template</a><button id="save-local" class="btn" type="button">Save draft</button><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Continue to eSign</button></div>
     </div>
     <nav class="mobile-tabs" aria-label="Workspace views">
       <button type="button" data-pane="details" aria-pressed="true">Details</button>
@@ -77,7 +77,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
               <button id="browse-file" class="btn primary" type="button">Choose PDF</button>
             </div>
             <button id="sample-file" class="btn" type="button">Use a sample PDF</button>
-            <button id="resume-sign" class="text-button" type="button">Resume sandbox signing</button>
+
             <p id="upload-status" role="status"></p>
             <div id="uploaded-file" hidden>
               <button id="remove-file" class="btn" type="button">Remove PDF</button>
@@ -128,26 +128,27 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
         </div>
       </section>
     </div>
-    <button type="button" class="btn primary" id="mobile-continue" hidden>Choose execution ↓</button>
+    <button type="button" class="btn primary" id="mobile-continue" hidden>Continue to eSign</button>
     <section id="ld-execution" hidden aria-labelledby="ld-choose">
-      <h2 id="ld-choose">How would you like to proceed?</h2>
-      <div class="ld-options" role="group" aria-labelledby="ld-choose">
-        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>eStamp<small>Preview stamp details</small></span></button>
-        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>eSign<small>Set up signers</small></span></button>
-        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>eStamp + eSign<small>Stamp first, then sign</small></span></button>
+      <h2 id="ld-choose">Sign with Leegality</h2>
+      <p id="sign-info">One test signer · PDF up to 15 MB · Admin PIN required</p>
+      <div id="resume-box">
+        <strong>Already sent a request?</strong>
+        <p>Use the document ID and IRN. No upload needed.</p>
+        <button id="resume-sign" class="btn" type="button">Resume signing</button>
       </div>
       <button class="btn primary" type="button" id="continue-flow" disabled>Continue →</button>
-      <p role="status" id="ld-hint">Choose a PDF to preview stamping, signing or both.</p>
+      <p role="status" id="ld-hint">Choose an unsigned sample PDF to begin.</p>
     </section>
   </section>
 
   <section id="workflow" class="workflow" aria-labelledby="workflow-title" hidden>
     <button id="back-editor" class="text-button" type="button">← Back to document</button>
-    <h1 id="workflow-title" tabindex="-1">Simulated E-Stamp workflow</h1>
+    <h1 id="workflow-title" tabindex="-1">Leegality eSign</h1>
     <p id="workflow-document"></p>
     <ol id="workflow-steps" aria-label="Stamping progress"></ol>
     <div class="workflow-card" id="workflow-card"></div>
-    <p class="warning">Simulations run locally. Only Send for Test Signing uploads your PDF and signer details to the Leegality sandbox.</p>
+    <p class="warning">Only Send for Test Signing uploads the PDF and signer details to Leegality. Signing and verification happen in the sandbox.</p>
   </section>
 </main>
 

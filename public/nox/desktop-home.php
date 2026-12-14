@@ -158,10 +158,10 @@ $noxUseCases = [
           <div class="nox-v-bento-body">
             <div class="nox-v-bento-meta">
               <h3>E-Signature</h3>
-              <span class="nox-v-status is-preview">Preview</span>
+              <span class="nox-v-status is-preview">Sandbox</span>
             </div>
-            <p>Try signing with sample recipients.</p>
-            <a class="thx-btn thx-btn--secondary" href="/nox/demo/?mode=upload&amp;flow=sign">Preview eSign &rarr;</a>
+            <p>Send or resume a single-signer request in the Leegality sandbox.</p>
+            <a class="thx-btn thx-btn--secondary" href="/nox/demo/?mode=upload&amp;flow=sign">Open eSign &rarr;</a>
           </div>
         </article>
 

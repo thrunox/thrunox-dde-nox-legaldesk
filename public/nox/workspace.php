@@ -106,8 +106,8 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
 };
 $mobileServices = [
     ['E-Stamp', 'stamp', 'Review a document for stamping.', ''],
-    ['E-Sign', 'sign', 'Simulate a signing request.', '', 'sign'],
-    ['E-Stamp + E-Sign', 'copy', 'Preview stamping and signing.', '', 'both'],
+    ['E-Sign', 'sign', 'Sign a test PDF with Leegality.', '', 'sign'],
+    ['E-Stamp + E-Sign', 'copy', 'Local stamping and signing demo.', '', 'both'],
     ['Contracts & CLM', 'folder', 'Prepare and manage contracts.', 'Contract Lifecycle Management (CLM)'],
 ];
 ?>
@@ -289,7 +289,7 @@ $mobileServices = [
       <h2 class="noxm-section-title noxm-next-title">What would you like to do next?</h2>
       <div class="noxm-next">
         <button type="button" data-merge-flow="stamp"><?= $mobileIcon('stamp') ?><span>E-Stamp this Document</span><small>Preview</small><?= $mobileIcon('next') ?></button>
-        <button type="button" data-merge-flow="sign"><?= $mobileIcon('sign') ?><span>E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></button>
+        <button type="button" data-merge-flow="sign"><?= $mobileIcon('sign') ?><span>E-Sign</span><small>Sandbox</small><?= $mobileIcon('next') ?></button>
         <button type="button" data-merge-flow="both"><?= $mobileIcon('copy') ?><span>E-Stamp + E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></button>
         <?php foreach ([
             ['Add to Contract Management', 'folder', 'Contract Lifecycle Management (CLM)'],

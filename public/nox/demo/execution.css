@@ -154,3 +154,8 @@ body{font-family:var(--thx-font-sans,Arial,sans-serif)}
 .sandbox .stamp-form{max-width:560px}
 .sandbox [role=status]:empty{display:none}
 .sandbox [role=status]{color:#834308}
+
+#sign-info,#resume-box p{line-height:1.5;font-size:14px;margin:6px 0 12px;color:#425973}
+#resume-box{padding:16px;background:#eff7f5;border:1px solid #bddcd5;border-radius:12px;text-align:left;color:#174d45;margin:14px 0}
+#resume-sign{width:100%;background:#fff;border-color:#528780;color:#145649}
+#editor.ld-loaded #resume-box,#workflow-steps:empty{display:none}

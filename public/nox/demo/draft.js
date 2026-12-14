@@ -36,7 +36,7 @@ export function localDraft(el,restore){
     catch{alert('Could not delete this draft. Check browser storage.')}
   };
   return async snapshot=>{
-    if(!confirm('Save the document and selected route in this browser? This replaces the previous draft. Anyone using this browser profile can open it. Signer details and execution progress are excluded.'))return false;
+    if(!confirm('Save the document in this browser? This replaces the previous draft. Anyone using this browser profile can open it. Signer details and execution progress are excluded.'))return false;
     const label=new Date().toLocaleString();
     try{
       await access('readwrite',s=>{s.put(snapshot,'snapshot');return s.put(label,'label')});

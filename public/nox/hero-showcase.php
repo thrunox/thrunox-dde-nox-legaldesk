@@ -1,9 +1,9 @@
 <?php
 $showcaseStages = [
     ['Document Preparation', 'Organize and prepare your documents.', 'Available', 'available', 'layers', 'Merge, split, reorder, extract, delete or rotate PDF pages in your browser.', '#nox-tools', 'Prepare your document'],
-    ['E-Stamping', 'Preview digital stamp placement.', 'Preview', 'preview', 'stamp', 'Use a sample PDF to try the stamping process. This simulation does not issue a certificate.', '/nox/demo/?mode=upload', 'Preview E-Stamping'],
-    ['E-Signing', 'Explore electronic signatures.', 'Upcoming', 'upcoming', 'sign', 'See a sample signature on an agreement. Electronic signing is not yet available.', '/roadmap/', 'View roadmap'],
-    ['E-Stamp &amp; E-Sign', 'Explore both services together.', 'Provisional', 'upcoming', 'legal', 'The proposed combined service would let you stamp and sign one agreement. Availability is unconfirmed.', '/roadmap/', 'View roadmap'],
+    ['E-Stamping', 'Preview digital stamp placement.', 'Preview', 'preview', 'stamp', 'Use a sample PDF to try the stamping process. This simulation does not issue a certificate.', '/nox/demo/?mode=upload&flow=stamp', 'Preview E-Stamping'],
+    ['E-Signing', 'Preview a signing request.', 'Preview', 'preview', 'sign', 'Add sample signers, set their order and follow simulated responses. No invitations are sent.', '/nox/demo/?mode=upload&flow=sign', 'Preview eSign'],
+    ['E-Stamp &amp; E-Sign', 'Try both services together.', 'Preview', 'preview', 'legal', 'Simulate a stamp order and carry the parties into signing for the same document.', '/nox/demo/?mode=upload&flow=both', 'Preview both'],
     ['Contract Management', 'Track and organize agreements.', 'Upcoming', 'upcoming', 'folder', 'Access saved drafts and explore planned contract management features.', '#manage', 'Manage your documents'],
 ];
 ?>

@@ -106,8 +106,8 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
 };
 $mobileServices = [
     ['E-Stamp', 'stamp', 'Review a document for stamping.', ''],
-    ['E-Sign', 'sign', 'Digitally sign your documents.', 'E-Sign'],
-    ['E-Stamp + E-Sign', 'copy', 'Stamp and sign in one workflow.', 'Combined E-Stamp + E-Sign'],
+    ['E-Sign', 'sign', 'Simulate a signing request.', '', 'sign'],
+    ['E-Stamp + E-Sign', 'copy', 'Preview stamping and signing.', '', 'both'],
     ['Contracts & CLM', 'folder', 'Prepare and manage contracts.', 'Contract Lifecycle Management (CLM)'],
 ];
 ?>
@@ -151,9 +151,9 @@ $mobileServices = [
       </div>
       <h2 class="noxm-section-title" id="noxMobileServices" tabindex="-1">Digital Execution Services</h2>
       <div class="noxm-services">
-        <?php foreach ($mobileServices as [$title, $icon, $summary, $upcoming]): ?>
+        <?php foreach ($mobileServices as $service): [$title, $icon, $summary, $upcoming] = $service; ?>
           <?php if ($upcoming): ?><button type="button" class="noxm-service" data-upcoming-service="<?= htmlspecialchars($upcoming) ?>">
-          <?php else: ?><a class="noxm-service" href="/e-stamp/"><?php endif; ?>
+          <?php else: ?><a class="noxm-service" href="<?= isset($service[4]) ? '/nox/demo/?mode=upload&amp;flow='.$service[4] : '/e-stamp/' ?>"><?php endif; ?>
             <?= $mobileIcon($icon) ?>
             <span><strong><?= htmlspecialchars($title) ?></strong><span><?= htmlspecialchars($summary) ?></span><small><?= $upcoming ? 'Upcoming' : 'Preview' ?></small></span>
           <?= $upcoming ? '</button>' : '</a>' ?>
@@ -289,9 +289,9 @@ $mobileServices = [
       <h2 class="noxm-section-title noxm-next-title">What would you like to do next?</h2>
       <div class="noxm-next">
         <a href="/e-stamp/"><?= $mobileIcon('stamp') ?><span>E-Stamp this Document</span><small>Preview</small><?= $mobileIcon('next') ?></a>
+        <a href="/nox/demo/?mode=upload&amp;flow=sign"><?= $mobileIcon('sign') ?><span>E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></a>
+        <a href="/nox/demo/?mode=upload&amp;flow=both"><?= $mobileIcon('copy') ?><span>E-Stamp + E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></a>
         <?php foreach ([
-            ['E-Sign this Document', 'sign', 'E-Sign'],
-            ['E-Stamp + E-Sign', 'copy', 'Combined E-Stamp + E-Sign'],
             ['Add to Contract Management', 'folder', 'Contract Lifecycle Management (CLM)'],
         ] as [$title, $icon, $upcoming]): ?>
           <button type="button" data-upcoming-service="<?= htmlspecialchars($upcoming) ?>"><?= $mobileIcon($icon) ?><span><?= $title ?></span><small>Upcoming</small><?= $mobileIcon('next') ?></button>

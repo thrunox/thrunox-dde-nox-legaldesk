@@ -139,7 +139,7 @@ $noxUseCases = [
           </div>
         </article>
 
-        <!-- Bento 3 (5 cols): E-Signature (Upcoming) -->
+        <!-- Bento 3 (5 cols): E-Signature (Preview) -->
         <article class="nox-v-bento-card is-span-5">
           <div class="nox-v-bento-visual is-art" aria-hidden="true">
             <div class="nox-v-art-sign">
@@ -158,9 +158,10 @@ $noxUseCases = [
           <div class="nox-v-bento-body">
             <div class="nox-v-bento-meta">
               <h3>E-Signature</h3>
-              <span class="nox-v-status is-upcoming">Upcoming</span>
+              <span class="nox-v-status is-preview">Preview</span>
             </div>
-            <p>Digital signing workflows.</p>
+            <p>Try signing with sample recipients.</p>
+            <a class="thx-btn thx-btn--secondary" href="/nox/demo/?mode=upload&amp;flow=sign">Preview eSign &rarr;</a>
           </div>
         </article>
 

@@ -10,6 +10,7 @@ const choices = items => items.map(item=>[item,item]);
 const dt = (label,value) => [h('dt',{},label),h('dd',{},value)];
 
 export function stamping({root,steps,headline,documentLine,download}) {
+  let onSign;
   let revision, details, quote, order, current=0, error='', exporting=false;
 
   const totals = () => h('dl',{class:'summary'},
@@ -48,6 +49,11 @@ export function stamping({root,steps,headline,documentLine,download}) {
           else setStep(1);
         });
         form.append(h('p',{},'This fictional scenario covers unsigned Service Agreements in Karnataka with consideration entered in INR.'),
+          button('Fill sample stamp details',()=>{
+            Object.assign(details,{jurisdiction:'Karnataka',type:'Service Agreement',signed:'no',currency:'INR',
+              first:details.first||'Asha Rao',second:details.second||'Ravi Sen',purchaser:'first',payer:'first',amount:details.amount||'12500'});
+            setStep(0);
+          }),
           h('div',{class:'stamp-fields'}, field('jurisdiction','State or jurisdiction','select',choices(jurisdictions)),
             field('type','Agreement type','select',choices(agreementTypes)),field('signed','Already signed?','select',[['no','No'],['yes','Yes']]),
             field('currency','Consideration currency','select',choices(['INR','USD','EUR','GBP']))),submit);
@@ -103,6 +109,7 @@ export function stamping({root,steps,headline,documentLine,download}) {
       setStep(4,message);
     };
     if (order.artifact) {
+      if(onSign)controls.append(button('Continue to eSign',()=>onSign(order.artifact),'btn primary'));
       controls.append(button('Download demo stamp summary',async event=>{
         if (exporting) return;
         exporting=true;
@@ -138,11 +145,12 @@ export function stamping({root,steps,headline,documentLine,download}) {
   }
 
   function reset() {
+    onSign=undefined;
     revision=undefined;details=undefined;quote=undefined;order=undefined;current=0;error='';exporting=false;
     root.replaceChildren();steps.replaceChildren();documentLine.textContent='';
   }
 
-  return {open(nextRevision) {
+  return {open(nextRevision,continueSigning) {
     if (revision!==nextRevision) {
       reset();
       revision=nextRevision;
@@ -150,7 +158,10 @@ export function stamping({root,steps,headline,documentLine,download}) {
         currency:revision.fields.currency || 'INR',first:revision.fields.first || '',second:revision.fields.second || '',
         purchaser:'',payer:'',amount:revision.fields.amount || ''};
     }
-    documentLine.textContent=revision.fields.name+' · Revision '+revision.ref;
+    onSign=continueSigning;
+    headline.textContent=onSign?'eStamp + eSign preview':'eStamp preview';
+    steps.setAttribute('aria-label','Stamping progress');
+    documentLine.textContent=(onSign?'Stamp first, then add signers · ':'')+revision.fields.name+' · Revision '+revision.ref;
     render();
     headline.focus();
   },reset};

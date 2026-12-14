@@ -26,10 +26,10 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <button type="button" id="reset" class="btn subtle">Reset demo</button>
 </header>
 <main id="workspace">
-  <div class="notice"><span class="tag">Internal demo</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
+  <div class="notice"><span class="tag">Local preview</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
   <section id="entry" class="entry" aria-labelledby="entry-title" hidden>
     <h1 id="entry-title" tabindex="-1">Prepare a document</h1>
-    <p>Start with a PDF or build an agreement for the simulated E-Stamp workflow.</p>
+    <p>Start with a PDF or build an agreement to preview stamping, signing or both.</p>
     <div class="entry-options">
       <button type="button" class="entry-option" data-start="upload"><b>Upload an existing document</b><span>Review a PDF from your device or try a sample.</span></button>
       <button type="button" class="entry-option" data-start="create"><b>Create a new document</b><span>Choose a template, enter the terms, and preview your agreement.</span></button>
@@ -51,7 +51,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
       </nav></div>
     <div class="workspace-heading">
       <div><h1 id="editor-title" tabindex="-1">Service Agreement</h1><p id="doc-status" role="status">Draft in this tab</p></div>
-      <div class="actions"><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Review &amp; stamp</button></div>
+      <div class="actions"><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Choose execution</button></div>
     </div>
     <nav class="mobile-tabs" aria-label="Workspace views">
       <button type="button" data-pane="details" aria-pressed="true">Details</button>
@@ -120,10 +120,10 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
       <h2 id="ld-choose">Choose your execution</h2>
       <div class="ld-options">
         <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>E-Stamping<small>Preview</small></span></button>
-        <button type="button" class="ld-action" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>E-Signing<small>Upcoming</small></span></button>
-        <button type="button" class="ld-action" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>E-Stamp &amp; E-Sign<small>Provisional</small></span></button>
+        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>E-Signing<small>Preview</small></span></button>
+        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>E-Stamp &amp; E-Sign<small>Preview</small></span></button>
       </div>
-      <p role="status" id="ld-hint">Select a sample PDF to preview stamping. No certificate will be issued.</p>
+      <p role="status" id="ld-hint">Choose a PDF to preview stamping, signing or both.</p>
     </section>
   </section>
 
@@ -133,7 +133,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
     <p id="workflow-document"></p>
     <ol id="workflow-steps" aria-label="Stamping progress"></ol>
     <div class="workflow-card" id="workflow-card"></div>
-    <p class="warning">Demonstration only. Charges and dates shown in the workflow do not establish legal stamp status. No government stamp duty has been paid.</p>
+    <p class="warning">Local simulation only. No uploads, invitations, payments, official stamps or signatures. Leegality is disconnected.</p>
   </section>
 </main>
 
@@ -148,7 +148,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <div id="full-page"></div>
 </dialog>
 <dialog id="reset-dialog" aria-labelledby="reset-title">
-  <h2 id="reset-title">Reset this demo?</h2><p>This clears the document, assistant messages, and simulated order in this tab.</p>
+  <h2 id="reset-title">Reset this demo?</h2><p>This clears the document, assistant messages, and simulated requests in this tab.</p>
   <div class="actions"><button type="button" data-close="reset-dialog" class="btn">Keep working</button><button type="button" id="confirm-reset" class="btn primary">Reset demo</button></div>
 </dialog>
 <noscript><p class="warning">Enable JavaScript to use the document demo.</p></noscript>

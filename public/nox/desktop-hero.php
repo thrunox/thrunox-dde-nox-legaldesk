@@ -6,7 +6,7 @@
     <div class="nox-v-hero-head">
       <p class="nox-v-eyebrow">NOX LegalDesk by Thrunox</p>
       <h1 id="noxDesktopHomeTitle" tabindex="-1">From first draft<br><span>to signed agreement.</span></h1>
-      <p class="nox-v-hero-sub">Prepare PDFs privately today. Preview digital stamping and see what’s ahead for signing and contract management.</p>
+      <p class="nox-v-hero-sub">Prepare PDFs privately today. Try stamping and signing with a sample agreement.</p>
       <div class="nox-v-hero-ctas">
         <button type="button" class="thx-btn thx-btn--primary" data-hero-open="explore">Explore NOX LegalDesk</button>
         <button type="button" class="thx-btn thx-btn--ghost-dark" data-hero-open="workflow">See how it works</button>
@@ -43,7 +43,7 @@
         <li class="nox-hero-stage">
           <?php $noxHeroArt(2, "noxHero"); ?>
           <h2>E-Sign</h2>
-          <span class="nox-hero-status">Upcoming</span>
+          <span class="nox-hero-status is-preview">Preview</span>
         </li>
 
         <li class="nox-hero-stage">

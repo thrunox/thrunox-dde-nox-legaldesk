@@ -1,7 +1,9 @@
 import {agreementBlocks, freezeRevision, issues, library, optionalClauses, sections, template} from './model.js';
 import {applySuggestion, prompts, reply} from './assistant.js';
 import {agreementPages, exportPdf, inspectPdf, renderPdfPage, sampleAgreementFile} from './document.js';
-import {stamping} from './stamp.js';
+const version=new URL(import.meta.url).search;
+const {stamping}=await import('./stamp.js'+version);
+const {signing}=await import('./signing.js'+version);
 import {LIMITS} from '../pdf-local.js';
 import {button, h} from './dom.js';
 
@@ -22,10 +24,18 @@ function download(blob,name) {
   const link=h('a',{href:url,download:name});
   document.body.append(link);link.click();link.remove();
   window.setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},15_000);
-  el('doc-status').textContent='PDF download started.';
+  el('doc-status').textContent='Download started.';
 }
-const stamp=stamping({root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
-  documentLine:el('workflow-document'),download});
+const workflowUI={root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
+  documentLine:el('workflow-document'),download};
+const sign=signing(workflowUI);
+const combined=signing(workflowUI);
+const stamp=stamping(workflowUI);
+function execute(kind){
+  show('workflow');
+  if(kind==='sign')sign.open(revision);
+  else stamp.open(revision,kind==='both'?artifact=>combined.open(revision,artifact):undefined);
+}
 
 function show(view,focus=true) {
   views.forEach(id=>{el(id).hidden=id!==view;});
@@ -50,10 +60,10 @@ function invalidate() {
   epoch++;
   const hadOrder=Boolean(revision);
   revision=undefined;
-  stamp.reset();
+  stamp.reset();sign.reset();combined.reset();
   el('doc-status').textContent=hadOrder
-    ? 'Document updated. Review the new revision to calculate another quote.'
-    : mode==='upload' ? 'Review a sample PDF before stamping.' : 'Draft in this tab';
+    ? 'Document updated. Review the new revision before continuing.'
+    : mode==='upload' ? 'Review your PDF, then choose an execution option.' : 'Draft in this tab';
   status('');
 }
 function clearUpload() {
@@ -99,10 +109,11 @@ function openEditor(kind) {
   el('ld-summary').hidden=kind!=='upload';
   el('ld-paper-size').hidden=kind==='upload';
   if (el('assistant-body').hidden !== (kind==='upload' && !mobile.matches)) el('assistant-toggle').click();
-  el('ld-steps').hidden=el('ld-execution').hidden=kind!=='upload';
+  el('ld-steps').hidden=kind!=='upload';
+  el('ld-execution').hidden=false;
   el('review').hidden=kind==='upload';
   el('editor-title').textContent=names[kind];
-  el('doc-status').textContent=kind==='upload'?'Review a sample PDF before stamping.':'Draft in this tab';
+  el('doc-status').textContent=kind==='upload'?'Review your PDF, then choose an execution option.':'Draft in this tab';
   el('create-controls').hidden=kind!=='create';
   el('upload-controls').hidden=kind!=='upload';
   el('download-draft').textContent=kind==='upload'?'Download original':'Download draft';
@@ -236,10 +247,11 @@ function update() {
 function refreshActions() {
   const ready=mode==='create' || Boolean(upload);
   el('review').disabled=Boolean(processing) || !ready || (mode==='create' && issues(draft).length>0);
-  el('ld-stamp').disabled=Boolean(processing) || mode!=='upload' || !upload;
-  el('ld-hint').textContent=processing ? 'Processing your PDF…' : upload
-    ? 'Ready for the stamping simulation. No certificate will be issued.'
-    : 'Select a sample PDF to preview stamping. No certificate will be issued.';
+  const blocked=el('review').disabled||Boolean(upload?.signed);
+  for(const id of ['ld-stamp','ld-sign','ld-both'])el(id).disabled=blocked;
+  el('ld-hint').textContent=processing?'Checking the document…':upload?.signed?'Signature markers found. Use an unsigned sample PDF.':
+    blocked?(mode==='upload'?'Choose a PDF or use the sample above.':'Complete the required agreement details first.'):
+    'Local preview only. No invitations will be sent or credits used.';
   el('download-draft').hidden=mode==='upload' && !upload;
   el('download-draft').disabled=processing || !ready;
   for(const id of ['browse-file','sample-file','remove-file','load-sample']) el(id).disabled=processing;
@@ -334,9 +346,9 @@ for (const id of ['zoom-in','zoom-out','fit']) el(id).addEventListener('click',(
 el('fullscreen').addEventListener('click',()=>{el('fullscreen-dialog').showModal();void displayPage();});
 el('fullscreen-dialog').addEventListener('close',()=>el('full-page').replaceChildren());
 
-async function prepare(review) {
-  if (processing || (mode==='upload' && !upload)) return;
-  if (review && revision) {show('workflow');stamp.open(revision);return;}
+async function prepare(review,kind) {
+  if (processing || (mode==='upload' && (!upload || (review && upload.signed)))) return;
+  if (review && revision) {execute(kind);return;}
   const problems=review && mode==='create' ? issues(draft) : [];
   if(problems.length) {
     status('Complete or correct '+problems[0].label+' before finalizing.',true);
@@ -359,7 +371,7 @@ async function prepare(review) {
       if(epoch!==version) return;
       revision=frozen;ordinal++;
       el('doc-status').textContent='Finalized revision '+revision.ref;
-      show('workflow');stamp.open(revision);
+      execute(kind);
     } else download(blob,name);
     status('');
   } catch {
@@ -369,8 +381,10 @@ async function prepare(review) {
   }
 }
 el('download-draft').addEventListener('click',()=>prepare(false));
-el('ld-stamp').addEventListener('click',()=>prepare(true));
-el('review').addEventListener('click',()=>prepare(true));
+for(const kind of ['stamp','sign','both']){
+  el('ld-'+kind).onclick=()=>prepare(true,kind);
+}
+el('review').onclick=()=>el('ld-stamp').focus();
 el('back-editor').addEventListener('click',()=>show('editor'));
 
 function message(role,text,actions=[]) {
@@ -378,7 +392,7 @@ function message(role,text,actions=[]) {
   for(const action of actions) {
     if(action.type==='navigate') {
       node.append(button(action.label,()=>{
-        if(action.target==='review') void prepare(true);
+        if(action.target==='review') el('review').click();
         else if(action.target==='preview') pane('preview',true);
         else navigateSection(action.target);
       }));
@@ -428,5 +442,11 @@ el('assistant-toggle').addEventListener('click',()=>{
 document.querySelectorAll('[data-close]').forEach(control=>control.addEventListener('click',()=>el(control.dataset.close).close()));
 el('reset').addEventListener('click',()=>el('reset-dialog').showModal());
 el('confirm-reset').addEventListener('click',()=>{el('reset-dialog').close();history.replaceState(null,'',location.pathname);start();});
+const flow=new URLSearchParams(location.search).get('flow');
+if(['stamp','sign','both'].includes(flow)){
+  const choice=el('ld-'+flow);
+  choice.classList.add('recommended');
+  names.upload=({sign:'Preview eSign',stamp:'Preview eStamp',both:'Preview eStamp + eSign'})[flow];
+}
 const requested=new URLSearchParams(location.search).get('mode');
 start(['create','upload'].includes(requested)?requested:undefined);

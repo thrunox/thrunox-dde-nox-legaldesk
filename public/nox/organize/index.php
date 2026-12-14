@@ -55,9 +55,9 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
           <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3h11l6 6v19H8zM19 3v7h6M16 22v-8m-3 3 3-3 3 3"/></svg>
         </div>
         <h3>Drop a PDF here</h3>
-        <button type="button" id="org-pick" class="thx-btn thx-btn--primary" disabled>Select PDF file</button>
+        <button type="button" id="org-pick" aria-describedby="org-limits" class="thx-btn thx-btn--primary" disabled>Select PDF file</button>
         <input id="org-file" type="file" accept=".pdf,application/pdf" hidden>
-        <p id="org-limits">One PDF · 50 MB desktop / 25 MB touch or mobile · Up to 300 pages</p>
+        <p id="org-limits">One PDF · Up to 40 MB · 300 pages maximum</p>
       </div>
       <p class="sp-privacy">Your files stay on your device. No sign-in or upload is required.</p>
       <noscript><p class="sp-message sp-error">Enable JavaScript to organize PDFs on this device.</p></noscript>

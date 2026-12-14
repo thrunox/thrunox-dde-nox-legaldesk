@@ -229,7 +229,8 @@ $mobileServices = [
         <h1 id="noxMobileToolkitTitle" tabindex="-1">Document Preparation Workspace</h1>
         <p>Organize and prepare documents for execution.</p>
         <p class="noxm-local"><?= $mobileIcon('check') ?> These preparation utilities process files on your device.</p>
-        <button id="noxOpenInspectorBtn" class="noxm-inspect" type="button">Inspect PDF locally</button>
+        <div class="ld-pdf-limits" id="noxToolkitLimits"></div>
+        <button aria-describedby="noxToolkitLimits" id="noxOpenInspectorBtn" class="noxm-inspect" type="button">Inspect PDF locally</button>
       </div>
       <div class="ld-ready">
         <div><strong>Already have your document ready?</strong><p>Skip preparation and select a sample PDF for the execution preview.</p></div>
@@ -261,7 +262,8 @@ $mobileServices = [
           <h2>Select PDF Files</h2>
           <p>Choose documents from your device.</p>
           <input id="noxMobileFile" type="file" accept="application/pdf,.pdf" multiple hidden>
-          <button id="noxMobilePick" class="noxm-primary" type="button"><?= $mobileIcon('upload') ?> Add Files</button>
+          <div class="ld-pdf-limits" id="noxMobileLimits"></div>
+          <button aria-describedby="noxMobileLimits" id="noxMobilePick" class="noxm-primary" type="button"><?= $mobileIcon('upload') ?> Add Files</button>
         </div>
         <div class="noxm-merge-details">
         <div id="noxMobileFilesPanel" hidden>
@@ -277,7 +279,6 @@ $mobileServices = [
         <p class="noxm-local"><?= $mobileIcon('check') ?> Processing stays on your device. Originals stay unchanged.</p>
         <p id="noxMobileStatus" class="noxm-status" role="status" hidden></p>
         <button id="noxMobileGenerate" class="noxm-primary" type="submit" disabled><?= $mobileIcon('pdf') ?> Generate PDF</button>
-        <p id="noxMobileLimits" class="noxm-limits"></p>
         </div>
       </form>
     </section>

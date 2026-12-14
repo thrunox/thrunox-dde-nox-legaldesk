@@ -49,8 +49,9 @@ $routeKey = 'nox';
         <div class="nox-wb-left">
           <div id="noxDropzone" class="nox-dropzone">
             <p>Choose PDF files<br><span style="font-weight:500;color:var(--thx-muted);">or drag them here.</span></p>
-            <input id="noxFileInput" type="file" accept="application/pdf,.pdf" multiple class="thx-sr-only">
-            <button type="button" id="noxSelectFilesBtn" class="thx-btn thx-btn--navy" style="width:100%;">
+            <div class="ld-pdf-limits" id="noxInspectorLimits"></div>
+            <input aria-describedby="noxInspectorLimits" id="noxFileInput" type="file" accept="application/pdf,.pdf" multiple class="thx-sr-only">
+            <button type="button" id="noxSelectFilesBtn" aria-describedby="noxInspectorLimits" class="thx-btn thx-btn--navy" style="width:100%;">
               Select files
             </button>
           </div>

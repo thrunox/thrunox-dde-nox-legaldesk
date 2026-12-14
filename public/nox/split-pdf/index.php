@@ -62,8 +62,8 @@ $methods = [
           <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l6 6v19H8zM19 3v7h6M16 22v-8m-3 3 3-3 3 3"/></svg>
         </div>
         <h3>Drop a PDF here</h3>
-        <button type="button" id="sp-pick" class="thx-btn thx-btn--primary" disabled>Select PDF file</button>
-        <p id="sp-limits">One PDF · Up to 50 MB desktop or 25 MB mobile · 300 pages</p>
+        <button type="button" id="sp-pick" aria-describedby="sp-limits" class="thx-btn thx-btn--primary" disabled>Select PDF file</button>
+        <p id="sp-limits">One PDF · Up to 40 MB · 300 pages maximum</p>
       </div>
       <p class="sp-privacy" id="sp-local-claim" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5l-8-3Z"/><path d="m8 12 3 3 5-6"/></svg>

@@ -2,17 +2,17 @@
   <dialog id="ddeLimitsDialog" class="dde-dialog" aria-labelledby="ddeLimitsTitle">
     <h3 id="ddeLimitsTitle" style="margin:0 0 8px;color:var(--thx-navy);">Local Processing Limits &amp; Privacy</h3>
     <p style="margin:0;font-size:.88rem;color:var(--thx-muted);">
-      Free NOX utilities run inside browser memory to protect confidential documents:
+      Merge and Inspect accept multiple PDFs. Split and Organize accept one PDF at a time, up to 40 MB and 300 pages.
     </p>
     <table class="dde-limits-table">
       <thead>
-        <tr><th>Limit (Configurable Cap)</th><th>Desktop</th><th>Mobile</th></tr>
+        <tr><th>Merge and inspection limits</th><th>Desktop</th><th>Mobile</th></tr>
       </thead>
       <tbody class="thx-tabular">
-        <tr><td>Single PDF file</td><td>40 MB</td><td>15 MB</td></tr>
-        <tr><td>Combined job size</td><td>100 MB</td><td>30 MB</td></tr>
-        <tr><td>Maximum source files</td><td>20 files</td><td>10 files</td></tr>
-        <tr><td>Maximum source pages</td><td>300 pages</td><td>100 pages</td></tr>
+        <tr><td>Single PDF file</td><td>40 MB</td><td>40 MB</td></tr>
+        <tr><td>Combined job size</td><td>100 MB</td><td>100 MB</td></tr>
+        <tr><td>Maximum source files</td><td>20 PDFs</td><td>20 PDFs</td></tr>
+        <tr><td>Maximum source pages</td><td>300 pages</td><td>300 pages</td></tr>
       </tbody>
     </table>
     <p style="margin:0 0 14px;font-size:.8rem;color:var(--thx-muted);">

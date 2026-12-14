@@ -1,5 +1,5 @@
-export const MOBILE_LIMIT = {sourceBytes: 25_000_000, outputBytes: 44_000_000, zipBytes: 45_000_000};
-export const DESKTOP_LIMIT = {sourceBytes: 50_000_000, outputBytes: 99_000_000, zipBytes: 100_000_000};
+export const MOBILE_LIMIT = {sourceBytes: 40_000_000, outputBytes: 44_000_000, zipBytes: 45_000_000};
+export const DESKTOP_LIMIT = {sourceBytes: 40_000_000, outputBytes: 99_000_000, zipBytes: 100_000_000};
 export const MAX_IMAGE_PIXELS = 32_000_000;
 export const MAX_PAGE_POINTS = 14_400;
 export const PREVIEW_PIXELS = 3_000_000;

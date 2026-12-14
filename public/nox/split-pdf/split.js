@@ -47,7 +47,7 @@ function initializeSettings() {
 }
 
 function limitsText() {
-  $('limits').textContent = 'One PDF · Up to ' + formatBytes(currentLimits().sourceBytes) + ' · 300 pages';
+  $('limits').textContent = 'One PDF · Up to ' + currentLimits().sourceBytes / 1_000_000 + ' MB · 300 pages maximum';
 }
 
 function setState(next) {

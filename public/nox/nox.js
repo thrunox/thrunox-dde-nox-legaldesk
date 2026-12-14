@@ -303,7 +303,7 @@ if (el('noxClearBtn')) {
 }
 
 updateSummaryUI();
-setStatus('', `Device cap profile active (${LIMITS.label}): up to ${formatMB(LIMITS.maxFileBytes)}/file, ${LIMITS.maxPages} pages.`);
+setStatus('', 'Select PDFs to inspect their pages and file details.');
 
 // Rev2 Three Floating Screens Hero Explainer (5s + 7s + 7s = 19s full cycle)
 (() => {

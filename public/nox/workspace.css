@@ -190,7 +190,19 @@ html:has(.nox-page) { scroll-behavior: auto; }
 #noxMobileMergeForm > .noxm-local { justify-content: center; margin: 8px 0; }
 .noxm-status { margin: 7px 0 !important; padding: 8px; border-radius: var(--radius-md); background: var(--thx-bg-subtle); font-size: 12px; }
 .noxm-status[data-error] { color: var(--thx-error); background: var(--thx-error-bg); }
-.noxm .noxm-limits { text-align: center; color: var(--thx-muted); font-size: 10.5px; margin-top: 5px; }
+.ld-pdf-limits {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; max-width:740px;
+  gap:6px 8px; margin:10px auto 14px; padding:12px 8px; border-radius:8px;
+  color:#14283f; background:#edf2f6; text-align:center; font-size:.82rem; line-height:1.45;
+}
+.ld-pdf-limits:empty { display:none; }
+.ld-pdf-limits strong { grid-column:1/-1; font-size:.88rem; }
+.ld-pdf-limits b { font-weight:800; }
+.ld-pdf-limits span { overflow-wrap:anywhere; }
+@media(min-width:700px) {
+  .noxm .ld-pdf-limits { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .noxm .ld-pdf-limits b { display:block; font-size:1rem; }
+}
 .noxm-ready-intro { display: grid; justify-items: center; gap: 5px; margin: 9px 0 12px; text-align: center; }
 .noxm-success { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 2px; border-radius: 50%; color: white; background: var(--thx-success); }
 .noxm-result { display: flex; align-items: center; gap: 9px; border: 1px solid var(--noxm-edge); border-radius: var(--radius-lg); padding: 11px; margin-bottom: 10px; background: var(--thx-bg-subtle); }

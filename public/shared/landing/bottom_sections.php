@@ -195,7 +195,7 @@ $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
           </details>
           <details class="dde-faq-item">
             <summary><span>What file size caps apply to free browser-local NOX PDF preparation?</span><span aria-hidden="true">+</span></summary>
-            <p>Configurable device safety limits are 40 MB per file / 100 MB combined / 20 files / 300 pages on desktop, and 15 MB per file / 30 MB combined / 10 files / 100 pages on mobile.</p>
+            <p>On desktop and mobile, merge or inspect up to 20 PDFs and 300 pages in total. Each PDF can be up to 40 MB, with a combined limit of 100 MB. Split and Organize accept one PDF at a time, up to 40 MB and 300 pages.</p>
           </details>
           <details class="dde-faq-item">
             <summary><span>How do WhatsApp updates and email notifications work?</span><span aria-hidden="true">+</span></summary>

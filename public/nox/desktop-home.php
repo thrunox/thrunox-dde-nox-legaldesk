@@ -28,6 +28,7 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['Pagination', 'list', 'Number a page range and skip covers.', 'available', 'legal', true, 'link', '/nox/prepare/?tool=pagination', 'Add page numbers'],
     ['Auto Index', 'list', 'Create a linked index with PDF page ranges.', 'available', 'legal', true, 'link', '/nox/prepare/?tool=index', 'Build index'],
     ['Annexures', 'pdf', 'Label attachments and add divider sheets.', 'available', 'legal', true, 'link', '/nox/prepare/?tool=annexures', 'Arrange annexures'],
+    ['Rebuild Index', 'copy', 'Review changed page ranges and refresh PDF links.', 'available', 'legal', false, 'link', '/nox/prepare/?tool=rebuild', 'Rebuild index'],
     ['Compare PDF', 'copy', 'Spot text & layout diffs across revisions.', 'upcoming', 'advanced', true, 'none', '', ''],
     ['Extract Pages', 'copy', 'Save selected pages as one or more PDFs.', 'available', 'organise', false, 'link', '/nox/organize/?mode=extract', 'Open Extract Pages'],
     ['Delete Pages', 'delete', 'Remove pages and review what remains.', 'available', 'organise', false, 'link', '/nox/organize/?mode=delete', 'Open Delete Pages'],

@@ -18,6 +18,10 @@ let drag;
 
 function route(focus = false) {
   const hash = location.hash;
+  if (hash === '#tool-regenerate') {
+    location.replace('/nox/prepare/?tool=rebuild');
+    return;
+  }
   if (hash === '#tool-legal-index' || hash === '#tool-annexures') {
     location.replace('/nox/prepare/?tool=' + (hash === '#tool-annexures' ? 'annexures' : 'index'));
     return;

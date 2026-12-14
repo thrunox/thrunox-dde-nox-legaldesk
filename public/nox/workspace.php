@@ -47,7 +47,7 @@ $mobileGroups = [
         ['Auto Index', 'list', '/nox/prepare/?tool=index', 'legal index indexing contents'],
         ['Annexures', 'pdf', '/nox/prepare/?tool=annexures', 'attachments dividers'],
         ['Bookmarks', 'bookmark', '/nox/prepare/?tool=bookmarks', 'outlines'],
-        ['Rebuild Index', 'copy', 'tool-regenerate', 'regenerate'],
+        ['Rebuild Index', 'copy', '/nox/prepare/?tool=rebuild', 'regenerate refresh update ranges'],
         ['Court Formatting', 'legal', '', 'court filing'],
     ]],
     'Advanced' => ['Advanced PDF Utilities', [
@@ -72,7 +72,6 @@ foreach ($mobileGroups as $category => [$heading, $tools]) {
     }
 }
 $previewGuides = [
-    'tool-regenerate' => ['Regenerate Index', 'Contextual workbench action recomputing page offsets, pagination and outlines whenever pages change.', 'Contextual action inside the assembly workbench blocking stale index exports until regenerated.'],
 ];
 $mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides, $toolInfoTooltip): void {
     [$name, $icon, $action, $keywords] = $tool;

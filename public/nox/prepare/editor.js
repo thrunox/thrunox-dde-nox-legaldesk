@@ -6,15 +6,18 @@ const $=id=>document.getElementById(id);
 const paper=$('paper'), rail=$('rail');
 const sheets=new PreviewPages(paper,true), thumbs=new PreviewPages(rail,false);
 let source,file,output,url,operation,marks=[],original=[],editing=-1,current=0,scale=1;
-const tools=['pagination','bookmarks','index','annexures'];
+const tools=['pagination','bookmarks','index','annexures','rebuild'];
 let mode=new URLSearchParams(location.search).get('tool');
 if(!tools.includes(mode))mode='pagination';
-let bundleLayout=null,previousMode='pagination';
+let bundleLayout=null,seedLayout=null,previousMode='pagination';
 const {bundleEditor}=await import('./bundle.js'+version);
-const bundle=bundleEditor({message,readOutline,accept,restore,show});
-function arranging(){return mode==='index'||mode==='annexures'}
+const {refreshBookmarks,numberingRange}=await import('./rebuild.js'+version);
+const bundle=bundleEditor({message,readOutline,accept,restore,show,review,finish});
+function arranging(){return mode==='index'||mode==='annexures'||mode==='rebuild'}
 function show(){
+  message();
   $('pick').hidden=$('editor').hidden=true;
+  $('download').hidden=true;
   $('bundle').hidden=$('reset').hidden=false;
   $('back').hidden=!source;
   $('filename').textContent='Organize PDFs and check the page ranges before building.';
@@ -24,23 +27,47 @@ function restore(){
   $('editor').hidden=false;
   $('filename').textContent=file.name+' · '+source.pageCount+' pages';
   tab(previousMode);message();
+  if(url)$('download').hidden=false;
 }
-function accept(input,checked,outline,layout){
+function review(layout){
+  const old=bundleLayout||seedLayout;
+  if(!old)return {dropped:[]};
+  const mapped=refreshBookmarks(old,layout,bundleLayout?marks:old.marks);
+  const range=numberingRange(old,layout,+$('from').value,+$('to').value);
+  const numbering=$('enabled').checked
+    ? (range.first<=range.last?'Numbering on PDF pages '+range.first+'–'+range.last+'.':'Review the numbering range before downloading.')
+    : 'Page numbering is off.';
+  return {...mapped,range,description:mapped.marks.length+' bookmarks. '+numbering+' Rebuild to refresh links and download a new copy.'};
+}
+async function finish(){
+  if($('enabled').checked){
+    if(!validRange()){
+      message('The old numbering range is outside the new bundle. Choose a valid range to continue.',true);
+      $('from').focus();return;
+    }
+    await prepare();
+  }else{
+    message('Bundle ready. Review the pages, download this copy or add numbers and edit bookmarks.');
+    $('download').focus();
+  }
+}
+function accept(input,checked,outline,layout,impact){
   sheets.reset();thumbs.reset();releaseOutput();source?.dispose();
-  source=checked;file=input;bundleLayout=layout;
+  source=checked;file=input;bundleLayout=layout;seedLayout=null;
   original=outline;marks=structuredClone(outline);
   $('locked').hidden=true;$('markForm').hidden=false;
-  $('from').value=$('start').value=1;
-  $('to').value=$('from').max=$('to').max=$('target').max=source.pageCount;
-  $('enabled').checked=false;
-  $('size').value=12;$('margin').value=10;
-  for(const id of ['font','format','position']) $(id).selectedIndex=0;
+  $('from').max=$('to').max=$('target').max=source.pageCount;
+  $('from').value=impact.range?.first??1;
+  $('to').value=impact.range?.last??source.pageCount;
+  if(!impact.range){
+    $('enabled').checked=false;
+    $('start').value=1;$('size').value=12;$('margin').value=10;
+    for(const id of ['font','format','position']) $(id).selectedIndex=0;
+  }
   previousMode='pagination';restore();
   rail.hidden=matchMedia('(max-width:600px)').matches;
   $('pages').setAttribute('aria-expanded',String(!rail.hidden));
   mount(source.document,0);zoom(1);endEdit();list();update();
-  message('Bundle ready. Review the pages, download this copy or add numbers and edit bookmarks.');
-  $('download').focus();
 }
 function publish(blob){
   url=URL.createObjectURL(blob);
@@ -55,6 +82,7 @@ function message(text='',error=false) {
 }
 function tab(name) {
   if(operation)return;
+  if(!source)message();
   if(!arranging())previousMode=mode;
   mode=name;
   const numbers=name==='pagination';
@@ -70,15 +98,24 @@ function tab(name) {
   if(arranging()){
     $('intro').textContent=mode==='index'?'Build a clickable index':'Organize annexures';
     $('hint').textContent='Add one or more PDFs. Edit titles, set section boundaries and preview the assembled document.';
+    if(mode==='rebuild'){
+      $('intro').textContent='Rebuild an index';
+      $('hint').textContent='For a new session, choose the original PDFs in order. Recreate section boundaries from bookmarks or split sections manually. PDFs with existing index links are not supported.';
+      $('choose').textContent='Choose original PDFs';
+    }
     if(source&&$('bundle').hidden&&!bundleLayout){
       bundle.enter(mode);
-      bundle.seed(file,source.pageCount,marks);
+      seedLayout=bundle.seed(file,source.pageCount,marks);
     }
     bundle.enter(mode);
   }
   history.replaceState(null,'','?tool='+mode);
 }
 for(const id of tools) $(id).onclick=()=>{
+  if(source&&!arranging()&&['index','annexures','rebuild'].includes(id)){
+    if(editing>=0||$('name').value.trim())return message('Save or cancel the bookmark edit first.',true);
+    if($('enabled').checked&&!validRange())return message('Check the numbering range before continuing.',true);
+  }
   if(!$('bundle').hidden&&['pagination','bookmarks'].includes(id)){
     message('Build the bundle first or discard changes to return to the existing PDF.');
     return;
@@ -191,7 +228,7 @@ function busy(controller) {
 function clear() {
   sheets.reset();thumbs.reset();releaseOutput();
   source?.dispose();
-  source=file=bundleLayout=null;
+  source=file=bundleLayout=seedLayout=null;
   bundle.reset();$('bundle').hidden=true;
   marks=[];original=[];current=0;
   $('editor').hidden=$('reset').hidden=true;
@@ -293,6 +330,7 @@ $('add').onclick=()=>{
   if(level&&(!marks.length||editing===0))return message('Add a section before its subsections.',true);
   if(editing<0&&marks.length>=500)return message('Up to 500 bookmarks are supported.',true);
   const record={title,page,level};
+  if(marks[editing]?.section)record.section=marks[editing].section;
   if(editing<0)marks.push(record);else marks[editing]=record;
   go(page-1);endEdit();list();update();
 };
@@ -345,7 +383,7 @@ function update(){
 $('controls').oninput=update;
 $('from').onchange=()=>{if(validRange())go(+$('from').value-1)};
 $('cancel').onclick=()=>operation?.abort();
-$('build').onclick=async()=>{
+async function prepare(){
   if(!canSave())return;
   const job=new AbortController();
   busy(job);message('Preparing and checking a new copy…');
@@ -357,7 +395,7 @@ $('build').onclick=async()=>{
       job.signal,[bytes.buffer],new URL('./write.js'+version,import.meta.url));
     const blob=new Blob([data],{type:'application/pdf'});
     checked=await openVerifiedPdf(blob,job.signal,source.pageCount);
-    if(changed()&&JSON.stringify(await readOutline(checked.document))!==JSON.stringify(marks))throw Error('Bookmark verification failed.');
+    if(changed()&&JSON.stringify(await readOutline(checked.document))!==JSON.stringify(marks.map(({title,page,level})=>({title,page,level}))))throw Error('Bookmark verification failed.');
     job.signal.throwIfAborted();
     mount(checked.document,current);
     output=checked;checked=null;
@@ -370,5 +408,6 @@ $('build').onclick=async()=>{
   } finally {
     clearTimeout(timer);busy(null);
   }
-};
+}
+$('build').onclick=prepare;
 $('choose').disabled=false;

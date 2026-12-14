@@ -37,7 +37,7 @@ function writeOutline(pdf, marks) {
 }
 
 const ink=rgb(.078,.157,.247), gold=rgb(.82,.62,.27);
-async function assemble({indexCount,entries}) {
+async function assemble({indexCount,entries},marks) {
   const pdf=await PDFDocument.create();
   const normal=await pdf.embedFont('Helvetica'),bold=await pdf.embedFont('Helvetica-Bold');
   const sheets=Array.from({length:indexCount},(_,i)=>{
@@ -99,14 +99,14 @@ async function assemble({indexCount,entries}) {
       Border:[0,0,0],Dest:[pdf.getPage(e.first-1).ref,'Fit']});
     sheet.node.addAnnot(pdf.context.register(link));
   }
-  writeOutline(pdf,entries.map(e=>({title:e.heading,page:e.first,level:0})));
+  writeOutline(pdf,marks??entries.map(e=>({title:e.heading,page:e.first,level:0})));
   return pdf;
 }
 
 self.onmessage=async ({data:{bytes,stamps=[],marks,fontName,bundle}})=>{
   try {
-    const pdf=bundle?await assemble(bundle):await PDFDocument.load(bytes,{updateMetadata:false,throwOnInvalidObject:true});
-    if (marks) writeOutline(pdf,marks);
+    const pdf=bundle?await assemble(bundle,marks):await PDFDocument.load(bytes,{updateMetadata:false,throwOnInvalidObject:true});
+    if (!bundle && marks) writeOutline(pdf,marks);
     if (stamps.length) {
       const font=await pdf.embedFont(fontName);
       for (const {index,text,size,margin,align,top,geometry} of stamps) {

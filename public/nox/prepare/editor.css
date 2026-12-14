@@ -99,3 +99,19 @@ input[type=checkbox]{accent-color:#14283f;width:19px;height:19px;min-height:0;ma
 }
 .entry .break{display:flex;flex-wrap:wrap;align-items:end;gap:8px;width:100%}
 .entry .break label{flex:1 1 145px;margin:0}
+
+#changes { margin:16px 0; background:#edf2f6; border-left:4px solid #435363; border-radius:8px; padding:12px 16px }
+#changes.pending { background:#fff7e6; border-color:#be8d35 }
+#impact { margin-top:6px; font-size:14px }
+#removed { margin:6px 0 0; padding-left:18px; color:#823919; overflow-wrap:anywhere }
+#removed:empty { display:none }
+#revert { font-size:14px }
+.entry.diff { border-color:#be8d35 }
+.range .before,.range .after { display:block; font-weight:600 }
+.range .before { color:#79500f; font-size:13px }
+.entry .range { max-width:100%; overflow-wrap:anywhere }
+@media(max-width:880px){
+  body>main>nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  body>main>nav button {min-width:0}
+  #rebuild {grid-column:1/-1}
+}

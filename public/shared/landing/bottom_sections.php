@@ -251,7 +251,8 @@ $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
             <li><a href="/nox/split-pdf/">Split PDF</a></li>
             <li><a href="/nox/prepare/?tool=pagination">Pagination</a></li>
           <li><a href="/nox/prepare/?tool=bookmarks">Bookmarks</a></li>
-          <li><a href="<?= $isNoxPage ? '#tool-legal-index' : '/nox/#tool-legal-index' ?>">Legal Index preview</a></li>
+          <li><a href="/nox/prepare/?tool=index">Auto Index</a></li>
+          <li><a href="/nox/prepare/?tool=annexures">Annexures</a></li>
             <li><a href="/e-stamp/drafts/">Customer Portal / Drafts</a></li>
           </ul>
         </div>

@@ -6,24 +6,85 @@ const $=id=>document.getElementById(id);
 const paper=$('paper'), rail=$('rail');
 const sheets=new PreviewPages(paper,true), thumbs=new PreviewPages(rail,false);
 let source,file,output,url,operation,marks=[],original=[],editing=-1,current=0,scale=1;
-let mode=new URLSearchParams(location.search).get('tool')==='bookmarks'?'bookmarks':'pagination';
+const tools=['pagination','bookmarks','index','annexures'];
+let mode=new URLSearchParams(location.search).get('tool');
+if(!tools.includes(mode))mode='pagination';
+let bundleLayout=null,previousMode='pagination';
+const {bundleEditor}=await import('./bundle.js'+version);
+const bundle=bundleEditor({message,readOutline,accept,restore,show});
+function arranging(){return mode==='index'||mode==='annexures'}
+function show(){
+  $('pick').hidden=$('editor').hidden=true;
+  $('bundle').hidden=$('reset').hidden=false;
+  $('back').hidden=!source;
+  $('filename').textContent='Organize PDFs and check the page ranges before building.';
+}
+function restore(){
+  $('bundle').hidden=true;
+  $('editor').hidden=false;
+  $('filename').textContent=file.name+' · '+source.pageCount+' pages';
+  tab(previousMode);message();
+}
+function accept(input,checked,outline,layout){
+  sheets.reset();thumbs.reset();releaseOutput();source?.dispose();
+  source=checked;file=input;bundleLayout=layout;
+  original=outline;marks=structuredClone(outline);
+  $('locked').hidden=true;$('markForm').hidden=false;
+  $('from').value=$('start').value=1;
+  $('to').value=$('from').max=$('to').max=$('target').max=source.pageCount;
+  $('enabled').checked=false;
+  $('size').value=12;$('margin').value=10;
+  for(const id of ['font','format','position']) $(id).selectedIndex=0;
+  previousMode='pagination';restore();
+  rail.hidden=matchMedia('(max-width:600px)').matches;
+  $('pages').setAttribute('aria-expanded',String(!rail.hidden));
+  mount(source.document,0);zoom(1);endEdit();list();update();
+  message('Bundle ready. Review the pages, download this copy or add numbers and edit bookmarks.');
+  $('download').focus();
+}
+function publish(blob){
+  url=URL.createObjectURL(blob);
+  $('download').href=url;
+  $('download').download=file.name.replace(/\.pdf$/i,'')+'-prepared.pdf';
+  $('download').hidden=false;$('build').hidden=true;
+}
 
 function message(text='',error=false) {
   $('feedback').textContent=text;
   $('feedback').classList.toggle('error',error);
 }
 function tab(name) {
+  if(operation)return;
+  if(!arranging())previousMode=mode;
   mode=name;
   const numbers=name==='pagination';
   $('numbers').hidden=!numbers;
   $('outline').hidden=numbers;
-  for(const id of ['pagination','bookmarks']) $(id).setAttribute('aria-pressed',String(id===mode));
+  for(const id of tools) $(id).setAttribute('aria-pressed',String(id===mode));
   $('intro').textContent=numbers?'Add page numbers':'Add PDF bookmarks';
   $('hint').textContent=numbers?'Choose the range and position. Preview each page before saving.':'Link section titles to pages and organize them into a clickable outline.';
   if(!source) $('enabled').checked=numbers;
+  $('file').multiple=arranging();
+  $('choose').textContent=arranging()?'Choose PDFs':'Choose PDF';
+  $('limits').textContent=arranging()?'40 MB per file · 100 MB combined · 20 PDFs · 300 pages total':'Drop one PDF here · 40 MB maximum · Up to 300 pages';
+  if(arranging()){
+    $('intro').textContent=mode==='index'?'Build a clickable index':'Organize annexures';
+    $('hint').textContent='Add one or more PDFs. Edit titles, set section boundaries and preview the assembled document.';
+    if(source&&$('bundle').hidden&&!bundleLayout){
+      bundle.enter(mode);
+      bundle.seed(file,source.pageCount,marks);
+    }
+    bundle.enter(mode);
+  }
   history.replaceState(null,'','?tool='+mode);
 }
-for(const id of ['pagination','bookmarks']) $(id).onclick=()=>tab(id);
+for(const id of tools) $(id).onclick=()=>{
+  if(!$('bundle').hidden&&['pagination','bookmarks'].includes(id)){
+    message('Build the bundle first or discard changes to return to the existing PDF.');
+    return;
+  }
+  tab(id);
+};
 tab(mode);
 $('review').onclick=()=>{
   paper.focus({preventScroll:true});
@@ -69,6 +130,16 @@ function mount(doc,index) {
   source.geometry.forEach(([x,y,r,t,rotation],i)=>{
     paper.children[i].style.aspectRatio=rotation%180?(t-y)/(r-x):(r-x)/(t-y);
   });
+  if(bundleLayout?.indexCount){
+    for(const e of bundleLayout.entries){
+      const link=document.createElement('button');
+      link.className='index-link';
+      link.setAttribute('aria-label','Jump to '+e.heading);
+      Object.assign(link.style,{left:'7%',width:'86%',top:((842-e.y-23)/842*100)+'%',height:(42/842*100)+'%'});
+      link.onclick=()=>go(e.first-1);
+      paper.children[e.indexPage].append(link);
+    }
+  }
   go(index);
 }
 function zoom(value) {
@@ -113,34 +184,38 @@ function releaseOutput() {
 }
 function busy(controller) {
   operation=controller;
+  for(const id of tools)$(id).disabled=!!controller;
   $('controls').disabled=$('choose').disabled=$('build').disabled=$('reset').disabled=!!controller;
   $('cancel').hidden=!controller;
 }
 function clear() {
   sheets.reset();thumbs.reset();releaseOutput();
   source?.dispose();
-  source=file=null;
+  source=file=bundleLayout=null;
+  bundle.reset();$('bundle').hidden=true;
   marks=[];original=[];current=0;
   $('editor').hidden=$('reset').hidden=true;
   $('pick').hidden=false;
-  $('filename').textContent='Number pages and link sections in a single PDF.';
+  $('filename').textContent='Number pages, link sections and organize supporting PDFs.';
   $('enabled').checked=mode==='pagination';
   message();
 }
 $('reset').onclick=()=>{
   if(!confirm('Remove this PDF and discard edits in this tab?'))return;
-  clear();$('choose').focus();
+  clear();tab(mode);$('choose').focus();
 };
 $('choose').onclick=()=>$('file').click();
 $('file').onchange=()=>{
-  const input=$('file').files[0];
+  const incoming=[...$('file').files],input=incoming[0];
   $('file').value='';
-  if(input)void load(input);
+  if(arranging())void bundle.add(incoming);
+  else if(input)void load(input);
 };
 for(const type of ['dragover','dragleave','drop']) $('pick').addEventListener(type,e=>{
   e.preventDefault();
   $('pick').classList.toggle('drag',type==='dragover');
   if(type!=='drop'||operation)return;
+  if(arranging())return void bundle.add([...e.dataTransfer.files]);
   if(e.dataTransfer.files.length!==1)return message('Choose one PDF at a time.',true);
   void load(e.dataTransfer.files[0]);
 });
@@ -242,8 +317,11 @@ function stamps(){
 }
 function update(){
   if(!source)return;
-  if(output){mount(source.document,current);releaseOutput()}
-  $('build').hidden=false;
+  if(output)mount(source.document,current);
+  if(url)releaseOutput();
+  const ready=bundleLayout&&!changed()&&!$('enabled').checked&&editing<0&&!$('name').value.trim();
+  if(ready)publish(file);
+  else $('build').hidden=false;
   $('build').disabled=!canSave();
   $('options').hidden=!$('enabled').checked;
   $('warning').hidden=!original.length||!changed();
@@ -283,10 +361,7 @@ $('build').onclick=async()=>{
     job.signal.throwIfAborted();
     mount(checked.document,current);
     output=checked;checked=null;
-    url=URL.createObjectURL(blob);
-    $('download').href=url;
-    $('download').download=file.name.replace(/\.pdf$/i,'')+'-prepared.pdf';
-    $('download').hidden=false;$('build').hidden=true;
+    publish(blob);
     message('Prepared copy ready. Review the PDF below before downloading.');
     $('download').focus();
   } catch(error){

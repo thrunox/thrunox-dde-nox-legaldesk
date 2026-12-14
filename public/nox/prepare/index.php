@@ -2,14 +2,14 @@
 header("Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
-$version = max(filemtime(__FILE__), filemtime(__DIR__.'/editor.js'), filemtime(__DIR__.'/write.js'), filemtime(__DIR__.'/editor.css'), filemtime(__DIR__.'/../split-pdf/view.js'));
+$version = max(filemtime(__DIR__.'/bundle.js'), filemtime(__FILE__), filemtime(__DIR__.'/editor.js'), filemtime(__DIR__.'/write.js'), filemtime(__DIR__.'/editor.css'), filemtime(__DIR__.'/../split-pdf/view.js'));
 ?>
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pagination and bookmarks | NOX LegalDesk</title>
+<title>Legal document preparation | NOX LegalDesk</title>
 <link rel="stylesheet" href="/shared/fonts.css">
 <link rel="stylesheet" href="/shared/tokens.css">
 <link rel="stylesheet" href="../split-pdf/split.css?v=<?= $version ?>">
@@ -20,12 +20,14 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__.'/editor.js'), filemtime(_
 <header><a href="/nox/">NOX <strong>LegalDesk</strong></a><a href="/nox/#nox-tools">← PDF tools</a></header>
 <main>
 <div class="top">
-  <div><h1>Pagination &amp; bookmarks</h1><p id="filename">Number pages and link sections in a single PDF.</p></div>
-  <button id="reset" hidden>Remove PDF</button>
+  <div><h1>Legal document preparation</h1><p id="filename">Number pages, link sections and organize supporting PDFs.</p></div>
+  <button id="reset" hidden>Start over</button>
 </div>
 <nav aria-label="Preparation tools">
   <button id="pagination" aria-pressed="true">Pagination</button>
   <button id="bookmarks" aria-pressed="false">Bookmarks</button>
+  <button id="index" aria-pressed="false">Auto Index</button>
+  <button id="annexures" aria-pressed="false">Annexures</button>
 </nav>
 <div id="feedback" role="status"></div>
 <section id="pick">
@@ -37,6 +39,24 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__.'/editor.js'), filemtime(_
   <p id="limits">Drop one PDF here · 40 MB maximum · Up to 300 pages</p>
   <p class="muted">Processed in your browser. Use an unsigned, unencrypted PDF without forms, links or annotations. Your original stays unchanged.</p>
   <noscript>Enable JavaScript to use the editor.</noscript>
+</section>
+<section id="bundle" hidden>
+  <fieldset id="arrange">
+    <div class="top"><div><h2>Arrange sections</h2><p class="muted" id="totals"></p></div>
+      <button id="more">+ Add PDFs</button>
+    </div>
+    <p class="muted">40 MB per file · 100 MB combined · 20 PDFs · 300 source pages</p>
+    <div class="choices">
+      <label class="check"><input id="include" type="checkbox" checked> Clickable index</label>
+      <label class="check"><input id="dividers" type="checkbox"> Annexure dividers</label>
+      <label>Annexure labels<select id="style"><option value="P-">P-1, P-2, P-3</option><option value="alpha">A, B, C</option><option value="">1, 2, 3</option></select></label>
+    </div>
+    <p class="muted">Edit titles or split a document into sections. With one PDF, Auto Index uses existing bookmark pages as section starts. Index ranges use PDF page positions, including divider sheets. Moving annexures updates their labels, so check references in your text.</p>
+    <div id="entries"></div>
+    <div class="row"><button id="back" hidden>Discard changes</button><button id="make" class="primary">Build and review PDF</button></div>
+    <p id="notice" class="muted">Building creates new bookmarks from these titles. Previous outlines, page labels and document metadata are not copied.</p>
+  </fieldset>
+  <button id="stop" hidden>Cancel processing</button>
 </section>
 <div id="editor" hidden>
   <section class="side">

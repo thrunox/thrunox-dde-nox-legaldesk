@@ -3,29 +3,25 @@ const el = id => document.getElementById(id);
 const desktopRoot = el('noxDesktopLanding');
 const hero = el('noxDesktopHero');
 const desktop = matchMedia('(min-width: 1024px)');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const hasObserver = 'IntersectionObserver' in window;
 const bgToggle = el('noxBgAnimToggle');
 let heroVisible = !hasObserver;
-let userPaused = reduced.matches;
-let optedIn = false;
+let userPaused = false;
 let pointerFrame = 0;
 
 function syncHero() {
-  const enabled = desktop.matches && (!reduced.matches || optedIn);
+  const enabled = desktop.matches;
   const playing = enabled && heroVisible && !document.hidden && !userPaused;
   hero.toggleAttribute('data-motion-ready', enabled);
   hero.toggleAttribute('data-playing', playing);
   hero.toggleAttribute('data-user-paused', userPaused);
   bgToggle.hidden = !desktop.matches;
-  hero.toggleAttribute('data-motion-opt-in', optedIn);
-  bgToggle.querySelector('span').textContent = userPaused ? (enabled ? 'Resume animation' : 'Play animation') : 'Pause animation';
+  bgToggle.querySelector('span').textContent = userPaused ? 'Resume animation' : 'Pause animation';
   desktopRoot.toggleAttribute('data-motion-inactive', document.hidden);
 }
 
 bgToggle.addEventListener('click', () => {
   userPaused = !userPaused;
-  if (!userPaused && reduced.matches) optedIn = true;
   syncHero();
 });
 
@@ -61,9 +57,4 @@ if (hasObserver) {
 
 document.addEventListener('visibilitychange', syncHero);
 desktop.addEventListener('change', syncHero);
-reduced.addEventListener('change', () => {
-  optedIn = false;
-  userPaused = reduced.matches;
-  syncHero();
-});
 syncHero();

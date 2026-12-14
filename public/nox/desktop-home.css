@@ -1311,10 +1311,9 @@
 
   /* Touchscreens also support the workflow animation. */
   @media (prefers-reduced-motion: reduce) {
-    /* Only after an explicit Play action, override the shell's motion reset. */
-    .nox-v-hero[data-motion-opt-in] :is(.nox-hero-grid,.nox-hero-light,.nox-hero-dust,.nox-hero-art,.nox-hero-annexure,.nox-hero-stamp,.nox-hero-pen,.nox-hero-file,.nox-hero-ink,.nox-hero-trail),
-    .nox-v-hero[data-motion-opt-in] .nox-hero-stage::before {
-      animation-duration: var(--hero-cycle) !important;
+    /* Keep only the small connector dots moving, at half speed. */
+    .nox-v-hero[data-motion-ready] .nox-hero-trail {
+      animation-duration: 20s !important;
       animation-iteration-count: infinite !important;
     }
   }
@@ -1327,6 +1326,13 @@
 
     .nox-v-hero[data-motion-ready][data-playing] { --hero-play: running; }
 
+    .nox-v-hero[data-motion-ready] .nox-hero-trail {
+      opacity: 1;
+      animation: noxHeroFlow var(--hero-cycle) linear infinite var(--hero-play);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
     .nox-v-hero[data-motion-ready] .nox-hero-grid {
       animation: noxHeroGrid var(--hero-cycle) ease-in-out infinite var(--hero-play);
     }
@@ -1371,11 +1377,6 @@
     .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-ink {
       stroke-dasharray: 100;
       animation: noxHeroInk var(--hero-cycle) linear var(--hero-offset) infinite var(--hero-play);
-    }
-
-    .nox-v-hero[data-motion-ready] .nox-hero-trail {
-      opacity: 1;
-      animation: noxHeroFlow var(--hero-cycle) linear infinite var(--hero-play);
     }
 
     .nox-v-hero[data-motion-ready] .nox-hero-ecosystem::before {

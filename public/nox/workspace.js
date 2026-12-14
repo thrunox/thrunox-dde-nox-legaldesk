@@ -18,6 +18,10 @@ let drag;
 
 function route(focus = false) {
   const hash = location.hash;
+  if (hash === '#tool-pagination' || hash === '#tool-bookmarks') {
+    location.replace('/nox/prepare/?tool=' + hash.slice(6));
+    return;
+  }
   if (hash === '#tool-rearrange') {
     location.replace('/nox/organize/?mode=rearrange');
     return;
@@ -307,6 +311,7 @@ function changeFileOrder(index, destination, action, focusControls = true) {
   discardOutput();
   renderFiles(focusControls ? destination : -1, action);
   setStatus(action === 'Remove' ? `Removed ${item.file.name}.` : `Moved ${item.file.name} to position ${destination + 1}.`);
+  updateLimits();
 }
 
 el('Files').addEventListener('click', event => {
@@ -411,6 +416,7 @@ el('File').addEventListener('change', async () => {
   } finally {
     busy = '';
     renderFiles();
+    updateLimits();
   }
 });
 
@@ -461,24 +467,9 @@ function exceedsCurrentLimits() {
 
 function updateLimits() {
   const limits = getLimits();
-  const values = [
-    [limits.maxFileBytes / 1_000_000 + ' MB', 'per file'],
-    [limits.maxJobBytes / 1_000_000 + ' MB', 'combined'],
-    [limits.maxFiles, 'PDFs'],
-    [limits.maxPages, 'total pages'],
-  ];
-  for (const box of document.querySelectorAll('.ld-pdf-limits')) {
-    const label = document.createElement('strong');
-    label.textContent = box.id === 'noxToolkitLimits' ? 'Merge and inspection limits' : 'PDF limits';
-    const items = values.map(([value, unit]) => {
-      const item = document.createElement('span');
-      const number = document.createElement('b');
-      number.textContent = value;
-      item.append(number, ' ' + unit);
-      return item;
-    });
-    box.replaceChildren(label, ...items);
-  }
+  el('Limits').textContent = `${limits.maxFileBytes / 1_000_000} MB per file · ${limits.maxJobBytes / 1_000_000} MB combined · ${limits.maxFiles} PDFs · ${limits.maxPages} pages`;
+  if (exceedsCurrentLimits()) setStatus('Remove files to fit the limits at this screen size.', true);
+  else if (el('Status').textContent === 'Remove files to fit the limits at this screen size.') setStatus();
   syncForm();
 }
 updateLimits();

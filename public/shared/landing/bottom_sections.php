@@ -249,7 +249,9 @@ $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
             <li><a href="<?= $isNoxPage ? '#nox-tools' : '/nox/' ?>">All Free PDF Tools</a></li>
             <li><a href="<?= $isNoxPage ? '#tool-merge' : '/nox/#tool-merge' ?>">Merge PDF</a></li>
             <li><a href="/nox/split-pdf/">Split PDF</a></li>
-            <li><a href="<?= $isNoxPage ? '#tool-legal-index' : '/nox/#tool-legal-index' ?>">Pagination &amp; Legal Index</a></li>
+            <li><a href="/nox/prepare/?tool=pagination">Pagination</a></li>
+          <li><a href="/nox/prepare/?tool=bookmarks">Bookmarks</a></li>
+          <li><a href="<?= $isNoxPage ? '#tool-legal-index' : '/nox/#tool-legal-index' ?>">Legal Index preview</a></li>
             <li><a href="/e-stamp/drafts/">Customer Portal / Drafts</a></li>
           </ul>
         </div>

@@ -207,7 +207,7 @@ export class PageGrid extends ThumbnailGrid {
 }
 
 // Both the filmstrip and the continuous document use the bounded canvas queue.
-class PreviewPages extends ThumbnailGrid {
+export class PreviewPages extends ThumbnailGrid {
   constructor(root, sheet) {
     super(root, {}, root);
     this.sheet = sheet;

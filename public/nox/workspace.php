@@ -43,10 +43,10 @@ $mobileGroups = [
         ['Rotate Pages', 'rotate', '/nox/organize/?mode=rotate', 'orientation'],
     ]],
     'Legal' => ['Legal Document Preparation', [
-        ['Pagination', 'list', 'tool-pagination', 'page numbers'],
+        ['Pagination', 'list', '/nox/prepare/?tool=pagination', 'page numbers'],
         ['Auto Index', 'list', 'tool-legal-index', 'legal index indexing contents'],
         ['Annexures', 'pdf', 'tool-annexures', 'attachments dividers'],
-        ['Bookmarks', 'bookmark', 'tool-bookmarks', 'outlines'],
+        ['Bookmarks', 'bookmark', '/nox/prepare/?tool=bookmarks', 'outlines'],
         ['Rebuild Index', 'copy', 'tool-regenerate', 'regenerate'],
         ['Court Formatting', 'legal', '', 'court filing'],
     ]],
@@ -72,22 +72,20 @@ foreach ($mobileGroups as $category => [$heading, $tools]) {
     }
 }
 $previewGuides = [
-    'tool-pagination' => ['Pagination', 'Configure start number, placement position and index page exclusions directly before local output.', 'Local inspection available above; pagination stamping unlocks in the upcoming legal preparation release.'],
     'tool-legal-index' => ['Legal Index', 'Editable section titles and dynamically computed page ranges in a tabular legal index preview.', 'Unlocks in upcoming legal preparation module with stale-index safety guard.'],
     'tool-annexures' => ['Annexures', 'Alphabetical or numeric annexure numbering with divider sheets and duplicate label detection.', 'Unlocks in the upcoming legal document preparation release.'],
-    'tool-bookmarks' => ['Bookmarks', 'Editable document outline titles and destination page mapping validated for clickable reader outlines.', 'Scheduled for upcoming release following reader outline compatibility checks.'],
     'tool-regenerate' => ['Regenerate Index', 'Contextual workbench action recomputing page offsets, pagination and outlines whenever pages change.', 'Contextual action inside the assembly workbench blocking stale index exports until regenerated.'],
 ];
 $mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides, $toolInfoTooltip): void {
     [$name, $icon, $action, $keywords] = $tool;
-    $isOrganizer = str_starts_with($action, '/nox/organize/?mode=');
-    $status = $isOrganizer ? 'Available' : match ($action) {
+    $directTool = str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
+    $status = $directTool ? 'Available' : match ($action) {
         'merge' => '',
         '/nox/split-pdf/' => 'Available',
         '' => 'Upcoming',
         default => 'Preview',
     };
-    $url = $isOrganizer ? $action : match ($action) {
+    $url = $directTool ? $action : match ($action) {
         'merge' => '#tool-merge',
         '/nox/split-pdf/' => $action,
         default => '',

@@ -1261,8 +1261,8 @@
   }
 
   @keyframes noxHeroStage {
-    0%, 31%, 100% { transform: translate3d(0, 4px, 0); opacity: .78; }
-    8%, 19% { transform: translate3d(0, -9px, 0) scale(1.045); opacity: 1; }
+    0%, 100% { transform: translateY(var(--hero-drop, 6px)); }
+    50% { transform: translateY(var(--hero-lift, -9px)); }
   }
 
   @keyframes noxHeroHalo {
@@ -1311,7 +1311,13 @@
 
   /* Touchscreens also support the workflow animation. */
   @media (prefers-reduced-motion: reduce) {
-    /* Keep only the small connector dots moving, at half speed. */
+    /* Keep the lift small and omit scale, parallax and detail motion. */
+    .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-art {
+      --hero-drop: 3px;
+      --hero-lift: -3px;
+      animation-duration: 6s !important;
+      animation-iteration-count: infinite !important;
+    }
     .nox-v-hero[data-motion-ready] .nox-hero-trail {
       animation-duration: 20s !important;
       animation-iteration-count: infinite !important;
@@ -1325,6 +1331,15 @@
     }
 
     .nox-v-hero[data-motion-ready][data-playing] { --hero-play: running; }
+
+    /* Offset the illustrations only, keeping their captions and status badges fixed. */
+    .nox-hero-stage:nth-child(2) { --float-delay: -4.5s; }
+    .nox-hero-stage:nth-child(3) { --float-delay: -3s; }
+    .nox-hero-stage:nth-child(4) { --float-delay: -1.5s; }
+
+    .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-art {
+      animation: noxHeroStage 6s ease-in-out var(--float-delay, 0s) infinite var(--hero-play);
+    }
 
     .nox-v-hero[data-motion-ready] .nox-hero-trail {
       opacity: 1;
@@ -1356,10 +1371,6 @@
     .nox-hero-stage:nth-child(2) { --hero-offset: -7.5s; }
     .nox-hero-stage:nth-child(3) { --hero-offset: -5s; }
     .nox-hero-stage:nth-child(4) { --hero-offset: -2.5s; }
-
-    .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-art {
-      animation: noxHeroStage var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);
-    }
 
     .nox-v-hero[data-motion-ready] .nox-hero-stage::before {
       animation: noxHeroHalo var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);

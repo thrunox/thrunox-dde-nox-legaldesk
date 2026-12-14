@@ -1,57 +1,115 @@
 import {button,h} from './dom.js';
-
-const labels=['Signers','Review','Signing','Result'];
+const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
+  await import('./routing.js'+new URL(import.meta.url).search);
+const labels=['Recipients','Review','Signing','Result'];
 const row=(key,value)=>[h('dt',{},key),h('dd',{},value)];
-const sample=i=>({name:['Asha Rao','Ravi Sen','Mira Shah','Dev Das'][i],email:'signer'+(i+1)+'@example.com'});
+const field=(title,control)=>h('label',{class:'field-row'},h('span',{},title),control);
+const sample=i=>recipient(['Asha Rao','Ravi Sen','Mira Shah','Dev Das'][i],'signer'+(i+1)+'@example.com');
+const describe=p=>roles[p.role]+(p.role==='signer'?' · '+methods[p.method]:'');
+const routes={single:'One action required',sequential:'One at a time',parallel:'Everyone at once'};
+function select(key,options,value,change){
+  const el=h('select',{name:key},Object.entries(options).map(([id,text])=>h('option',{value:id},text)));
+  el.value=value;
+  el.onchange=()=>change(el.value);
+  return el;
+}
 
 export function signing({root,steps,headline,documentLine,download}){
-  let revision,stamp,people,ordered,step,events,request;
+  let revision,stamp,people,settings,step,run,request,timer;
   function reset(){
-    revision=stamp=request=undefined;
-    people=[];events=[];ordered=true;step=0;
+    clearTimeout(timer);
+    revision=stamp=run=request=undefined;
+    people=[];settings={routing:'sequential',days:7,message:''};step=0;
   }
   function move(n){
     step=n;
     render();
-    root.querySelector('h2').focus();
+    root.querySelector('h2').focus({preventScroll:true});
+    steps.scrollIntoView({block:'start'});
+  }
+  function focusPerson(i,key='name'){
+    render();
+    root.querySelectorAll('.person')[i].querySelector('[name="'+key+'"]').focus();
   }
   function input(person,key,title,index){
-    const control=h('input',{type:key==='email'?'email':'text',required:true,maxlength:key==='email'?180:80,
-      autocomplete:'off',placeholder:sample(index)[key]});
+    const phone=key==='phone';
+    const control=h('input',{name:key,type:phone?'tel':key==='email'?'email':'text',required:true,
+      maxlength:phone?10:key==='email'?180:120,pattern:phone?'[0-9]{10}':undefined,
+      title:phone?'Enter 10 digits without the country code':undefined,
+      autocomplete:'off',placeholder:phone?'10 digits':sample(index)[key]});
     control.value=person[key];
-    control.oninput=()=>{person[key]=control.value.trim();control.setCustomValidity('')};
-    return h('label',{class:'field-row'},h('span',{},title),control);
+    control.oninput=()=>{person[key]=control.value.trim()};
+    return field(title,control);
   }
   function setup(){
-    const form=h('form',{class:'stamp-form',autocomplete:'off'},
-      h('p',{},'Use fictional signers. No email or OTP will be sent.'),
-      h('div',{class:'actions'},button('Use two sample signers',()=>{people=[sample(0),sample(1)];move(0)})));
-    people.forEach((person,i)=>{
-      const actions=h('div',{class:'actions'});
-      if(i)actions.append(button('Move up',()=>{people.splice(i-1,0,people.splice(i,1)[0]);move(0)}));
-      if(people.length>1)actions.append(button('Remove',()=>{people.splice(i,1);move(0)}));
-      form.append(h('fieldset',{class:'recipient'},h('legend',{},'Signer '+(i+1)),
-        h('div',{class:'stamp-fields'},input(person,'name','Full name',i),input(person,'email','Test email',i)),actions));
+    const form=h('form',{class:'stamp-form people-form',autocomplete:'off'});
+    const count=people.filter(requiresAction).length;
+    const heading=h('div',{class:'people-line'},h('strong',{},people.length+' of 4 recipients'));
+    const help=h('p',{class:'stamp-help'},'Use fictional contacts. Methods are examples only. No messages, identity checks or OTPs will be sent.');
+    if(!stamp)heading.append(button('Use two sample signers',()=>{
+      if(people.some(p=>p.name||p.email||p.phone)&&!confirm('Replace the recipient list with two sample signers?'))return;
+      people=[sample(0),sample(1)];move(0);
+    },'text-button'));
+    else heading.append(button('Fill missing test contacts',()=>{
+      people.forEach((p,i)=>{if(!contact(p)){p.channel='email';p.email=sample(i).email}});
+      move(0);
+    },'text-button'));
+    form.append(help,heading);
+    const reroute=(i,destination)=>{
+      const [person]=people.splice(i,1);
+      people.splice(destination,0,person);
+      focusPerson(destination);
+    };
+    people.forEach((p,i)=>{
+      const tools=h('div',{class:'people-tools'});
+      function tool(label,action){
+        const btn=button(label,action,'text-button');
+        btn.setAttribute('aria-label',label+' recipient '+(i+1));
+        tools.append(btn);
+      }
+      if(i)tool('Move up',()=>reroute(i,i-1));
+      if(i+1<people.length)tool('Move down',()=>reroute(i,i+1));
+      if(people.length>1)tool('Remove',()=>{people.splice(i,1);focusPerson(Math.min(i,people.length-1))});
+      const role=select('role',roles,p.role,value=>{
+        p.role=value;
+        if(value==='cc')p.channel='email';
+        focusPerson(i,'role');
+      });
+      const channel=select('channel',{email:'Email',phone:'Mobile (+91)'},p.channel,value=>{
+        p.channel=value;focusPerson(i,value);
+      });
+      channel.disabled=p.role==='cc';
+      const fields=h('div',{class:'stamp-fields'},
+        input(p,'name','Full name',i),field('Role',role),
+        input(p,p.channel,p.channel==='phone'?'Test mobile number':'Test email',i),field('Invitation channel',channel));
+      const card=h('fieldset',{class:'recipient person','data-slot':i},
+        h('legend',{},'Recipient '+(i+1)),tools,fields);
+      if(p.role==='signer')card.append(field('Signing method · simulation',select('method',methods,p.method,value=>{p.method=value})));
+      else card.append(h('p',{class:'stamp-help'},p.role==='cc'?'Receives a simulated email copy after completion. No action required.':'Approval is required. No signature is collected.'));
+      form.append(card);
     });
-    if(people.length<4)form.append(button('+ Add signer',()=>{people.push({name:'',email:''});move(0)}));
-    if(people.length===1)ordered=true;
-    if(people.length>1){
-      const order=h('select',{},h('option',{value:'ordered'},'One at a time, in the order above'),h('option',{value:'parallel'},'Everyone at once'));
-      order.value=ordered?'ordered':'parallel';
-      order.onchange=()=>{ordered=order.value==='ordered'};
-      form.append(h('label',{class:'field-row'},h('span',{},'Invitation order'),order));
-    }
-    form.append(h('button',{type:'submit',class:'btn primary'},'Review invitation'));
+    if(people.length<4)form.append(button('+ Add recipient',()=>{people.push(recipient());focusPerson(people.length-1)},'btn add-person'));
+    const order=select('routing',{sequential:'One at a time, in list order',parallel:'Everyone at once'},settings.routing,value=>{settings.routing=value});
+    const days=select('expiry',{1:'24 hours',3:'3 days',7:'7 days',14:'14 days'},settings.days,value=>{settings.days=Number(value)});
+    const note=h('textarea',{rows:2,maxlength:300,placeholder:'Please review the sample agreement.',name:'message'});
+    note.value=settings.message;note.oninput=()=>{settings.message=note.value};
+    form.append(h('fieldset',{class:'recipient'},h('legend',{},'Invitation settings'),
+      h('div',{class:'stamp-fields'},count>1?field('Invitation order',order):undefined,field('Expires after',days)),
+      field('Message · optional, up to 300 characters',note)));
+    const error=h('p',{role:'alert',class:'validation',hidden:true});
+    form.append(error,h('div',{class:'actions'},h('button',{type:'submit',class:'btn primary'},'Review invitation')));
+    const clearError=()=>{
+      error.hidden=true;
+      for(const el of form.querySelectorAll('[data-error]')){el.setCustomValidity('');delete el.dataset.error}
+    };
+    form.oninput=clearError;
     form.onsubmit=e=>{
       e.preventDefault();
-      const seen=new Set();
-      for(const field of form.querySelectorAll('input')){
-        const value=field.value.trim().toLowerCase();
-        if(!value||field.type==='email'&&seen.has(value)){
-          field.setCustomValidity(value?'Each signer needs a unique email.':'Enter a name.');
-          field.reportValidity();return;
-        }
-        if(field.type==='email')seen.add(value);
+      const invalid=validate(people);
+      if(invalid){
+        const control=form.querySelectorAll('.person')[invalid.index].querySelector('[name="'+invalid.key+'"]');
+        error.textContent=invalid.message;error.hidden=false;
+        control.dataset.error='true';control.setCustomValidity(invalid.message);control.reportValidity();return;
       }
       move(1);
     };
@@ -59,58 +117,81 @@ export function signing({root,steps,headline,documentLine,download}){
   }
   function review(){
     const consent=h('input',{type:'checkbox',required:true});
+    const preview=invitation(people,settings);
     const form=h('form',{class:'stamp-form'},
       h('dl',{class:'summary'},row('Document',revision.fields.name),row('Revision',revision.ref),
-        row('Stamp',stamp?.ref||'No stamp requested'),row('Routing',people.length===1?'Single signer':ordered?'Sequential':'Parallel'),
-        ...people.map((p,i)=>row('Signer '+(i+1),p.name+' · '+p.email))),
-      h('label',{class:'checkbox'},consent,'I reviewed the sample document and signers. Run this simulation locally.'),
-      h('div',{class:'actions'},button('Edit signers',()=>move(0)),h('button',{class:'btn primary',type:'submit'},'Simulate invitations')));
+        row('Stamp',stamp?.ref||'No stamp requested'),row('Invitation order',routes[preview.routing]),
+        row('Expires after',settings.days===1?'24 hours':settings.days+' days'),
+        row('Message',preview.message||'No custom message')),
+      preview.recipients.map((p,i)=>h('div',{class:'person recipient'},
+        h('strong',{},(i+1)+'. '+p.name),h('span',{},describe(p)),h('span',{},contact(p)))),
+      h('label',{class:'checkbox'},consent,'I reviewed the document and recipients. Run this simulation locally.'),
+      h('div',{class:'actions'},button('Edit recipients',()=>move(0)),h('button',{class:'btn primary',type:'submit'},'Simulate invitations')));
     form.onsubmit=e=>{
       e.preventDefault();
+      if(run)return;
       request='TEST-'+crypto.randomUUID().slice(0,8).toUpperCase();
-      events=[];
+      run=invitation(people,settings);
       move(2);
     };
     return form;
   }
   function track(){
-    const declined=events.some(e=>e.outcome==='Declined');
-    const box=h('div',{class:'stamp-content'},h('p',{},request+' · '+events.filter(e=>e.outcome==='Signed').length+' of '+people.length+' signed in simulation'));
-    people.forEach(({name,email},i)=>{
-      const event=events.find(e=>e.index===i);
-      const waiting=ordered&&i>events.length;
-      const item=h('div',{class:'recipient'},h('strong',{},name+' · '+email),
-        h('p',{},event?event.outcome+' · '+new Date(event.time).toLocaleString():declined?'Cancelled':waiting?'Waiting for the previous signer':'Ready to simulate'));
-      function record(outcome){
-        events.push({index:i,outcome,time:new Date().toISOString()});
-        move(outcome==='Declined'||events.length===people.length?3:2);
-      }
-      if(!declined&&!event&&!waiting)item.append(h('div',{class:'actions'},
-        button('Simulate signing',()=>record('Signed'),'btn primary'),button('Simulate decline',()=>record('Declined'))));
+    const {status,rows,done,required}=progress(run);
+    const box=h('div',{class:'stamp-content'},
+      h('div',{class:'people-line'},h('strong',{},request),h('span',{},done+' of '+required+' actions complete')),
+      h('progress',{class:'sign-progress',max:required,value:done,'aria-label':'Completed actions'}),
+      h('p',{class:'stamp-help'},routes[run.routing]+' · '+(run.expired?'Expiry simulated':'Expiry '+new Date(run.expiresAt).toLocaleString())));
+    if(run.message)box.append(h('p',{class:'recipient'},run.message));
+    function record(i,action){
+      act(run,i,action);
+      move(progress(run).status==='pending'?2:3);
+    }
+    run.recipients.forEach((p,i)=>{
+      const event=run.events.find(e=>e.index===i);
+      const reminders=run.reminders.filter(e=>e.index===i).length;
+      const item=h('div',{class:'recipient person','data-slot':i},
+        h('div',{class:'people-line'},h('strong',{},(i+1)+'. '+p.name),h('span',{class:'action-state'},rows[i])),
+        h('span',{},describe(p)+' · '+contact(p)));
+      if(event)item.append(h('small',{},new Date(event.time).toLocaleString()));
+      if(reminders)item.append(h('small',{},'Simulated reminders · '+reminders));
+      if(rows[i]==='Ready')item.append(h('div',{class:'actions'},
+        button(p.role==='reviewer'?'Simulate approval':'Simulate signing',()=>record(i,'accept'),'btn primary'),
+        button('Simulate decline',()=>record(i,'decline')),button('Simulate reminder',()=>record(i,'remind'))));
       box.append(item);
     });
-    if(step===3){
-      box.append(h('p',{role:'status'},declined?'Simulation stopped after a decline.':'Simulation complete. Your original PDF is unchanged.'),
+    if(status==='pending'){
+      box.append(button('Simulate expiry',()=>{run.expired=true;move(3)},'text-button'));
+      timer=setTimeout(()=>{
+        if(box.isConnected&&!root.closest('[hidden]'))move(progress(run).status==='pending'?2:3);
+      },Math.max(0,Date.parse(run.expiresAt)-Date.now()+10));
+    }else{
+      const note={declined:'Simulation stopped after a decline.',expired:'Invitation expired. Start a new simulation to try again.',
+        completed:'Simulation complete. Your original PDF is unchanged.'};
+      box.append(h('p',{role:'status',class:'stamp-help'},note[status]),
         h('div',{class:'actions'},button('Download test report',()=>{
           const report={simulation:true,request,document:revision.fields.name,sha256:revision.fingerprint,
-            stampReference:stamp?.ref||null,routing:ordered?'sequential':'parallel',signers:people,events};
+            stampReference:stamp?.ref||null,...run,status,recipientStatuses:rows,
+            signers:run.recipients.filter(p=>p.role==='signer')};
           download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),request+'.json');
-        }),button('New simulation',()=>{events=[];request=undefined;move(0)})));
+        }),button('New simulation',()=>{run=request=undefined;move(0)})));
     }
     return box;
   }
   function render(){
+    clearTimeout(timer);
+    if(step===2&&progress(run).status!=='pending')step=3;
     headline.textContent=stamp?'eStamp + eSign preview':'eSign preview';
     documentLine.textContent=revision.fields.name+' · '+revision.ref+(stamp?' · Demo stamp '+stamp.ref:'');
     steps.setAttribute('aria-label','Signing progress');
-    steps.replaceChildren(...labels.map((label,i)=>h('li',{'aria-current':i===step?'step':undefined,class:i<step?'complete':''},h('span',{},String(i+1)),label)));
-    root.replaceChildren(h('h2',{tabindex:'-1'},['Who needs to sign?','Review your invitation','Track sample invitations','Simulation result'][step]),
+    steps.replaceChildren(...labels.map((label,index)=>h('li',{'aria-current':index===step?'step':undefined,class:index<step?'complete':''},h('span',{},String(index+1)),label)));
+    root.replaceChildren(h('h2',{tabindex:'-1'},['Who needs to participate?','Review your invitation','Track sample invitations','Simulation result'][step]),
       step===0?setup():step===1?review():track());
   }
   return {reset,open(doc,artifact){
     if(doc!==revision||artifact!==stamp){
       reset();revision=doc;stamp=artifact;
-      people=artifact?[artifact.quote.details.first,artifact.quote.details.second].map(name=>({name,email:''})):[{name:'',email:''}];
+      people=artifact?[artifact.quote.details.first,artifact.quote.details.second].map(name=>recipient(name)):[recipient()];
     }
     render();headline.focus();
   }};

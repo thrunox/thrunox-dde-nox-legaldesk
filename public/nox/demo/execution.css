@@ -120,3 +120,26 @@ body{font-family:var(--thx-font-sans,Arial,sans-serif)}
  #workflow-card .stamp-form{min-width:0;grid-template-columns:minmax(0,1fr)}
 }
 #workflow-steps{scroll-margin-top:16px}
+
+/* Invitation setup and tracking */
+.people-line,.people-tools{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.people-line{justify-content:space-between;overflow-wrap:anywhere}
+.people-tools{justify-content:flex-end}
+.people-tools .text-button{min-height:34px;padding:4px 0}
+.people-tools button:last-child{color:#8c3728}
+#workflow-card .person{border-left:4px solid #5182a5;background:#f7fafd}
+#workflow-card .person[data-slot="1"]{border-left-color:#62845d}
+#workflow-card .person[data-slot="2"]{border-left-color:#b98739}
+#workflow-card .person[data-slot="3"]{border-left-color:#8976b4}
+.person .field-row{gap:5px}
+.person .field-row>span{font-size:13px}
+.people-form .add-person{width:100%;border:1px dashed #7391a6}
+.people-form textarea{resize:vertical}
+.sign-progress{width:100%;height:12px;accent-color:#287566}
+.action-state{font-size:13px;font-weight:700;color:#183e54;background:#dfeaf1;padding:4px 10px;border-radius:20px}
+@media(max-width:560px){
+ .people-tools{justify-content:space-between}
+ .people-tools .text-button{min-height:44px}
+ .people-form .recipient{padding:10px}
+ .people-form select,.people-form input,.people-form textarea{font-size:16px}
+}

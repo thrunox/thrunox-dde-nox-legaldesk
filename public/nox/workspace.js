@@ -1,3 +1,4 @@
+import {sendPdf} from './handoff.js';
 import { MOBILE_BREAKPOINT, MOBILE_LIMITS, DESKTOP_LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
 
 const isMobile = matchMedia(MOBILE_BREAKPOINT);
@@ -13,7 +14,10 @@ const categories = [...workspace.querySelectorAll('[data-nox-category]')];
 const files = [];
 let category = 'All';
 let busy = '';
-let outputUrl;
+let outputUrl,mergedFile;
+for(const btn of document.querySelectorAll('[data-merge-flow]')){
+  btn.onclick=()=>sendPdf(mergedFile,el('Download').download,btn.dataset.mergeFlow);
+}
 let drag;
 
 function route(focus = false) {
@@ -243,7 +247,7 @@ function setStatus(message = '', error = false) {
 
 function discardOutput() {
   if (outputUrl) URL.revokeObjectURL(outputUrl);
-  outputUrl = undefined;
+  outputUrl = mergedFile = undefined;
   el('Download').removeAttribute('href');
 }
 
@@ -450,6 +454,7 @@ el('MergeForm').addEventListener('submit', async event => {
     if (merged.numPages !== pages) throw new Error('Incomplete output');
     const result = new Blob([data], {type: 'application/pdf'});
     discardOutput();
+    mergedFile = result;
     outputUrl = URL.createObjectURL(result);
     el('ResultName').textContent = name;
     el('ResultMeta').textContent = `${merged.numPages} pages · ${formatBytes(result.size)}`;

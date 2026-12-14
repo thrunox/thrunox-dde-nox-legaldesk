@@ -288,9 +288,9 @@ $mobileServices = [
 
       <h2 class="noxm-section-title noxm-next-title">What would you like to do next?</h2>
       <div class="noxm-next">
-        <a href="/e-stamp/"><?= $mobileIcon('stamp') ?><span>E-Stamp this Document</span><small>Preview</small><?= $mobileIcon('next') ?></a>
-        <a href="/nox/demo/?mode=upload&amp;flow=sign"><?= $mobileIcon('sign') ?><span>E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></a>
-        <a href="/nox/demo/?mode=upload&amp;flow=both"><?= $mobileIcon('copy') ?><span>E-Stamp + E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></a>
+        <button type="button" data-merge-flow="stamp"><?= $mobileIcon('stamp') ?><span>E-Stamp this Document</span><small>Preview</small><?= $mobileIcon('next') ?></button>
+        <button type="button" data-merge-flow="sign"><?= $mobileIcon('sign') ?><span>E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></button>
+        <button type="button" data-merge-flow="both"><?= $mobileIcon('copy') ?><span>E-Stamp + E-Sign</span><small>Preview</small><?= $mobileIcon('next') ?></button>
         <?php foreach ([
             ['Add to Contract Management', 'folder', 'Contract Lifecycle Management (CLM)'],
         ] as [$title, $icon, $upcoming]): ?>
@@ -298,7 +298,7 @@ $mobileServices = [
         <?php endforeach; ?>
         <a href="#nox-tools"><?= $mobileIcon('grid') ?><span>Continue with PDF Tools</span><?= $mobileIcon('next') ?></a>
       </div>
-      <p class="noxm-note">Download and select your PDF in E-Stamp Preview. Online execution requires your explicit consent before any document transfer.</p>
+      <p class="noxm-note">Open your merged PDF in a new tab for a local preview. No invitations or payments.</p>
     </section>
   </main>
 

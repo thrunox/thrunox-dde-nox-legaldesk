@@ -1,6 +1,6 @@
 import {agreementBlocks, freezeRevision, issues, library, optionalClauses, sections, template} from './model.js';
 import {applySuggestion, prompts, reply} from './assistant.js';
-import {agreementPages, exportPdf, inspectPdf, renderPdfPage, sampleAgreementFile} from './document.js';
+import {agreementPages, exportPdf, inspectPdf, sampleAgreementFile} from './document.js';
 const version=new URL(import.meta.url).search;
 const {stamping}=await import('./stamp.js'+version);
 const {signing}=await import('./signing.js'+version);
@@ -8,6 +8,10 @@ import {LIMITS} from '../pdf-local.js';
 import {button, h} from './dom.js';
 
 const el = id=>document.getElementById(id);
+const {localDraft}=await import('./draft.js'+version);
+const {createReader}=await import('./reader.js'+version);
+const {receivePdf}=await import('../handoff.js'+version);
+const reader=createReader(el);
 const views=['entry','templates','editor','workflow'];
 const urls=new Set();
 const mobile=matchMedia('(max-width: 1023px)');
@@ -15,7 +19,12 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const heading=id=>el(id).querySelector('h1');
 const names={create:'Service Agreement',upload:'Document Execution Workspace'};
 let mode, draft, upload, revision, ordinal=0, epoch=0, processing;
-let page=0, zoom=1, canvases=[], draw=0, frame, waiting;
+let canvases=[],frame,waiting,dirty=false;
+const docName=el('document-name');
+window.addEventListener('beforeunload',event=>{
+  if(dirty){event.preventDefault();event.returnValue=true;}
+});
+docName.oninput=()=>{invalidate();refreshActions()};
 let chatEpoch=0;
 
 function download(blob,name) {
@@ -32,6 +41,7 @@ const sign=signing(workflowUI);
 const combined=signing(workflowUI);
 const stamp=stamping(workflowUI);
 function execute(kind){
+  dirty=true;
   show('workflow');
   if(kind==='sign')sign.open(revision);
   else stamp.open(revision,kind==='both'?artifact=>combined.open(revision,artifact):undefined);
@@ -58,6 +68,7 @@ function status(message, error=false) {
 }
 function invalidate() {
   epoch++;
+  dirty=true;
   const hadOrder=Boolean(revision);
   revision=undefined;
   stamp.reset();sign.reset();combined.reset();
@@ -67,16 +78,18 @@ function invalidate() {
   status('');
 }
 function clearUpload() {
+  reader.clear();
   const previous=upload;
   upload=undefined;
   previous?.doc.loadingTask.destroy().catch(()=>{});
-  el('uploaded-file').hidden=true;
+  el('quick-meta').textContent='PDF only';
+  el('uploaded-file').hidden=el('rename').hidden=true;docName.value='';
   el('editor').classList.remove('ld-loaded');
   for (const id of ['upload-name','upload-meta','ld-pages','ld-signature','ld-encryption','ld-hash']) el(id).textContent='—';
   el('browse-file').textContent='Browse files';
   el('pick-file').value='';
   el('upload-status').textContent='';
-  page=0;
+  dirty=false;
 }
 function resetChat() {
   chatEpoch++;
@@ -90,9 +103,9 @@ function resetWork() {
   invalidate();
   clearUpload();
   cancelAnimationFrame(frame);
-  draw++;
-  ordinal=0; draft=undefined;mode=undefined;processing=undefined;page=0;zoom=1;canvases=[];
-  el('page-view').replaceChildren();el('full-page').replaceChildren();
+
+  ordinal=0; draft=undefined;mode=undefined;processing=undefined;canvases=[];
+
   el('form-sections').replaceChildren();el('agreement-text').replaceChildren();
   urls.forEach(url=>URL.revokeObjectURL(url));urls.clear();
   resetChat();
@@ -107,6 +120,8 @@ function openEditor(kind) {
   mode=kind;
   el('editor').classList.toggle('ld-upload',kind==='upload');
   el('ld-summary').hidden=kind!=='upload';
+  if(kind==='upload')el('editor-grid').insertBefore(el('ld-execution'),el('editor-grid').querySelector('.assistant'));
+  else el('editor').append(el('ld-execution'));
   el('ld-paper-size').hidden=kind==='upload';
   if (el('assistant-body').hidden !== (kind==='upload' && !mobile.matches)) el('assistant-toggle').click();
   el('ld-steps').hidden=kind!=='upload';
@@ -118,7 +133,7 @@ function openEditor(kind) {
   el('upload-controls').hidden=kind!=='upload';
   el('download-draft').textContent=kind==='upload'?'Download original':'Download draft';
   el('transcript').hidden=kind==='upload';
-  page=0;
+  el('use-template').hidden=kind!=='upload';
   if(kind==='create') {
     draft=template.initial();
     renderForm();
@@ -230,7 +245,7 @@ function navigateSection(id, fieldId) {
 el('load-sample').addEventListener('click',()=>{
   if (draft && JSON.stringify(draft)!==JSON.stringify(template.initial()) && !window.confirm('Replace the current draft with the fictional sample?')) return;
   draft=template.initial(true);
-  page=0;invalidate();renderForm();update();
+  invalidate();renderForm();update();
 });
 function update() {
   el('required-progress').textContent=issues(draft).length ? issues(draft).length+' fields to review' : 'Required details complete';
@@ -245,27 +260,38 @@ function update() {
   refreshActions();
 }
 function refreshActions() {
+  const invalidName=upload&&!cleanName(docName.value);
+  docName.disabled=Boolean(processing);
+  docName.setCustomValidity(invalidName?'Enter a document name.':'');
   const ready=mode==='create' || Boolean(upload);
   el('review').disabled=Boolean(processing) || !ready || (mode==='create' && issues(draft).length>0);
-  const blocked=el('review').disabled||Boolean(upload?.signed);
+  const blocked=el('review').disabled||Boolean(upload?.signed)||Boolean(invalidName);
+  el('save-local').hidden=!ready;
+  el('save-local').disabled=Boolean(processing)||Boolean(invalidName);
+  el('mobile-continue').hidden=mode!=='upload'||!upload;
+  el('mobile-continue').disabled=blocked;
+  el('mobile-continue').textContent=selected?el('continue-flow').textContent:'Choose execution ↓';
+  el('continue-flow').disabled=blocked||!selected;
+  el('continue-flow').hidden=mode==='upload'&&!upload;
   for(const id of ['ld-stamp','ld-sign','ld-both'])el(id).disabled=blocked;
   el('ld-hint').textContent=processing?'Checking the document…':upload?.signed?'Signature markers found. Use an unsigned sample PDF.':
-    blocked?(mode==='upload'?'Choose a PDF or use the sample above.':'Complete the required agreement details first.'):
-    'Local preview only. No invitations will be sent or credits used.';
+    invalidName?'Enter a document name before continuing.':blocked?(mode==='upload'?'Choose a PDF or use the sample above.':'Complete the required agreement details first.'):
+    !selected?'Choose an option above.':upload?.file.size>15000000?'Preview only. Reduce to 15 MB before v3 signing.':'Local preview only. No invitations or charges.';
   el('download-draft').hidden=mode==='upload' && !upload;
-  el('download-draft').disabled=processing || !ready;
+  el('download-draft').disabled=Boolean(processing)||!ready||Boolean(invalidName);
   for(const id of ['browse-file','sample-file','remove-file','load-sample']) el(id).disabled=processing;
 }
+function cleanName(value){
+  return value.trim().replace(/\.pdf$/i,'').replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').trim();
+}
 function filename() {
-  if (mode==='upload') return upload.file.name;
+  if (mode==='upload') return cleanName(docName.value)+'.pdf';
   const title=draft.values.title.trim().replace(/\.pdf$/i,'').replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,100);
   return (title || 'Service Agreement')+'.pdf';
 }
 async function chooseFile(file, sample=false) {
   if ((!file && !sample) || processing) return;
-  clearUpload();
-  invalidate();
-  void displayPage();
+  if(revision&&!confirm('Replace the PDF and discard the current execution details?'))return;
   el('upload-status').textContent='Checking PDF…';
   el('upload-status').classList.remove('error');
   const version=epoch;
@@ -276,6 +302,8 @@ async function chooseFile(file, sample=false) {
     if (epoch!==version) {await checked.doc.loadingTask.destroy();return;}
     clearUpload();
     upload=checked;
+    docName.value=cleanName(upload.file.name).slice(0,120);
+    el('rename').hidden=false;
     el('editor').classList.add('ld-loaded');
     el('ld-signature').textContent=upload.signed ? 'Detected' : 'None detected';
     el('ld-encryption').textContent='Unencrypted';
@@ -289,8 +317,10 @@ async function chooseFile(file, sample=false) {
     el('browse-file').textContent='Replace PDF';
     el('upload-name').textContent=upload.file.name;
     el('upload-meta').textContent=`${Math.max(1,Math.round(upload.file.size/1024))} KB`;
+    el('quick-meta').textContent=upload.doc.numPages+' pages · '+el('upload-meta').textContent;
     el('upload-status').textContent=upload.signed ? 'Existing signature markers detected. Signed PDFs require review.' : 'PDF validated for preview.';
     pane('preview',true);
+    return true;
   } catch(error) {
     if(epoch===version) {el('upload-status').textContent=error.message;el('upload-status').classList.add('error');}
   } finally {
@@ -301,50 +331,21 @@ el('upload-limits').textContent=`One PDF · up to ${LIMITS.maxFileBytes/1_000_00
 el('browse-file').addEventListener('click',()=>el('pick-file').click());
 el('pick-file').addEventListener('change',()=>{const file=el('pick-file').files[0];el('pick-file').value='';void chooseFile(file);});
 el('sample-file').addEventListener('click',()=>chooseFile(undefined,true));
-el('remove-file').addEventListener('click',()=>{clearUpload();invalidate();refreshActions();void displayPage();el('browse-file').focus();});
+el('remove-file').addEventListener('click',()=>{if(revision&&!confirm('Remove this document and discard execution details?'))return;invalidate();clearUpload();pane('details');refreshActions();void displayPage();el('browse-file').focus();});
 for (const event of ['dragover','dragleave','drop']) el('dropzone').addEventListener(event,e=>{
   e.preventDefault();
   el('dropzone').classList.toggle('active',event==='dragover');
   if(event==='drop' && e.dataTransfer.files.length===1) void chooseFile(e.dataTransfer.files[0]);
   else if(event==='drop' && e.dataTransfer.files.length>1 && !processing) {
-    clearUpload(); invalidate(); refreshActions(); void displayPage();
+
     el('upload-status').textContent='Choose one PDF at a time.';
     el('upload-status').classList.add('error');
   }
 });
 
-async function displayPage() {
-  const version=++draw;
-  const count=mode==='create'?canvases.length:upload?.doc.numPages || 0;
-  page=Math.max(0,Math.min(page,count-1));
-  el('page-indicator').textContent=el('full-page-indicator').textContent=count?'Page '+(page+1)+' of '+count:'No PDF loaded';
-  for(const id of ['prev-page','full-prev']) el(id).disabled=page===0;
-  for(const id of ['next-page','full-next']) el(id).disabled=page>=count-1;
-  el('fullscreen').disabled=!count;
-  el('preview-empty').hidden=Boolean(count);
-  el('page-view').dataset.zoom=zoom;
-  el('zoom-in').disabled=!count || zoom===4;el('zoom-out').disabled=!count || zoom===1;el('fit').disabled=!count;
-  if(!count) {el('page-view').replaceChildren();return;}
-  try {
-    const canvas=mode==='create'?canvases[page]:await renderPdfPage(upload.doc,page);
-    if(version!==draw) return;
-    el('page-view').replaceChildren(canvas);
-    if (el('fullscreen-dialog').open) {
-      const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
-      copy.getContext('2d').drawImage(canvas,0,0);el('full-page').replaceChildren(copy);
-    }
-  } catch {
-    if(version===draw) status('This PDF page could not be displayed. Try a different file.',true);
-  }
+function displayPage(){
+  reader.mount(mode==='upload'?upload?.doc:null,mode==='create'?canvases:null);
 }
-for (const id of ['prev-page','full-prev','next-page','full-next']) el(id).addEventListener('click',()=>{page+=id.includes('prev')?-1:1;void displayPage();});
-for (const id of ['zoom-in','zoom-out','fit']) el(id).addEventListener('click',()=>{
-  zoom=id==='fit'?1:Math.min(4,Math.max(1,zoom+(id==='zoom-in'?1:-1)));
-  el('page-view').dataset.zoom=zoom;
-  el('zoom-in').disabled=zoom===4;el('zoom-out').disabled=zoom===1;
-});
-el('fullscreen').addEventListener('click',()=>{el('fullscreen-dialog').showModal();void displayPage();});
-el('fullscreen-dialog').addEventListener('close',()=>el('full-page').replaceChildren());
 
 async function prepare(review,kind) {
   if (processing || (mode==='upload' && (!upload || (review && upload.signed)))) return;
@@ -382,9 +383,17 @@ async function prepare(review,kind) {
 }
 el('download-draft').addEventListener('click',()=>prepare(false));
 for(const kind of ['stamp','sign','both']){
-  el('ld-'+kind).onclick=()=>prepare(true,kind);
+  el('ld-'+kind).onclick=()=>selectFlow(kind);
 }
-el('review').onclick=()=>el('ld-stamp').focus();
+function selectFlow(kind){
+  if(mode&&selected!==kind)dirty=true;
+  selected=kind;
+  for(const id of ['stamp','sign','both'])el('ld-'+id).setAttribute('aria-pressed',String(kind===id));
+  el('continue-flow').textContent=kind?'Continue to '+({stamp:'eStamp',sign:'eSign',both:'eStamp + eSign'})[kind]+' →':'Continue →';
+  if(mode)refreshActions();
+}
+el('continue-flow').onclick=()=>{if(selected)void prepare(true,selected)};
+el('review').onclick=()=>{el('ld-execution').scrollIntoView({block:'center'});el('ld-stamp').focus()};
 el('back-editor').addEventListener('click',()=>show('editor'));
 
 function message(role,text,actions=[]) {
@@ -443,10 +452,33 @@ document.querySelectorAll('[data-close]').forEach(control=>control.addEventListe
 el('reset').addEventListener('click',()=>el('reset-dialog').showModal());
 el('confirm-reset').addEventListener('click',()=>{el('reset-dialog').close();history.replaceState(null,'',location.pathname);start();});
 const flow=new URLSearchParams(location.search).get('flow');
-if(['stamp','sign','both'].includes(flow)){
-  const choice=el('ld-'+flow);
-  choice.classList.add('recommended');
-  names.upload=({sign:'Preview eSign',stamp:'Preview eStamp',both:'Preview eStamp + eSign'})[flow];
-}
+let selected;
+selectFlow(['stamp','sign','both'].includes(flow)?flow:null);
 const requested=new URLSearchParams(location.search).get('mode');
 start(['create','upload'].includes(requested)?requested:undefined);
+
+if(requested==='upload')receivePdf(file=>{if(!upload&&!processing&&mode==='upload')void chooseFile(file)},message=>{el('upload-status').textContent=message});
+
+el('mobile-continue').onclick=()=>{
+  if(selected)el('continue-flow').click();
+  else {el('ld-execution').scrollIntoView({block:'center'});el('ld-stamp').focus()}
+};
+const saveSnapshot=localDraft(el,async saved=>{
+  if(processing||dirty&&!confirm('Discard unsaved changes and open the device draft?'))return;
+  start(saved.mode==='create'?undefined:'upload');
+  if(saved.mode==='create'){
+    openEditor('create');draft=saved.draft;renderForm();update();
+  }else{
+    if(!await chooseFile(saved.file))return;
+    docName.value=saved.name;
+  }
+  selectFlow(saved.selected);dirty=false;
+  el('doc-status').textContent='Device draft restored. Review before continuing.';
+});
+el('save-local').onclick=async()=>{
+  const before=epoch,route=selected;
+  if(await saveSnapshot({mode,draft,file:upload?.file,name:docName.value,selected})&&epoch===before&&route===selected){
+    dirty=Boolean(revision);
+    el('doc-status').textContent='Document saved on this device. Execution steps stay in this tab.';
+  }
+};

@@ -1,3 +1,4 @@
+import {sendPdf} from '../handoff.js';
 import { createSplitPlan, MAX_OUTPUTS, pageIndex, parseRange, pageList, safeFilename, safeStem, SplitError } from './plan.js';
 import { DESKTOP_LIMIT, MOBILE_LIMIT, JOB_TIMEOUT, documentFeatureWarning, formatBytes } from './limits.js';
 
@@ -465,7 +466,8 @@ function renderResults() {
     const open = command('Preview');
     open.setAttribute('aria-label', 'Preview ' + filename);
     open.onclick = () => preview.open(filename, 0, signal => feature.openVerifiedPdf(blob, signal, sourcePageIndices.length));
-    actions.append(open, downloadLink(blob, filename, 'Download PDF'));
+    actions.append(open, downloadLink(blob, filename, 'Download PDF'),
+      command('Stamp or sign',{onclick:()=>sendPdf(blob,filename)}));
     item.append(detail, actions);
     return item;
   }));

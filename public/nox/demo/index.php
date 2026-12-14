@@ -17,6 +17,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="stylesheet" href="<?= $asset('/shared/nox-brand.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/workspace.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/legaldesk.css') ?>">
+  <link rel="stylesheet" href="<?= $asset('/nox/demo/execution.css') ?>">
   <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>"></script>
 </head>
 <body>
@@ -27,6 +28,9 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
 </header>
 <main id="workspace">
   <div class="notice"><span class="tag">Local preview</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
+  <div class="saved-bar" id="saved-bar" hidden>
+    <span id="saved-label"></span><button class="btn" id="resume">Resume draft</button><button id="forget" class="text-button">Delete</button>
+  </div>
   <section id="entry" class="entry" aria-labelledby="entry-title" hidden>
     <h1 id="entry-title" tabindex="-1">Prepare a document</h1>
     <p>Start with a PDF or build an agreement to preview stamping, signing or both.</p>
@@ -44,14 +48,12 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   </section>
 
   <section id="editor" aria-labelledby="editor-title" hidden>
-    <div id="ld-steps" hidden><nav class="ld-nav" aria-label="Document workflow">
-        <a href="/nox/#nox-tools">01. Prepare</a>
-        <a href="/nox/demo/?mode=upload" aria-current="step">02. Execute</a>
-        <a href="/nox/#manage">03. Manage</a>
-      </nav></div>
+    <div id="ld-steps" hidden><nav aria-label="Document workflow" class="journey">
+      <a href="/nox/#nox-tools">← PDF tools</a><b aria-current="step">1 &nbsp; Document</b><span>2 &nbsp; Details</span><span>3 &nbsp; Review</span><span>4 &nbsp; Result</span>
+    </nav></div>
     <div class="workspace-heading">
       <div><h1 id="editor-title" tabindex="-1">Service Agreement</h1><p id="doc-status" role="status">Draft in this tab</p></div>
-      <div class="actions"><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Choose execution</button></div>
+      <div class="actions"><a id="use-template" class="btn" href="?mode=create">Use a template</a><button id="save-local" class="btn" type="button">Save draft</button><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Choose execution</button></div>
     </div>
     <nav class="mobile-tabs" aria-label="Workspace views">
       <button type="button" data-pane="details" aria-pressed="true">Details</button>
@@ -66,12 +68,12 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
           <div id="form-sections"></div>
         </div>
         <div id="upload-controls" hidden>
-          <div class="panel-heading"><b>Document upload</b><span>PDF only</span></div>
+          <div class="panel-heading"><b>Your PDF</b><span id="quick-meta">PDF only</span></div>
           <div class="panel-padding">
             <div id="dropzone" class="dropzone">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M4 15v5h16v-5"/></svg><b>Select a PDF or drop it here</b><span id="upload-limits"></span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M4 15v5h16v-5"/></svg><b>Drop a PDF here</b><span id="upload-limits"></span>
               <label for="pick-file" class="sr">Choose PDF</label><input id="pick-file" type="file" accept=".pdf,application/pdf" hidden>
-              <button id="browse-file" class="btn primary" type="button">Browse files</button>
+              <button id="browse-file" class="btn primary" type="button">Choose PDF</button>
             </div>
             <button id="sample-file" class="btn" type="button">Use a sample PDF</button>
             <p id="upload-status" role="status"></p>
@@ -79,13 +81,14 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
               <button id="remove-file" class="btn" type="button">Remove PDF</button>
             </div>
 
+            <label class="field-row" id="rename" hidden><span>Document name</span><input maxlength="120" id="document-name" autocomplete="off" required></label>
           </div>
         </div>
         <p id="validation" class="panel-padding validation" role="status" hidden></p>
       </section>
 
       <section class="panel details ld-summary" hidden id="ld-summary" aria-label="Document properties">
-            <h2 class="panel-heading">Document properties</h2>
+            <details><summary class="panel-heading">File information</summary>
             <dl class="ld-data">
               <div><dt>File name</dt><dd id="upload-name">—</dd></div>
               <div><dt>File size</dt><dd id="upload-meta">—</dd></div>
@@ -93,16 +96,23 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
               <div><dt>Signature markers</dt><dd id="ld-signature">—</dd></div>
               <div><dt>Encryption</dt><dd id="ld-encryption">—</dd></div>
               <div><dt>SHA-256</dt><dd id="ld-hash">—</dd></div>
-            </dl>
+            </dl></details>
       </section>
 
       <section class="panel preview" aria-label="Document preview">
         <div class="panel-heading"><b>Document preview</b><span id="ld-paper-size">A4 for generated agreements</span></div>
-        <div class="preview-bar">
-          <div class="actions"><button id="prev-page" type="button" class="btn icon" aria-label="Previous page">‹</button><span id="page-indicator">No PDF loaded</span><button id="next-page" type="button" class="btn icon" aria-label="Next page">›</button></div>
-          <div class="actions"><button id="zoom-out" type="button" class="btn icon" aria-label="Zoom out">−</button><button id="zoom-in" type="button" class="btn icon" aria-label="Zoom in">+</button><button id="fit" type="button" class="btn">Fit width</button><button id="fullscreen" type="button" class="btn">Fullscreen</button></div>
+        <div id="reader-slot">
+          <p id="preview-empty">Choose a PDF to review its pages here.</p>
+          <div id="reader" hidden>
+            <div class="preview-bar">
+              <button class="btn" id="toggle-pages" aria-controls="thumbs">Pages</button>
+              <strong id="page-indicator"></strong>
+              <div class="magnify"><button class="btn" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-level">100%</span><button class="btn" id="zoom-in" aria-label="Zoom in">+</button></div>
+              <button id="fit" class="btn">Fit width</button><button id="fullscreen" class="btn">Fullscreen</button>
+            </div>
+            <div class="sheets"><nav id="thumbs" aria-label="Page thumbnails"></nav><div id="page-view" role="region" aria-label="Document pages" tabindex="0"></div></div>
+          </div>
         </div>
-        <div id="page-scroll" class="page-scroll"><p id="preview-empty">Choose a PDF or use the fictional sample to see its pages.</p><div id="page-view" class="page-view"></div></div>
         <details id="transcript" class="transcript"><summary>Read agreement text</summary><div id="agreement-text"></div></details>
       </section>
 
@@ -116,13 +126,15 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
         </div>
       </section>
     </div>
+    <button type="button" class="btn primary" id="mobile-continue" hidden>Choose execution ↓</button>
     <section id="ld-execution" hidden aria-labelledby="ld-choose">
-      <h2 id="ld-choose">Choose your execution</h2>
-      <div class="ld-options">
-        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>E-Stamping<small>Preview</small></span></button>
-        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>E-Signing<small>Preview</small></span></button>
-        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>E-Stamp &amp; E-Sign<small>Preview</small></span></button>
+      <h2 id="ld-choose">How would you like to proceed?</h2>
+      <div class="ld-options" role="group" aria-labelledby="ld-choose">
+        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>eStamp<small>Preview stamp details</small></span></button>
+        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>eSign<small>Set up signers</small></span></button>
+        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>eStamp + eSign<small>Stamp first, then sign</small></span></button>
       </div>
+      <button class="btn primary" type="button" id="continue-flow" disabled>Continue →</button>
       <p role="status" id="ld-hint">Choose a PDF to preview stamping, signing or both.</p>
     </section>
   </section>
@@ -144,11 +156,10 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
 </dialog>
 <dialog id="fullscreen-dialog" aria-labelledby="full-title">
   <div class="dialog-heading"><h2 id="full-title">Document preview</h2><button class="btn icon" data-close="fullscreen-dialog" type="button" aria-label="Close fullscreen preview">×</button></div>
-  <div class="actions"><button id="full-prev" type="button" class="btn" aria-label="Previous fullscreen page">Previous</button><span id="full-page-indicator"></span><button id="full-next" type="button" class="btn" aria-label="Next fullscreen page">Next</button></div>
-  <div id="full-page"></div>
+
 </dialog>
 <dialog id="reset-dialog" aria-labelledby="reset-title">
-  <h2 id="reset-title">Reset this demo?</h2><p>This clears the document, assistant messages, and simulated requests in this tab.</p>
+  <h2 id="reset-title">Reset this demo?</h2><p>This clears the current tab. A saved device draft remains until you delete it.</p>
   <div class="actions"><button type="button" data-close="reset-dialog" class="btn">Keep working</button><button type="button" id="confirm-reset" class="btn primary">Reset demo</button></div>
 </dialog>
 <noscript><p class="warning">Enable JavaScript to use the document demo.</p></noscript>

@@ -1,3 +1,4 @@
+import {sendPdf} from '../handoff.js';
 import {
   createPages, retained, finalRotation, History, selectPages, selectionRange, movePages,
   moveStep, reorder, rotatePages, setDeleted, outputPlan, MODES,
@@ -326,7 +327,8 @@ function publish(plan, blobs) {
       node('p',{textContent:output.expectedPageCount + ' pages · ' + formatBytes(output.blob.size)}));
     const choices = node('div',{className:'sp-actions'});
     choices.append(button('Preview output', () => preview.open(output.filename, 0, signal =>
-      loaded.openVerifiedPdf(output.blob, signal, output.expectedPageCount))), downloadLink(output.blob, output.filename, 'Download PDF'));
+      loaded.openVerifiedPdf(output.blob, signal, output.expectedPageCount))), downloadLink(output.blob, output.filename, 'Download PDF'),
+      button('Stamp or sign',()=>sendPdf(output.blob,output.filename)));
     item.append(caption, choices);
     return item;
   }));

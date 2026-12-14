@@ -1,3 +1,4 @@
+import {sendPdf} from '../handoff.js';
 import {inspectSource, openVerifiedPdf, operateWorker, readFile} from '../split-pdf/processing.js';
 import {DESKTOP_LIMIT, JOB_TIMEOUT} from '../split-pdf/limits.js';
 const version=new URL(import.meta.url).search;
@@ -29,7 +30,7 @@ function arranging(){return mode==='index'||mode==='annexures'||mode==='rebuild'
 function show(){
   message();
   $('pick').hidden=$('editor').hidden=true;
-  $('download').hidden=true;
+  $('download').hidden=$('handoff').hidden=true;
   $('bundle').hidden=$('reset').hidden=false;
   $('back').hidden=!source;
   $('filename').textContent='Organize PDFs and check the page ranges before building.';
@@ -39,7 +40,7 @@ function restore(){
   $('editor').hidden=false;
   $('filename').textContent=file.name+' · '+source.pageCount+' pages';
   tab(previousMode);message();
-  if(url)$('download').hidden=false;
+  if(url)$('download').hidden=$('handoff').hidden=false;
 }
 function review(layout){
   const old=bundleLayout||seedLayout;
@@ -82,10 +83,11 @@ function accept(input,checked,outline,layout,impact){
   mount(source.document,0);zoom(1);endEdit();list();update();
 }
 function publish(blob){
+  for(const btn of $('handoff').children)btn.onclick=()=>sendPdf(blob,$('download').download,btn.dataset.flow);
   url=URL.createObjectURL(blob);
   $('download').href=url;
   $('download').download=file.name.replace(/\.pdf$/i,'')+'-prepared.pdf';
-  $('download').hidden=false;$('build').hidden=true;
+  $('download').hidden=$('handoff').hidden=false;$('build').hidden=true;
 }
 
 function message(text='',error=false) {
@@ -235,8 +237,9 @@ function releaseOutput() {
   output?.dispose();output=null;
   if(url)URL.revokeObjectURL(url);
   url=null;
+  for(const btn of $('handoff').children)btn.onclick=null;
   $('download').removeAttribute('href');
-  $('download').hidden=true;
+  $('download').hidden=$('handoff').hidden=true;
 }
 function busy(controller) {
   operation=controller;

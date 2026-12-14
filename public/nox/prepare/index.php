@@ -126,6 +126,7 @@ $version = max(filemtime(__DIR__.'/court.js'), filemtime(__DIR__.'/rebuild.js'),
       <p id="summary"></p>
       <button id="build" class="primary">Prepare PDF</button>
       <a class="primary" id="download" hidden>Download PDF</a>
+      <div class="row" id="handoff" hidden><button data-flow="stamp">eStamp</button><button data-flow="sign">eSign</button><button data-flow="both">Both</button></div>
       <button id="cancel" hidden>Cancel processing</button>
     </div>
   </section>

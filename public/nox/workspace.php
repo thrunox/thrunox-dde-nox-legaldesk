@@ -225,7 +225,6 @@ $mobileServices = [
         <p>Organize and prepare documents for execution.</p>
         <p class="noxm-local"><?= $mobileIcon('check') ?> These preparation utilities process files on your device.</p>
         <div class="ld-pdf-limits" id="noxToolkitLimits"></div>
-        <button aria-describedby="noxToolkitLimits" id="noxOpenInspectorBtn" class="noxm-inspect" type="button">Inspect PDF locally</button>
       </div>
       <div class="ld-ready">
         <div><strong>Already have your document ready?</strong><p>Skip preparation and select a sample PDF for the execution preview.</p></div>

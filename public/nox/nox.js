@@ -225,7 +225,6 @@ function openInspector(guide) {
   if (!inspectorDialog.open) inspectorDialog.showModal();
 }
 
-el('noxOpenInspectorBtn')?.addEventListener('click', () => openInspector(inspectorGuide));
 document.querySelectorAll('[data-open-inspector]').forEach((button) => {
   button.addEventListener('click', () => openInspector(inspectorGuide));
 });

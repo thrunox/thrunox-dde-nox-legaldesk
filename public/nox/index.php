@@ -114,6 +114,7 @@ $routeKey = 'nox';
 
   <script src="<?= $v('/shared/shell.js') ?>" defer></script>
   <script src="<?= $v('/dde/dde.js') ?>" defer></script>
+  <script type="module" src="<?= $v('/nox/hero-motion.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/nox.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/workspace.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/hero-showcase.js') ?>"></script>

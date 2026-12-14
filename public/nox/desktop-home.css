@@ -217,7 +217,7 @@
     text-align: center;
   }
 
-  .nox-desktop .nox-v-hero-head h1 {
+  #noxDesktopHero .nox-v-hero-head h1 {
     margin: 0 0 16px;
     color: #fff;
     font-size: clamp(3.15rem, 4.7vw, 4.5rem);
@@ -293,7 +293,7 @@
     filter: drop-shadow(0 13px 14px #060d1590);
   }
 
-  .nox-desktop .nox-hero-stage h2 {
+  #noxDesktopHero .nox-hero-stage h2 {
     margin: 2px 0 7px;
     color: #f9f3e9;
     font-size: clamp(.94rem, 1.2vw, 1.12rem);
@@ -330,10 +330,10 @@
   .nox-hero-joints { fill: currentColor; opacity: .7; }
 
   .nox-hero-trail {
-    stroke: #f5d495;
-    stroke-width: 2;
+    stroke: #ffdc92;
+    stroke-width: 3;
     stroke-linecap: round;
-    stroke-dasharray: 15 85;
+    stroke-dasharray: 15 105;
     opacity: 0;
   }
 
@@ -1259,7 +1259,7 @@
 
   @keyframes noxHeroStage {
     0%, 31%, 100% { transform: translate3d(0, 4px, 0); opacity: .78; }
-    8%, 19% { transform: translate3d(0, -5px, 0); opacity: 1; }
+    8%, 19% { transform: translate3d(0, -9px, 0) scale(1.045); opacity: 1; }
   }
 
   @keyframes noxHeroHalo {
@@ -1279,8 +1279,8 @@
   }
 
   @keyframes noxHeroFlow {
-    0%, 13% { stroke-dashoffset: 15; opacity: 0; }
-    19% { opacity: 1; }
+    0%, 7% { stroke-dashoffset: 15; opacity: 0; }
+    14%, 24% { opacity: 1; }
     32% { stroke-dashoffset: -100; opacity: 0; }
     100% { stroke-dashoffset: -100; opacity: 0; }
   }
@@ -1302,10 +1302,20 @@
     to { opacity: 0; }
   }
 
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Touchscreens also support the workflow animation. */
+  @media (prefers-reduced-motion: reduce) {
+    /* Only after an explicit Play action, override the shell's motion reset. */
+    .nox-v-hero[data-motion-opt-in] :is(.nox-hero-grid,.nox-hero-light,.nox-hero-dust,.nox-hero-art,.nox-hero-annexure,.nox-hero-stamp,.nox-hero-pen,.nox-hero-file,.nox-hero-ink,.nox-hero-trail),
+    .nox-v-hero[data-motion-opt-in] .nox-hero-stage::before {
+      animation-duration: var(--hero-cycle) !important;
+      animation-iteration-count: infinite !important;
+    }
+  }
+
+  @media (min-width: 1024px) {
     .nox-v-hero[data-motion-ready] {
       --hero-play: paused;
-      --hero-cycle: 16s;
+      --hero-cycle: 10s;
     }
 
     .nox-v-hero[data-motion-ready][data-playing] { --hero-play: running; }
@@ -1333,9 +1343,9 @@
     }
 
     /* Negative offsets keep every stage on the same clock, including across the loop boundary. */
-    .nox-hero-stage:nth-child(2), .nox-hero-trail:nth-of-type(2) { --hero-offset: -12s; }
-    .nox-hero-stage:nth-child(3), .nox-hero-trail:nth-of-type(3) { --hero-offset: -8s; }
-    .nox-hero-stage:nth-child(4) { --hero-offset: -4s; }
+    .nox-hero-stage:nth-child(2), .nox-hero-trail:nth-of-type(2) { --hero-offset: -7.5s; }
+    .nox-hero-stage:nth-child(3), .nox-hero-trail:nth-of-type(3) { --hero-offset: -5s; }
+    .nox-hero-stage:nth-child(4) { --hero-offset: -2.5s; }
 
     .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-art {
       animation: noxHeroStage var(--hero-cycle) ease-in-out var(--hero-offset, 0s) infinite var(--hero-play);
@@ -1372,6 +1382,9 @@
       pointer-events: none;
     }
 
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .nox-scroll-reveal {
       transition: transform 560ms var(--ease-standard), opacity 480ms var(--ease-standard);
     }

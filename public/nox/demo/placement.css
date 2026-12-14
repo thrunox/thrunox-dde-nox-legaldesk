@@ -1,0 +1,47 @@
+#workflow:has(.placement){max-width:1480px}
+#workflow-card:has(.placement){padding:14px;grid-template-columns:minmax(0,1fr)}
+.placement{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(300px,26%);gap:16px}
+.place-view{position:sticky;top:8px;min-width:0;border:1px solid #bdcad6;border-radius:10px;overflow:hidden;background:white}
+.place-view .sheets{height:clamp(500px,75dvh,950px)}
+.place-view .sp-sheet{cursor:crosshair}
+.field-tools,.edit-box,.palette{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.palette{align-items:end;grid-template-columns:minmax(0,1fr) auto}
+.palette label:first-child{grid-column:1/-1}
+.palette select,.edit-box select,.edit-box input{border:1px solid #98acbd;background:#fff;border-radius:8px;min-height:44px;padding:7px;width:100%;min-width:0}
+.field-tools .actions>.btn{flex:1}
+.field-tools .actions>.primary{flex:2}
+.field-tools .btn.primary{background:#f3d399;color:#192c40;border-color:#c6a15f}
+.field-tools small{color:#436078}
+.edit-box{padding:12px;border-radius:10px;background:#eef3f7}
+.place-notice{background:#e6f2eb;color:#1a593d;border-radius:8px;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.place-notice.problem{background:#fff4dc;color:#7c441c}
+.place-dot,.sign-box{--edge:#22659b;--tint:#e5f3ff}
+:is(.place-dot,.sign-box)[data-slot="1"]{--edge:#337043;--tint:#e5f6df}
+:is(.place-dot,.sign-box)[data-slot="2"]{--edge:#935619;--tint:#fff0d5}
+:is(.place-dot,.sign-box)[data-slot="3"]{--edge:#72539b;--tint:#efe6fc}
+.place-dot{display:inline-block;border-radius:50%;background:var(--edge);width:10px;height:10px;margin-right:6px}
+.sign-box{position:absolute;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--edge);background:color-mix(in srgb,var(--tint) 85%,transparent);border-radius:4px;color:var(--edge);font-size:clamp(10px,1vw,15px);cursor:grab;touch-action:none;user-select:none;z-index:1;box-sizing:border-box}
+.sign-box b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:4px;pointer-events:none}
+.sign-box[aria-pressed=true],.sign-box.moving{border-style:solid;outline:1px solid var(--edge);z-index:2}
+.sign-box.clash{--edge:#b42d28;--tint:#ffd9d8}
+.sign-box i{position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;cursor:nwse-resize;touch-action:none;display:none;place-items:center}
+.sign-box[aria-pressed=true] i{display:grid}
+.sign-box i::after{content:'';width:11px;height:11px;background:var(--edge);border:2px solid white;border-radius:3px;box-shadow:0 1px 4px #19293844}
+@media(max-width:850px){
+ #workflow-card:has(.placement){padding:8px}
+ .placement{grid-template-columns:minmax(0,1fr);gap:10px}
+ .place-view{position:static}
+ .place-view .sheets{height:48dvh;min-height:265px}
+ .field-tools{display:contents}
+ .palette{grid-row:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .palette label:first-child{grid-column:auto}
+ .field-tools>.actions:last-of-type{position:sticky;bottom:4px;z-index:3;background:white;padding-block:4px}
+ .sign-box i{width:34px;height:34px;bottom:-16px;right:-16px}
+}
+@media(max-width:560px){
+ #workflow-card .field-tools .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #workflow-card .field-tools .actions:last-of-type{grid-template-columns:1fr 2fr}
+ .palette{gap:5px}
+ .palette .btn{padding-inline:6px}
+ .palette select{padding:4px}
+}

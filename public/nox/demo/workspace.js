@@ -35,7 +35,7 @@ function download(blob,name) {
   window.setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},15_000);
   el('doc-status').textContent='Download started.';
 }
-const workflowUI={root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
+const workflowUI={reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
   documentLine:el('workflow-document'),download};
 const sign=signing(workflowUI);
 const combined=signing(workflowUI);
@@ -48,6 +48,7 @@ function execute(kind){
 }
 
 function show(view,focus=true) {
+  reader.restore();
   views.forEach(id=>{el(id).hidden=id!==view;});
   if (focus) heading(view).focus();
   window.scrollTo({top:0});

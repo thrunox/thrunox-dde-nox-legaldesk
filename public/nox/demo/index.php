@@ -18,7 +18,8 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="stylesheet" href="<?= $asset('/nox/demo/workspace.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/legaldesk.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/execution.css') ?>">
-  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js')) ?>"></script>
+  <link rel="stylesheet" href="<?= $asset('/nox/demo/placement.css') ?>">
+  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
 </head>
 <body>
 <header class="topbar">

@@ -5,6 +5,15 @@ export function createReader(el){
   const sheets=new PreviewPages(paper,true), thumbs=new PreviewPages(rail,false);
   const dialog=el('fullscreen-dialog'), toggle=el('toggle-pages');
   const narrow=matchMedia('(max-width: 680px)');
+  let host=el('reader-slot'),release;
+  function restore(){
+    if(!release)return;
+    release();release=null;
+    host=el('reader-slot');host.append(reader);
+  }
+  function borrow(node,cleanup){
+    restore();host=node;host.append(reader);release=cleanup;
+  }
   let current=0, scale=1, source, jumpTop;
   function select(index){
     rail.children[current]?.removeAttribute('aria-current');
@@ -67,10 +76,11 @@ export function createReader(el){
     dialog.showModal();dialog.append(reader);el('fullscreen').hidden=true;
   });
   dialog.onclose=()=>{
-    el('reader-slot').append(reader);el('fullscreen').hidden=false;
+    host.append(reader);el('fullscreen').hidden=false;
     jump(current);el('fullscreen').focus();
   };
   function clear(){
+    restore();
     source=undefined;current=0;jumpTop=null;
     sheets.reset();thumbs.reset();zoom(1);select(0);
     reader.hidden=true;el('preview-empty').hidden=false;
@@ -102,5 +112,5 @@ export function createReader(el){
     jump(Math.min(index,paper.children.length-1));
     if(!doc&&oldTop){paper.scrollTop=oldTop;jumpTop=null;track()}
   }
-  return {clear,mount};
+  return {clear,mount,restore,borrow,jump,paper,get current(){return current}};
 }

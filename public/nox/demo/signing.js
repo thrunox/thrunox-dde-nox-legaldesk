@@ -1,7 +1,8 @@
 import {button,h} from './dom.js';
 const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
   await import('./routing.js'+new URL(import.meta.url).search);
-const labels=['Recipients','Review','Signing','Result'];
+const {placement,fieldModel}=await import('./placement.js'+new URL(import.meta.url).search);
+const labels=['Recipients','Placement','Review','Signing','Result'];
 const row=(key,value)=>[h('dt',{},key),h('dd',{},value)];
 const field=(title,control)=>h('label',{class:'field-row'},h('span',{},title),control);
 const sample=i=>recipient(['Asha Rao','Ravi Sen','Mira Shah','Dev Das'][i],'signer'+(i+1)+'@example.com');
@@ -14,9 +15,11 @@ function select(key,options,value,change){
   return el;
 }
 
-export function signing({root,steps,headline,documentLine,download}){
+export function signing({root,steps,headline,documentLine,download,reader}){
+  const fields=fieldModel();
   let revision,stamp,people,settings,step,run,request,timer;
   function reset(){
+    fields.reset();
     clearTimeout(timer);
     revision=stamp=run=request=undefined;
     people=[];settings={routing:'sequential',days:7,message:''};step=0;
@@ -97,7 +100,7 @@ export function signing({root,steps,headline,documentLine,download}){
       h('div',{class:'stamp-fields'},count>1?field('Invitation order',order):undefined,field('Expires after',days)),
       field('Message · optional, up to 300 characters',note)));
     const error=h('p',{role:'alert',class:'validation',hidden:true});
-    form.append(error,h('div',{class:'actions'},h('button',{type:'submit',class:'btn primary'},'Review invitation')));
+    form.append(error,h('div',{class:'actions'},h('button',{type:'submit',class:'btn primary'},'Place signatures')));
     const clearError=()=>{
       error.hidden=true;
       for(const el of form.querySelectorAll('[data-error]')){el.setCustomValidity('');delete el.dataset.error}
@@ -111,9 +114,15 @@ export function signing({root,steps,headline,documentLine,download}){
         error.textContent=invalid.message;error.hidden=false;
         control.dataset.error='true';control.setCustomValidity(invalid.message);control.reportValidity();return;
       }
+      fields.sync(people);
       move(1);
     };
     return form;
+  }
+  function fieldSummary(person){
+    const own=fields.boxes.filter(b=>b.owner===person);
+    const pages=[...new Set(own.filter(b=>b.kind==='signature').map(b=>b.page))].sort((x,y)=>x-y);
+    return own.length+' fields · Signature on '+(pages.length>10?pages.length+' pages':'page '+pages.join(', '));
   }
   function review(){
     const consent=h('input',{type:'checkbox',required:true});
@@ -122,17 +131,21 @@ export function signing({root,steps,headline,documentLine,download}){
       h('dl',{class:'summary'},row('Document',revision.fields.name),row('Revision',revision.ref),
         row('Stamp',stamp?.ref||'No stamp requested'),row('Invitation order',routes[preview.routing]),
         row('Expires after',settings.days===1?'24 hours':settings.days+' days'),
-        row('Message',preview.message||'No custom message')),
+        row('Message',preview.message||'No custom message'),
+        row('Placement',fields.boxes.length+' fields · Preview only')),
       preview.recipients.map((p,i)=>h('div',{class:'person recipient'},
-        h('strong',{},(i+1)+'. '+p.name),h('span',{},describe(p)),h('span',{},contact(p)))),
+        h('strong',{},(i+1)+'. '+p.name),h('span',{},describe(p)),h('span',{},contact(p)),
+        p.role==='signer'?h('small',{},fieldSummary(people[i])):undefined)),
       h('label',{class:'checkbox'},consent,'I reviewed the document and recipients. Run this simulation locally.'),
-      h('div',{class:'actions'},button('Edit recipients',()=>move(0)),h('button',{class:'btn primary',type:'submit'},'Simulate invitations')));
+      h('div',{class:'actions'},button('Edit recipients',()=>move(0)),button('Edit placements',()=>move(1)),h('button',{class:'btn primary',type:'submit'},'Simulate invitations')));
     form.onsubmit=e=>{
       e.preventDefault();
       if(run)return;
       request='TEST-'+crypto.randomUUID().slice(0,8).toUpperCase();
       run=invitation(people,settings);
-      move(2);
+      run.placements=fields.report(people);
+      run.coordinateSystem="Displayed page fractions from top left, pages start at 1, recipient indices start at 0";
+      move(3);
     };
     return form;
   }
@@ -145,7 +158,7 @@ export function signing({root,steps,headline,documentLine,download}){
     if(run.message)box.append(h('p',{class:'recipient'},run.message));
     function record(i,action){
       act(run,i,action);
-      move(progress(run).status==='pending'?2:3);
+      move(progress(run).status==='pending'?3:4);
     }
     run.recipients.forEach((p,i)=>{
       const event=run.events.find(e=>e.index===i);
@@ -161,9 +174,9 @@ export function signing({root,steps,headline,documentLine,download}){
       box.append(item);
     });
     if(status==='pending'){
-      box.append(button('Simulate expiry',()=>{run.expired=true;move(3)},'text-button'));
+      box.append(button('Simulate expiry',()=>{run.expired=true;move(4)},'text-button'));
       timer=setTimeout(()=>{
-        if(box.isConnected&&!root.closest('[hidden]'))move(progress(run).status==='pending'?2:3);
+        if(box.isConnected&&!root.closest('[hidden]'))move(progress(run).status==='pending'?3:4);
       },Math.max(0,Date.parse(run.expiresAt)-Date.now()+10));
     }else{
       const note={declined:'Simulation stopped after a decline.',expired:'Invitation expired. Start a new simulation to try again.',
@@ -180,13 +193,14 @@ export function signing({root,steps,headline,documentLine,download}){
   }
   function render(){
     clearTimeout(timer);
-    if(step===2&&progress(run).status!=='pending')step=3;
+    reader.restore();
+    if(step===3&&progress(run).status!=='pending')step=4;
     headline.textContent=stamp?'eStamp + eSign preview':'eSign preview';
     documentLine.textContent=revision.fields.name+' · '+revision.ref+(stamp?' · Demo stamp '+stamp.ref:'');
     steps.setAttribute('aria-label','Signing progress');
     steps.replaceChildren(...labels.map((label,index)=>h('li',{'aria-current':index===step?'step':undefined,class:index<step?'complete':''},h('span',{},String(index+1)),label)));
-    root.replaceChildren(h('h2',{tabindex:'-1'},['Who needs to participate?','Review your invitation','Track sample invitations','Simulation result'][step]),
-      step===0?setup():step===1?review():track());
+    root.replaceChildren(h('h2',{tabindex:'-1'},['Who needs to participate?','Place signatures','Review your invitation','Track sample invitations','Simulation result'][step]),
+      step===0?setup():step===1?placement(reader,fields,people,()=>move(0),()=>move(2)):step===2?review():track());
   }
   return {reset,open(doc,artifact){
     if(doc!==revision||artifact!==stamp){

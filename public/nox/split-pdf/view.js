@@ -26,7 +26,7 @@ function clearCanvas(canvas) {
 }
 
 export class ThumbnailGrid {
-  constructor(root, handlers) {
+  constructor(root, handlers, scrollRoot = null) {
     this.root = root;
     this.handlers = handlers;
     this.cards = [];
@@ -43,7 +43,7 @@ export class ThumbnailGrid {
         }
       }
       this.pump();
-    }, {rootMargin: '240px 0px'});
+    }, {root: scrollRoot, rootMargin: scrollRoot ? '550px 0px' : '240px 0px'});
     this.resizer = new ResizeObserver(() => {
       if (this.width !== this.root.clientWidth) {
         this.width = this.root.clientWidth;
@@ -96,12 +96,21 @@ export class ThumbnailGrid {
       if (job.cancelled) return;
       const rotation = card.rotation ?? page.rotate;
       const viewport = page.getViewport({scale: 1, rotation});
-      const scale = Math.min((card.thumb.clientWidth - 14) / viewport.width, (card.thumb.clientHeight - 14) / viewport.height);
+      if (card.sheet) {
+        const before = card.thumb.offsetHeight;
+        const above = card.thumb.offsetTop + before <= this.root.scrollTop + 12;
+        const oldTop = this.root.scrollTop;
+        card.thumb.style.aspectRatio = viewport.width + ' / ' + viewport.height;
+        if (above) this.root.scrollTop = oldTop + card.thumb.offsetHeight - before;
+        this.onLayout?.(oldTop);
+      }
+      const scale = card.sheet ? card.thumb.clientWidth / viewport.width
+        : Math.min((card.thumb.clientWidth - 14) / viewport.width, (card.thumb.clientHeight - 14) / viewport.height);
       if (!(scale > 0)) {
         card.failed = true;
         return;
       }
-      job.render = renderCanvas(page, canvas, scale, 165_000, rotation);
+      job.render = renderCanvas(page, canvas, scale, card.sheet ? PREVIEW_PIXELS : 165_000, rotation);
       await job.render.promise;
       if (job.cancelled) return;
       card.canvas = canvas;
@@ -197,116 +206,211 @@ export class PageGrid extends ThumbnailGrid {
 
 }
 
+// Both the filmstrip and the continuous document use the bounded canvas queue.
+class PreviewPages extends ThumbnailGrid {
+  constructor(root, sheet) {
+    super(root, {}, root);
+    this.sheet = sheet;
+  }
+
+  mount(doc, order, jump) {
+    const fragment = document.createDocumentFragment();
+    this.cards = Array.from({length: order?.length ?? doc.numPages}, (_, index) => {
+      const entry = order?.[index];
+      const number = pageNumber(index);
+      const thumb = element('div', {className: this.sheet ? 'sp-sheet' : 'sp-mini'});
+      thumb.dataset.index = index;
+      const placeholder = element('span', {textContent: 'Loading…'});
+      thumb.append(placeholder);
+      if (this.sheet) {
+        thumb.setAttribute('role', 'img');
+        thumb.setAttribute('aria-label', 'PDF page ' + number);
+        fragment.append(thumb);
+      } else {
+        const button = element('button', {className: 'sp-jump', type: 'button'});
+        button.setAttribute('aria-label', 'Go to page ' + number);
+        button.append(thumb, String(number));
+        button.onclick = () => jump(index);
+        fragment.append(button);
+      }
+      return {index, thumb, placeholder, sheet:this.sheet,
+        sourceIndex: entry?.sourceIndex ?? entry ?? index, rotation:entry?.rotation};
+    });
+    this.root.append(fragment);
+    this.document = doc;
+    for (const card of this.cards) this.observer.observe(card.thumb);
+  }
+
+  reset() {
+    this.document = null;
+    this.observer.disconnect();
+    for (const card of this.visible) this.release(card);
+    this.visible.clear();
+    this.cards = [];
+    this.root.replaceChildren();
+  }
+}
+
 export class Preview {
   constructor(elements) {
     this.elements = elements;
-    const {dialog, next, prev, zoomIn, zoomOut, fit} = elements;
-    next.onclick = () => this.go(this.index + 1);
-    prev.onclick = () => this.go(this.index - 1);
+    const {dialog, paper, status, next, prev, zoomIn, zoomOut, fit} = elements;
+    const layout = element('div', {className:'sp-reader'});
+    const rail = element('nav', {className:'sp-rail', id:dialog.id + '-pages'});
+    rail.setAttribute('aria-label','Page thumbnails');
+    paper.before(status, layout);
+    layout.append(rail, paper);
+    paper.tabIndex = 0;
+    paper.setAttribute('role','region');
+    paper.setAttribute('aria-label','PDF pages');
+    this.sheets = new PreviewPages(paper, true);
+    this.thumbs = new PreviewPages(rail, false);
+    this.sheets.onLayout = oldTop => {
+      // Keep a requested page selected when an estimated height is corrected.
+      if (oldTop === this.jumpTop) this.jumpTop = paper.scrollTop;
+      else this.track();
+    };
+    next.remove();
+    prev.textContent = 'Pages';
+    prev.setAttribute('aria-label','Toggle page thumbnails');
+    prev.setAttribute('aria-controls',rail.id);
+    prev.setAttribute('aria-expanded','true');
+    prev.onclick = () => {
+      this.preservePosition(() => {
+        rail.hidden = !rail.hidden;
+        prev.setAttribute('aria-expanded',String(!rail.hidden));
+      });
+      if (!rail.hidden) this.revealThumbnail();
+    };
     zoomIn.onclick = () => this.zoom(this.scale * 1.25);
     zoomOut.onclick = () => this.zoom(this.scale / 1.25);
     fit.onclick = () => this.zoom(1);
-    dialog.addEventListener('close', () => this.close());
+    paper.addEventListener('scroll', () => this.track(), {passive:true});
+    dialog.addEventListener('close', () => { if (!dialog.open) this.close(); });
     dialog.addEventListener('keydown', event => {
+      if (!this.viewer || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         this.go(this.index + (event.key === 'ArrowRight' ? 1 : -1));
+      } else if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(event.key)) {
+        event.preventDefault();
+        const step = paper.clientHeight * .85;
+        const offsets = {ArrowUp:-60,ArrowDown:60,PageUp:-step,PageDown:step,Home:-paper.scrollHeight,End:paper.scrollHeight};
+        paper.scrollBy(0, offsets[event.key]);
       }
     });
   }
 
   open(title, index, getDocument, order = null) {
-    const {dialog, heading, status} = this.elements;
+    const {dialog, heading, status, paper} = this.elements;
     if (dialog.open) return;
+    this.close();
     const controller = new AbortController();
     this.controller = controller;
     heading.textContent = title;
     status.textContent = 'Loading PDF preview…';
-    this.index = index;
-    this.order = order;
     this.scale = 1;
+    this.thumbs.root.hidden = false;
+    this.elements.prev.setAttribute('aria-expanded','true');
+    paper.style.setProperty('--sp-width','100%');
     this.controls();
     dialog.showModal();
     void getDocument(controller.signal).then(viewer => {
-      if (this.controller !== controller || !dialog.open) {
+      if (controller.signal.aborted || !dialog.open) {
         viewer.dispose?.();
         return;
       }
       this.viewer = viewer;
-      void this.draw();
+      this.order = order;
+      this.sheets.mount(viewer.document, order);
+      this.thumbs.mount(viewer.document, order, i => this.go(i));
+      status.textContent = '';
+      this.go(index);
     }).catch(() => {
-      if (this.controller === controller && dialog.open) status.textContent = 'The PDF preview could not be opened.';
+      if (!controller.signal.aborted && dialog.open) status.textContent = 'The PDF preview could not be opened.';
     });
   }
 
   controls() {
-    const {page, next, prev, zoomIn, zoomOut, fit} = this.elements;
-    const count = this.viewer && (this.order?.length ?? this.viewer.document.numPages);
-    page.textContent = count ? 'Page ' + pageNumber(this.index) + ' of ' + count + (this.order ? ' · source page ' + pageNumber(this.sourceIndex()) : '') : 'Loading…';
-    prev.disabled = !count || this.index <= 0;
-    next.disabled = !count || this.index >= count - 1;
+    const {page, zoomIn, zoomOut, fit} = this.elements;
+    const count = this.sheets.cards.length;
+    const source = this.sheets.cards[this.index]?.sourceIndex;
+    page.textContent = count ? 'Page ' + pageNumber(this.index) + ' of ' + count +
+      (this.order ? ' · source page ' + pageNumber(source) : '') : 'Loading…';
     zoomIn.disabled = !count || this.scale >= 3;
     zoomOut.disabled = !count || this.scale <= .5;
     fit.disabled = !count;
   }
 
-  go(index) {
-    if (!this.viewer || index < 0 || index >= (this.order?.length ?? this.viewer.document.numPages) || index === this.index) return;
+  revealThumbnail() {
+    const rail = this.thumbs.root;
+    const button = rail.children[this.index];
+    if (!button || rail.hidden) return;
+    const top = button.offsetTop;
+    const bottom = top + button.offsetHeight;
+    if (top < rail.scrollTop || bottom > rail.scrollTop + rail.clientHeight) {
+      rail.scrollTop = top - (rail.clientHeight - button.offsetHeight) / 2;
+    }
+  }
+
+  select(index) {
+    const buttons = this.thumbs.root.children;
+    buttons[this.index]?.removeAttribute('aria-current');
     this.index = index;
-    void this.draw();
+    buttons[index].setAttribute('aria-current','page');
+    this.controls();
+    this.revealThumbnail();
+  }
+
+  go(index) {
+    const card = this.sheets.cards[index];
+    if (!card) return;
+    const root = this.sheets.root;
+    root.scrollTo(0, card.thumb.offsetTop - 12);
+    this.jumpTop = root.scrollTop;
+    this.select(index);
+  }
+
+  track() {
+    const {root, cards} = this.sheets;
+    if (!cards.length || root.scrollTop === this.jumpTop) return;
+    this.jumpTop = null;
+    const atEnd = root.scrollHeight > root.clientHeight && root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
+    const point = root.scrollTop + Math.min(80, root.clientHeight * .12);
+    let i = atEnd ? cards.length - 1 : this.index;
+    if (!atEnd) {
+      while (i > 0 && cards[i].thumb.offsetTop > point) i--;
+      while (i + 1 < cards.length && cards[i+1].thumb.offsetTop <= point) i++;
+    }
+    if (i !== this.index) this.select(i);
+  }
+
+  preservePosition(change) {
+    const {root, cards} = this.sheets;
+    const anchor = cards[this.index]?.thumb;
+    const offset = anchor && (root.scrollTop + 12 - anchor.offsetTop) / anchor.offsetHeight;
+    change();
+    if (anchor) {
+      root.scrollTop = anchor.offsetTop + offset * anchor.offsetHeight - 12;
+      this.jumpTop = root.scrollTop;
+    }
   }
 
   zoom(scale) {
     if (!this.viewer) return;
     this.scale = Math.max(.5, Math.min(3, scale));
-    void this.draw();
-  }
-
-  sourceIndex() {
-    const entry = this.order?.[this.index];
-    return entry?.sourceIndex ?? entry ?? this.index;
-  }
-
-  async draw() {
+    this.preservePosition(() => this.sheets.root.style.setProperty('--sp-width', this.scale * 100 + '%'));
+    this.sheets.refresh();
     this.controls();
-    const {paper, status} = this.elements;
-    this.render?.cancel();
-    clearCanvas(this.canvas);
-    const rendering = {};
-    this.generation = rendering;
-    status.textContent = 'Rendering page…';
-    let page;
-    const canvas = element('canvas');
-    const number = pageNumber(this.sourceIndex());
-    canvas.setAttribute('aria-label', 'Rendered PDF page ' + number);
-    this.canvas = canvas;
-    try {
-      page = await this.viewer.document.getPage(number);
-      if (rendering !== this.generation) return;
-      const rotation = this.order?.[this.index]?.rotation ?? page.rotate;
-      const unit = page.getViewport({scale: 1, rotation});
-      const width = Math.max(1, paper.clientWidth - 20);
-      const results = renderCanvas(page, canvas, Math.min(width / unit.width * this.scale, 6), PREVIEW_PIXELS, rotation);
-      this.render = results;
-      await results.promise;
-      if (rendering !== this.generation) return;
-      paper.append(canvas);
-      paper.scrollTo(0, 0);
-      status.textContent = '';
-    } catch {
-      if (rendering === this.generation) status.textContent = 'This page could not be shown.';
-    } finally {
-      if (rendering !== this.generation || !canvas.isConnected) clearCanvas(canvas);
-      page?.cleanup();
-    }
   }
 
   close() {
-    this.generation = null;
-    this.render?.cancel();
-    clearCanvas(this.canvas);
     this.controller?.abort();
+    this.sheets.reset();
+    this.thumbs.reset();
     this.viewer?.dispose?.();
-    this.render = this.canvas = this.controller = this.viewer = this.order = null;
+    this.controller = this.viewer = this.order = null;
+    this.index = 0;
+    this.jumpTop = null;
   }
 }

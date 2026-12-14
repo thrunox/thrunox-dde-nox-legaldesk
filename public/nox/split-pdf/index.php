@@ -35,7 +35,7 @@ $methods = [
   <link rel="stylesheet" href="/shared/nox-brand.css">
   <link rel="stylesheet" href="/shared/shell.css">
   <link rel="stylesheet" href="<?= $asset('split.css') ?>">
-  <script type="module" src="<?= $asset('split.js') ?>"></script>
+  <script type="module" src="<?= $asset('split.js') ?>&amp;preview=<?= filemtime(__DIR__ . '/view.js') ?>"></script>
 </head>
 <body class="sp-body">
   <a class="sp-skip" href="#sp-main">Skip to Split PDF</a>

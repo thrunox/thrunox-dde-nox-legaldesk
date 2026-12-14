@@ -77,6 +77,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
               <button id="browse-file" class="btn primary" type="button">Choose PDF</button>
             </div>
             <button id="sample-file" class="btn" type="button">Use a sample PDF</button>
+            <button id="resume-sign" class="text-button" type="button">Resume sandbox signing</button>
             <p id="upload-status" role="status"></p>
             <div id="uploaded-file" hidden>
               <button id="remove-file" class="btn" type="button">Remove PDF</button>

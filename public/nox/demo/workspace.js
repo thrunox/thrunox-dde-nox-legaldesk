@@ -344,6 +344,16 @@ async function chooseFile(file, sample=false) {
 el('upload-limits').textContent=`One PDF · up to ${LIMITS.maxFileBytes/1_000_000} MB and ${LIMITS.maxPages} pages`;
 el('browse-file').addEventListener('click',()=>el('pick-file').click());
 el('pick-file').addEventListener('change',()=>{const file=el('pick-file').files[0];el('pick-file').value='';void chooseFile(file);});
+const {sandbox}=await import('./sandbox.js'+version);
+el('resume-sign').onclick=()=>{
+  if(processing)return;
+  show('workflow');
+  workflowUI.headline.textContent='Resume sandbox signing';
+  workflowUI.documentLine.textContent='Existing Leegality request · No new upload';
+  workflowUI.steps.replaceChildren();
+  workflowUI.root.replaceChildren(sandbox(null,download,()=>show('editor')));
+  workflowUI.headline.focus();
+};
 el('sample-file').addEventListener('click',()=>chooseFile(undefined,true));
 el('remove-file').addEventListener('click',()=>{if(revision&&!confirm('Remove this document and discard execution details?'))return;invalidate();clearUpload();pane('details');refreshActions();void displayPage();el('browse-file').focus();});
 for (const event of ['dragover','dragleave','drop']) el('dropzone').addEventListener(event,e=>{

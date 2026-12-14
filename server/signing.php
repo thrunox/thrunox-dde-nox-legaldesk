@@ -66,3 +66,27 @@ function completedPdf(array $data, string $action): ?string
     $pdf = is_string($encoded) ? base64_decode($encoded, true) : false;
     return $pdf !== false && str_starts_with($pdf, '%PDF-') ? $pdf : null;
 }
+
+function signingLink(array $data): ?string
+{
+    if (signingStatus($data) !== 'PENDING') return null;
+    $people = $data['requests'] ?? $data['invitees'] ?? $data['invitations'] ?? [];
+    if (!is_array($people) || count($people) !== 1 || !is_array($people[0] ?? null)) return null;
+    $person = $people[0];
+    foreach (['signed','rejected','expired','declined','cancelled'] as $flag) {
+        if (filter_var($person[$flag] ?? false, FILTER_VALIDATE_BOOLEAN)) return null;
+    }
+    if (isset($person['active']) && !filter_var($person['active'], FILTER_VALIDATE_BOOLEAN)) return null;
+    $url = $person['signUrl'] ?? $person['signURL'] ?? null;
+    if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL)
+        || !preg_match('~^https://(?:[a-z0-9-]+\.)*leegality\.com/~iD', $url)
+        || str_contains($url, '\\')) return null;
+    return $url;
+}
+
+function signingView(array $job, array $data): array
+{
+    $job['status'] = signingStatus($data);
+    $job['signUrl'] = signingLink($data);
+    return $job;
+}

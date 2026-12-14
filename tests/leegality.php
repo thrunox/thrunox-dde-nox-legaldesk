@@ -53,3 +53,18 @@ expect($pdf, completedPdf($done,'signed'));
 expect($pdf, completedPdf($done,'audit'));
 expect('EXPIRED',signingStatus(['status'=>'expired']));
 echo "Sandbox signing tests passed\n";
+
+$link = 'https://sandbox.leegality.com/test-only';
+foreach (['invitees','requests','invitations'] as $key) {
+    expect($link, signingLink([$key=>[['signUrl'=>$link]]]));
+}
+foreach (['http://sandbox.leegality.com/test','https://leegality.com.invalid/test',
+    'https://leegality.com@invalid.example/test','javascript:void(0)'] as $bad) {
+    if (signingLink(['requests'=>[['signUrl'=>$bad]]]) !== null) throw new \RuntimeException('Invalid signing URL');
+}
+$one = ['signUrl'=>$link];
+foreach ([['requests'=>[$one,$one]],['requests'=>[$one+['signed'=>true]]],
+    ['requests'=>[$one+['active'=>false]]],$done+['requests'=>[$one]]] as $case) {
+    if (signingLink($case) !== null) throw new \RuntimeException('Unexpected signing link');
+}
+echo "Signing link tests passed\n";

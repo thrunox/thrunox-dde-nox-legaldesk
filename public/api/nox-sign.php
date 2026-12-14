@@ -35,7 +35,7 @@ session_start(['cookie_secure'=>true, 'cookie_httponly'=>true, 'cookie_samesite'
 if (session_status() !== PHP_SESSION_ACTIVE) respond(['error'=>'session'],503);
 $action = field('action');
 $key = field('digest');
-if (!preg_match('/^[a-f0-9]{64}$/D', $key)) respond(['error'=>'input'],400);
+if ($key === 'resume' ? ($action !== 'unlock' && field('resumeId') === '') : !preg_match('/^[a-f0-9]{64}$/D', $key)) respond(['error'=>'input'],400);
 
 if ($action === 'unlock') {
     // Per-instance cap on failed attempts, including attempts with fresh cookies.
@@ -59,6 +59,7 @@ if (($_SESSION['until'] ?? 0) <= time()) respond(['error'=>'session'],401);
 $job = $_SESSION['jobs'][$key] ?? null;
 try {
     if ($action === 'send') {
+        if ($key === 'resume') respond(['error'=>'input'],400);
         if ($job) respond($job);
         $tmp = $_FILES['pdf']['tmp_name'] ?? '';
         if (field('consent') !== 'yes' || !is_string($tmp) || !is_uploaded_file($tmp)
@@ -72,15 +73,23 @@ try {
         session_start();
         $job = ['status'=>'PENDING','irn'=>$irn,'id'=>$data['documentId']];
         $_SESSION['jobs'][$key] = $job;
-        respond($job);
+        respond(signingView($job, $data));
     }
-    if (!isset($job['id']) || !in_array($action,['status','signed','audit'],true)) respond(['error'=>'input'],400);
+    // Recovery reads the original NOX request without associating it with a local PDF.
+    if ($action === 'resume' || field('resumeId') !== '') {
+        $id = field('resumeId');
+        $irn = field('irn');
+        if (!in_array($action,['resume','status','signed','audit'],true)
+            || !preg_match('/^[A-Za-z0-9_-]{1,100}$/D',$id)
+            || !preg_match('/^NOX-[a-f0-9]{20}$/D',$irn)) respond(['error'=>'reference'],400);
+        $job = ['id'=>$id, 'irn'=>$irn, 'resumed'=>true];
+    }
+    if (!isset($job['id']) || !in_array($action,['resume','status','signed','audit'],true)) respond(['error'=>'input'],400);
     session_write_close();
     $data = sandboxRequest($token,$job['id']);
-    if ($action === 'status') {
-        $job['status'] = signingStatus($data);
-        respond($job);
-    }
+    if (!empty($job['resumed']) && (!is_string($data['irn'] ?? null)
+        || !hash_equals($data['irn'],$job['irn']))) respond(['error'=>'reference'],404);
+    if ($action === 'status' || $action === 'resume') respond(signingView($job,$data));
     $pdf = completedPdf($data,$action);
     if ($pdf === null) respond(['error'=>'unavailable'],409);
     header('Content-Type: application/pdf');

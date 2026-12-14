@@ -31,3 +31,25 @@ foreach ([
     expect($expected, checkSandbox('sample', static fn() => [$code, $body]));
 }
 echo "Sandbox response tests passed\n";
+
+require_once __DIR__.'/../server/signing.php';
+$pdf = "%PDF-1.7\n%%EOF";
+$payload = signingPayload('testProfile', 'Tester', 'tester@example.com', $pdf, 'test-ref');
+expect('testProfile', $payload['profileId']);
+expect('tester@example.com', $payload['invitees'][0]['email']);
+expect(base64_encode($pdf), $payload['file']['file']);
+foreach ([['invalid', $pdf], ['test@example.com', 'invalid']] as [$email,$bytes]) {
+    try {
+        signingPayload('testProfile', 'Tester', $email, $bytes, 'test-ref');
+        throw new \RuntimeException('Invalid input accepted');
+    } catch (\InvalidArgumentException) {}
+}
+$pending = ['files'=>[base64_encode($pdf)]];
+expect('PENDING',signingStatus($pending));
+if (completedPdf($pending,'signed') !== null) throw new \RuntimeException('Premature download');
+$done = $pending + ['auditTrail'=>base64_encode($pdf)];
+expect('COMPLETED',signingStatus($done));
+expect($pdf, completedPdf($done,'signed'));
+expect($pdf, completedPdf($done,'audit'));
+expect('EXPIRED',signingStatus(['status'=>'expired']));
+echo "Sandbox signing tests passed\n";

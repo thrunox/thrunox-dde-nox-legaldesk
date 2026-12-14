@@ -19,7 +19,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="stylesheet" href="<?= $asset('/nox/legaldesk.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/execution.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/placement.css') ?>">
-  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
+  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
 </head>
 <body>
 <header class="topbar">
@@ -28,7 +28,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <button type="button" id="reset" class="btn subtle">Reset demo</button>
 </header>
 <main id="workspace">
-  <div class="notice"><span class="tag">Local preview</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
+  <div class="notice"><span class="tag">Test workspace</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
   <div class="saved-bar" id="saved-bar" hidden>
     <span id="saved-label"></span><button class="btn" id="resume">Resume draft</button><button id="forget" class="text-button">Delete</button>
   </div>
@@ -146,7 +146,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
     <p id="workflow-document"></p>
     <ol id="workflow-steps" aria-label="Stamping progress"></ol>
     <div class="workflow-card" id="workflow-card"></div>
-    <p class="warning">Local simulation only. No uploads, invitations, payments, official stamps or signatures. Leegality is disconnected.</p>
+    <p class="warning">Simulations run locally. Only Send for Test Signing uploads your PDF and signer details to the Leegality sandbox.</p>
   </section>
 </main>
 

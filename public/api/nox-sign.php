@@ -1,0 +1,100 @@
+<?php
+declare(strict_types=1);
+
+namespace Nox\Leegality;
+
+ini_set('display_errors', '0');
+require '/opt/nox/server/signing.php';
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Content-Type: application/json');
+
+function respond(array $data, int $code = 200): never
+{
+    http_response_code($code);
+    echo json_encode($data);
+    exit;
+}
+
+function field(string $key): string
+{
+    return is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_NOX_SANDBOX'] ?? '') !== '1'
+    || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') respond(['error'=>'forbidden'],403);
+
+$token = (string)getenv('LEEGALITY_SANDBOX_AUTH_TOKEN');
+$profile = (string)getenv('LEEGALITY_SANDBOX_WORKFLOW_ID');
+$pin = (string)getenv('STAGING_ADMIN_PIN');
+if ($profile !== '2ZAhFRa' || $pin === '' || !preg_match('/^[!-~]+$/D', $token)) respond(['error'=>'config'],503);
+
+session_name('NOXSandbox');
+session_start(['cookie_secure'=>true, 'cookie_httponly'=>true, 'cookie_samesite'=>'Strict',
+    'cookie_path'=>'/api/nox-sign.php', 'use_strict_mode'=>1, 'use_only_cookies'=>1]);
+if (session_status() !== PHP_SESSION_ACTIVE) respond(['error'=>'session'],503);
+$action = field('action');
+$key = field('digest');
+if (!preg_match('/^[a-f0-9]{64}$/D', $key)) respond(['error'=>'input'],400);
+
+if ($action === 'unlock') {
+    // Per-instance cap on failed attempts, including attempts with fresh cookies.
+    $lock = fopen(sys_get_temp_dir().'/nox-pin-attempts', 'c+');
+    if (!$lock || !flock($lock, LOCK_EX)) respond(['error'=>'session'],503);
+    $attempts = array_filter(explode(',', stream_get_contents($lock)), fn($t)=>(int)$t>time()-300);
+    if (count($attempts)>=6) respond(['error'=>'limited'],429);
+    if (!hash_equals($pin, field('pin'))) {
+        $attempts[] = time();
+        rewind($lock);
+        ftruncate($lock, 0);
+        fwrite($lock, implode(',', $attempts));
+        respond(['error'=>'pin'],403);
+    }
+    fclose($lock);
+    session_regenerate_id(true);
+    $_SESSION['until'] = time()+1200;
+    respond($_SESSION['jobs'][$key] ?? ['status'=>'READY']);
+}
+if (($_SESSION['until'] ?? 0) <= time()) respond(['error'=>'session'],401);
+$job = $_SESSION['jobs'][$key] ?? null;
+try {
+    if ($action === 'send') {
+        if ($job) respond($job);
+        $tmp = $_FILES['pdf']['tmp_name'] ?? '';
+        if (field('consent') !== 'yes' || !is_string($tmp) || !is_uploaded_file($tmp)
+            || filesize($tmp)>MAX_PDF || hash_file('sha256',$tmp)!==$key) respond(['error'=>'input'],400);
+        $irn = 'NOX-'.bin2hex(random_bytes(10));
+        $payload = signingPayload($profile, field('name'), field('email'), file_get_contents($tmp), $irn);
+        // Persist the reservation before any network I/O. Never retry an ambiguous send.
+        $_SESSION['jobs'][$key] = ['status'=>'UNKNOWN','irn'=>$irn];
+        if (!session_write_close()) respond(['error'=>'session'],503);
+        $data = sandboxRequest($token,$payload);
+        session_start();
+        $job = ['status'=>'PENDING','irn'=>$irn,'id'=>$data['documentId']];
+        $_SESSION['jobs'][$key] = $job;
+        respond($job);
+    }
+    if (!isset($job['id']) || !in_array($action,['status','signed','audit'],true)) respond(['error'=>'input'],400);
+    session_write_close();
+    $data = sandboxRequest($token,$job['id']);
+    if ($action === 'status') {
+        $job['status'] = signingStatus($data);
+        respond($job);
+    }
+    $pdf = completedPdf($data,$action);
+    if ($pdf === null) respond(['error'=>'unavailable'],409);
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: attachment; filename="NOX-'.$action.'.pdf"');
+    echo $pdf;
+} catch (\InvalidArgumentException) {
+    respond(['error'=>'input'],400);
+} catch (\DomainException) {
+    if ($action === 'send') {
+        session_start();
+        unset($_SESSION['jobs'][$key]);
+    }
+    respond(['error'=>'rejected'],422);
+} catch (\Throwable) {
+    if ($action === 'send') respond(['status'=>'UNKNOWN','irn'=>$irn ?? '']);
+    respond(['error'=>'provider'],502);
+}

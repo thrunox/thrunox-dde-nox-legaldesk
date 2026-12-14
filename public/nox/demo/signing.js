@@ -2,6 +2,7 @@ import {button,h} from './dom.js';
 const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
   await import('./routing.js'+new URL(import.meta.url).search);
 const {placement,fieldModel}=await import('./placement.js'+new URL(import.meta.url).search);
+const {sandbox}=await import('./sandbox.js'+new URL(import.meta.url).search);
 const labels=['Recipients','Placement','Review','Signing','Result'];
 const row=(key,value)=>[h('dt',{},key),h('dd',{},value)];
 const field=(title,control)=>h('label',{class:'field-row'},h('span',{},title),control);
@@ -126,7 +127,16 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       fields.sync(people);
       move(1);
     };
-    return form;
+    if(stamp)return form;
+    const open=button('Open Leegality sandbox',()=>{
+      headline.textContent='Test signing';
+      steps.replaceChildren();
+      steps.setAttribute('aria-label','Sandbox');
+      root.replaceChildren(sandbox(revision,download,()=>move(0)));
+      root.querySelector('h2').focus();
+    });
+    return h('div',{class:'stamp-content'},
+      h('div',{class:'people-line sandbox-entry'},h('strong',{},'Admin · One test signer'),open),form);
   }
   function fieldSummary(person){
     const own=fields.boxes.filter(b=>b.owner===person);

@@ -2,7 +2,7 @@
 header("Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
-$version = max(filemtime(__DIR__.'/rebuild.js'), filemtime(__DIR__.'/bundle.js'), filemtime(__FILE__), filemtime(__DIR__.'/editor.js'), filemtime(__DIR__.'/write.js'), filemtime(__DIR__.'/editor.css'), filemtime(__DIR__.'/../split-pdf/view.js'));
+$version = max(filemtime(__DIR__.'/court.js'), filemtime(__DIR__.'/rebuild.js'), filemtime(__DIR__.'/bundle.js'), filemtime(__FILE__), filemtime(__DIR__.'/editor.js'), filemtime(__DIR__.'/write.js'), filemtime(__DIR__.'/editor.css'), filemtime(__DIR__.'/../split-pdf/view.js'));
 ?>
 <!doctype html>
 <html lang="en">
@@ -29,6 +29,7 @@ $version = max(filemtime(__DIR__.'/rebuild.js'), filemtime(__DIR__.'/bundle.js')
   <button id="index" aria-pressed="false">Auto Index</button>
   <button id="annexures" aria-pressed="false">Annexures</button>
   <button id="rebuild" aria-pressed="false">Rebuild Index</button>
+  <button id="court" aria-pressed="false">Court Formatting</button>
 </nav>
 <div id="feedback" role="status"></div>
 <section id="pick">
@@ -67,6 +68,33 @@ $version = max(filemtime(__DIR__.'/rebuild.js'), filemtime(__DIR__.'/bundle.js')
 <div id="editor" hidden>
   <section class="side">
     <button class="mobile" id="review">View pages ↓</button>
+    <div id="checks" hidden>
+      <h2>Filing review</h2>
+      <p id="snapshot"></p>
+      <p class="muted">General PDF checks only. Verify the rules for your court and case type separately.</p>
+      <p id="progress" role="status"></p>
+      <div id="results"></div>
+      <details open>
+        <summary>Margin guides (mm)</summary>
+        <p class="muted">25 mm is an example. Enter your own margins. The dashed line is a preview only. Check for content outside it.</p>
+        <div class="pair">
+          <label>Left<input type="number" id="leftGuide" min="0" max="200" value="25"></label>
+          <label>Right<input type="number" id="rightGuide" min="0" max="200" value="25"></label>
+          <label>Top<input type="number" id="topGuide" min="0" max="200" value="25"></label>
+          <label>Bottom<input type="number" id="bottomGuide" min="0" max="200" value="25"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="guides"> Show guides on pages</label>
+        <p id="guideError" role="status"></p>
+      </details>
+      <details open id="manual">
+        <summary>Manual checklist</summary>
+        <label class="check"><input type="checkbox"> Court and case filing limits</label>
+        <label class="check"><input type="checkbox"> Margins, orientation and legibility</label>
+        <label class="check"><input type="checkbox"> Search accuracy and page numbers</label>
+        <label class="check"><input type="checkbox"> Index links and annexure order</label>
+        <p class="muted">Checks reset when the PDF changes.</p>
+      </details>
+    </div>
     <fieldset id="controls">
       <div id="numbers">
         <label class="check"><input id="enabled" type="checkbox"> Add page numbers</label>

@@ -34,7 +34,7 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['Delete Pages', 'delete', 'Remove pages and review what remains.', 'available', 'organise', false, 'link', '/nox/organize/?mode=delete', 'Open Delete Pages'],
     ['Rotate Pages', 'rotate', 'Correct sideways or upside-down pages.', 'available', 'organise', false, 'link', '/nox/organize/?mode=rotate', 'Open Rotate Pages'],
     ['Bookmarks', 'bookmark', 'Create and edit PDF section links.', 'available', 'legal', false, 'link', '/nox/prepare/?tool=bookmarks', 'Edit bookmarks'],
-    ['Court Formatting', 'legal', 'Format margins & filing bundles.', 'upcoming', 'legal', false, 'none', '', ''],
+    ['Court Formatting', 'legal', 'Check page sizes, margins and text.', 'available', 'legal', false, 'link', '/nox/prepare/?tool=court', 'Review PDF'],
     ['OCR', 'scan', 'Recognise text in scanned documents.', 'upcoming', 'advanced', false, 'none', '', ''],
     ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'upcoming', 'advanced', false, 'none', '', ''],
     ['Compress PDF', 'layers', 'Reduce PDF weight for filings.', 'upcoming', 'advanced', false, 'none', '', ''],

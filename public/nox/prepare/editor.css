@@ -113,5 +113,20 @@ input[type=checkbox]{accent-color:#14283f;width:19px;height:19px;min-height:0;ma
 @media(max-width:880px){
   body>main>nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
   body>main>nav button {min-width:0}
-  #rebuild {grid-column:1/-1}
+
 }
+
+#checks{padding:16px;font-size:14px}
+#checks details{border-top:1px solid #d9e0e5;margin-top:14px}
+#checks .check{font-size:14px;margin-top:12px}
+#checks input[type=checkbox]{flex:none}
+#progress{margin:12px 0;font-weight:700}
+#results article{border-left:4px solid #9fb1bf;padding:9px 12px;background:#f2f5f8;margin-top:8px;border-radius:6px}
+#results .pass{background:#edf5eb;border-color:#588353}
+#results .review{background:#fff6e2;border-color:#c58a27}
+#results button{font-size:13px;padding:4px 9px;margin:5px 4px 0 0}
+#results .targets{max-height:154px;overflow:auto}
+#guideError{color:#932e18}
+.sp-sheet .guide{position:absolute;border:1.5px dashed #a14504;box-shadow:0 0 0 1px #fff9;pointer-events:none}
+@media(min-width:881px) and (max-width:1100px){body>main>nav{display:grid;grid-template-columns:repeat(3,1fr)}}
+#checks:not([hidden]) ~ .actions:has(#build:disabled):has(#download[hidden]):has(#cancel[hidden]){display:none}

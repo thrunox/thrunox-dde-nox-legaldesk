@@ -48,7 +48,7 @@ $mobileGroups = [
         ['Annexures', 'pdf', '/nox/prepare/?tool=annexures', 'attachments dividers'],
         ['Bookmarks', 'bookmark', '/nox/prepare/?tool=bookmarks', 'outlines'],
         ['Rebuild Index', 'copy', '/nox/prepare/?tool=rebuild', 'regenerate refresh update ranges'],
-        ['Court Formatting', 'legal', '', 'court filing'],
+        ['Court Formatting', 'legal', '/nox/prepare/?tool=court', 'court filing checks size rotation margins text'],
     ]],
     'Advanced' => ['Advanced PDF Utilities', [
         ['Compare PDF', 'copy', '', 'diff'],

@@ -6,12 +6,24 @@ const $=id=>document.getElementById(id);
 const paper=$('paper'), rail=$('rail');
 const sheets=new PreviewPages(paper,true), thumbs=new PreviewPages(rail,false);
 let source,file,output,url,operation,marks=[],original=[],editing=-1,current=0,scale=1;
-const tools=['pagination','bookmarks','index','annexures','rebuild'];
+const tools=['pagination','bookmarks','index','annexures','rebuild','court'];
 let mode=new URLSearchParams(location.search).get('tool');
 if(!tools.includes(mode))mode='pagination';
 let bundleLayout=null,seedLayout=null,previousMode='pagination';
 const {bundleEditor}=await import('./bundle.js'+version);
 const {refreshBookmarks,numberingRange}=await import('./rebuild.js'+version);
+const {filingReview}=await import('./court.js'+version);
+const filing=filingReview(go,readOutline);
+let outputSize=0;
+function checkCourt(){
+  const visible=mode==='court';
+  $('checks').hidden=!visible;
+  $('controls').hidden=visible;
+  if(!visible||!source){filing.guides();return}
+  const pending=!output&&(changed()||$('enabled').checked);
+  const label=output?'Prepared PDF':pending?'Before edits · Prepare PDF to recheck':bundleLayout?'Built bundle':'Original PDF';
+  filing.scan((output||source).document,source.geometry,output?outputSize:file.size,label);
+}
 const bundle=bundleEditor({message,readOutline,accept,restore,show,review,finish});
 function arranging(){return mode==='index'||mode==='annexures'||mode==='rebuild'}
 function show(){
@@ -109,6 +121,11 @@ function tab(name) {
     }
     bundle.enter(mode);
   }
+  if(mode==='court'){
+    $('intro').textContent='Review a PDF before filing';
+    $('hint').textContent='Check page sizes, rotation, bookmarks and text. Compare margins with your court instructions using preview guides.';
+  }
+  checkCourt();
   history.replaceState(null,'','?tool='+mode);
 }
 for(const id of tools) $(id).onclick=()=>{
@@ -116,10 +133,11 @@ for(const id of tools) $(id).onclick=()=>{
     if(editing>=0||$('name').value.trim())return message('Save or cancel the bookmark edit first.',true);
     if($('enabled').checked&&!validRange())return message('Check the numbering range before continuing.',true);
   }
-  if(!$('bundle').hidden&&['pagination','bookmarks'].includes(id)){
+  if(!$('bundle').hidden&&['pagination','bookmarks','court'].includes(id)){
     message('Build the bundle first or discard changes to return to the existing PDF.');
     return;
   }
+  if(id==='court'&&source&&(editing>=0||$('name').value.trim()))return message('Save or cancel the bookmark edit first.',true);
   tab(id);
 };
 tab(mode);
@@ -213,6 +231,7 @@ async function readOutline(doc) {
   return entries;
 }
 function releaseOutput() {
+  filing.reset();
   output?.dispose();output=null;
   if(url)URL.revokeObjectURL(url);
   url=null;
@@ -226,6 +245,7 @@ function busy(controller) {
   $('cancel').hidden=!controller;
 }
 function clear() {
+  filing.reset();
   sheets.reset();thumbs.reset();releaseOutput();
   source?.dispose();
   source=file=bundleLayout=seedLayout=null;
@@ -363,6 +383,7 @@ function update(){
   $('build').disabled=!canSave();
   $('options').hidden=!$('enabled').checked;
   $('warning').hidden=!original.length||!changed();
+  checkCourt();
   const labels=stamps();
   $('summary').textContent=labels.length+' numbered pages · '+($('markForm').hidden?'Original outline kept':marks.length+' bookmarks');
   message();
@@ -399,7 +420,7 @@ async function prepare(){
     job.signal.throwIfAborted();
     mount(checked.document,current);
     output=checked;checked=null;
-    publish(blob);
+    outputSize=blob.size;publish(blob);checkCourt();
     message('Prepared copy ready. Review the PDF below before downloading.');
     $('download').focus();
   } catch(error){

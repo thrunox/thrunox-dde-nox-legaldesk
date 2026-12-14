@@ -328,12 +328,15 @@
 
   .nox-hero-connections use { stroke: currentColor; stroke-opacity: .47; }
   .nox-hero-joints { fill: currentColor; opacity: .7; }
+  .nox-v-hero[data-motion-ready] .nox-hero-joints { visibility: hidden; }
 
   .nox-hero-trail {
     stroke: #ffdc92;
-    stroke-width: 3;
+    stroke-width: 6;
     stroke-linecap: round;
-    stroke-dasharray: 15 105;
+    /* Round caps turn zero-length dashes into dots on each 100-unit path. */
+    stroke-dasharray: 0 40;
+    filter: drop-shadow(0 0 3px #ffbc51);
     opacity: 0;
   }
 
@@ -1279,10 +1282,14 @@
   }
 
   @keyframes noxHeroFlow {
-    0%, 7% { stroke-dashoffset: 15; opacity: 0; }
-    14%, 24% { opacity: 1; }
-    32% { stroke-dashoffset: -100; opacity: 0; }
-    100% { stroke-dashoffset: -100; opacity: 0; }
+    from { stroke-dashoffset: -10; }
+    to { stroke-dashoffset: -210; }
+  }
+
+  @keyframes noxHeroParticles {
+    0%, 100% { transform: translate3d(0, 0, 0); opacity: .75; }
+    30% { transform: translate3d(14px, -28px, 0); opacity: .95; }
+    65% { transform: translate3d(-12px, -44px, 0); opacity: .6; }
   }
 
   @keyframes noxWorkflowPass {
@@ -1324,7 +1331,7 @@
       animation: noxHeroGrid var(--hero-cycle) ease-in-out infinite var(--hero-play);
     }
 
-    .nox-v-hero[data-motion-ready] :is(.nox-hero-light, .nox-hero-dust) {
+    .nox-v-hero[data-motion-ready] .nox-hero-light {
       animation: noxHeroDepth var(--hero-cycle) ease-in-out infinite var(--hero-play);
     }
 
@@ -1335,16 +1342,13 @@
       --ambient-y: -4px;
     }
 
-    .nox-hero-dust {
-      --ambient-min: .36;
-      --ambient-max: .69;
-      --ambient-x: -5px;
-      --ambient-y: -13px;
+    .nox-v-hero[data-motion-ready] .nox-hero-dust {
+      animation: noxHeroParticles var(--hero-cycle) linear infinite var(--hero-play);
     }
 
     /* Negative offsets keep every stage on the same clock, including across the loop boundary. */
-    .nox-hero-stage:nth-child(2), .nox-hero-trail:nth-of-type(2) { --hero-offset: -7.5s; }
-    .nox-hero-stage:nth-child(3), .nox-hero-trail:nth-of-type(3) { --hero-offset: -5s; }
+    .nox-hero-stage:nth-child(2) { --hero-offset: -7.5s; }
+    .nox-hero-stage:nth-child(3) { --hero-offset: -5s; }
     .nox-hero-stage:nth-child(4) { --hero-offset: -2.5s; }
 
     .nox-v-hero[data-motion-ready] .nox-hero-home .nox-hero-art {
@@ -1370,7 +1374,8 @@
     }
 
     .nox-v-hero[data-motion-ready] .nox-hero-trail {
-      animation: noxHeroFlow var(--hero-cycle) linear var(--hero-offset, 0s) infinite var(--hero-play);
+      opacity: 1;
+      animation: noxHeroFlow var(--hero-cycle) linear infinite var(--hero-play);
     }
 
     .nox-v-hero[data-motion-ready] .nox-hero-ecosystem::before {

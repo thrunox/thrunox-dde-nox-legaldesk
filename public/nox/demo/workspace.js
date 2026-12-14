@@ -2,7 +2,7 @@ import {agreementBlocks, freezeRevision, issues, library, optionalClauses, secti
 import {applySuggestion, prompts, reply} from './assistant.js';
 import {agreementPages, exportPdf, inspectPdf, sampleAgreementFile} from './document.js';
 const version=new URL(import.meta.url).search;
-const {stamping}=await import('./stamp.js'+version);
+const {stamping,stampSummaryButton}=await import('./stamp.js'+version);
 const {signing}=await import('./signing.js'+version);
 import {LIMITS} from '../pdf-local.js';
 import {button, h} from './dom.js';
@@ -35,16 +35,29 @@ function download(blob,name) {
   window.setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},15_000);
   el('doc-status').textContent='Download started.';
 }
-const workflowUI={reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
+function journey(stage){
+  const labels=['Stamp details','Order','Recipients','Placement','Review','Signing','Result'];
+  const steps=el('workflow-steps');
+  steps.setAttribute('aria-label','eStamp and eSign progress');
+  steps.replaceChildren(...labels.map((label,i)=>h('li',{
+    'aria-current':i===stage?'step':undefined,class:i<stage?'complete':''
+  },h('span',{},String(i+1)),label)));
+}
+const workflowUI={journey,stampSummaryButton,reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
   documentLine:el('workflow-document'),download};
 const sign=signing(workflowUI);
 const combined=signing(workflowUI);
 const stamp=stamping(workflowUI);
+let linkedStamp;
 function execute(kind){
   dirty=true;
   show('workflow');
   if(kind==='sign')sign.open(revision);
-  else stamp.open(revision,kind==='both'?artifact=>combined.open(revision,artifact):undefined);
+  else if(kind==='both' && linkedStamp?.quote.revision===revision)combined.open(revision,linkedStamp);
+  else stamp.open(revision,kind==='both'?artifact=>{
+    linkedStamp=artifact;
+    combined.open(revision,artifact);
+  }:undefined);
 }
 
 function show(view,focus=true) {
@@ -72,7 +85,7 @@ function invalidate() {
   dirty=true;
   const hadOrder=Boolean(revision);
   revision=undefined;
-  stamp.reset();sign.reset();combined.reset();
+  linkedStamp=undefined;stamp.reset();sign.reset();combined.reset();
   el('doc-status').textContent=hadOrder
     ? 'Document updated. Review the new revision before continuing.'
     : mode==='upload' ? 'Review your PDF, then choose an execution option.' : 'Draft in this tab';

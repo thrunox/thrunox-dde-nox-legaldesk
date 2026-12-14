@@ -15,7 +15,16 @@ function select(key,options,value,change){
   return el;
 }
 
-export function signing({root,steps,headline,documentLine,download,reader}){
+const {number}=await import('./model.js'+new URL(import.meta.url).search);
+
+function stampRecord(stamp){
+  const {details:d,duty,fee,tax,total}=stamp.quote;
+  return {ref:stamp.ref,date:stamp.date,payment:stamp.payment,jurisdiction:d.jurisdiction,
+    agreement:d.type,parties:[d.first,d.second],quantity:Number(d.quantity),faceValueINR:Number(d.value),
+    amountsInPaise:{duty,fee,tax,total}};
+}
+
+export function signing({journey,stampSummaryButton,root,steps,headline,documentLine,download,reader}){
   const fields=fieldModel();
   let revision,stamp,people,settings,step,run,request,timer;
   function reset(){
@@ -124,12 +133,26 @@ export function signing({root,steps,headline,documentLine,download,reader}){
     const pages=[...new Set(own.filter(b=>b.kind==='signature').map(b=>b.page))].sort((x,y)=>x-y);
     return own.length+' fields · Signature on '+(pages.length>10?pages.length+' pages':'page '+pages.join(', '));
   }
+  function stampPanel(){
+    const {details:d,total}=stamp.quote;
+    const panel=h('details',{class:'linked-stamp',open:step===2||step===4},
+      h('summary',{},'Demo stamp · '+d.jurisdiction+' · '+number(total/100)),
+      h('dl',{class:'summary'},
+        row('Order',stamp.ref),row('Agreement',d.type),row('Stamp parties',d.first+' / '+d.second),
+        row('Sample stamps',d.quantity+' × '+number(Number(d.value))),
+        row('Payment',stamp.payment)),
+      h('p',{},'No stamp issued. The original PDF is unchanged.'));
+    if(step===0)panel.append(h('p',{},'The parties are suggested signers. Changing recipients leaves the stamp order unchanged.'));
+    if(step===4)panel.append(h('div',{class:'actions'},stampSummaryButton(stamp,download),
+      button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name))));
+    return panel;
+  }
   function review(){
     const consent=h('input',{type:'checkbox',required:true});
     const preview=invitation(people,settings);
     const form=h('form',{class:'stamp-form'},
       h('dl',{class:'summary'},row('Document',revision.fields.name),row('Revision',revision.ref),
-        row('Stamp',stamp?.ref||'No stamp requested'),row('Invitation order',routes[preview.routing]),
+        stamp?undefined:row('Stamp','No stamp requested'),row('Invitation order',routes[preview.routing]),
         row('Expires after',settings.days===1?'24 hours':settings.days+' days'),
         row('Message',preview.message||'No custom message'),
         row('Placement',fields.boxes.length+' fields · Preview only')),
@@ -184,7 +207,7 @@ export function signing({root,steps,headline,documentLine,download,reader}){
       box.append(h('p',{role:'status',class:'stamp-help'},note[status]),
         h('div',{class:'actions'},button('Download test report',()=>{
           const report={simulation:true,request,document:revision.fields.name,sha256:revision.fingerprint,
-            stampReference:stamp?.ref||null,...run,status,recipientStatuses:rows,
+            stampReference:stamp?.ref||null,stamp:stamp?stampRecord(stamp):undefined,revision:revision.ref,...run,status,recipientStatuses:rows,
             signers:run.recipients.filter(p=>p.role==='signer')};
           download(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),request+'.json');
         }),button('New simulation',()=>{run=request=undefined;move(0)})));
@@ -197,9 +220,13 @@ export function signing({root,steps,headline,documentLine,download,reader}){
     if(step===3&&progress(run).status!=='pending')step=4;
     headline.textContent=stamp?'eStamp + eSign preview':'eSign preview';
     documentLine.textContent=revision.fields.name+' · '+revision.ref+(stamp?' · Demo stamp '+stamp.ref:'');
+    if(stamp)journey(step+2);
+    else {
     steps.setAttribute('aria-label','Signing progress');
     steps.replaceChildren(...labels.map((label,index)=>h('li',{'aria-current':index===step?'step':undefined,class:index<step?'complete':''},h('span',{},String(index+1)),label)));
-    root.replaceChildren(h('h2',{tabindex:'-1'},['Who needs to participate?','Place signatures','Review your invitation','Track sample invitations','Simulation result'][step]),
+    }
+    root.replaceChildren(h('h2',{tabindex:'-1'},stamp&&step===2?'Review stamp and invitation':['Who needs to participate?','Place signatures','Review your invitation','Track sample invitations','Simulation result'][step]),
+      ...(stamp&&step!==1?[stampPanel()]:[]),
       step===0?setup():step===1?placement(reader,fields,people,()=>move(0),()=>move(2)):step===2?review():track());
   }
   return {reset,open(doc,artifact){

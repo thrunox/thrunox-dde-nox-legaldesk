@@ -14,8 +14,23 @@ const sample={
   payer:'first',purchaser:'first',purpose:'Sample website design services',value:'100',quantity:'1'
 };
 
-export function stamping({root,steps,headline,documentLine,download}) {
-  let revision,details,quote,order,onSign,current=0,error='',exporting=false;
+export function stampSummaryButton(artifact,download){
+  const control=button('Download demo stamp summary',async()=>{
+    control.disabled=true;
+    control.textContent='Preparing PDF…';
+    try{
+      const blob=await exportPdf(summaryPages(artifact));
+      if(control.isConnected)download(blob,artifact.ref+'-workflow-summary.pdf');
+      control.textContent='Download demo stamp summary';
+    }catch{
+      control.textContent='Download failed. Retry stamp summary';
+    }finally{control.disabled=false}
+  });
+  return control;
+}
+
+export function stamping({journey,root,steps,headline,documentLine,download}) {
+  let revision,details,quote,order,onSign,current=0,error='';
   function field(id,label,type='text',options=[],optional=false){
     const attr={name:id,id:'stamp-'+id,required:!optional,autocomplete:'off'};
     const control=type==='select'
@@ -190,26 +205,9 @@ export function stamping({root,steps,headline,documentLine,download}) {
       setStep(5,message);
     };
     if (order.artifact) {
-      content.prepend(h('strong',{class:'stamp-help'},'Simulation complete · No stamp issued'),totals(quote));
+      content.prepend(h('strong',{class:'stamp-help'},onSign?'Stamp simulation complete. Next, confirm the two parties as recipients or change them. No stamp was issued.':'Simulation complete · No stamp issued'),totals(quote));
       if(onSign)controls.append(button('Continue to eSign',()=>onSign(order.artifact),'btn primary'));
-      controls.append(button('Download demo stamp summary',async event=>{
-        if (exporting) return;
-        exporting=true;
-        const issuing=order;
-        const button=event.currentTarget;
-        button.disabled=true;
-        button.textContent='Preparing PDF…';
-        try {
-          const blob=await exportPdf(summaryPages(issuing.artifact));
-          if (order===issuing) download(blob,issuing.ref+'-workflow-summary.pdf');
-        } catch {
-          if (order===issuing) setStep(5,'Could not prepare the summary. Try downloading again.');
-        } finally {
-          if (order===issuing) exporting=false;
-          button.disabled=false;
-          button.textContent='Download demo stamp summary';
-        }
-      },'btn primary'),button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name)));
+      controls.append(stampSummaryButton(order.artifact,download),button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name)));
       content.append(h('p',{class:'warning'},paymentNote));
     } else {
       controls.append(button(order.status==='provider-delayed'?'Resume mock provider':order.status==='provider-failed'?'Retry mock provider':'Simulate successful issuance',()=>issue('success'),'btn primary'));
@@ -220,15 +218,16 @@ export function stamping({root,steps,headline,documentLine,download}) {
   }
 
   function render() {
-    steps.replaceChildren(...stepLabels.map((label,index)=>h('li',{'aria-current':index===current?'step':undefined,class:index<current?'complete':''},h('span',{},String(index+1)),label)));
-    const children=[h('h2',{tabindex:'-1'},stepLabels[current])];
+    if(onSign)journey(current<3?0:1);
+    else steps.replaceChildren(...stepLabels.map((label,index)=>h('li',{'aria-current':index===current?'step':undefined,class:index<current?'complete':''},h('span',{},String(index+1)),label)));
+    const children=[h('h2',{tabindex:'-1'},onSign&&current===5?(order.artifact?'Ready for eSign':'Simulate stamp issuance'):stepLabels[current])];
     if (error) children.push(h('p',{class:'validation',role:'alert'},error));
     root.replaceChildren(...children,pane());
   }
 
   function reset() {
     onSign=undefined;
-    revision=undefined;details=undefined;quote=undefined;order=undefined;current=0;error='';exporting=false;
+    revision=undefined;details=undefined;quote=undefined;order=undefined;current=0;error='';
     root.replaceChildren();steps.replaceChildren();documentLine.textContent='';
   }
 

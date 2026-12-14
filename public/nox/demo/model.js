@@ -1,5 +1,5 @@
 const field = (id, label, type = 'text', required = false, options = []) => ({id, label, type, required, options});
-const organizations = ['Company', 'Partnership', 'Sole proprietor', 'Individual', 'Other'];
+export const organizations = ['Company', 'Partnership', 'Sole proprietor', 'Individual', 'Other'];
 const party = prefix => [
   field(prefix + 'Name', 'Legal name', 'text', true), field(prefix + 'Type', 'Organization type', 'select', true, organizations),
   field(prefix + 'Address', 'Business address', 'textarea', true), field(prefix + 'Rep', 'Authorized representative'),
@@ -133,10 +133,25 @@ export function agreementBlocks(draft) {
   ];
 }
 
-export function eligibility(details) {
-  if (details.jurisdiction !== 'Karnataka' || details.type !== 'Service Agreement' || details.signed !== 'no' || details.currency !== 'INR') {
-    return 'Review required. This fictional scenario covers unsigned Service Agreements in Karnataka with INR consideration.';
-  }
+// Fictional training inventory. No statutory duty or live availability is inferred.
+export const sampleSeries = {
+  Karnataka: [8, 5, 3, 0],
+  Delhi: [6, 0, 4, 2],
+  Maharashtra: [0, 4, 6, 1],
+};
+export const agreements=['Service Agreement','Non-Disclosure Agreement','Rental Agreement','Employment Agreement',
+  'Affidavit','Sale Agreement','Loan Agreement','Power of Attorney','Other'];
+export function seriesFor(state){
+  if(!Object.hasOwn(sampleSeries,state))return [];
+  return [100,200,500,1000].map((value,i)=>({value,available:sampleSeries[state][i]}));
+}
+export function eligibility(d) {
+  if(d.signed!=='no')return 'Use an unsigned sample PDF to continue.';
+  if(d.currency!=='INR')return 'This preview supports INR only. Check the source agreement before continuing.';
+  if(!seriesFor(d.jurisdiction).length)return 'No sample series for this jurisdiction. Choose a supported test scenario.';
+  if(!agreements.includes(d.type))return 'Select an agreement type.';
+  if(!String(d.amount??'').trim()||!Number.isFinite(Number(d.amount))||Number(d.amount)<0||Number(d.amount)>100000000)
+    return 'Enter consideration from 0 to 100,000,000 INR.';
   return '';
 }
 
@@ -148,9 +163,18 @@ export async function freezeRevision(blob, fields, ordinal) {
 
 export function makeQuote(revision, details) {
   if (!revision || eligibility(details) || !['first','second'].includes(details.purchaser) ||
-    !['first','second','shared'].includes(details.payer) || ![details.first,details.second,details.amount].every(value=>String(value ?? '').trim()) ||
-    !Number.isFinite(Number(details.amount)) || Number(details.amount) < 0 || Number(details.amount) > 100_000_000) return null;
-  return Object.freeze({revision, details:Object.freeze({...details}), duty:10000, fee:3000, tax:540, total:13540});
+    !['first','second','shared'].includes(details.payer)) return null;
+  for(const key of ['first','second']){
+    if(!details[key]?.trim()||!organizations.includes(details[key+'Type']))return null;
+    const pin=details[key+'Pin'];
+    if(pin&&!/^[1-9][0-9]{5}$/.test(pin))return null;
+  }
+  const item=seriesFor(details.jurisdiction).find(s=>s.value===Number(details.value));
+  const quantity=Number(details.quantity);
+  if(!item||!Number.isInteger(quantity)||quantity<1||quantity>item.available)return null;
+  // Integer paise. The fixed sample fee and tax are per order.
+  const duty=item.value*quantity*100,fee=3000,tax=540;
+  return Object.freeze({revision,details:Object.freeze({...details}),duty,fee,tax,total:duty+fee+tax});
 }
 
 export function demoOrder(quote, ref, now) {

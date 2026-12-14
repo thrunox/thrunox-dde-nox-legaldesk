@@ -88,3 +88,35 @@ body{font-family:var(--thx-font-sans,Arial,sans-serif)}
  #editor.ld-upload #continue-flow{display:none}
  #editor.ld-upload .workspace-heading>.actions{order:3;position:static}
 }
+
+/* Local stamp configuration */
+#workflow:has(.denominations),#workflow:has(.order-grid){max-width:980px}
+.stamp-help{font-size:14px;color:#405972;line-height:1.5}
+#workflow-card .stamp-form>.actions{justify-content:flex-end;border-top:1px solid #d8e1e9;padding-top:14px}
+#workflow-card .stamp-form>.actions>.primary{background:#f2d193;color:#14283f;border-color:#d4aa5e}
+#workflow-card .stamp-form input:disabled,#workflow-card .stamp-form select:disabled{background:#eef2f6;color:#41546a;opacity:1}
+.denominations{margin:4px 0;min-width:0;padding:0;border:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.denominations legend{font-weight:700;margin-bottom:8px}
+.denominations label{display:grid;gap:6px;background:white;border:1px solid #bac9d5;border-radius:10px;padding:15px;cursor:pointer}
+.denominations input[type=radio]{width:18px;min-height:18px;height:18px;accent-color:#193d50;margin:0;padding:0}
+.denominations strong{font-size:22px;color:#132e44}
+.denominations small{color:#425771}
+.denominations label:has(:checked){background:#fff6df;border-color:#9b762e;box-shadow:inset 0 0 0 1px #9b762e}
+.denominations label:has(:disabled){background:#eef1f4;cursor:not-allowed;opacity:.7}
+.stamp-totals dd{text-align:right}
+.stamp-totals :nth-last-child(-n+2){border-top:1px solid #acbdca;padding-top:8px;font-weight:800;font-size:15px;color:#123947}
+.order-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.order-grid .stamp-group{min-width:0}
+.order-grid .panel-heading{padding:0 6px}
+.stamp-proof{display:grid;text-align:center;gap:8px;border:4px double #bd9751;background:#fff7e7;border-radius:9px;padding:21px 12px;overflow-wrap:anywhere}
+.stamp-proof strong{letter-spacing:.08em;color:#913d28;font-size:14px}
+.stamp-proof b{font-size:25px}
+#workflow-card .checkbox{display:flex;align-items:center;gap:10px;font-size:14px;padding:10px}
+@media(max-width:680px){
+ .denominations{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .denominations label{padding:10px}
+ .order-grid{grid-template-columns:minmax(0,1fr)}
+ #workflow-card .stamp-form .stamp-fields{grid-template-columns:minmax(0,1fr)}
+ #workflow-card .stamp-form{min-width:0;grid-template-columns:minmax(0,1fr)}
+}
+#workflow-steps{scroll-margin-top:16px}

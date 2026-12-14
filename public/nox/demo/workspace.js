@@ -359,6 +359,8 @@ async function prepare(review,kind) {
   const name=filename();
   const fields=mode==='create' ? {
     name,type:'Service Agreement',jurisdiction:draft.values.jurisdiction,first:draft.values.providerName.trim(),
+    firstType:draft.values.providerType,firstAddress:draft.values.providerAddress,
+    secondType:draft.values.clientType,secondAddress:draft.values.clientAddress,date:draft.values.date,
     second:draft.values.clientName.trim(),amount:draft.values.amount,currency:draft.values.currency,signed:'no',
   } : {name,signed:upload.signed?'yes':''};
   const operation=Symbol();

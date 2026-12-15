@@ -1,4 +1,5 @@
 import {h,button} from './dom.js';
+const {stampGuide}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const version=new URL(import.meta.url).search;
 const {demoOrder,eligibility,makeQuote,number,paymentNote,agreements,organizations,sampleSeries,seriesFor}=await import('./model.js'+version);
 const {exportPdf,summaryPages}=await import('./document.js'+version);
@@ -222,7 +223,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
     else steps.replaceChildren(...stepLabels.map((label,index)=>h('li',{'aria-current':index===current?'step':undefined,class:index<current?'complete':''},h('span',{},String(index+1)),label)));
     const children=[h('h2',{tabindex:'-1'},onSign&&current===5?(order.artifact?'Ready for eSign':'Simulate stamp issuance'):stepLabels[current])];
     if (error) children.push(h('p',{class:'validation',role:'alert'},error));
-    root.replaceChildren(...children,pane());
+    root.replaceChildren(...children,stampGuide(current,Boolean(onSign)),pane());
   }
 
   function reset() {

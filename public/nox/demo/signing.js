@@ -1,7 +1,8 @@
 import {button,h} from './dom.js';
+const {guide,reviewGuide}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
   await import('./routing.js'+new URL(import.meta.url).search);
-const {placement,fieldModel}=await import('./placement.js'+new URL(import.meta.url).search);
+const {placement,fieldModel,kinds}=await import('./placement.js'+new URL(import.meta.url).search);
 const {sandbox}=await import('./sandbox.js'+new URL(import.meta.url).search);
 const labels=['Recipients','Placement','Review','Signing','Result'];
 const row=(key,value)=>[h('dt',{},key),h('dd',{},value)];
@@ -58,7 +59,9 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
     const form=h('form',{class:'stamp-form people-form',autocomplete:'off'});
     const count=people.filter(requiresAction).length;
     const heading=h('div',{class:'people-line'},h('strong',{},people.length+' of 4 recipients'));
-    const help=h('p',{class:'stamp-help'},'Use fictional contacts. Methods are examples only. No messages, identity checks or OTPs will be sent.');
+    const help=guide('Preview recipients only',stamp
+      ?'This combined demo never sends an invitation. Roles, methods and contacts only affect the local report.'
+      :'Use sample contacts here. The separate Leegality form collects one signer’s name and email. It does not import this list.');
     if(!stamp)heading.append(button('Use two sample signers',()=>{
       if(people.some(p=>p.name||p.email||p.phone)&&!confirm('Replace the recipient list with two sample signers?'))return;
       people=[sample(0),sample(1)];move(0);
@@ -99,8 +102,14 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
         h('legend',{},'Recipient '+(i+1)),tools,fields);
       if(p.role==='signer')card.append(field('Signing method · simulation',select('method',methods,p.method,value=>{p.method=value})));
       else card.append(h('p',{class:'stamp-help'},p.role==='cc'?'Receives a simulated email copy after completion. No action required.':'Approval is required. No signature is collected.'));
+      if(p.role!=='signer'||p.channel==='phone'||i>0)card.append(h('small',{class:'output-note'},
+        p.role==='reviewer'?'NOX does not send approval requests to Leegality.':
+        p.role==='cc'?'NOX does not send copy recipients to Leegality.':
+        p.channel==='phone'?'The sandbox form accepts email only. This phone number will not receive an invitation.':
+        'The NOX sandbox request includes one signer only. Extra signers receive no invitation.'));
       form.append(card);
     });
+    form.append(h('small',{class:'output-note'},'Leegality uses the signing method configured in its workflow. Changing the method here only updates the preview.'));
     if(people.length<4)form.append(button('+ Add recipient',()=>{people.push(recipient());focusPerson(people.length-1)},'btn add-person'));
     const order=select('routing',{sequential:'One at a time, in list order',parallel:'Everyone at once'},settings.routing,value=>{settings.routing=value});
     const days=select('expiry',{1:'24 hours',3:'3 days',7:'7 days',14:'14 days'},settings.days,value=>{settings.days=Number(value)});
@@ -108,7 +117,8 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
     note.value=settings.message;note.oninput=()=>{settings.message=note.value};
     form.append(h('fieldset',{class:'recipient'},h('legend',{},'Invitation settings'),
       h('div',{class:'stamp-fields'},count>1?field('Invitation order',order):undefined,field('Expires after',days)),
-      field('Message · optional, up to 300 characters',note)));
+      field('Message · optional, up to 300 characters',note),
+      h('small',{class:'output-note'},'These settings affect the simulated invitation only. NOX sends no order, expiry or message overrides to Leegality.')));
     const error=h('p',{role:'alert',class:'validation',hidden:true});
     form.append(error,h('div',{class:'actions'},h('button',{type:'submit',class:'btn primary'},'Place signatures')));
     const clearError=()=>{
@@ -170,6 +180,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       preview.recipients.map((p,i)=>h('div',{class:'person recipient'},
         h('strong',{},(i+1)+'. '+p.name),h('span',{},describe(p)),h('span',{},contact(p)),
         p.role==='signer'?h('small',{},fieldSummary(people[i])):undefined)),
+      reviewGuide(people,settings,fields.boxes,kinds,Boolean(stamp)),
       h('label',{class:'checkbox'},consent,'I reviewed the document and recipients. Run this simulation locally.'),
       h('div',{class:'actions'},button('Edit recipients',()=>move(0)),button('Edit placements',()=>move(1)),h('button',{class:'btn primary',type:'submit'},'Simulate invitations')));
     form.onsubmit=e=>{
@@ -208,6 +219,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       box.append(item);
     });
     if(status==='pending'){
+      box.prepend(guide('Local actions only','Signing, declining, reminders and expiry update the preview. They do not change any Leegality request.'));
       box.append(button('Simulate expiry',()=>{run.expired=true;move(4)},'text-button'));
       timer=setTimeout(()=>{
         if(box.isConnected&&!root.closest('[hidden]'))move(progress(run).status==='pending'?3:4);

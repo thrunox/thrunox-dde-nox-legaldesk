@@ -1,6 +1,7 @@
 import {h,button} from './dom.js';
+const {guide}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const {fieldModel,kinds,bounds,conflicts,pageList}=await import('./fields.js'+new URL(import.meta.url).search);
-export {fieldModel};
+export {fieldModel,kinds};
 
 function menu(label,options){
   return h('select',{'aria-label':label},options.map(([value,name])=>h('option',{value},name)));
@@ -59,11 +60,12 @@ export function placement(reader,model,people,back,next){
   const palette=h('div',{class:'palette'},
     h('label',{class:'field-row'},h('span',{},badge,'Signer'),owner),
     h('label',{class:'field-row'},h('span',{},'Add to page'),kind),add);
-  const tools=h('aside',{class:'field-tools'},palette,
+  const impact=guide('Placement preview','');
+  impact.setAttribute('aria-live','polite');
+  const tools=h('aside',{class:'field-tools'},palette,impact,
     h('p',{class:'stamp-help'},'Tap the PDF to place a field. Drag to move it or use the corner to resize.'),
     h('div',{class:'actions'},undo,redo),auto,actions,notice,
-    h('div',{class:'actions'},button('Back',back),review),
-    h('small',{},'Preview only. The original PDF stays unchanged.'));
+    h('div',{class:'actions'},button('Back',back),review));
   const layout=h('div',{class:'placement'},viewer,tools);
   let selected=null,gesture;
   const current=()=>model.boxes.find(b=>b.id===selected);
@@ -108,6 +110,14 @@ export function placement(reader,model,people,back,next){
       options.push(h('option',{value:item.id},'p. '+item.page+' · '+label));
     }
     boxList.replaceChildren(...options);boxList.value=b?.id??'';
+    const reason=kind.value==='signature'
+      ? 'Leegality uses its saved position. NOX does not send these page, size or placement changes.'
+      : 'NOX saves this field in the local report only. It does not embed it in the PDF or send it to Leegality.';
+    const title=kinds[kind.value]+' · Preview only';
+    if(impact.firstChild.textContent!==title){
+      impact.firstChild.textContent=title;
+      impact.lastChild.textContent=reason;
+    }
     badge.dataset.slot=owner.value;
     undo.disabled=!model.canUndo;redo.disabled=!model.canRedo;
     auto.hidden=!missing.length;

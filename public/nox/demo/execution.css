@@ -149,8 +149,7 @@ body{font-family:var(--thx-font-sans,Arial,sans-serif)}
  .people-form select,.people-form input,.people-form textarea{font-size:16px}
 }
 
-.sandbox-entry{background:#eef6f5;padding:12px;border-radius:10px}
-.sandbox,.sandbox-entry{overflow-wrap:anywhere}
+.sandbox{overflow-wrap:anywhere}
 .sandbox .stamp-form{max-width:560px}
 .sandbox [role=status]:empty{display:none}
 .sandbox [role=status]{color:#834308}
@@ -162,3 +161,11 @@ body{font-family:var(--thx-font-sans,Arial,sans-serif)}
 .output-note{display:block;color:#674600;font-size:13px;line-height:1.45}
 .field-tools .output-guide{font-size:13px}
 @media(max-width:850px){.placement .output-guide{grid-row:2}}
+
+.execution-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px}
+.execution-choice{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid #becbd6;border-radius:12px;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
+.execution-choice.provider{background:#eef7f5;border-color:#96c7bd}
+.execution-choice h4{margin:0;font-size:17px}
+.execution-choice .btn{margin-top:auto;width:100%}
+.execution-choice select{width:100%;min-width:0;max-width:100%}
+.execution-choice small{font-size:13px}

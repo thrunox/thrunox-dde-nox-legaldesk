@@ -12,10 +12,10 @@ const errors={
   provider:'Could not retrieve the latest result. Try refreshing the status later.'
 };
 
-export function sandbox(doc,download,back){
+export function sandbox(doc,download,back,signer){
   const root=h('div',{class:'stamp-content sandbox'});
   const note=h('p',{role:'status','aria-live':'polite'});
-  const home=button('Back to local preview',back);
+  const home=button(doc?'Back to review':'Back to local preview',back);
   const field=(label,control)=>h('label',{class:'field-row'},h('span',{},label),control);
   const submit=label=>h('button',{type:'submit',class:'btn primary'},label);
   let busy=false, resumed=null;
@@ -81,19 +81,17 @@ export function sandbox(doc,download,back){
     render('Find your test document',h('p',{},'Copy both values from Leegality → Workflows → Via API. This checks the existing request without sending another invitation.'),form);
   }
   function recipient(){
-    const name=h('input',{type:'text',required:true,maxlength:100,autocomplete:'off'});
-    const email=h('input',{type:'email',required:true,autocomplete:'off'});
+    const {name,email}=signer;
     const consent=h('input',{type:'checkbox',required:true});
-    const form=h('form',{class:'stamp-form'},field('Test signer name',name),field('Your test email',email),
+    const form=h('form',{class:'stamp-form'},h('dl',{class:'summary'},h('dt',{},'Test signer'),h('dd',{},name),h('dt',{},'Email'),h('dd',{},email)),
       h('label',{class:'checkbox'},consent,'I control this inbox and authorize sending this sample PDF, name and email to Leegality. This may send email and use sandbox credits.'),
       submit('Send for Test Signing'));
     form.onsubmit=e=>{
       e.preventDefault();
-      if(!name.value.trim()){note.textContent='Enter a signer name.';return}
-      request('send',{name:name.value.trim(),email:email.value.trim(),consent:'yes',pdf:doc.blob});
+      request('send',{name,email,consent:'yes',pdf:doc.blob});
     };
     render('Review test invitation',guide('What goes to Leegality','NOX sends the PDF you can review below, one signer’s name and email, and the workflow and request references.','sent'),
-      guide('What stays in NOX','The local recipient list, page placements, extra fields, message and sample stamp are excluded. NOX sends no overrides for the workflow’s signature position, verification or expiry.'),
+      guide('What stays in NOX','Other recipients, local placements, extra fields and custom message are excluded. NOX sends no overrides for the workflow’s signature position, verification or expiry.'),
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
   }
   function track(job){

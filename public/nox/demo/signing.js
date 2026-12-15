@@ -59,9 +59,9 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
     const form=h('form',{class:'stamp-form people-form',autocomplete:'off'});
     const count=people.filter(requiresAction).length;
     const heading=h('div',{class:'people-line'},h('strong',{},people.length+' of 4 recipients'));
-    const help=guide('Preview recipients only',stamp
+    const help=guide(stamp?'Local preview only':'Choose how to sign at review',stamp
       ?'This combined demo never sends an invitation. Roles, methods and contacts only affect the local report.'
-      :'Use sample contacts here. The separate Leegality form collects one signer’s name and email. It does not import this list.');
+      :'Local simulation uses all participants. For Leegality, enter one signer with a test email you control. Nothing is sent during setup.');
     if(!stamp)heading.append(button('Use two sample signers',()=>{
       if(people.some(p=>p.name||p.email||p.phone)&&!confirm('Replace the recipient list with two sample signers?'))return;
       people=[sample(0),sample(1)];move(0);
@@ -106,7 +106,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
         p.role==='reviewer'?'NOX does not send approval requests to Leegality.':
         p.role==='cc'?'NOX does not send copy recipients to Leegality.':
         p.channel==='phone'?'The sandbox form accepts email only. This phone number will not receive an invitation.':
-        'The NOX sandbox request includes one signer only. Extra signers receive no invitation.'));
+        'At review, select one email signer for Leegality. All others stay local.'));
       form.append(card);
     });
     form.append(h('small',{class:'output-note'},'Leegality uses the signing method configured in its workflow. Changing the method here only updates the preview.'));
@@ -137,17 +137,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       fields.sync(people);
       move(1);
     };
-    if(stamp)return form;
-    const open=button('Open Leegality sandbox',()=>{
-      headline.textContent='Leegality sandbox';
-      steps.replaceChildren();
-      steps.setAttribute('aria-label','Sandbox');
-      root.replaceChildren(sandbox(revision,download,()=>move(0)));
-      root.querySelector('h2').focus();
-    });
-    return h('div',{class:'stamp-content'},
-      h('div',{class:'people-line sandbox-entry'},h('strong',{},'Leegality · Admin PIN required'),open),
-      h('strong',{},'Local preview · No PDF upload'),form);
+    return form;
   }
   function fieldSummary(person){
     const own=fields.boxes.filter(b=>b.owner===person);
@@ -168,10 +158,44 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name))));
     return panel;
   }
+  function sandboxChoice(){
+    const eligible=people.filter(p=>p.role==='signer'&&p.channel==='email');
+    const panel=h('section',{class:'execution-choice provider'},
+      h('h4',{},'Leegality sandbox'),
+      h('span',{},'One test invitation. Download the signed PDF and audit trail after completion.'));
+    const blocked=revision.blob.size>15000000?'Choose a PDF of 15 MB or less to use Leegality.':
+      !eligible.length?'Edit recipients and give a signer an email address. Mobile numbers, reviewers and CC recipients cannot receive this test invitation.':'';
+    if(blocked){
+      panel.append(h('strong',{class:'output-note'},blocked));
+      return panel;
+    }
+    let chosen=eligible.length===1?eligible[0]:null;
+    const open=button('Continue to Leegality',()=>{
+      if(!chosen)return;
+      headline.textContent='Leegality sandbox';
+      steps.replaceChildren();
+      steps.setAttribute('aria-label','Sandbox');
+      root.replaceChildren(sandbox(revision,download,()=>move(2),{name:chosen.name,email:chosen.email}));
+      root.querySelector('h2').focus();
+    },'btn primary');
+    open.disabled=!chosen;
+    if(chosen)panel.append(h('strong',{},chosen.name+' · '+chosen.email));
+    else{
+      const picker=h('select',{},h('option',{value:''},'Choose one signer'),
+        eligible.map((p,i)=>h('option',{value:i},p.name+' · '+p.email)));
+      picker.onchange=()=>{
+        chosen=picker.value===''?null:eligible[Number(picker.value)];
+        open.disabled=!chosen;
+      };
+      panel.append(field('Only this signer will be invited',picker));
+    }
+    panel.append(h('small',{},'Admin PIN and confirmation required. Sending may use test credits.'),open);
+    return panel;
+  }
   function review(){
     const consent=h('input',{type:'checkbox',required:true});
     const preview=invitation(people,settings);
-    const form=h('form',{class:'stamp-form'},
+    const summary=h('div',{class:'stamp-form'},
       h('dl',{class:'summary'},row('Document',revision.fields.name),row('Revision',revision.ref),
         stamp?undefined:row('Stamp','No stamp requested'),row('Invitation order',routes[preview.routing]),
         row('Expires after',settings.days===1?'24 hours':settings.days+' days'),
@@ -180,9 +204,13 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       preview.recipients.map((p,i)=>h('div',{class:'person recipient'},
         h('strong',{},(i+1)+'. '+p.name),h('span',{},describe(p)),h('span',{},contact(p)),
         p.role==='signer'?h('small',{},fieldSummary(people[i])):undefined)),
-      reviewGuide(people,settings,fields.boxes,kinds,Boolean(stamp)),
-      h('label',{class:'checkbox'},consent,'I reviewed the document and recipients. Run this simulation locally.'),
-      h('div',{class:'actions'},button('Edit recipients',()=>move(0)),button('Edit placements',()=>move(1)),h('button',{class:'btn primary',type:'submit'},'Simulate invitations')));
+      h('div',{class:'actions'},button('Edit recipients',()=>move(0)),button('Edit placements',()=>move(1))),
+      reviewGuide(people,settings,fields.boxes,kinds,Boolean(stamp)));
+    const form=h('form',{class:'execution-choice'},
+      h('h4',{},'Local simulation'),
+      h('span',{},'Use every preview setting. Download a JSON report. No PDF upload, emails or credits.'),
+      h('label',{class:'checkbox'},consent,'I reviewed the document and recipients.'),
+      h('button',{class:'btn',type:'submit'},'Simulate invitations'));
     form.onsubmit=e=>{
       e.preventDefault();
       if(run)return;
@@ -192,7 +220,10 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       run.coordinateSystem="Displayed page fractions from top left, pages start at 1, recipient indices start at 0";
       move(3);
     };
-    return form;
+    const choices=h('div',{class:'execution-choices'},form);
+    if(!stamp)choices.append(sandboxChoice());
+    summary.append(h('h3',{},stamp?'Preview this combined request':'How would you like to proceed?'),choices);
+    return summary;
   }
   function track(){
     const {status,rows,done,required}=progress(run);
@@ -241,7 +272,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
     clearTimeout(timer);
     reader.restore();
     if(step===3&&progress(run).status!=='pending')step=4;
-    headline.textContent=stamp?'eStamp + eSign preview':'eSign preview';
+    headline.textContent=stamp?'eStamp + eSign preview':'eSign';
     documentLine.textContent=revision.fields.name+' · '+revision.ref+(stamp?' · Demo stamp '+stamp.ref:'');
     if(stamp)journey(step+2);
     else {

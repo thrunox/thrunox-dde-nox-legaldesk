@@ -20,13 +20,13 @@ export function stampGuide(step,combined){
 export function reviewGuide(people,settings,boxes,kinds,combined){
   const names=[...new Set(boxes.map(b=>kinds[b.kind]))];
   const items=[
-    'Recipients and methods stay in this preview. The separate sandbox form accepts one signer by name and email.',
+    combined?'All recipients and signing methods stay in this local preview.':'Only one selected signer’s name and email go to Leegality. Its workflow sets the signing method. Other recipients stay local.',
     'Leegality uses its saved signature position. NOX does not send the page numbers, sizes or positions you chose.',
     'Local fields excluded from the PDF — '+names.join(', ')+'.',
     'NOX does not submit the selected expiry'+(settings.message.trim()?', custom message':'')+
       (people.filter(p=>p.role!=='cc').length>1?' or signing order':'')+'.'
   ];
   if(combined)items.push('The stamp is a sample. No stamp series was reserved or attached.');
-  return h('aside',{class:'output-guide local'},h('strong',{},'This simulation produces a JSON report only'),
+  return h('aside',{class:'output-guide local'},h('strong',{},combined?'This simulation produces a JSON report only':'What changes if you choose Leegality?'),
     h('ul',{},items.map(text=>h('li',{},text))));
 }

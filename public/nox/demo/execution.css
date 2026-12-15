@@ -179,10 +179,10 @@ dialog.nox-signing[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto
 .nox-signing header,.nox-signing footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#142b40;color:#fff;font-size:15px}
 .nox-signing iframe{display:block;width:100%;height:100%;border:0}
 .nox-signing .btn{background:white;color:#142b40;white-space:nowrap;min-height:44px;padding:8px 14px}
-.nox-signing details{padding:7px 16px;font-size:14px;max-height:24dvh;overflow:auto}
-.nox-signing summary{cursor:pointer;color:#244e63}
+.nox-signing .text-button{min-height:44px;color:#244e63}
+.nox-signing footer [role=status]{color:white}
 @media(max-width:650px){
  dialog.nox-signing[open]{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
  .nox-signing header,.nox-signing footer{padding:6px 10px;font-size:13px}
- .nox-signing details{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .nox-signing .text-button{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }

@@ -17,7 +17,7 @@ export function sandbox(doc,download,back,signer){
   const home=button(doc?'Back to review':'Back to local preview',back);
   const field=(label,control)=>h('label',{class:'field-row'},h('span',{},label),control);
   const submit=label=>h('button',{type:'submit',class:'btn primary'},label);
-  let busy=false, resumed=null;
+  let busy=false, resumed=null, blockedId=null;
   // Only allow the provider's HTTPS origin family in the signing frame.
   function signingUrl(job){
     if(job.status!=='PENDING'||typeof job.signUrl!=='string')return null;
@@ -107,21 +107,24 @@ export function sandbox(doc,download,back,signer){
       request('send',{name,email,consent:'yes',pdf:doc.blob});
     };
     render('Review test invitation',
+      h('p',{class:'warning'},'The sandbox can block signing inside NOX. Try local preview first if you only need a sample PDF.'),
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
   }
   function openSigning(job,url){
     const frame=h('iframe',{title:'Leegality test signing',src:url,referrerpolicy:'no-referrer',
       sandbox:'allow-forms allow-scripts allow-same-origin allow-downloads'});
-    const message=h('span',{role:'status'},'Waiting for signature');
+    const message=h('span',{role:'status'},'Request pending');
     const check=button('Check status',()=>verify());
     const close=button('Close',()=>dialog.close());
     const dialog=h('dialog',{class:'nox-signing','aria-label':'Sign document in NOX'},
       h('header',{},h('strong',{},'NOX LegalDesk · eSign'),close),
       frame,
       h('footer',{},message,check),
-      h('details',{},h('summary',{},'Signing page blank?'),
-        h('p',{},'Leegality may block embedded signing. Close this panel and refresh the existing request. Do not send it again.'),
-        button('Reload signing page',()=>{frame.src=url},'text-button')));
+      button('Signing page blocked?',()=>{
+        blockedId=job.id;
+        dialog.close();
+        track(job);
+      },'text-button'));
     let timer,inFlight,remaining=10;
     function schedule(){
       if(!dialog.open)return;
@@ -151,7 +154,7 @@ export function sandbox(doc,download,back,signer){
           dialog.close();track(result);return;
         }
         // Do not reload the frame during OTP entry or verification.
-        message.textContent='Waiting for signature';
+        message.textContent='Request pending';
       }catch{
         message.textContent='Status unavailable. Try again.';
       }finally{
@@ -172,7 +175,8 @@ export function sandbox(doc,download,back,signer){
     const complete=job.status==='COMPLETED',unknown=job.status==='UNKNOWN';
     const actions=h('div',{class:'actions'});
     const link=signingUrl(job);
-    if(link)actions.append(button('Sign now',()=>openSigning(job,link),'btn primary'));
+    const blocked=job.status==='PENDING'&&blockedId!==null&&blockedId===job.id;
+    if(link)actions.append(button(blocked?'Retry inside NOX':'Try signing inside NOX',()=>openSigning(job,link),blocked?'btn':'btn primary'));
     if(!unknown)actions.append(button('Refresh status',()=>request('status')));
     if(complete)actions.append(button('Download signed PDF',()=>request('signed'),'btn primary'),
       button('Download audit trail',()=>request('audit')));
@@ -180,8 +184,13 @@ export function sandbox(doc,download,back,signer){
       h('p',{},[job.id&&'Document ID '+job.id,job.irn&&'Reference '+job.irn].filter(Boolean).join(' · ')),
       h('p',{},unknown?'Delivery is uncertain. Check Via API in Leegality before attempting another invitation.':
         complete?'Leegality reports completion. Download your test files below.':
-        link?'Sign your own test document here. Leegality handles verification inside NOX.':
+        blocked?'Signing page blocked. Keep this request. Sending another invitation won’t fix the connection.':
+        link?'The sandbox may refuse to load inside NOX. If that happens, choose “Signing page blocked?” in the panel.':
         job.status==='PENDING'?'Signing is not available yet. Refresh status to check again.':'This request is closed.'),
+      ...(blocked?[h('div',{class:'warning'},
+        h('strong',{},'Ask Leegality support about embedded signing'),
+        h('p',{},'The sandbox signing page refused to load in a frame on '+location.origin+'. Which Web SDK version and domain settings support signing on this site without opening another page?'),
+        h('small',{},'Share only this message. Keep signing links and PINs private.'))]:[]),
       h('small',{},'Keep the document ID and reference to resume this request later.'),actions);
   }
   unlock();

@@ -174,15 +174,7 @@ body{font-family:var(--thx-font-sans,Arial,sans-serif)}
 
 .edit-box .checkbox input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none}
 
-body:has(.nox-signing[open]){overflow:hidden}
-dialog.nox-signing[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;width:min(1180px,96vw);height:94dvh;max-height:94dvh;max-width:100vw;padding:0;overflow:hidden;background:white}
-.nox-signing header,.nox-signing footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#142b40;color:#fff;font-size:15px}
-.nox-signing iframe{display:block;width:100%;height:100%;border:0}
-.nox-signing .btn{background:white;color:#142b40;white-space:nowrap;min-height:44px;padding:8px 14px}
-.nox-signing .text-button{min-height:44px;color:#244e63}
-.nox-signing footer [role=status]{color:white}
-@media(max-width:650px){
- dialog.nox-signing[open]{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
- .nox-signing header,.nox-signing footer{padding:6px 10px;font-size:13px}
- .nox-signing .text-button{padding-bottom:max(8px,env(safe-area-inset-bottom))}
-}
+dialog.nox-signing[open]{display:grid;gap:16px;width:min(440px,92vw);padding:22px;background:white;color:#142b40}
+.nox-signing :is(h3,p){margin:0}
+.nox-signing .actions{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:480px){.nox-signing .btn{width:100%}}

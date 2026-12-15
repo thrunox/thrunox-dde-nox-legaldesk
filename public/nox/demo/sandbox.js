@@ -1,3 +1,5 @@
+// Leegality Web SDK, GitLab tag v8. Keep the vendor file unchanged.
+import './leegalityv8.js';
 import {h,button} from './dom.js';
 
 const errors={
@@ -17,8 +19,8 @@ export function sandbox(doc,download,back,signer){
   const home=button(doc?'Back to review':'Back to local preview',back);
   const field=(label,control)=>h('label',{class:'field-row'},h('span',{},label),control);
   const submit=label=>h('button',{type:'submit',class:'btn primary'},label);
-  let busy=false, resumed=null, blockedId=null;
-  // Only allow the provider's HTTPS origin family in the signing frame.
+  let busy=false, resumed=null;
+  // Only allow the provider's HTTPS origin family in the signing popup.
   function signingUrl(job){
     if(job.status!=='PENDING'||typeof job.signUrl!=='string')return null;
     try{
@@ -107,76 +109,73 @@ export function sandbox(doc,download,back,signer){
       request('send',{name,email,consent:'yes',pdf:doc.blob});
     };
     render('Review test invitation',
-      h('p',{class:'warning'},'The sandbox can block signing inside NOX. Try local preview first if you only need a sample PDF.'),
+      h('p',{},'Sign in a Leegality popup. Keep NOX open for your signed PDF and audit trail.'),
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
   }
   function openSigning(job,url){
-    const frame=h('iframe',{title:'Leegality test signing',src:url,referrerpolicy:'no-referrer',
-      sandbox:'allow-forms allow-scripts allow-same-origin allow-downloads'});
-    const message=h('span',{role:'status'},'Request pending');
-    const check=button('Check status',()=>verify());
-    const close=button('Close',()=>dialog.close());
-    const dialog=h('dialog',{class:'nox-signing','aria-label':'Sign document in NOX'},
-      h('header',{},h('strong',{},'NOX LegalDesk · eSign'),close),
-      frame,
-      h('footer',{},message,check),
-      button('Signing page blocked?',()=>{
-        blockedId=job.id;
-        dialog.close();
-        track(job);
-      },'text-button'));
-    let timer,inFlight,remaining=10;
-    function schedule(){
-      if(!dialog.open)return;
-      if(!remaining){message.textContent='Use Check status when finished.';return}
-      timer=setTimeout(()=>{
-        if(document.hidden){schedule();return}
-        remaining--;
-        void verify();
-      },30000);
-    }
-    async function verify(){
-      if(inFlight||!dialog.open)return;
-      clearTimeout(timer);
-      check.disabled=true;
-      message.textContent='Checking status…';
-      inFlight=new AbortController();
-      const timeout=setTimeout(()=>inFlight.abort(),40000);
-      try{
-        const response=await call('status',{},inFlight.signal);
-        const result=await response.json();
-        if(!dialog.open)return;
-        if(result.error==='session'){
-          dialog.close();unlock();note.textContent=errors.session;return;
-        }
-        if(!response.ok||result.id!==job.id||!result.status)throw Error();
-        if(result.status!=='PENDING'){
-          dialog.close();track(result);return;
-        }
-        // Do not reload the frame during OTP entry or verification.
-        message.textContent='Request pending';
-      }catch{
-        message.textContent='Status unavailable. Try again.';
-      }finally{
-        clearTimeout(timeout);inFlight=null;check.disabled=false;schedule();
-      }
-    }
-    dialog.addEventListener('close',()=>{
-      clearTimeout(timer);
-      inFlight?.abort();
+    const message=h('p',{role:'status'},'Finish signing in the Leegality window. NOX will check the result automatically.');
+    const focus=button('Return to signing',()=>sdk.popup?.focus(),'btn primary');
+    const close=button('Close and check status',()=>finish());
+    const dialog=h('dialog',{class:'nox-signing','aria-label':'Test signing'},
+      h('h3',{},'Signing in progress'),message,h('div',{class:'actions'},focus,close));
+    let sdk, monitor, settled=false, started=false;
+    function cleanup(){
+      clearInterval(monitor);
+      window.removeEventListener('pagehide',dispose);
+      sdk?.cancel();
+      dialog.close();
       dialog.remove();
-    },{once:true});
-    root.append(dialog);
-    dialog.showModal();
-    schedule();
+    }
+    function dispose(){
+      settled=true;
+      cleanup();
+    }
+    function finish(){
+      if(settled)return;
+      dispose();
+      if(!root.isConnected)return;
+      if(!started){
+        note.textContent='Signing window unavailable. Allow popups for NOX and select Sign now again. Your request is saved.';
+        return;
+      }
+      // A callback or window close only triggers a server check, never a signed state.
+      void request('status');
+    }
+    try{
+      sdk=new window.Leegality({callback:finish});
+      // Keep the initial about:blank page compatible with the NOX content policy.
+      sdk.getLoadingHtml=()=>'<title>NOX LegalDesk</title><p>Opening Leegality test signing…</p>';
+      if(!sdk.init()){finish();return}
+      // v8 accepts messages from any window. Restrict the listener before navigation.
+      window.removeEventListener('message',sdk.messageListener);
+      const origin=new URL(url).origin;
+      sdk.messageListener=event=>{
+        if(settled||event.source!==sdk.popup||event.origin!==origin)return;
+        const data=event.data;
+        if(!data||typeof data!=='object')return;
+        if((data.documentId===job.id&&'message' in data)||('invitationId' in data&&'error' in data)){
+          sdk.handleResponse({received:true});
+        }
+      };
+      window.addEventListener('message',sdk.messageListener);
+      started=sdk.esign(url);
+      if(!started){finish();return}
+      root.append(dialog);
+      dialog.showModal();
+      dialog.addEventListener('cancel',e=>{e.preventDefault();finish()});
+      window.addEventListener('pagehide',dispose);
+      monitor=setInterval(()=>{
+        if(!root.isConnected)dispose();
+        else sdk.checkPopupClosed();
+      },1000);
+    }catch{finish()}
   }
   function track(job){
     if(job.resumed)resumed=job;
     const complete=job.status==='COMPLETED',unknown=job.status==='UNKNOWN';
     const actions=h('div',{class:'actions'});
     const link=signingUrl(job);
-    const blocked=job.status==='PENDING'&&blockedId!==null&&blockedId===job.id;
-    if(link)actions.append(button(blocked?'Retry inside NOX':'Try signing inside NOX',()=>openSigning(job,link),blocked?'btn':'btn primary'));
+    if(link)actions.append(button('Sign now',()=>openSigning(job,link),'btn primary'));
     if(!unknown)actions.append(button('Refresh status',()=>request('status')));
     if(complete)actions.append(button('Download signed PDF',()=>request('signed'),'btn primary'),
       button('Download audit trail',()=>request('audit')));
@@ -184,13 +183,8 @@ export function sandbox(doc,download,back,signer){
       h('p',{},[job.id&&'Document ID '+job.id,job.irn&&'Reference '+job.irn].filter(Boolean).join(' · ')),
       h('p',{},unknown?'Delivery is uncertain. Check Via API in Leegality before attempting another invitation.':
         complete?'Leegality reports completion. Download your test files below.':
-        blocked?'Signing page blocked. Keep this request. Sending another invitation won’t fix the connection.':
-        link?'The sandbox may refuse to load inside NOX. If that happens, choose “Signing page blocked?” in the panel.':
+        link?'Sign now opens a Leegality popup. Already signed? Refresh status in a few seconds.':
         job.status==='PENDING'?'Signing is not available yet. Refresh status to check again.':'This request is closed.'),
-      ...(blocked?[h('div',{class:'warning'},
-        h('strong',{},'Ask Leegality support about embedded signing'),
-        h('p',{},'The sandbox signing page refused to load in a frame on '+location.origin+'. Which Web SDK version and domain settings support signing on this site without opening another page?'),
-        h('small',{},'Share only this message. Keep signing links and PINs private.'))]:[]),
       h('small',{},'Keep the document ID and reference to resume this request later.'),actions);
   }
   unlock();

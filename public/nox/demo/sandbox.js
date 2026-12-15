@@ -18,6 +18,16 @@ export function sandbox(doc,download,back,signer){
   const field=(label,control)=>h('label',{class:'field-row'},h('span',{},label),control);
   const submit=label=>h('button',{type:'submit',class:'btn primary'},label);
   let busy=false, resumed=null;
+  // Only allow the provider's HTTPS origin family in the signing frame.
+  function signingUrl(job){
+    if(job.status!=='PENDING'||typeof job.signUrl!=='string')return null;
+    try{
+      const url=new URL(job.signUrl);
+      if(url.protocol==='https:'&&!url.port&&!url.username&&!url.password&&
+          /(^|\.)leegality\.com$/.test(url.hostname))return url.href;
+    }catch{}
+    return null;
+  }
   function render(title,...nodes){
     note.textContent='';
     root.replaceChildren(h('h2',{tabindex:'-1'},title),
@@ -25,21 +35,24 @@ export function sandbox(doc,download,back,signer){
       ...nodes,note,home);
     root.querySelector('h2').focus();
   }
-  async function request(action,values={}){
-    if(busy)return;
-    busy=true;
-    const controls=[...root.querySelectorAll('button,input')];
-    controls.forEach(c=>c.disabled=true);
-    note.textContent=action==='send'?'Sending once. Keep this tab open…':'Checking…';
+  async function call(action,values={},signal=AbortSignal.timeout(45000)){
     const body=new FormData();
     body.set('action',action);body.set('digest',doc?.fingerprint||'resume');
     if(resumed && ['status','signed','audit'].includes(action)){
       body.set('resumeId',resumed.id);body.set('irn',resumed.irn);
     }
     for(const [key,value] of Object.entries(values))body.set(key,value);
+    return fetch('/api/nox-sign.php',{method:'POST',body,headers:{'X-NOX-Sandbox':'1'},
+      redirect:'error',signal});
+  }
+  async function request(action,values={}){
+    if(busy)return;
+    busy=true;
+    const controls=[...root.querySelectorAll('button,input')];
+    controls.forEach(c=>c.disabled=true);
+    note.textContent=action==='send'?'Sending once. Keep this tab open…':'Checking…';
     try{
-      const response=await fetch('/api/nox-sign.php',{method:'POST',body,headers:{'X-NOX-Sandbox':'1'},
-        redirect:'error',signal:AbortSignal.timeout(45000)});
+      const response=await call(action,values);
       if(response.ok&&response.headers.get('content-type')?.startsWith('application/pdf')){
         download(await response.blob(),'NOX-'+action+'.pdf');
         note.textContent='Download started.';return;
@@ -52,7 +65,11 @@ export function sandbox(doc,download,back,signer){
       }
       if(!response.ok||!result.status)throw Error();
       if(result.status==='READY')doc?recipient():resume();
-      else track(result);
+      else if(action==='unlock'&&result.status==='PENDING'&&result.id&&!signingUrl(result)){
+        // An existing session stores the reference only. Fetch its current signing URL.
+        track(result);
+        queueMicrotask(()=>request('status'));
+      }else track(result);
     }catch{
       if(action==='send')track({status:'UNKNOWN'});
       else note.textContent='Connection failed. Check your network and try again.';
@@ -92,12 +109,70 @@ export function sandbox(doc,download,back,signer){
     render('Review test invitation',
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
   }
+  function openSigning(job,url){
+    const frame=h('iframe',{title:'Leegality test signing',src:url,referrerpolicy:'no-referrer',
+      sandbox:'allow-forms allow-scripts allow-same-origin allow-downloads'});
+    const message=h('span',{role:'status'},'Waiting for signature');
+    const check=button('Check status',()=>verify());
+    const close=button('Close',()=>dialog.close());
+    const dialog=h('dialog',{class:'nox-signing','aria-label':'Sign document in NOX'},
+      h('header',{},h('strong',{},'NOX LegalDesk · eSign'),close),
+      frame,
+      h('footer',{},message,check),
+      h('details',{},h('summary',{},'Signing page blank?'),
+        h('p',{},'Leegality may block embedded signing. Close this panel and refresh the existing request. Do not send it again.'),
+        button('Reload signing page',()=>{frame.src=url},'text-button')));
+    let timer,inFlight,remaining=10;
+    function schedule(){
+      if(!dialog.open)return;
+      if(!remaining){message.textContent='Use Check status when finished.';return}
+      timer=setTimeout(()=>{
+        if(document.hidden){schedule();return}
+        remaining--;
+        void verify();
+      },30000);
+    }
+    async function verify(){
+      if(inFlight||!dialog.open)return;
+      clearTimeout(timer);
+      check.disabled=true;
+      message.textContent='Checking status…';
+      inFlight=new AbortController();
+      const timeout=setTimeout(()=>inFlight.abort(),40000);
+      try{
+        const response=await call('status',{},inFlight.signal);
+        const result=await response.json();
+        if(!dialog.open)return;
+        if(result.error==='session'){
+          dialog.close();unlock();note.textContent=errors.session;return;
+        }
+        if(!response.ok||result.id!==job.id||!result.status)throw Error();
+        if(result.status!=='PENDING'){
+          dialog.close();track(result);return;
+        }
+        // Do not reload the frame during OTP entry or verification.
+        message.textContent='Waiting for signature';
+      }catch{
+        message.textContent='Status unavailable. Try again.';
+      }finally{
+        clearTimeout(timeout);inFlight=null;check.disabled=false;schedule();
+      }
+    }
+    dialog.addEventListener('close',()=>{
+      clearTimeout(timer);
+      inFlight?.abort();
+      dialog.remove();
+    },{once:true});
+    root.append(dialog);
+    dialog.showModal();
+    schedule();
+  }
   function track(job){
     if(job.resumed)resumed=job;
     const complete=job.status==='COMPLETED',unknown=job.status==='UNKNOWN';
     const actions=h('div',{class:'actions'});
-    const link=job.status==='PENDING'&&/^https:\/\/(?:[a-z0-9-]+\.)*leegality\.com\//i.test(job.signUrl||'');
-    if(link)actions.append(h('a',{href:job.signUrl,target:'_blank',rel:'noopener noreferrer',class:'btn primary'},'Sign now'));
+    const link=signingUrl(job);
+    if(link)actions.append(button('Sign now',()=>openSigning(job,link),'btn primary'));
     if(!unknown)actions.append(button('Refresh status',()=>request('status')));
     if(complete)actions.append(button('Download signed PDF',()=>request('signed'),'btn primary'),
       button('Download audit trail',()=>request('audit')));
@@ -105,8 +180,8 @@ export function sandbox(doc,download,back,signer){
       h('p',{},[job.id&&'Document ID '+job.id,job.irn&&'Reference '+job.irn].filter(Boolean).join(' · ')),
       h('p',{},unknown?'Delivery is uncertain. Check Via API in Leegality before attempting another invitation.':
         complete?'Leegality reports completion. Download your test files below.':
-        link?'Only open your own test invitation. Sign now opens Leegality in a new tab. Complete any required verification, then return and refresh status.':
-        job.status==='PENDING'?'No direct link is available yet. Refresh status or check this request in Leegality.':'Check this request in Leegality.'),
+        link?'Sign your own test document here. Leegality handles verification inside NOX.':
+        job.status==='PENDING'?'Signing is not available yet. Refresh status to check again.':'This request is closed.'),
       h('small',{},'Keep the document ID and reference to resume this request later.'),actions);
   }
   unlock();

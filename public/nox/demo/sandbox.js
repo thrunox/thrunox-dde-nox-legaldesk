@@ -11,10 +11,10 @@ const errors={
   provider:'Could not retrieve the latest result. Try refreshing the status later.'
 };
 
-export function sandbox(doc,download){
+export function sandbox(doc,download,back){
   const root=h('div',{class:'stamp-content sandbox'});
   const note=h('p',{role:'status','aria-live':'polite'});
-
+  const home=button('Back to local preview',back);
   const field=(label,control)=>h('label',{class:'field-row'},h('span',{},label),control);
   const submit=label=>h('button',{type:'submit',class:'btn primary'},label);
   let busy=false, resumed=null;
@@ -22,7 +22,7 @@ export function sandbox(doc,download){
     note.textContent='';
     root.replaceChildren(h('h2',{tabindex:'-1'},title),
       ...(doc&&!resumed?[h('strong',{},doc.fields.name+' · '+(doc.blob.size/1e6).toFixed(2)+' MB')]:[]),
-      ...nodes,note);
+      ...nodes,note,home);
     root.querySelector('h2').focus();
   }
   async function request(action,values={}){
@@ -65,7 +65,7 @@ export function sandbox(doc,download){
     const pin=h('input',{type:'password',required:true,autocomplete:'off',maxlength:128});
     const form=h('form',{class:'stamp-form'},field('Staging admin PIN',pin),submit('Unlock test signing'));
     form.onsubmit=e=>{e.preventDefault();const value=pin.value;pin.value='';request('unlock',{pin:value})};
-    render('Admin access',h('p',{},doc?'Unlock to enter the signer details. Your PDF stays on this device until you confirm.':'Unlock to find your existing request by document ID and IRN.'),
+    render('Leegality sandbox',h('p',{},'One test signer · No eStamp. Unlocking checks this session without uploading the PDF.'),
       doc?.blob.size>15000000?h('p',{},'Choose a PDF of 15 MB or less.'):form);
   }
   function resume(){

@@ -2,6 +2,7 @@ import {button,h} from './dom.js';
 const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
   await import('./routing.js'+new URL(import.meta.url).search);
 const {placement,fieldModel}=await import('./placement.js'+new URL(import.meta.url).search);
+const {sandbox}=await import('./sandbox.js'+new URL(import.meta.url).search);
 const labels=['Recipients','Placement','Review','Signing','Result'];
 const row=(key,value)=>[h('dt',{},key),h('dd',{},value)];
 const field=(title,control)=>h('label',{class:'field-row'},h('span',{},title),control);
@@ -126,7 +127,17 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       fields.sync(people);
       move(1);
     };
-    return form;
+    if(stamp)return form;
+    const open=button('Open Leegality sandbox',()=>{
+      headline.textContent='Leegality sandbox';
+      steps.replaceChildren();
+      steps.setAttribute('aria-label','Sandbox');
+      root.replaceChildren(sandbox(revision,download,()=>move(0)));
+      root.querySelector('h2').focus();
+    });
+    return h('div',{class:'stamp-content'},
+      h('div',{class:'people-line sandbox-entry'},h('strong',{},'Leegality · Admin PIN required'),open),
+      h('strong',{},'Local preview · No PDF upload'),form);
   }
   function fieldSummary(person){
     const own=fields.boxes.filter(b=>b.owner===person);
@@ -205,7 +216,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       const note={declined:'Simulation stopped after a decline.',expired:'Invitation expired. Start a new simulation to try again.',
         completed:'Simulation complete. Your original PDF is unchanged.'};
       box.append(h('p',{role:'status',class:'stamp-help'},note[status]),
-        h('div',{class:'actions'},button('Download test report',()=>{
+        h('div',{class:'actions'},button('Download test report (JSON)',()=>{
           const report={simulation:true,request,document:revision.fields.name,sha256:revision.fingerprint,
             stampReference:stamp?.ref||null,stamp:stamp?stampRecord(stamp):undefined,revision:revision.ref,...run,status,recipientStatuses:rows,
             signers:run.recipients.filter(p=>p.role==='signer')};
@@ -225,7 +236,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
     steps.setAttribute('aria-label','Signing progress');
     steps.replaceChildren(...labels.map((label,index)=>h('li',{'aria-current':index===step?'step':undefined,class:index<step?'complete':''},h('span',{},String(index+1)),label)));
     }
-    root.replaceChildren(h('h2',{tabindex:'-1'},stamp&&step===2?'Review stamp and invitation':['Who needs to participate?','Place signatures','Review your invitation','Track sample invitations','Simulation result'][step]),
+    root.replaceChildren(h('h2',{tabindex:'-1'},stamp&&step===2?'Review stamp and invitation':['Who needs to participate?','Place signatures','Review your invitation','Track sample invitations','Local simulation result'][step]),
       ...(stamp&&step!==1?[stampPanel()]:[]),
       step===0?setup():step===1?placement(reader,fields,people,()=>move(0),()=>move(2)):step===2?review():track());
   }

@@ -43,7 +43,14 @@ function journey(stage){
     'aria-current':i===stage?'step':undefined,class:i<stage?'complete':''
   },h('span',{},String(i+1)),label)));
 }
-const workflowUI={journey,stampSummaryButton,reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
+function signAnother(){
+  if(!confirm('Start with an empty workspace? Save any downloads and request references you need first.'))return;
+  start('upload');
+  selectFlow('sign');
+  el('workflow-card').replaceChildren();
+  el('browse-file').focus();
+}
+const workflowUI={signAnother,journey,stampSummaryButton,reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
   documentLine:el('workflow-document'),download};
 const sign=signing(workflowUI);
 const combined=signing(workflowUI);
@@ -336,7 +343,9 @@ async function chooseFile(file, sample=false) {
     pane('preview',true);
     return true;
   } catch(error) {
-    if(epoch===version) {el('upload-status').textContent=error.message;el('upload-status').classList.add('error');}
+    if(epoch===version) {
+      if(upload){invalidate();clearUpload();pane('details');void displayPage()}
+      el('upload-status').textContent=error.message;el('upload-status').classList.add('error');}
   } finally {
     if (processing===operation) {processing=undefined;refreshActions();}
   }
@@ -351,7 +360,7 @@ el('resume-sign').onclick=()=>{
   workflowUI.headline.textContent='Resume sandbox signing';
   workflowUI.documentLine.textContent='Existing Leegality request · No new upload';
   workflowUI.steps.replaceChildren();
-  workflowUI.root.replaceChildren(sandbox(null,download,()=>show('editor')));
+  workflowUI.root.replaceChildren(sandbox(null,download,()=>show('editor'),null,signAnother));
   workflowUI.headline.focus();
 };
 el('sample-file').addEventListener('click',()=>chooseFile(undefined,true));

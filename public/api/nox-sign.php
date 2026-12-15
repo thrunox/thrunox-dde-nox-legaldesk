@@ -34,9 +34,15 @@ session_start(['cookie_secure'=>true, 'cookie_httponly'=>true, 'cookie_samesite'
     'cookie_path'=>'/api/nox-sign.php', 'use_strict_mode'=>1, 'use_only_cookies'=>1]);
 if (session_status() !== PHP_SESSION_ACTIVE) respond(['error'=>'session'],503);
 $action = field('action');
-$key = field('digest');
+$key = $digest = field('digest');
 if ($key === 'resume' ? ($action !== 'unlock' && field('resumeId') === '') : !preg_match('/^[a-f0-9]{64}$/D', $key)) respond(['error'=>'input'],400);
 
+// Use a separate session slot per invitation. The digest validates the PDF only.
+if ($key !== 'resume') {
+    $attempt = field('attempt');
+    if (!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $attempt)) respond(['error'=>'input'],400);
+    $key = $digest . ':' . $attempt;
+}
 if ($action === 'unlock') {
     // Per-instance cap on failed attempts, including attempts with fresh cookies.
     $lock = fopen(sys_get_temp_dir().'/nox-pin-attempts', 'c+');
@@ -63,20 +69,22 @@ try {
         if ($job) respond($job);
         $tmp = $_FILES['pdf']['tmp_name'] ?? '';
         if (field('consent') !== 'yes' || !is_string($tmp) || !is_uploaded_file($tmp)
-            || filesize($tmp)>MAX_PDF || hash_file('sha256',$tmp)!==$key) respond(['error'=>'input'],400);
+            || filesize($tmp)>MAX_PDF || hash_file('sha256',$tmp)!==$digest) respond(['error'=>'input'],400);
         $irn = 'NOX-'.bin2hex(random_bytes(10));
         $payload = signingPayload($profile, field('name'), field('email'), file_get_contents($tmp), $irn);
         // Persist the reservation before any network I/O. Never retry an ambiguous send.
         $_SESSION['jobs'][$key] = ['status'=>'UNKNOWN','irn'=>$irn];
         if (!session_write_close()) respond(['error'=>'session'],503);
         $data = sandboxRequest($token,$payload);
+        if (!preg_match('/^[A-Za-z0-9_-]{1,100}$/D',$data['documentId'])
+            || (isset($data['irn']) && $data['irn'] !== $irn)) throw new \RuntimeException();
         session_start();
         $job = ['status'=>'PENDING','irn'=>$irn,'id'=>$data['documentId']];
         $_SESSION['jobs'][$key] = $job;
         respond(signingView($job, $data));
     }
     // Recovery reads the original NOX request without associating it with a local PDF.
-    if ($action === 'resume' || field('resumeId') !== '') {
+    if ($key === 'resume') {
         $id = field('resumeId');
         $irn = field('irn');
         if (!in_array($action,['resume','status','signed','audit'],true)
@@ -85,15 +93,16 @@ try {
         $job = ['id'=>$id, 'irn'=>$irn, 'resumed'=>true];
     }
     if (!isset($job['id']) || !in_array($action,['resume','status','signed','audit'],true)) respond(['error'=>'input'],400);
+    if ($action !== 'resume' && field('expectedId') !== $job['id']) respond(['error'=>'reference'],409);
     session_write_close();
     $data = sandboxRequest($token,$job['id']);
-    if (!empty($job['resumed']) && (!is_string($data['irn'] ?? null)
-        || !hash_equals($data['irn'],$job['irn']))) respond(['error'=>'reference'],404);
+    if (!is_string($data['irn'] ?? null) || !hash_equals($data['irn'],$job['irn'])) respond(['error'=>'reference'],404);
     if ($action === 'status' || $action === 'resume') respond(signingView($job,$data));
     $pdf = completedPdf($data,$action);
     if ($pdf === null) respond(['error'=>'unavailable'],409);
+    header('X-NOX-Document: '.$job['id']);
     header('Content-Type: application/pdf');
-    header('Content-Disposition: attachment; filename="NOX-'.$action.'.pdf"');
+    header('Content-Disposition: attachment; filename="NOX-'.$action.'-'.$job['id'].'.pdf"');
     echo $pdf;
 } catch (\InvalidArgumentException) {
     respond(['error'=>'input'],400);

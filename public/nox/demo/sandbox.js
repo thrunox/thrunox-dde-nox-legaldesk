@@ -13,7 +13,19 @@ const errors={
   provider:'Could not retrieve the latest result. Try refreshing the status later.'
 };
 
-export function sandbox(doc,download,back,signer){
+// Returning to review keeps the request. A newly finalized upload, even of
+// identical bytes, gets its own request and still requires explicit consent.
+const attempts=new WeakMap();
+function attemptFor(doc,signer){
+  if(!attempts.has(doc))attempts.set(doc,new Map());
+  const entries=attempts.get(doc);
+  const key=JSON.stringify([signer.name,signer.email]);
+  if(!entries.has(key))entries.set(key,crypto.randomUUID());
+  return entries.get(key);
+}
+export function sandbox(doc,download,back,signer,signAnother){
+  const attempt=doc?attemptFor(doc,signer):null;
+  let currentId=null;
   const root=h('div',{class:'stamp-content sandbox'});
   const note=h('p',{role:'status','aria-live':'polite'});
   const home=button(doc?'Back to review':'Back to local preview',back);
@@ -40,6 +52,8 @@ export function sandbox(doc,download,back,signer){
   async function call(action,values={},signal=AbortSignal.timeout(45000)){
     const body=new FormData();
     body.set('action',action);body.set('digest',doc?.fingerprint||'resume');
+    if(attempt)body.set('attempt',attempt);
+    if(currentId&&['status','signed','audit'].includes(action))body.set('expectedId',currentId);
     if(resumed && ['status','signed','audit'].includes(action)){
       body.set('resumeId',resumed.id);body.set('irn',resumed.irn);
     }
@@ -56,16 +70,26 @@ export function sandbox(doc,download,back,signer){
     try{
       const response=await call(action,values);
       if(response.ok&&response.headers.get('content-type')?.startsWith('application/pdf')){
-        download(await response.blob(),'NOX-'+action+'.pdf');
+        if(!['signed','audit'].includes(action)||!currentId||response.headers.get('X-NOX-Document')!==currentId){
+          note.textContent='Document mismatch. Download stopped. Refresh the status.';return;
+        }
+        const pdf=await response.blob();
+        if(!root.isConnected)return;
+        const name=doc?doc.fields.name.replace(/\.pdf$/i,''):'NOX';
+        download(pdf,name+'-'+action+'-'+currentId+'.pdf');
         note.textContent='Download started.';return;
       }
       const result=await response.json();
+      if(!root.isConnected)return;
       if(result.error==='session')unlock();
       if(result.error){
         note.textContent=errors[result.error]||'Request blocked. Check the staging configuration.';
         return;
       }
       if(!response.ok||!result.status)throw Error();
+      if(currentId&&action==='status'&&result.id!==currentId){
+        note.textContent='Status belongs to another document. Please refresh.';return;
+      }
       if(result.status==='READY')doc?recipient():resume();
       else if(action==='unlock'&&result.status==='PENDING'&&result.id&&!signingUrl(result)){
         // An existing session stores the reference only. Fetch its current signing URL.
@@ -109,7 +133,7 @@ export function sandbox(doc,download,back,signer){
       request('send',{name,email,consent:'yes',pdf:doc.blob});
     };
     render('Review test invitation',
-      h('p',{},'Sign in a Leegality popup. Keep NOX open for your signed PDF and audit trail.'),
+      h('p',{},'This creates a new request for the PDF shown above. Sign in a Leegality popup. Keep NOX open for your signed PDF and audit trail.'),
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
   }
   function openSigning(job,url){
@@ -171,6 +195,7 @@ export function sandbox(doc,download,back,signer){
     }catch{finish()}
   }
   function track(job){
+    currentId=job.id||null;
     if(job.resumed)resumed=job;
     const complete=job.status==='COMPLETED',unknown=job.status==='UNKNOWN';
     const actions=h('div',{class:'actions'});
@@ -179,6 +204,7 @@ export function sandbox(doc,download,back,signer){
     if(!unknown)actions.append(button('Refresh status',()=>request('status')));
     if(complete)actions.append(button('Download signed PDF',()=>request('signed'),'btn primary'),
       button('Download audit trail',()=>request('audit')));
+    if(signAnother)actions.append(button('Sign another PDF',signAnother));
     render('Test signing · '+job.status,
       h('p',{},[job.id&&'Document ID '+job.id,job.irn&&'Reference '+job.irn].filter(Boolean).join(' · ')),
       h('p',{},unknown?'Delivery is uncertain. Check Via API in Leegality before attempting another invitation.':

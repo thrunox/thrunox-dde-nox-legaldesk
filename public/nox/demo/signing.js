@@ -28,7 +28,7 @@ function stampRecord(stamp){
     amountsInPaise:{duty,fee,tax,total}};
 }
 
-export function signing({journey,stampSummaryButton,root,steps,headline,documentLine,download,reader}){
+export function signing({signAnother,journey,stampSummaryButton,root,steps,headline,documentLine,download,reader}){
   const fields=fieldModel();
   let revision,stamp,people,settings,step,run,request,timer;
   function reset(){
@@ -166,7 +166,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       headline.textContent='Leegality sandbox';
       steps.replaceChildren();
       steps.setAttribute('aria-label','Sandbox');
-      root.replaceChildren(sandbox(revision,download,()=>move(2),{name:chosen.name,email:chosen.email}));
+      root.replaceChildren(sandbox(revision,download,()=>move(2),{name:chosen.name,email:chosen.email},signAnother));
       root.querySelector('h2').focus();
     },'btn primary');
     open.disabled=!chosen;

@@ -1,13 +1,14 @@
 import {button,h} from './dom.js';
 const {previewButton}=await import('./preview-pdf.js'+new URL(import.meta.url).search);
-const {guide,reviewGuide}=await import('./output-guide.js'+new URL(import.meta.url).search);
+const {localOnly}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
   await import('./routing.js'+new URL(import.meta.url).search);
-const {placement,fieldModel,kinds}=await import('./placement.js'+new URL(import.meta.url).search);
+const {placement,fieldModel}=await import('./placement.js'+new URL(import.meta.url).search);
 const {sandbox}=await import('./sandbox.js'+new URL(import.meta.url).search);
 const labels=['Recipients','Placement','Review','Signing','Result'];
-const row=(key,value)=>[h('dt',{},key),h('dd',{},value)];
-const field=(title,control)=>h('label',{class:'field-row'},h('span',{},title),control);
+const row=(key,value,local=false)=>[h('dt',{},key,local?localOnly():undefined),h('dd',{},value)];
+const field=(title,control,local=false)=>h('label',{class:'field-row'},h('span',{},title,local?localOnly():undefined),control);
+const emailSigner=p=>p.role==='signer'&&p.channel==='email';
 const sample=i=>recipient(['Asha Rao','Ravi Sen','Mira Shah','Dev Das'][i],'signer'+(i+1)+'@example.com');
 const describe=p=>roles[p.role]+(p.role==='signer'?' · '+methods[p.method]:'');
 const routes={single:'One action required',sequential:'One at a time',parallel:'Everyone at once'};
@@ -60,9 +61,6 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
     const form=h('form',{class:'stamp-form people-form',autocomplete:'off'});
     const count=people.filter(requiresAction).length;
     const heading=h('div',{class:'people-line'},h('strong',{},people.length+' of 4 recipients'));
-    const help=guide(stamp?'Local preview only':'Choose how to sign at review',stamp
-      ?'This combined demo never sends an invitation. Roles, methods and contacts only affect the local report.'
-      :'Local simulation uses all participants. For Leegality, enter one signer with a test email you control. Nothing is sent during setup.');
     if(!stamp)heading.append(button('Use two sample signers',()=>{
       if(people.some(p=>p.name||p.email||p.phone)&&!confirm('Replace the recipient list with two sample signers?'))return;
       people=[sample(0),sample(1)];move(0);
@@ -71,7 +69,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       people.forEach((p,i)=>{if(!contact(p)){p.channel='email';p.email=sample(i).email}});
       move(0);
     },'text-button'));
-    form.append(help,heading);
+    form.append(heading);
     const reroute=(i,destination)=>{
       const [person]=people.splice(i,1);
       people.splice(destination,0,person);
@@ -100,26 +98,18 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
         input(p,'name','Full name',i),field('Role',role),
         input(p,p.channel,p.channel==='phone'?'Test mobile number':'Test email',i),field('Invitation channel',channel));
       const card=h('fieldset',{class:'recipient person','data-slot':i},
-        h('legend',{},'Recipient '+(i+1)),tools,fields);
-      if(p.role==='signer')card.append(field('Signing method · simulation',select('method',methods,p.method,value=>{p.method=value})));
-      else card.append(h('p',{class:'stamp-help'},p.role==='cc'?'Receives a simulated email copy after completion. No action required.':'Approval is required. No signature is collected.'));
-      if(p.role!=='signer'||p.channel==='phone'||i>0)card.append(h('small',{class:'output-note'},
-        p.role==='reviewer'?'NOX does not send approval requests to Leegality.':
-        p.role==='cc'?'NOX does not send copy recipients to Leegality.':
-        p.channel==='phone'?'The sandbox form accepts email only. This phone number will not receive an invitation.':
-        'At review, select one email signer for Leegality. All others stay local.'));
+        h('legend',{},'Recipient '+(i+1),stamp||!emailSigner(p)?localOnly('Leegality accepts one email signer only.'):undefined),tools,fields);
+      if(p.role==='signer')card.append(field('Signing method',select('method',methods,p.method,value=>{p.method=value}),true));
       form.append(card);
     });
-    form.append(h('small',{class:'output-note'},'Leegality uses the signing method configured in its workflow. Changing the method here only updates the preview.'));
     if(people.length<4)form.append(button('+ Add recipient',()=>{people.push(recipient());focusPerson(people.length-1)},'btn add-person'));
     const order=select('routing',{sequential:'One at a time, in list order',parallel:'Everyone at once'},settings.routing,value=>{settings.routing=value});
     const days=select('expiry',{1:'24 hours',3:'3 days',7:'7 days',14:'14 days'},settings.days,value=>{settings.days=Number(value)});
     const note=h('textarea',{rows:2,maxlength:300,placeholder:'Please review the sample agreement.',name:'message'});
     note.value=settings.message;note.oninput=()=>{settings.message=note.value};
     form.append(h('fieldset',{class:'recipient'},h('legend',{},'Invitation settings'),
-      h('div',{class:'stamp-fields'},count>1?field('Invitation order',order):undefined,field('Expires after',days)),
-      field('Message · optional, up to 300 characters',note),
-      h('small',{class:'output-note'},'These settings affect the simulated invitation only. NOX sends no order, expiry or message overrides to Leegality.')));
+      h('div',{class:'stamp-fields'},count>1?field('Invitation order',order,true):undefined,field('Expires after',days,true)),
+      field('Message · optional',note,true)));
     const error=h('p',{role:'alert',class:'validation',hidden:true});
     form.append(error,h('div',{class:'actions'},h('button',{type:'submit',class:'btn primary'},'Place signatures')));
     const clearError=()=>{
@@ -143,7 +133,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
   function fieldSummary(person){
     const own=fields.boxes.filter(b=>b.owner===person);
     const pages=[...new Set(own.filter(b=>b.kind==='signature').map(b=>b.page))].sort((x,y)=>x-y);
-    return own.length+' fields · Signature on '+(pages.length>10?pages.length+' pages':'page '+pages.join(', '));
+    return own.length+(own.length===1?' field':' fields')+' · Signature on '+(pages.length>10?pages.length+' pages':'page '+pages.join(', '));
   }
   function stampPanel(){
     const {details:d,total}=stamp.quote;
@@ -159,13 +149,13 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name))));
     return panel;
   }
-  function sandboxChoice(){
-    const eligible=people.filter(p=>p.role==='signer'&&p.channel==='email');
+  function sandboxChoice(markRecipients){
+    const eligible=people.filter(emailSigner);
     const panel=h('section',{class:'execution-choice provider'},
       h('h4',{},'Leegality sandbox'),
-      h('span',{},'One test invitation. Download the signed PDF and audit trail after completion.'));
+      h('span',{},'One signer · Signed PDF and audit trail'));
     const blocked=revision.blob.size>15000000?'Choose a PDF of 15 MB or less to use Leegality.':
-      !eligible.length?'Edit recipients and give a signer an email address. Mobile numbers, reviewers and CC recipients cannot receive this test invitation.':'';
+      !eligible.length?'Edit recipients and give a signer an email address.':'';
     if(blocked){
       panel.append(h('strong',{class:'output-note'},blocked));
       return panel;
@@ -187,6 +177,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       picker.onchange=()=>{
         chosen=picker.value===''?null:eligible[Number(picker.value)];
         open.disabled=!chosen;
+        markRecipients(chosen);
       };
       panel.append(field('Only this signer will be invited',picker));
     }
@@ -196,20 +187,29 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
   function review(){
     const consent=h('input',{type:'checkbox',required:true});
     const preview=invitation(people,settings);
+    const badges=people.map(()=>localOnly('This recipient will not receive a Leegality invitation.'));
+    const methodBadges=people.map(()=>localOnly('Leegality uses the workflow signing method.'));
+    function markRecipients(chosen){
+      people.forEach((p,i)=>{
+        const eligible=!stamp&&emailSigner(p)&&(!chosen||chosen===p);
+        badges[i].hidden=eligible;
+        methodBadges[i].hidden=!eligible;
+      });
+    }
+    markRecipients(null);
     const summary=h('div',{class:'stamp-form'},
       h('dl',{class:'summary'},row('Document',revision.fields.name),row('Revision',revision.ref),
-        stamp?undefined:row('Stamp','No stamp requested'),row('Invitation order',routes[preview.routing]),
-        row('Expires after',settings.days===1?'24 hours':settings.days+' days'),
-        row('Message',preview.message||'No custom message'),
-        row('Placement',fields.boxes.length+' fields · Preview only')),
+        stamp?undefined:row('Stamp','No stamp requested'),row('Invitation order',routes[preview.routing],true),
+        row('Expires after',settings.days===1?'24 hours':settings.days+' days',true),
+        row('Message',preview.message||'No custom message',true),
+        row('Placement',fields.boxes.length+(fields.boxes.length===1?' field':' fields'),true)),
       preview.recipients.map((p,i)=>h('div',{class:'person recipient'},
-        h('strong',{},(i+1)+'. '+p.name),h('span',{},describe(p)),h('span',{},contact(p)),
+        h('strong',{},(i+1)+'. '+p.name,badges[i]),h('span',{},describe(p),p.role==='signer'?methodBadges[i]:undefined),h('span',{},contact(p)),
         p.role==='signer'?h('small',{},fieldSummary(people[i])):undefined)),
-      h('div',{class:'actions'},button('Edit recipients',()=>move(0)),button('Edit placements',()=>move(1))),
-      reviewGuide(people,settings,fields.boxes,kinds,Boolean(stamp)));
+      h('div',{class:'actions'},button('Edit recipients',()=>move(0)),button('Edit placements',()=>move(1))));
     const form=h('form',{class:'execution-choice'},
       h('h4',{},'Local simulation'),
-      h('span',{},'Use every preview setting. Download a watermarked preview PDF and optional JSON report. No PDF upload, emails or credits.'),
+      h('span',{},'Watermarked PDF · No upload or credits'),
       h('label',{class:'checkbox'},consent,'I reviewed the document and recipients.'),
       h('button',{class:'btn',type:'submit'},'Simulate invitations'));
     form.onsubmit=e=>{
@@ -222,7 +222,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       move(3);
     };
     const choices=h('div',{class:'execution-choices'},form);
-    if(!stamp)choices.append(sandboxChoice());
+    if(!stamp)choices.append(sandboxChoice(markRecipients));
     summary.append(h('h3',{},stamp?'Preview this combined request':'How would you like to proceed?'),choices);
     return summary;
   }
@@ -251,7 +251,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       box.append(item);
     });
     if(status==='pending'){
-      box.prepend(guide('Local actions only','Signing, declining, reminders and expiry update the preview. They do not change any Leegality request.'));
+      box.prepend(localOnly());
       box.append(button('Simulate expiry',()=>{run.expired=true;move(4)},'text-button'));
       timer=setTimeout(()=>{
         if(box.isConnected&&!root.closest('[hidden]'))move(progress(run).status==='pending'?3:4);
@@ -260,7 +260,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       const note={declined:'Simulation stopped after a decline.',expired:'Invitation expired. Start a new simulation to try again.',
         completed:'Simulation complete. Your original PDF is unchanged.'};
       box.append(h('p',{role:'status',class:'stamp-help'},note[status]),
-        h('small',{},'Preview only · Typed signature samples appear for simulated signers who signed. No digital signature is applied.'),
+        h('small',{},'Preview only · No digital signature.'),
         previewButton({revision,stamp,run,request,status,rows},download),
         h('div',{class:'actions'},button('Download test report (JSON)',()=>{
           const report={simulation:true,request,document:revision.fields.name,sha256:revision.fingerprint,

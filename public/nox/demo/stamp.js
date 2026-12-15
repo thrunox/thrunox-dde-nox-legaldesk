@@ -1,5 +1,5 @@
 import {h,button} from './dom.js';
-const {stampGuide}=await import('./output-guide.js'+new URL(import.meta.url).search);
+const {localOnly}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const version=new URL(import.meta.url).search;
 const {previewButton}=await import('./preview-pdf.js'+version);
 const {demoOrder,eligibility,makeQuote,number,paymentNote,agreements,organizations,sampleSeries,seriesFor}=await import('./model.js'+version);
@@ -51,7 +51,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
       control.setCustomValidity(control.required&&control.value&&!next?'Enter a value.':'');
     };
     control.oninput=update;
-    return h('label',{class:'field-row'},h('span',{},label+(optional?' · optional':'')),control);
+    return h('label',{class:'field-row'},h('span',{},label+(optional?' · optional':''),localOnly('NOX uses sample stamp inventory.')),control);
   }
   function form(label,submit,children,back){
     const actions=h('div',{class:'actions'});
@@ -86,11 +86,11 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
       const reason=eligibility(details);
       if(reason)setStep(0,reason);else setStep(1);
     },[
-      h('p',{class:'stamp-help'},'Use a fictional unsigned agreement. The amount is the agreement value and does not determine stamp duty.'),
+      h('p',{class:'stamp-help'},'Use an unsigned sample agreement.'),
       fromTemplate?h('p',{},'Agreement details come from your template. Return to the document to change them.'):
         button('Fill sample stamp details',()=>{details={...sample};setStep(0)}),
       fields,
-      h('p',{class:'stamp-help'},'Sample inventory covers Karnataka, Delhi and Maharashtra. No duty rates or article codes are verified.')
+      h('p',{class:'stamp-help'},'Sample inventory · Unverified rates and articles.')
     ]);
   }
   function parties(){
@@ -113,7 +113,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
   }
   function selection(){
     const items=seriesFor(details.jurisdiction);
-    const list=h('fieldset',{class:'denominations'},h('legend',{},'Face value per sample stamp'));
+    const list=h('fieldset',{class:'denominations'},h('legend',{},'Face value per sample stamp',localOnly()));
     const quantity=h('select',{id:'stamp-quantity',required:true});
     const estimate=h('div',{'aria-live':'polite'});
     function calculate(){
@@ -143,7 +143,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
       setStep(3);
     },[
       h('p',{class:'stamp-help'},details.jurisdiction+' · '+details.type+' · Sample inventory only'),
-      list,h('label',{class:'field-row'},h('span',{},'Number of stamps'),quantity),estimate,
+      list,h('label',{class:'field-row'},h('span',{},'Number of stamps',localOnly()),quantity),estimate,
       h('p',{class:'warning'},'Example values only. No live stock is reserved. Check the required duty separately.')
     ],()=>setStep(1));
   }
@@ -207,7 +207,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
       setStep(5,message);
     };
     if (order.artifact) {
-      content.prepend(h('strong',{class:'stamp-help'},onSign?'Stamp simulation complete. Next, confirm the two parties as recipients or change them. No stamp was issued.':'Simulation complete · No stamp issued'),totals(quote));
+      content.prepend(h('strong',{class:'stamp-help'},onSign?'Sample order complete · No stamp issued':'Simulation complete · No stamp issued'),totals(quote));
       if(onSign)controls.append(button('Continue to eSign',()=>onSign(order.artifact),'btn primary'));
       if(!onSign)controls.append(previewButton({revision,stamp:order.artifact},download));
       controls.append(stampSummaryButton(order.artifact,download),button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name)));
@@ -225,7 +225,8 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
     else steps.replaceChildren(...stepLabels.map((label,index)=>h('li',{'aria-current':index===current?'step':undefined,class:index<current?'complete':''},h('span',{},String(index+1)),label)));
     const children=[h('h2',{tabindex:'-1'},onSign&&current===5?(order.artifact?'Ready for eSign':'Simulate stamp issuance'):stepLabels[current])];
     if (error) children.push(h('p',{class:'validation',role:'alert'},error));
-    root.replaceChildren(...children,stampGuide(current,Boolean(onSign)),pane());
+    if(current>=3)children[0].append(localOnly());
+    root.replaceChildren(...children,pane());
   }
 
   function reset() {

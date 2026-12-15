@@ -1,5 +1,4 @@
 import {h,button} from './dom.js';
-const {guide}=await import('./output-guide.js'+new URL(import.meta.url).search);
 
 const errors={
   reference:'Check both the document ID and IRN in the Via API tab.',
@@ -66,7 +65,7 @@ export function sandbox(doc,download,back,signer){
     const pin=h('input',{type:'password',required:true,autocomplete:'off',maxlength:128});
     const form=h('form',{class:'stamp-form'},field('Staging admin PIN',pin),submit('Unlock test signing'));
     form.onsubmit=e=>{e.preventDefault();const value=pin.value;pin.value='';request('unlock',{pin:value})};
-    render('Leegality sandbox',h('p',{},'One test signer · No eStamp. Unlocking checks this session without uploading the PDF.'),
+    render('Leegality sandbox',h('p',{},'Unlock to continue · No PDF upload yet.'),
       doc?.blob.size>15000000?h('p',{},'Choose a PDF of 15 MB or less.'):form);
   }
   function resume(){
@@ -90,8 +89,7 @@ export function sandbox(doc,download,back,signer){
       e.preventDefault();
       request('send',{name,email,consent:'yes',pdf:doc.blob});
     };
-    render('Review test invitation',guide('What goes to Leegality','NOX sends the PDF you can review below, one signer’s name and email, and the workflow and request references.','sent'),
-      guide('What stays in NOX','Other recipients, local placements, extra fields and custom message are excluded. NOX sends no overrides for the workflow’s signature position, verification or expiry.'),
+    render('Review test invitation',
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
   }
   function track(job){

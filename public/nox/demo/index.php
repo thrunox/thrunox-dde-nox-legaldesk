@@ -147,7 +147,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
     <p id="workflow-document"></p>
     <ol id="workflow-steps" aria-label="Stamping progress"></ol>
     <div class="workflow-card" id="workflow-card"></div>
-    <p class="warning">Simulations run locally. Only Send for Test Signing uploads your PDF and signer details to the Leegality sandbox.</p>
+    <p class="warning">Only “Send for Test Signing” uploads your PDF.</p>
   </section>
 </main>
 

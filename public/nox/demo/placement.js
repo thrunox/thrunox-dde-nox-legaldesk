@@ -1,5 +1,5 @@
 import {h,button} from './dom.js';
-const {guide}=await import('./output-guide.js'+new URL(import.meta.url).search);
+const {localOnly}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const {fieldModel,kinds,bounds,conflicts,pageList}=await import('./fields.js'+new URL(import.meta.url).search);
 export {fieldModel,kinds};
 
@@ -49,7 +49,7 @@ export function placement(reader,model,people,back,next){
   const caption=h('span');
   const editValue=h('label',{class:'field-row',hidden:true},caption,value);
   const checked=h('input',{type:'checkbox'});
-  const editCheck=h('label',{class:'checkbox',hidden:true},checked,'Checked in preview PDF');
+  const editCheck=h('label',{class:'checkbox',hidden:true},checked,'Checked',localOnly());
   function setValue(next){
     const box=current();
     if(!box||box.value===next)return;
@@ -58,7 +58,7 @@ export function placement(reader,model,people,back,next){
   value.onchange=()=>setValue(value.value.trim());
   checked.onchange=()=>setValue(checked.checked);
   const actions=h('div',{class:'edit-box'},boxList,details,editValue,editCheck,h('div',{class:'actions'},duplicate,remove),
-    h('label',{class:'field-row'},h('span',{},'Copy position to'),target),range,copy);
+    h('label',{class:'field-row'},h('span',{},'Copy position to',localOnly()),target),range,copy);
   const review=button('Review invitation',()=>{
     const collision=conflicts(model.boxes);
     if(collision.size){select([...collision][0],true);return}
@@ -71,10 +71,8 @@ export function placement(reader,model,people,back,next){
   },'btn primary');
   const palette=h('div',{class:'palette'},
     h('label',{class:'field-row'},h('span',{},badge,'Signer'),owner),
-    h('label',{class:'field-row'},h('span',{},'Add to page'),kind),add);
-  const impact=guide('Placement preview','');
-  impact.setAttribute('aria-live','polite');
-  const tools=h('aside',{class:'field-tools'},palette,impact,
+    h('label',{class:'field-row'},h('span',{},'Add to page',localOnly('Leegality uses its saved position.')),kind),add);
+  const tools=h('aside',{class:'field-tools'},palette,
     h('p',{class:'stamp-help'},'Tap the PDF to place a field. Drag to move it or use the corner to resize.'),
     h('div',{class:'actions'},undo,redo),auto,actions,notice,
     h('div',{class:'actions'},button('Back',back),review));
@@ -122,21 +120,13 @@ export function placement(reader,model,people,back,next){
       options.push(h('option',{value:item.id},'p. '+item.page+' · '+label));
     }
     boxList.replaceChildren(...options);boxList.value=b?.id??'';
-    const reason=kind.value==='signature'
-      ? 'The local PDF shows a typed signature here. Leegality uses its saved position.'
-      : 'This field appears in your local preview PDF after simulated signing. NOX does not send it to Leegality.';
-    const title=kinds[kind.value]+' · Preview only';
-    if(impact.firstChild.textContent!==title){
-      impact.firstChild.textContent=title;
-      impact.lastChild.textContent=reason;
-    }
     badge.dataset.slot=owner.value;
     undo.disabled=!model.canUndo;redo.disabled=!model.canRedo;
     auto.hidden=!missing.length;
     actions.hidden=!model.boxes.length;
     editValue.hidden=!['text','seal'].includes(b?.kind);
     editCheck.hidden=b?.kind!=='checkbox';
-    caption.textContent=b?.kind==='seal'?'Sample seal label':'Preview text';
+    caption.replaceChildren(b?.kind==='seal'?'Sample seal label':'Preview text',localOnly());
     value.placeholder=b?.kind==='seal'?b.owner.name:'Sample text';
     value.value=typeof b?.value==='string'?b.value:'';
     checked.checked=b?.value===true;

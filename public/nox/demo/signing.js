@@ -1,4 +1,5 @@
 import {button,h} from './dom.js';
+const {previewButton}=await import('./preview-pdf.js'+new URL(import.meta.url).search);
 const {guide,reviewGuide}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
   await import('./routing.js'+new URL(import.meta.url).search);
@@ -208,7 +209,7 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       reviewGuide(people,settings,fields.boxes,kinds,Boolean(stamp)));
     const form=h('form',{class:'execution-choice'},
       h('h4',{},'Local simulation'),
-      h('span',{},'Use every preview setting. Download a JSON report. No PDF upload, emails or credits.'),
+      h('span',{},'Use every preview setting. Download a watermarked preview PDF and optional JSON report. No PDF upload, emails or credits.'),
       h('label',{class:'checkbox'},consent,'I reviewed the document and recipients.'),
       h('button',{class:'btn',type:'submit'},'Simulate invitations'));
     form.onsubmit=e=>{
@@ -259,6 +260,8 @@ export function signing({journey,stampSummaryButton,root,steps,headline,document
       const note={declined:'Simulation stopped after a decline.',expired:'Invitation expired. Start a new simulation to try again.',
         completed:'Simulation complete. Your original PDF is unchanged.'};
       box.append(h('p',{role:'status',class:'stamp-help'},note[status]),
+        h('small',{},'Preview only · Typed signature samples appear for simulated signers who signed. No digital signature is applied.'),
+        previewButton({revision,stamp,run,request,status,rows},download),
         h('div',{class:'actions'},button('Download test report (JSON)',()=>{
           const report={simulation:true,request,document:revision.fields.name,sha256:revision.fingerprint,
             stampReference:stamp?.ref||null,stamp:stamp?stampRecord(stamp):undefined,revision:revision.ref,...run,status,recipientStatuses:rows,

@@ -45,7 +45,19 @@ export function placement(reader,model,people,back,next){
     draw();
     if(!n)message('Identical fields already exist on the selected pages.');
   });
-  const actions=h('div',{class:'edit-box'},boxList,details,h('div',{class:'actions'},duplicate,remove),
+  const value=h('input',{type:'text',maxlength:80,autocomplete:'off'});
+  const caption=h('span');
+  const editValue=h('label',{class:'field-row',hidden:true},caption,value);
+  const checked=h('input',{type:'checkbox'});
+  const editCheck=h('label',{class:'checkbox',hidden:true},checked,'Checked in preview PDF');
+  function setValue(next){
+    const box=current();
+    if(!box||box.value===next)return;
+    model.update({...box,value:next});draw();
+  }
+  value.onchange=()=>setValue(value.value.trim());
+  checked.onchange=()=>setValue(checked.checked);
+  const actions=h('div',{class:'edit-box'},boxList,details,editValue,editCheck,h('div',{class:'actions'},duplicate,remove),
     h('label',{class:'field-row'},h('span',{},'Copy position to'),target),range,copy);
   const review=button('Review invitation',()=>{
     const collision=conflicts(model.boxes);
@@ -99,7 +111,7 @@ export function placement(reader,model,people,back,next){
     const options=[h('option',{value:''},'Select a field ('+model.boxes.length+')')];
     for(const item of model.boxes){
       const slot=people.indexOf(item.owner);
-      const label=kinds[item.kind]+' · '+item.owner.name;
+      const label=kinds[item.kind]+' · '+(item.kind==='checkbox'?(item.value?'☑ ':'☐ ')+item.owner.name:item.value||item.owner.name);
       const node=h('div',{class:'sign-box','data-field':item.id,'data-slot':slot,
         tabindex:0,role:'button','aria-pressed':item.id===selected?'true':'false',
         'aria-label':label+' on page '+item.page,title:label},
@@ -111,8 +123,8 @@ export function placement(reader,model,people,back,next){
     }
     boxList.replaceChildren(...options);boxList.value=b?.id??'';
     const reason=kind.value==='signature'
-      ? 'Leegality uses its saved position. NOX does not send these page, size or placement changes.'
-      : 'NOX saves this field in the local report only. It does not embed it in the PDF or send it to Leegality.';
+      ? 'The local PDF shows a typed signature here. Leegality uses its saved position.'
+      : 'This field appears in your local preview PDF after simulated signing. NOX does not send it to Leegality.';
     const title=kinds[kind.value]+' · Preview only';
     if(impact.firstChild.textContent!==title){
       impact.firstChild.textContent=title;
@@ -122,6 +134,12 @@ export function placement(reader,model,people,back,next){
     undo.disabled=!model.canUndo;redo.disabled=!model.canRedo;
     auto.hidden=!missing.length;
     actions.hidden=!model.boxes.length;
+    editValue.hidden=!['text','seal'].includes(b?.kind);
+    editCheck.hidden=b?.kind!=='checkbox';
+    caption.textContent=b?.kind==='seal'?'Sample seal label':'Preview text';
+    value.placeholder=b?.kind==='seal'?b.owner.name:'Sample text';
+    value.value=typeof b?.value==='string'?b.value:'';
+    checked.checked=b?.value===true;
     duplicate.disabled=remove.disabled=copy.disabled=target.disabled=range.disabled=!b;
     details.textContent=b?'Page '+b.page+' · '+Math.round(b.w*100)+'% wide · '+Math.round(b.h*100)+'% high':'Select a box to edit it.';
     notice.classList.toggle('problem',!!(missing.length||collision.size));

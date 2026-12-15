@@ -1,6 +1,7 @@
 import {h,button} from './dom.js';
 const {stampGuide}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const version=new URL(import.meta.url).search;
+const {previewButton}=await import('./preview-pdf.js'+version);
 const {demoOrder,eligibility,makeQuote,number,paymentNote,agreements,organizations,sampleSeries,seriesFor}=await import('./model.js'+version);
 const {exportPdf,summaryPages}=await import('./document.js'+version);
 
@@ -208,6 +209,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
     if (order.artifact) {
       content.prepend(h('strong',{class:'stamp-help'},onSign?'Stamp simulation complete. Next, confirm the two parties as recipients or change them. No stamp was issued.':'Simulation complete · No stamp issued'),totals(quote));
       if(onSign)controls.append(button('Continue to eSign',()=>onSign(order.artifact),'btn primary'));
+      if(!onSign)controls.append(previewButton({revision,stamp:order.artifact},download));
       controls.append(stampSummaryButton(order.artifact,download),button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name)));
       content.append(h('p',{class:'warning'},paymentNote));
     } else {

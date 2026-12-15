@@ -169,3 +169,10 @@ body{font-family:var(--thx-font-sans,Arial,sans-serif)}
 .execution-choice .btn{margin-top:auto;width:100%}
 .execution-choice select{width:100%;min-width:0;max-width:100%}
 .execution-choice small{font-size:13px}
+
+.preview-export{display:grid;gap:6px;justify-items:start;max-width:100%}
+.preview-export small:empty{display:none}
+.preview-export small{color:#9b281d}
+@media(max-width:560px){.preview-export,.preview-export .btn{width:100%}}
+
+.edit-box .checkbox input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none}

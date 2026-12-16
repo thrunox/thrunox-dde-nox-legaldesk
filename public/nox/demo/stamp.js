@@ -31,8 +31,8 @@ export function stampSummaryButton(artifact,download){
   return control;
 }
 
-export function stamping({journey,root,steps,headline,documentLine,download}) {
-  let revision,details,quote,order,onSign,current=0,error='';
+export function stamping({stampAndSign,journey,root,steps,headline,documentLine,download}) {
+  let revision,details,quote,order,onSign,current=0,error='',seriesId='';
   function field(id,label,type='text',options=[],optional=false){
     const attr={name:id,id:'stamp-'+id,required:!optional,autocomplete:'off'};
     const control=type==='select'
@@ -68,6 +68,30 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
     root.querySelector('h2').focus({preventScroll:true});
     steps.scrollIntoView({block:'start'});
   }
+  function seriesPicker(){
+    const input=h('input',{name:'stampSeries',required:true,maxlength:100,autocomplete:'off',placeholder:'Paste the sandbox Series ID'});
+    input.value=seriesId;
+    input.oninput=()=>input.setCustomValidity('');
+    const select=form('Continue to signer',()=>{
+      const id=input.value.trim();
+      if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){
+        input.setCustomValidity('Enter the Series ID from Stamps, using letters, digits, hyphens or underscores.');
+        input.reportValidity();return;
+      }
+      seriesId=id;
+      stampAndSign(id,seriesPicker);
+    },[
+      h('p',{},'In Leegality sandbox, open Stamps → Stamp Series. Choose a series with an unused stamp.'),
+      h('label',{class:'field-row'},h('span',{},'Stamp Series ID'),input),
+      h('p',{class:'stamp-help'},'Check the state and denomination in Leegality. The series supplies the stamp details. Availability is checked when you send.'),
+      h('small',{},'One email signer · Virtual Sign · No stamp purchase or payment here')
+    ],()=>setStep(0));
+    headline.textContent='eStamp + eSign sandbox';
+    documentLine.textContent=revision.fields.name;
+    steps.replaceChildren();
+    root.replaceChildren(h('h2',{tabindex:'-1'},'Choose a sandbox stamp'),select);
+    input.focus();
+  }
   function agreement(){
     const fields=h('div',{class:'stamp-fields'},
       field('jurisdiction','State or jurisdiction','select',choices([...Object.keys(sampleSeries),'Other'])),
@@ -82,10 +106,16 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
         if(!['purpose','article'].includes(input.name))input.disabled=true;
       }
     }
+    const sandboxOption=h('section',{class:'execution-choice'},
+      h('strong',{},'Leegality sandbox · eStamp + eSign'),
+      h('span',{},'Use an existing stamp series with one signer.'),
+      revision.blob.size>15000000?h('small',{},'Choose a PDF of 15 MB or less.'):
+        button('Use sandbox stamp',seriesPicker,'btn primary'));
     return form('Continue to parties',()=>{
       const reason=eligibility(details);
       if(reason)setStep(0,reason);else setStep(1);
     },[
+      sandboxOption,h('h3',{},'Local preview'),
       h('p',{class:'stamp-help'},'Use an unsigned sample agreement.'),
       fromTemplate?h('p',{},'Agreement details come from your template. Return to the document to change them.'):
         button('Fill sample stamp details',()=>{details={...sample};setStep(0)}),
@@ -221,6 +251,8 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
   }
 
   function render() {
+    headline.textContent=current===0?'eStamp':onSign?'eStamp + eSign preview':'eStamp preview';
+    documentLine.textContent=revision.fields.name+' · Revision '+revision.ref;
     if(onSign)journey(current<3?0:1);
     else steps.replaceChildren(...stepLabels.map((label,index)=>h('li',{'aria-current':index===current?'step':undefined,class:index<current?'complete':''},h('span',{},String(index+1)),label)));
     const children=[h('h2',{tabindex:'-1'},onSign&&current===5?(order.artifact?'Ready for eSign':'Simulate stamp issuance'):stepLabels[current])];
@@ -230,7 +262,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
   }
 
   function reset() {
-    onSign=undefined;
+    seriesId='';onSign=undefined;
     revision=undefined;details=undefined;quote=undefined;order=undefined;current=0;error='';
     root.replaceChildren();steps.replaceChildren();documentLine.textContent='';
   }
@@ -244,7 +276,7 @@ export function stamping({journey,root,steps,headline,documentLine,download}) {
         purchaser:'',payer:'',amount:revision.fields.amount || ''};
     }
     onSign=continueSigning;
-    headline.textContent=onSign?'eStamp + eSign preview':'eStamp preview';
+    headline.textContent='eStamp';
     steps.setAttribute('aria-label','Stamping progress');
     documentLine.textContent=(onSign?'Stamp first, then add signers · ':'')+revision.fields.name+' · Revision '+revision.ref;
     render();

@@ -59,7 +59,7 @@ if ($action === 'unlock') {
     fclose($lock);
     session_regenerate_id(true);
     $_SESSION['until'] = time()+1200;
-    $existing = $_SESSION['jobs'][$key] ?? ['status'=>'READY'];
+    $existing = $_SESSION['jobs'][$key] ?? ['status'=>'READY','stampSeriesSupported'=>true];
     unset($existing['recipientHash']);
     respond($existing);
 }
@@ -84,6 +84,13 @@ try {
                 respond(['error'=>'placement'],400);
             }
         }
+        if (array_key_exists('stampSeries',$_POST) || array_key_exists('stampConsent',$_POST)) {
+            try {
+                $payload = withStampSeries($payload, field('stampSeries'), field('stampConsent'));
+            } catch (\InvalidArgumentException) {
+                respond(['error'=>'stamp'],400);
+            }
+        }
         // Persist the reservation before any network I/O. Never retry an ambiguous send.
         $_SESSION['jobs'][$key] = ['status'=>'UNKNOWN','irn'=>$irn];
         if (!session_write_close()) respond(['error'=>'session'],503);
@@ -93,6 +100,7 @@ try {
         session_start();
         $job = ['status'=>'PENDING','irn'=>$irn,'id'=>$data['documentId'],
             'recipientHash'=>hash('sha256',strtolower(field('email')))];
+        if (isset($payload['stampSeries'])) $job['stampSeries'] = $payload['stampSeries'];
         $_SESSION['jobs'][$key] = $job;
         respond(signingView($job, $data));
     }
@@ -107,6 +115,7 @@ try {
         foreach ($_SESSION['jobs'] ?? [] as $prior) {
             if (($prior['id'] ?? null) === $id && isset($prior['recipientHash'])) {
                 $job['recipientHash'] = $prior['recipientHash'];
+                if (isset($prior['stampSeries'])) $job['stampSeries'] = $prior['stampSeries'];
                 break;
             }
         }
@@ -130,7 +139,7 @@ try {
         session_start();
         unset($_SESSION['jobs'][$key]);
     }
-    respond(['error'=>'rejected'],422);
+    respond(['error'=>isset($payload['stampSeries'])?'stampRejected':'rejected'],422);
 } catch (\Throwable) {
     if ($action === 'send') respond(['status'=>'UNKNOWN','irn'=>$irn ?? '']);
     respond(['error'=>'provider'],502);

@@ -50,10 +50,14 @@ function signAnother(){
   el('workflow-card').replaceChildren();
   el('browse-file').focus();
 }
-const workflowUI={signAnother,journey,stampSummaryButton,reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
+function stampAndSign(series,back){
+  stampedSigning.open(revision,undefined,{series,back});
+}
+const workflowUI={stampAndSign,signAnother,journey,stampSummaryButton,reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
   documentLine:el('workflow-document'),download};
 const sign=signing(workflowUI);
 const combined=signing(workflowUI);
+const stampedSigning=signing(workflowUI);
 const stamp=stamping(workflowUI);
 let linkedStamp;
 function execute(kind){
@@ -92,7 +96,7 @@ function invalidate() {
   dirty=true;
   const hadOrder=Boolean(revision);
   revision=undefined;
-  linkedStamp=undefined;stamp.reset();sign.reset();combined.reset();
+  linkedStamp=undefined;stamp.reset();sign.reset();combined.reset();stampedSigning.reset();
   el('doc-status').textContent=hadOrder
     ? 'Document updated. Review the new revision before continuing.'
     : mode==='upload' ? 'Review your PDF, then choose an execution option.' : 'Draft in this tab';
@@ -297,7 +301,7 @@ function refreshActions() {
   for(const id of ['ld-stamp','ld-sign','ld-both'])el(id).disabled=blocked;
   el('ld-hint').textContent=processing?'Checking the document…':upload?.signed?'Signature markers found. Use an unsigned sample PDF.':
     invalidName?'Enter a document name before continuing.':blocked?(mode==='upload'?'Choose a PDF or use the sample above.':'Complete the required agreement details first.'):
-    !selected?'Choose an option above.':selected==='sign'?(upload?.file.size>15000000?'Local preview available. Leegality accepts up to 15 MB.':'Choose local simulation or Leegality at final review.'):selected==='both'?'Local only · Preview PDF':'Local only · Sample stamp';
+    !selected?'Choose an option above.':selected==='sign'?(upload?.file.size>15000000?'Local preview available. Leegality accepts up to 15 MB.':'Choose local simulation or Leegality at final review.'):selected==='both'?'Choose local preview or a sandbox stamp series.':'Local stamp preview · Sandbox stamps require signing.';
   el('download-draft').hidden=mode==='upload' && !upload;
   el('download-draft').disabled=Boolean(processing)||!ready||Boolean(invalidName);
   for(const id of ['browse-file','sample-file','remove-file','load-sample']) el(id).disabled=processing;

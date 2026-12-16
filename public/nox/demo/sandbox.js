@@ -3,6 +3,8 @@ import './leegalityv8.js';
 import {h,button} from './dom.js';
 
 const errors={
+  stamp:'Enter a valid stamp series and confirm the reservation.',
+  stampRejected:'Leegality declined the request. Check the series ID, unused inventory and signer in the sandbox.',
   placement:'Invalid signature coordinates. Review the signature boxes.',
   reference:'Check both the document ID and IRN in the Via API tab.',
   config:'Check the workflow ID, token and admin PIN settings on Render.',
@@ -20,7 +22,7 @@ const attempts=new WeakMap();
 function attemptFor(doc,signer){
   if(!attempts.has(doc))attempts.set(doc,new Map());
   const entries=attempts.get(doc);
-  const key=JSON.stringify([signer.name,signer.email,signer.positions]);
+  const key=JSON.stringify([signer.name,signer.email,signer.positions,signer.stampSeries]);
   if(!entries.has(key))entries.set(key,crypto.randomUUID());
   return entries.get(key);
 }
@@ -82,7 +84,7 @@ export function sandbox(doc,download,back,signer,signAnother){
         if(action==='signed'&&signer?.positions){
           try{
             const {checkPositions}=await import('./coordinates.js'+new URL(import.meta.url).search);
-            note.textContent=await checkPositions(pdf,signer.positions);
+            note.textContent=await checkPositions(pdf,signer.positions,signer.stampSeries?doc.blob:null);
           }catch{note.textContent='Downloaded. Check signature positions manually in the PDF.'}
         }
         return;
@@ -97,6 +99,9 @@ export function sandbox(doc,download,back,signer,signAnother){
       if(!response.ok||!result.status)throw Error();
       if(currentId&&action==='status'&&result.id!==currentId){
         note.textContent='Status belongs to another document. Please refresh.';return;
+      }
+      if(result.status==='READY'&&signer?.stampSeries&&!result.stampSeriesSupported){
+        note.textContent='Stamping is unavailable on this server. No request was sent.';return;
       }
       if(result.status==='READY')doc?recipient():resume();
       else if(action==='unlock'&&result.status==='PENDING'&&result.id&&!signingUrl(result)){
@@ -131,17 +136,21 @@ export function sandbox(doc,download,back,signer,signAnother){
     render('Find your test document',h('p',{},'Copy both values from Leegality → Workflows → Via API. This checks the existing request without sending another invitation.'),form);
   }
   function recipient(){
-    const {name,email,positions}=signer;
+    const {name,email,positions,stampSeries}=signer;
+    const reserve=h('input',{type:'checkbox',required:true});
     const consent=h('input',{type:'checkbox',required:true});
     const form=h('form',{class:'stamp-form'},h('dl',{class:'summary'},h('dt',{},'Test signer'),h('dd',{},name),h('dt',{},'Email'),h('dd',{},email)),
       h('label',{class:'checkbox'},consent,'I control this inbox and authorize sending this sample PDF, name and email to Leegality. This may send email and use sandbox credits.'),
-      submit('Send for Test Signing'));
+      stampSeries?h('label',{class:'checkbox'},reserve,'Reserve a sandbox stamp from series '+stampSeries+' for this agreement.'):undefined,
+      submit(stampSeries?'Send for test stamping and signing':'Send for Test Signing'));
     form.onsubmit=e=>{
       e.preventDefault();
       request('send',{name,email,consent:'yes',pdf:doc.blob,
+        ...(stampSeries?{stampSeries,stampConsent:reserve.checked?'reserve':''}:{}),
         ...(positions?{appearances:JSON.stringify(positions)}:{})});
     };
-    render('Review test invitation',
+    render(stampSeries?'Review stamp and signer':'Review test invitation',
+      stampSeries?h('p',{class:'warning'},'Series '+stampSeries+' · Check the state and denomination before sending. The review PDF excludes the stamp. Confirm it appears in the signing window before signing.'):undefined,
       h('strong',{},positions?'Virtual Sign · '+positions.length+' signature boxes · Page(s) '+[...new Set(positions.map(b=>b.page))].join(', '):'Saved workflow · NOX positions excluded'),
       h('p',{},'This creates a new request for the PDF shown above. Sign in a Leegality popup. Keep NOX open for your signed PDF and audit trail.'),
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
@@ -215,7 +224,8 @@ export function sandbox(doc,download,back,signer,signAnother){
     if(complete)actions.append(button('Download signed PDF',()=>request('signed'),'btn primary'),
       button('Download audit trail',()=>request('audit')));
     if(signAnother)actions.append(button('Sign another PDF',signAnother));
-    render('Test signing · '+job.status,
+    render((job.stampSeries?'Stamp + signing':'Test signing')+' · '+job.status,
+      job.stampSeries?h('strong',{},'Requested stamp series '+job.stampSeries):undefined,
       h('p',{},[job.id&&'Document ID '+job.id,job.irn&&'Reference '+job.irn].filter(Boolean).join(' · ')),
       h('p',{},unknown?'Delivery is uncertain. Check Via API in Leegality before attempting another invitation.':
         complete?'Leegality reports completion. Download your test files below.':

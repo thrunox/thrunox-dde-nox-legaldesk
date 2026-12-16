@@ -23,9 +23,15 @@ export async function coordinates(blob,boxes){
 }
 
 // Read widget rectangles only. This does not authenticate a signature or rewrite the file.
-export async function checkPositions(blob,expected){
+export async function checkPositions(blob,expected,agreement=null){
   const {PDFDocument,PDFName}=await library();
   const pdf=await PDFDocument.load(await blob.arrayBuffer(),{updateMetadata:false});
+  if(agreement){
+    const original=await PDFDocument.load(await agreement.arrayBuffer(),{updateMetadata:false});
+    const offset=pdf.getPageCount()-original.getPageCount();
+    if(offset<1)return 'No extra stamp page detected. Check the downloaded PDF before using it.';
+    expected=expected.map(box=>({...box,page:String(Number(box.page)+offset)}));
+  }
   const actual=[];
   for(const [i,page] of pdf.getPages().entries()){
     const annotations=page.node.Annots();

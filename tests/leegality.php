@@ -95,3 +95,16 @@ foreach ([$one,$one+['email'=>'other@example.com']] as $unverified) {
     }
 }
 echo "Custom placement tests passed\n";
+
+$stamped = withStampSeries($custom, 'TEST_100', 'reserve');
+expect('TEST_100', $stamped['stampSeries']);
+expect('3', $stamped['invitees'][0]['appearances'][0]['page']);
+expect('2', $custom['invitees'][0]['appearances'][0]['page']);
+if (!$stamped['replicateStampCoordinates'] || isset($stamped['stampValue'])) throw new \RuntimeException('Wrong stamp mapping');
+foreach ([[$payload,'TEST_100','reserve'],[$custom,'','reserve'],[$custom,'TEST_100',''],[$custom,'a b','reserve']] as $bad) {
+    try {
+        withStampSeries(...$bad);
+        throw new \RuntimeException('Invalid stamp request accepted');
+    } catch (\InvalidArgumentException) {}
+}
+echo "Sandbox stamp series tests passed\n";

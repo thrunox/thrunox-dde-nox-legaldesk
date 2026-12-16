@@ -56,6 +56,23 @@ function withPositions(array $payload, string $json): array
     return $payload;
 }
 
+// A single pre-procured series determines the state and denomination.
+// With replicateStampCoordinates enabled, page 1 represents all stamp sheets.
+// Leave it unsigned and keep NOX boxes on the original agreement pages.
+function withStampSeries(array $payload, string $series, string $consent): array
+{
+    if ($consent !== 'reserve' || !preg_match('/^[A-Za-z0-9_-]{1,100}$/D', $series)
+        || isset($payload['profileId']) || empty($payload['invitees'][0]['appearances'])) {
+        throw new \InvalidArgumentException();
+    }
+    $payload['stampSeries'] = $series;
+    $payload['replicateStampCoordinates'] = true;
+    foreach ($payload['invitees'][0]['appearances'] as $i=>$position) {
+        $payload['invitees'][0]['appearances'][$i]['page'] = (string)((int)$position['page'] + 1);
+    }
+    return $payload;
+}
+
 function sandboxRequest(string $token, array|string $request): array
 {
     $send = is_array($request);

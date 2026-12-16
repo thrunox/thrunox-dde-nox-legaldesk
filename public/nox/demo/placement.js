@@ -9,7 +9,7 @@ function menu(label,options){
 function position(el,b){
   Object.assign(el.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%'});
 }
-export function placement(reader,model,people,back,next){
+export function placement(reader,model,people,back,next,local=false){
   const paper=reader.paper,pages=[...paper.children],count=pages.length;
   const signers=people.flatMap((p,i)=>p.role==='signer'?[[i,(i+1)+' · '+p.name]]:[]);
   const owner=menu('Active signer',signers),kind=menu('Field type',Object.entries(kinds));
@@ -58,7 +58,7 @@ export function placement(reader,model,people,back,next){
   value.onchange=()=>setValue(value.value.trim());
   checked.onchange=()=>setValue(checked.checked);
   const actions=h('div',{class:'edit-box'},boxList,details,editValue,editCheck,h('div',{class:'actions'},duplicate,remove),
-    h('label',{class:'field-row'},h('span',{},'Copy position to',localOnly()),target),range,copy);
+    h('label',{class:'field-row'},h('span',{},'Copy position to'),target),range,copy);
   const review=button('Review invitation',()=>{
     const collision=conflicts(model.boxes);
     if(collision.size){select([...collision][0],true);return}
@@ -71,7 +71,11 @@ export function placement(reader,model,people,back,next){
   },'btn primary');
   const palette=h('div',{class:'palette'},
     h('label',{class:'field-row'},h('span',{},badge,'Signer'),owner),
-    h('label',{class:'field-row'},h('span',{},'Add to page',localOnly('Leegality uses its saved position.')),kind),add);
+    h('label',{class:'field-row'},h('span',{},'Add to page'),kind),add);
+  const localBadge=localOnly('Only signature boxes can be sent for a placement test.');
+  palette.append(localBadge);
+  localBadge.hidden=!local;
+  kind.addEventListener('change',()=>{localBadge.hidden=!local&&kind.value==='signature'});
   const tools=h('aside',{class:'field-tools'},palette,
     h('p',{class:'stamp-help'},'Tap the PDF to place a field. Drag to move it or use the corner to resize.'),
     h('div',{class:'actions'},undo,redo),auto,actions,notice,
@@ -104,6 +108,7 @@ export function placement(reader,model,people,back,next){
     select(model.add(people[owner.value],kind.value,index+1,(x-rect.left)/rect.width,(y-rect.top)/rect.height));
   }
   function draw(){
+    localBadge.hidden=!local&&kind.value==='signature';
     const collision=conflicts(model.boxes),missing=model.missing(),b=current();
     paper.querySelectorAll('.sign-box').forEach(node=>node.remove());
     const options=[h('option',{value:''},'Select a field ('+model.boxes.length+')')];

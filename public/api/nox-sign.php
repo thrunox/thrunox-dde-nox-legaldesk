@@ -59,19 +59,31 @@ if ($action === 'unlock') {
     fclose($lock);
     session_regenerate_id(true);
     $_SESSION['until'] = time()+1200;
-    respond($_SESSION['jobs'][$key] ?? ['status'=>'READY']);
+    $existing = $_SESSION['jobs'][$key] ?? ['status'=>'READY'];
+    unset($existing['recipientHash']);
+    respond($existing);
 }
 if (($_SESSION['until'] ?? 0) <= time()) respond(['error'=>'session'],401);
 $job = $_SESSION['jobs'][$key] ?? null;
 try {
     if ($action === 'send') {
         if ($key === 'resume') respond(['error'=>'input'],400);
-        if ($job) respond($job);
+        if ($job) {
+            unset($job['recipientHash']);
+            respond($job);
+        }
         $tmp = $_FILES['pdf']['tmp_name'] ?? '';
         if (field('consent') !== 'yes' || !is_string($tmp) || !is_uploaded_file($tmp)
             || filesize($tmp)>MAX_PDF || hash_file('sha256',$tmp)!==$digest) respond(['error'=>'input'],400);
         $irn = 'NOX-'.bin2hex(random_bytes(10));
         $payload = signingPayload($profile, field('name'), field('email'), file_get_contents($tmp), $irn);
+        if (array_key_exists('appearances',$_POST)) {
+            try {
+                $payload = withPositions($payload, field('appearances'));
+            } catch (\InvalidArgumentException) {
+                respond(['error'=>'placement'],400);
+            }
+        }
         // Persist the reservation before any network I/O. Never retry an ambiguous send.
         $_SESSION['jobs'][$key] = ['status'=>'UNKNOWN','irn'=>$irn];
         if (!session_write_close()) respond(['error'=>'session'],503);
@@ -79,7 +91,8 @@ try {
         if (!preg_match('/^[A-Za-z0-9_-]{1,100}$/D',$data['documentId'])
             || (isset($data['irn']) && $data['irn'] !== $irn)) throw new \RuntimeException();
         session_start();
-        $job = ['status'=>'PENDING','irn'=>$irn,'id'=>$data['documentId']];
+        $job = ['status'=>'PENDING','irn'=>$irn,'id'=>$data['documentId'],
+            'recipientHash'=>hash('sha256',strtolower(field('email')))];
         $_SESSION['jobs'][$key] = $job;
         respond(signingView($job, $data));
     }
@@ -91,6 +104,12 @@ try {
             || !preg_match('/^[A-Za-z0-9_-]{1,100}$/D',$id)
             || !preg_match('/^NOX-[a-f0-9]{20}$/D',$irn)) respond(['error'=>'reference'],400);
         $job = ['id'=>$id, 'irn'=>$irn, 'resumed'=>true];
+        foreach ($_SESSION['jobs'] ?? [] as $prior) {
+            if (($prior['id'] ?? null) === $id && isset($prior['recipientHash'])) {
+                $job['recipientHash'] = $prior['recipientHash'];
+                break;
+            }
+        }
     }
     if (!isset($job['id']) || !in_array($action,['resume','status','signed','audit'],true)) respond(['error'=>'input'],400);
     if ($action !== 'resume' && field('expectedId') !== $job['id']) respond(['error'=>'reference'],409);

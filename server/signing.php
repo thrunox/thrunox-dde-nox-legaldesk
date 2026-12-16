@@ -21,11 +21,47 @@ function signingPayload(string $profile, string $name, string $email, string $pd
     ];
 }
 
+// The caller can supply only page numbers and rectangles. Signing options,
+// notifications and the provider endpoint stay under server control.
+function withPositions(array $payload, string $json): array
+{
+    $boxes = json_decode($json, true, 5);
+    if (!is_array($boxes) || !array_is_list($boxes) || !$boxes || count($boxes)>300) {
+        throw new \InvalidArgumentException();
+    }
+    $positions = [];
+    foreach ($boxes as $box) {
+        if (!is_array($box) || !is_string($box['page'] ?? null)
+            || !preg_match('/^[1-9][0-9]{0,2}$/D', $box['page']) || (int)$box['page']>300) {
+            throw new \InvalidArgumentException();
+        }
+        $position = ['page'=>$box['page']];
+        foreach (['x1','y1','x2','y2'] as $axis) {
+            if (!is_int($box[$axis] ?? null) || $box[$axis]<0 || $box[$axis]>14400) {
+                throw new \InvalidArgumentException();
+            }
+            $position[$axis] = $box[$axis];
+        }
+        if ($position['x1'] >= $position['x2'] || $position['y1'] >= $position['y2']) {
+            throw new \InvalidArgumentException();
+        }
+        $positions[] = $position;
+    }
+    unset($payload['profileId']);
+    $payload['invitees'][0] += [
+        'emailNotification'=>false, 'phoneNotification'=>false,
+        'appearances'=>$positions,
+        'signatures'=>[['type'=>'VIRTUAL_SIGN','config'=>['allowDraw'=>true,'allowChoose'=>true]]],
+    ];
+    return $payload;
+}
+
 function sandboxRequest(string $token, array|string $request): array
 {
     $send = is_array($request);
-    $url = 'https://sandbox.leegality.com/api/' . ($send
-        ? 'v3.0/sign/request' : 'v2.1/sign/request?documentId=' . rawurlencode($request));
+    $version = $send && isset($request['profileId']) ? 'v3.0' : 'v2.1';
+    $url = 'https://sandbox.leegality.com/api/'.$version.'/sign/request';
+    if (!$send) $url .= '?documentId=' . rawurlencode($request);
     $client = curl_init($url);
     $options = [
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Auth-Token: ' . $token],
@@ -88,5 +124,15 @@ function signingView(array $job, array $data): array
 {
     $job['status'] = signingStatus($data);
     $job['signUrl'] = signingLink($data);
+    if (isset($job['recipientHash'])) {
+        $people = $data['requests'] ?? $data['invitees'] ?? $data['invitations'] ?? [];
+        $email = $people[0]['email'] ?? null;
+        if ($job['status'] === 'PENDING' && (!is_string($email) || !is_array($people)
+            || count($people)!==1 || !hash_equals($job['recipientHash'], hash('sha256',strtolower(trim($email)))))) {
+            $job['signUrl'] = null;
+            $job['recipientUnverified'] = true;
+        }
+        unset($job['recipientHash']);
+    }
     return $job;
 }

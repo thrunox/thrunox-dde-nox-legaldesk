@@ -68,3 +68,30 @@ foreach ([['requests'=>[$one,$one]],['requests'=>[$one+['signed'=>true]]],
     if (signingLink($case) !== null) throw new \RuntimeException('Unexpected signing link');
 }
 echo "Signing link tests passed\n";
+
+$boxes = [['page'=>'2','x1'=>54,'y1'=>72,'x2'=>258,'y2'=>144]];
+$custom = withPositions($payload, json_encode($boxes));
+$person = $custom['invitees'][0];
+if (isset($custom['profileId']) || $person['appearances'] !== $boxes || empty($payload['profileId'])
+    || $person['emailNotification'] || $person['phoneNotification']) {
+    throw new \RuntimeException('Wrong custom signing payload');
+}
+expect('VIRTUAL_SIGN',$person['signatures'][0]['type']);
+expect($payload['file']['file'],$custom['file']['file']);
+foreach (['bad','[]','{}',json_encode([['page'=>'0']+$boxes[0]]),
+    json_encode([['y1'=>144]+$boxes[0]]),json_encode([['x1'=>-1]+$boxes[0]])] as $invalid) {
+    try {
+        withPositions($payload,$invalid);
+        throw new \RuntimeException('Invalid placement accepted');
+    } catch (\InvalidArgumentException) {}
+}
+$job = ['recipientHash'=>hash('sha256','tester@example.com')];
+$matched = signingView($job,['requests'=>[$one+['email'=>'Tester@example.com']]]);
+expect($link,$matched['signUrl']);
+foreach ([$one,$one+['email'=>'other@example.com']] as $unverified) {
+    $view = signingView($job,['requests'=>[$unverified]]);
+    if (isset($view['recipientHash']) || isset($view['signUrl']) || empty($view['recipientUnverified'])) {
+        throw new \RuntimeException('Unexpected signer accepted');
+    }
+}
+echo "Custom placement tests passed\n";

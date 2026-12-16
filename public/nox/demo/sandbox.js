@@ -3,12 +3,13 @@ import './leegalityv8.js';
 import {h,button} from './dom.js';
 
 const errors={
+  placement:'Invalid signature coordinates. Review the signature boxes.',
   reference:'Check both the document ID and IRN in the Via API tab.',
   config:'Check the workflow ID, token and admin PIN settings on Render.',
   pin:'Incorrect staging admin PIN.',limited:'Too many PIN attempts. Wait five minutes.',
   session:'Session expired. Unlock again. Check Via API before resending.',
   input:'Check the name, email and unsigned PDF (15 MB maximum).',
-  rejected:'Leegality rejected the request. Check workflow settings and recipient details.',
+  rejected:'Leegality rejected the request. Check the signing method, positions and recipient details.',
   unavailable:'This PDF is not available yet. Refresh the status later.',
   provider:'Could not retrieve the latest result. Try refreshing the status later.'
 };
@@ -19,7 +20,7 @@ const attempts=new WeakMap();
 function attemptFor(doc,signer){
   if(!attempts.has(doc))attempts.set(doc,new Map());
   const entries=attempts.get(doc);
-  const key=JSON.stringify([signer.name,signer.email]);
+  const key=JSON.stringify([signer.name,signer.email,signer.positions]);
   if(!entries.has(key))entries.set(key,crypto.randomUUID());
   return entries.get(key);
 }
@@ -77,7 +78,14 @@ export function sandbox(doc,download,back,signer,signAnother){
         if(!root.isConnected)return;
         const name=doc?doc.fields.name.replace(/\.pdf$/i,''):'NOX';
         download(pdf,name+'-'+action+'-'+currentId+'.pdf');
-        note.textContent='Download started.';return;
+        note.textContent='Download started.';
+        if(action==='signed'&&signer?.positions){
+          try{
+            const {checkPositions}=await import('./coordinates.js'+new URL(import.meta.url).search);
+            note.textContent=await checkPositions(pdf,signer.positions);
+          }catch{note.textContent='Downloaded. Check signature positions manually in the PDF.'}
+        }
+        return;
       }
       const result=await response.json();
       if(!root.isConnected)return;
@@ -123,16 +131,18 @@ export function sandbox(doc,download,back,signer,signAnother){
     render('Find your test document',h('p',{},'Copy both values from Leegality → Workflows → Via API. This checks the existing request without sending another invitation.'),form);
   }
   function recipient(){
-    const {name,email}=signer;
+    const {name,email,positions}=signer;
     const consent=h('input',{type:'checkbox',required:true});
     const form=h('form',{class:'stamp-form'},h('dl',{class:'summary'},h('dt',{},'Test signer'),h('dd',{},name),h('dt',{},'Email'),h('dd',{},email)),
       h('label',{class:'checkbox'},consent,'I control this inbox and authorize sending this sample PDF, name and email to Leegality. This may send email and use sandbox credits.'),
       submit('Send for Test Signing'));
     form.onsubmit=e=>{
       e.preventDefault();
-      request('send',{name,email,consent:'yes',pdf:doc.blob});
+      request('send',{name,email,consent:'yes',pdf:doc.blob,
+        ...(positions?{appearances:JSON.stringify(positions)}:{})});
     };
     render('Review test invitation',
+      h('strong',{},positions?'Virtual Sign · '+positions.length+' signature boxes · Page(s) '+[...new Set(positions.map(b=>b.page))].join(', '):'Saved workflow · NOX positions excluded'),
       h('p',{},'This creates a new request for the PDF shown above. Sign in a Leegality popup. Keep NOX open for your signed PDF and audit trail.'),
       button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
   }
@@ -209,6 +219,7 @@ export function sandbox(doc,download,back,signer,signAnother){
       h('p',{},[job.id&&'Document ID '+job.id,job.irn&&'Reference '+job.irn].filter(Boolean).join(' · ')),
       h('p',{},unknown?'Delivery is uncertain. Check Via API in Leegality before attempting another invitation.':
         complete?'Leegality reports completion. Download your test files below.':
+        job.recipientUnverified?'Signer email missing or different. Signing is blocked. Refresh status and check the invitee before continuing.':
         link?'Sign now opens a Leegality popup. Already signed? Refresh status in a few seconds.':
         job.status==='PENDING'?'Signing is not available yet. Refresh status to check again.':'This request is closed.'),
       h('small',{},'Keep the document ID and reference to resume this request later.'),actions);

@@ -161,12 +161,36 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
       return panel;
     }
     let chosen=eligible.length===1?eligible[0]:null;
-    const open=button('Continue to Leegality',()=>{
+    const mode=h('select',{'aria-label':'Signature placement'},
+      h('option',{value:'custom'},'NOX positions · v2.1 test'),
+      h('option',{value:'workflow'},'Saved workflow · v3.0'));
+    const info=h('small',{role:'status'});
+    const explain=()=>{info.textContent=mode.value==='custom'?
+      'Virtual Sign uses the selected signer’s signature boxes. Other fields stay local.':
+      'Leegality chooses placement and signing method. NOX fields stay local.'};
+    mode.onchange=explain;explain();
+    panel.append(field('Signature placement',mode),info);
+    const open=button('Continue to Leegality',async ()=>{
+      const original=revision,selected=chosen;
+      if(!selected||open.disabled)return;
+      let positions=null;
+      if(mode.value==='custom'){
+        open.disabled=mode.disabled=true;
+        try{
+          const {coordinates}=await import('./coordinates.js'+new URL(import.meta.url).search);
+          const boxes=fields.boxes.filter(b=>b.owner===selected&&b.kind==='signature');
+          positions=await coordinates(original.blob,boxes);
+        }catch(e){
+          info.textContent=e.message?.startsWith('Page ')?e.message:'Cannot map the signature boxes. Review placements and use a standard PDF.';
+          return;
+        }finally{open.disabled=!chosen;mode.disabled=false}
+        if(!open.isConnected||original!==revision||selected!==chosen)return;
+      }
       if(!chosen)return;
       headline.textContent='Leegality sandbox';
       steps.replaceChildren();
       steps.setAttribute('aria-label','Sandbox');
-      root.replaceChildren(sandbox(revision,download,()=>move(2),{name:chosen.name,email:chosen.email},signAnother));
+      root.replaceChildren(sandbox(revision,download,()=>move(2),{name:chosen.name,email:chosen.email,positions},signAnother));
       root.querySelector('h2').focus();
     },'btn primary');
     open.disabled=!chosen;
@@ -188,7 +212,7 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     const consent=h('input',{type:'checkbox',required:true});
     const preview=invitation(people,settings);
     const badges=people.map(()=>localOnly('This recipient will not receive a Leegality invitation.'));
-    const methodBadges=people.map(()=>localOnly('Leegality uses the workflow signing method.'));
+    const methodBadges=people.map(()=>localOnly('NOX positions use Virtual Sign. Saved workflows use their configured method.'));
     function markRecipients(chosen){
       people.forEach((p,i)=>{
         const eligible=!stamp&&emailSigner(p)&&(!chosen||chosen===p);
@@ -202,7 +226,7 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
         stamp?undefined:row('Stamp','No stamp requested'),row('Invitation order',routes[preview.routing],true),
         row('Expires after',settings.days===1?'24 hours':settings.days+' days',true),
         row('Message',preview.message||'No custom message',true),
-        row('Placement',fields.boxes.length+(fields.boxes.length===1?' field':' fields'),true)),
+        row('Placement',fields.boxes.length+(fields.boxes.length===1?' field':' fields'),Boolean(stamp))),
       preview.recipients.map((p,i)=>h('div',{class:'person recipient'},
         h('strong',{},(i+1)+'. '+p.name,badges[i]),h('span',{},describe(p),p.role==='signer'?methodBadges[i]:undefined),h('span',{},contact(p)),
         p.role==='signer'?h('small',{},fieldSummary(people[i])):undefined)),
@@ -284,7 +308,7 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     }
     root.replaceChildren(h('h2',{tabindex:'-1'},stamp&&step===2?'Review stamp and invitation':['Who needs to participate?','Place signatures','Review your invitation','Track sample invitations','Local simulation result'][step]),
       ...(stamp&&step!==1?[stampPanel()]:[]),
-      step===0?setup():step===1?placement(reader,fields,people,()=>move(0),()=>move(2)):step===2?review():track());
+      step===0?setup():step===1?placement(reader,fields,people,()=>move(0),()=>move(2),Boolean(stamp)):step===2?review():track());
   }
   return {reset,open(doc,artifact){
     if(doc!==revision||artifact!==stamp){

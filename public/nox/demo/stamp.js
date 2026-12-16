@@ -92,6 +92,64 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
     root.replaceChildren(h('h2',{tabindex:'-1'},'Choose a sandbox stamp'),select);
     input.focus();
   }
+  function inventory(){
+    const doc=revision;
+    const pin=h('input',{type:'password',required:true,autocomplete:'off'});
+    const note=h('p',{role:'status',class:'stamp-help'},'Only the PIN is sent to NOX. Your PDF stays on this device.');
+    const results=h('div',{class:'stamp-content'});
+    const panel=form('Load stamp series',async()=>{
+      if(submit.disabled)return;
+      submit.disabled=true;
+      results.replaceChildren();
+      note.textContent='Checking Leegality sandbox stock…';
+      const body=new FormData();
+      body.set('action','stampInventory');
+      body.set('pin',pin.value);
+      pin.value='';
+      try{
+        const response=await fetch('/api/nox-sign.php',{method:'POST',body,cache:'no-store',
+          headers:{'X-NOX-Sandbox':'1'}});
+        const data=await response.json();
+        if(!panel.isConnected||doc!==revision)return;
+        if(!response.ok||!Array.isArray(data.series)){
+          const errors={pin:'Incorrect admin PIN.',limited:'Too many attempts. Try again in five minutes.',
+            config:'The sandbox is not configured.',inventory:'Could not read stamp inventory. Check Leegality API access.'};
+          note.textContent=errors[data.error]||'Unable to load stamp series. Try again.';
+          return;
+        }
+        if(!data.series.length){note.textContent='No stamp series found in this sandbox.';return}
+        const checked=new Date().toLocaleTimeString();
+        const select=h('select',{},data.series.map((s,i)=>h('option',{value:i},
+          s.seriesNumber+' · '+s.state+' · '+number(s.denomination))));
+        const review=h('div',{class:'stamp-content'});
+        const show=()=>{
+          const s=data.series[Number(select.value)];
+          review.replaceChildren(h('dl',{class:'summary'},
+            dt('Series',s.seriesNumber),dt('State',s.state),dt('Stamp value',number(s.denomination)),
+            dt('Unused',s.unused??'Unknown'),dt('Reserved',s.reserved??'Unknown'),
+            dt('Purpose',s.purpose||'Not supplied'),dt('First party',s.firstPartyName||'Not supplied'),
+            dt('Second party',s.secondPartyName||'Not supplied'),dt('Stamp wording',s.legend||'Not supplied')),
+            h('p',{class:'stamp-help'},'Stock checked at '+checked+'. No stamp reserved.'),
+            s.unused>0?previewButton({revision:doc,series:s},download):
+              h('p',{class:'warning'},s.unused===0?'No unused stamps in this series.':'Available stock could not be verified.'),
+            h('p',{class:'warning'},'Preview only. To use a stamp from this series, choose eStamp + eSign.'));
+        };
+        select.onchange=show;
+        results.replaceChildren(h('label',{class:'field-row'},h('span',{},'Leegality stamp series'),select),review);
+        show();
+        panel.remove();
+        results.append(button('Check again',inventory),button('Back to local preview',()=>setStep(0)));
+        select.focus();
+      }catch{
+        note.textContent='Inventory unavailable. Check your connection and try again.';
+      }finally{submit.disabled=false}
+    },[h('label',{class:'field-row'},h('span',{},'Staging admin PIN'),pin),note],()=>setStep(0));
+    const submit=panel.querySelector('[type=submit]');
+    headline.textContent='eStamp only · Leegality sandbox';
+    steps.replaceChildren();
+    root.replaceChildren(h('h2',{tabindex:'-1'},'Check stamp inventory'),panel,results);
+    pin.focus();
+  }
   function agreement(){
     const fields=h('div',{class:'stamp-fields'},
       field('jurisdiction','State or jurisdiction','select',choices([...Object.keys(sampleSeries),'Other'])),
@@ -116,8 +174,10 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
       if(reason)setStep(0,reason);else setStep(1);
     },[
       onSign ? [sandboxOption,h('h3',{},'Local preview')] : h('section',{class:'execution-choice'},
-        h('strong',{},'Stamp sheet + your PDF'),
-        h('span',{},'Preview on this device. No signers, payment or stamp issuance.')),
+        h('strong',{},'Leegality sandbox · eStamp only'),
+        h('span',{},'Check available stamps and preview the saved party details. No signing or issuance.'),
+        button('Check Leegality inventory',inventory,'btn primary')),
+      onSign?undefined:h('h3',{},'Local preview · Sample values'),
       h('p',{class:'stamp-help'},'Use an unsigned sample agreement.'),
       fromTemplate?h('p',{},'Agreement details come from your template. Return to the document to change them.'):
         button('Fill sample stamp details',()=>{details={...sample};setStep(0)}),

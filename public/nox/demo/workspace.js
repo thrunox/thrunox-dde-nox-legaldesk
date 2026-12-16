@@ -301,7 +301,7 @@ function refreshActions() {
   for(const id of ['ld-stamp','ld-sign','ld-both'])el(id).disabled=blocked;
   el('ld-hint').textContent=processing?'Checking the document…':upload?.signed?'Signature markers found. Use an unsigned sample PDF.':
     invalidName?'Enter a document name before continuing.':blocked?(mode==='upload'?'Choose a PDF or use the sample above.':'Complete the required agreement details first.'):
-    !selected?'Choose an option above.':selected==='sign'?(upload?.file.size>15000000?'Local preview available. Leegality accepts up to 15 MB.':'Choose local simulation or Leegality at final review.'):selected==='both'?'Choose local preview or a sandbox stamp series.':'Download a sample stamp sheet with your PDF. No signing or payment.';
+    !selected?'Choose an option above.':selected==='sign'?(upload?.file.size>15000000?'Local preview available. Leegality accepts up to 15 MB.':'Choose local simulation or Leegality at final review.'):selected==='both'?'Choose local preview or a sandbox stamp series.':'Check Leegality stock or preview sample details. No stamp is issued.';
   el('download-draft').hidden=mode==='upload' && !upload;
   el('download-draft').disabled=Boolean(processing)||!ready||Boolean(invalidName);
   for(const id of ['browse-file','sample-file','remove-file','load-sample']) el(id).disabled=processing;

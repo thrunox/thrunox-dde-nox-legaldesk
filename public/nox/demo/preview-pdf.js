@@ -99,8 +99,8 @@ function stampSheets(quote){
   ]);
 }
 
-export async function previewPdf({revision,stamp,stampQuote,run,request,status,rows}){
-  const watermark=stampQuote?'PREVIEW - NO STAMP ISSUED':mark;
+export async function previewPdf({revision,stamp,stampQuote,series,run,request,status,rows}){
+  const watermark=stampQuote||series?'PREVIEW - NO STAMP ISSUED':mark;
   const {PDFDocument,StandardFonts,degrees,rgb}=await import('../split-pdf/vendor/pdf-lib-1.17.1.js');
   const pdf=await PDFDocument.load(await revision.blob.arrayBuffer(),{updateMetadata:false});
   pdf.setTitle('NOX preview - '+revision.fields.name);
@@ -128,9 +128,21 @@ export async function previewPdf({revision,stamp,stampQuote,run,request,status,r
     pdf.addPage([595,842]).drawImage(image,{x:0,y:0,width:595,height:842});
     canvas.width=canvas.height=0;
   }
-  if(stampQuote){
+  if(stampQuote||series){
+    const sheets=series?layout([
+      ['warning','SANDBOX PREVIEW ONLY / NO STAMP ISSUED'],
+      ['title','Leegality stamp series '+series.seriesNumber],
+      ['text',revision.fields.name],
+      ['heading',series.state+' / INR '+series.denomination],
+      ['text','Purpose: '+(series.purpose||'Not supplied')],
+      ['text','First party: '+(series.firstPartyName||'Not supplied')],
+      ['text','Second party: '+(series.secondPartyName||'Not supplied')],
+      ['heading','Series wording'],
+      ['text',series.legend||'Not supplied'],
+      ['note','Inventory preview only. No stamp has been purchased, reserved or issued.']
+    ]):stampSheets(stampQuote);
     let index=0;
-    for(const canvas of stampSheets(stampQuote)){
+    for(const canvas of sheets){
       const image=await pdf.embedJpg(canvas.toDataURL('image/jpeg',.94));
       pdf.insertPage(index++,[595,842]).drawImage(image,{x:0,y:0,width:595,height:842});
       canvas.width=canvas.height=0;
@@ -155,7 +167,7 @@ export function previewButton(options,download){
     control.disabled=true;control.textContent='Preparing preview…';feedback.textContent='';
     try{
       const blob=await previewPdf(options);
-      if(control.isConnected)download(blob,options.revision.fields.name.replace(/\.pdf$/i,'')+(options.stampQuote?'-estamp-preview.pdf':'-preview.pdf'));
+      if(control.isConnected)download(blob,options.revision.fields.name.replace(/\.pdf$/i,'')+(options.stampQuote||options.series?'-estamp-preview.pdf':'-preview.pdf'));
     }catch{
       feedback.textContent='Could not create this preview. Try again with a smaller, unencrypted PDF.';
     }finally{

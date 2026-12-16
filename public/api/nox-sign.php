@@ -27,23 +27,26 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_NOX_SANDBOX'] ?? 
 $token = (string)getenv('LEEGALITY_SANDBOX_AUTH_TOKEN');
 $profile = (string)getenv('LEEGALITY_SANDBOX_WORKFLOW_ID');
 $pin = (string)getenv('STAGING_ADMIN_PIN');
-if ($profile !== '2ZAhFRa' || $pin === '' || !preg_match('/^[!-~]+$/D', $token)) respond(['error'=>'config'],503);
+if ((field('action') !== 'stampInventory' && $profile !== '2ZAhFRa') || $pin === '' || !preg_match('/^[!-~]+$/D', $token)) respond(['error'=>'config'],503);
 
 session_name('NOXSandbox');
 session_start(['cookie_secure'=>true, 'cookie_httponly'=>true, 'cookie_samesite'=>'Strict',
     'cookie_path'=>'/api/nox-sign.php', 'use_strict_mode'=>1, 'use_only_cookies'=>1]);
 if (session_status() !== PHP_SESSION_ACTIVE) respond(['error'=>'session'],503);
 $action = field('action');
-$key = $digest = field('digest');
-if ($key === 'resume' ? ($action !== 'unlock' && field('resumeId') === '') : !preg_match('/^[a-f0-9]{64}$/D', $key)) respond(['error'=>'input'],400);
+$inventory = $action === 'stampInventory';
+if (!$inventory) {
+    $key = $digest = field('digest');
+    if ($key === 'resume' ? ($action !== 'unlock' && field('resumeId') === '') : !preg_match('/^[a-f0-9]{64}$/D', $key)) respond(['error'=>'input'],400);
 
-// Use a separate session slot per invitation. The digest validates the PDF only.
-if ($key !== 'resume') {
-    $attempt = field('attempt');
-    if (!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $attempt)) respond(['error'=>'input'],400);
-    $key = $digest . ':' . $attempt;
+    // Use a separate session slot per invitation. The digest validates the PDF only.
+    if ($key !== 'resume') {
+        $attempt = field('attempt');
+        if (!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $attempt)) respond(['error'=>'input'],400);
+        $key = $digest . ':' . $attempt;
+    }
 }
-if ($action === 'unlock') {
+if ($action === 'unlock' || $inventory) {
     // Per-instance cap on failed attempts, including attempts with fresh cookies.
     $lock = fopen(sys_get_temp_dir().'/nox-pin-attempts', 'c+');
     if (!$lock || !flock($lock, LOCK_EX)) respond(['error'=>'session'],503);
@@ -57,6 +60,15 @@ if ($action === 'unlock') {
         respond(['error'=>'pin'],403);
     }
     fclose($lock);
+    if ($inventory) {
+        // A stock lookup never unlocks signing or changes an invitation.
+        session_write_close();
+        try {
+            respond(['series'=>sandboxInventory($token)]);
+        } catch (\Throwable) {
+            respond(['error'=>'inventory'],502);
+        }
+    }
     session_regenerate_id(true);
     $_SESSION['until'] = time()+1200;
     $existing = $_SESSION['jobs'][$key] ?? ['status'=>'READY','stampSeriesSupported'=>true];

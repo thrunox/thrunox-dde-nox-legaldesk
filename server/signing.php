@@ -73,6 +73,48 @@ function withStampSeries(array $payload, string $series, string $consent): array
     return $payload;
 }
 
+function inventoryRows(array $body): array
+{
+    $list = $body['data']['seriesList'] ?? null;
+    if (!in_array($body['status'] ?? null, [1,'1'], true) || !is_array($list) || !array_is_list($list)) {
+        throw new \RuntimeException();
+    }
+    $rows = [];
+    foreach ($list as $item) {
+        if (!is_array($item) || !is_string($item['seriesNumber'] ?? null)
+            || trim($item['seriesNumber']) === '' || !is_string($item['state'] ?? null)
+            || trim($item['state']) === '' || !is_numeric($item['denomination'] ?? null)
+            || $item['denomination'] <= 0) continue;
+        $row = ['seriesNumber'=>$item['seriesNumber'], 'state'=>$item['state'],
+            'denomination'=>(float)$item['denomination']];
+        foreach (['unused','reserved'] as $count) {
+            $value = $item[$count] ?? null;
+            $row[$count] = is_int($value) && $value >= 0 ? $value : null;
+        }
+        foreach (['purpose','firstPartyName','secondPartyName','legend'] as $key) {
+            $row[$key] = is_string($item[$key] ?? null) ? trim($item[$key]) : '';
+        }
+        $rows[] = $row;
+    }
+    if ($list && !$rows) throw new \RuntimeException();
+    return $rows;
+}
+
+function sandboxInventory(string $token): array
+{
+    $client = curl_init('https://sandbox.leegality.com/api/v3.1/series/list'
+        . '?firstPartyName=true&secondPartyName=true&purpose=true&legend=true&reserved=true&unused=true');
+    curl_setopt_array($client, [
+        CURLOPT_HTTPGET=>true, CURLOPT_RETURNTRANSFER=>true,
+        CURLOPT_HTTPHEADER=>['Accept: application/json','X-Auth-Token: '.$token],
+        CURLOPT_FOLLOWLOCATION=>false, CURLOPT_SSL_VERIFYPEER=>true, CURLOPT_SSL_VERIFYHOST=>2,
+        CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>12, CURLOPT_MAXFILESIZE=>2097152,
+    ]);
+    $raw = curl_exec($client);
+    if ($raw === false || curl_getinfo($client, CURLINFO_RESPONSE_CODE) !== 200) throw new \RuntimeException();
+    return inventoryRows(json_decode($raw, true, 32, JSON_THROW_ON_ERROR));
+}
+
 function sandboxRequest(string $token, array|string $request): array
 {
     $send = is_array($request);

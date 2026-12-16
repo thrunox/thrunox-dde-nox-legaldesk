@@ -108,3 +108,21 @@ foreach ([[$payload,'TEST_100','reserve'],[$custom,'','reserve'],[$custom,'TEST_
     } catch (\InvalidArgumentException) {}
 }
 echo "Sandbox stamp series tests passed\n";
+
+$sampleSeries = ['seriesNumber'=>'01','state'=>'Delhi','denomination'=>100,'unused'=>0,
+    'firstPartyName'=>'Example','legend'=>'Sample','privateField'=>'omit'];
+$stock = inventoryRows(['status'=>1,'data'=>['seriesList'=>[$sampleSeries]]]);
+expect('01', $stock[0]['seriesNumber']);
+if ($stock[0]['unused'] !== 0 || $stock[0]['reserved'] !== null || isset($stock[0]['privateField'])) {
+    throw new \RuntimeException('Incorrect inventory mapping');
+}
+if (inventoryRows(['status'=>1,'data'=>['seriesList'=>[]]]) !== []) throw new \RuntimeException();
+foreach ([['status'=>0,'data'=>['seriesList'=>[]]],['status'=>1],['status'=>1,'data'=>['seriesList'=>[[]]]]] as $invalid) {
+    try {
+        inventoryRows($invalid);
+    } catch (\RuntimeException) {
+        continue;
+    }
+    throw new \RuntimeException('Invalid inventory accepted');
+}
+echo "Stamp inventory tests passed\n";

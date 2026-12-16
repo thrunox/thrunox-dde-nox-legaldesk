@@ -83,8 +83,8 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
     },[
       h('p',{},'In Leegality sandbox, open Stamps → Stamp Series. Choose a series with an unused stamp.'),
       h('label',{class:'field-row'},h('span',{},'Stamp Series ID'),input),
-      h('p',{class:'stamp-help'},'Check the state and denomination in Leegality. The series supplies the stamp details. Availability is checked when you send.'),
-      h('small',{},'One email signer · Virtual Sign · No stamp purchase or payment here')
+      h('p',{class:'stamp-help'},'Check the state, stamp value, purpose and both party names in Leegality. Changing the signer here leaves the printed party names unchanged.'),
+      h('small',{},'Stock checked on send · One email signer · Virtual Sign · No payment')
     ],()=>setStep(0));
     headline.textContent='eStamp + eSign sandbox';
     documentLine.textContent=revision.fields.name;

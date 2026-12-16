@@ -139,9 +139,13 @@ export function sandbox(doc,download,back,signer,signAnother){
     const {name,email,positions,stampSeries}=signer;
     const reserve=h('input',{type:'checkbox',required:true});
     const consent=h('input',{type:'checkbox',required:true});
-    const form=h('form',{class:'stamp-form'},h('dl',{class:'summary'},h('dt',{},'Test signer'),h('dd',{},name),h('dt',{},'Email'),h('dd',{},email)),
+    const form=h('form',{class:'stamp-form'},h('dl',{class:'summary'},
+      stampSeries?[h('dt',{},'Stamp series'),h('dd',{style:'overflow-wrap:anywhere'},stampSeries),
+        h('dt',{},'Availability'),h('dd',{},'Checked when you send')]:undefined,
+      h('dt',{},'Test signer'),h('dd',{},name),h('dt',{},'Email'),h('dd',{},email)),
+      stampSeries?h('p',{class:'stamp-help'},'The stamp uses the party names and wording saved in Leegality. Changing the signer leaves these details unchanged.'):undefined,
       h('label',{class:'checkbox'},consent,'I control this inbox and authorize sending this sample PDF, name and email to Leegality. This may send email and use sandbox credits.'),
-      stampSeries?h('label',{class:'checkbox'},reserve,'Reserve a sandbox stamp from series '+stampSeries+' for this agreement.'):undefined,
+      stampSeries?h('label',{class:'checkbox'},reserve,'I checked the state, value, purpose and parties. Reserve one sandbox stamp for this agreement.'):undefined,
       submit(stampSeries?'Send for test stamping and signing':'Send for Test Signing'));
     form.onsubmit=e=>{
       e.preventDefault();

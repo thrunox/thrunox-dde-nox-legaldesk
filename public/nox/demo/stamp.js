@@ -106,7 +106,7 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
         if(!['purpose','article'].includes(input.name))input.disabled=true;
       }
     }
-    const sandboxOption=h('section',{class:'execution-choice'},
+    const sandboxOption=onSign && h('section',{class:'execution-choice'},
       h('strong',{},'Leegality sandbox · eStamp + eSign'),
       h('span',{},'Use an existing stamp series with one signer.'),
       revision.blob.size>15000000?h('small',{},'Choose a PDF of 15 MB or less.'):
@@ -115,7 +115,9 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
       const reason=eligibility(details);
       if(reason)setStep(0,reason);else setStep(1);
     },[
-      sandboxOption,h('h3',{},'Local preview'),
+      onSign ? [sandboxOption,h('h3',{},'Local preview')] : h('section',{class:'execution-choice'},
+        h('strong',{},'Stamp sheet + your PDF'),
+        h('span',{},'Preview on this device. No signers, payment or stamp issuance.')),
       h('p',{class:'stamp-help'},'Use an unsigned sample agreement.'),
       fromTemplate?h('p',{},'Agreement details come from your template. Return to the document to change them.'):
         button('Fill sample stamp details',()=>{details={...sample};setStep(0)}),
@@ -148,7 +150,7 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
     const estimate=h('div',{'aria-live':'polite'});
     function calculate(){
       const q=makeQuote(revision,details);
-      estimate.replaceChildren(q?totals(q):h('p',{},'Choose a denomination to see the breakdown.'));
+      estimate.replaceChildren(q?(onSign?totals(q):h('strong',{},'Sample stamp value · '+number(q.duty/100))):h('p',{},'Choose a denomination to see the breakdown.'));
     }
     function select(value){
       const item=items.find(s=>String(s.value)===String(value)&&s.available);
@@ -167,7 +169,7 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
     }
     quantity.onchange=()=>{details.quantity=quantity.value;calculate()};
     select(details.value);
-    return form('Review order',()=>{
+    return form(onSign?'Review order':'Review stamp preview',()=>{
       quote=makeQuote(revision,details);
       if(!quote)return setStep(2,'Review your party details and choose an available quantity.');
       setStep(3);
@@ -187,17 +189,22 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
       h('small',{},d.jurisdiction+' · '+d.type),h('b',{},number(quote.duty/100)),
       h('span',{},d.quantity+' × '+number(Number(d.value))),h('span',{},d.first+' / '+d.second),
       h('small',{},'Illustration only · Original PDF unchanged'));
-    return form('Continue to payment simulation',()=>{
-      if(order)return;
-      order=demoOrder(quote,'NOX-DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase(),()=>new Date().toISOString().slice(0,10));
-      setStep(4);
-    },[
+    const reviewContent=[
       h('div',{class:'order-grid'},h('div',{class:'stamp-content'},
         group('Agreement',0,dt('Document',revision.fields.name),dt('Revision',revision.ref),dt('Type',d.type),
           dt('Jurisdiction',d.jurisdiction),dt('Consideration',number(Number(d.amount))),dt('Date',d.date||'—'),dt('Purpose',d.purpose||'—'),dt('Article reference',d.article||'—')),
         group('Parties',1,dt('First party',line('first')),dt('Second party',line('second')),
           dt('Purchaser',d[d.purchaser]),dt('Payer',d.payer==='shared'?'Shared':d[d.payer]))),
-        h('div',{class:'stamp-content'},preview,button('Edit stamps',()=>setStep(2)),totals(quote))),
+        h('div',{class:'stamp-content'},preview,button('Edit stamps',()=>setStep(2)),onSign?totals(quote):undefined))
+    ];
+    if(!onSign)return h('div',{class:'stamp-content'},...reviewContent,
+      h('p',{class:'stamp-help'},'Your download starts with a sample stamp sheet followed by your agreement. Every page is marked as a preview. No stamp is issued.'),
+      h('div',{class:'actions'},button('Back',()=>setStep(2)),previewButton({revision,stampQuote:quote},download)));
+    return form('Continue to payment simulation',()=>{
+      if(order)return;
+      order=demoOrder(quote,'NOX-DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase(),()=>new Date().toISOString().slice(0,10));
+      setStep(4);
+    },[...reviewContent,
       h('label',{class:'checkbox'},h('input',{type:'checkbox',required:true,id:'stamp-consent'}),
         'I reviewed this sample order. No payment or stamp request will be sent.')
     ],()=>setStep(2));
@@ -239,7 +246,6 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
     if (order.artifact) {
       content.prepend(h('strong',{class:'stamp-help'},onSign?'Sample order complete · No stamp issued':'Simulation complete · No stamp issued'),totals(quote));
       if(onSign)controls.append(button('Continue to eSign',()=>onSign(order.artifact),'btn primary'));
-      if(!onSign)controls.append(previewButton({revision,stamp:order.artifact},download));
       controls.append(stampSummaryButton(order.artifact,download),button('Download unchanged agreement',()=>download(revision.blob,revision.fields.name)));
       content.append(h('p',{class:'warning'},paymentNote));
     } else {
@@ -251,10 +257,10 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
   }
 
   function render() {
-    headline.textContent=current===0?'eStamp':onSign?'eStamp + eSign preview':'eStamp preview';
+    headline.textContent=onSign?'eStamp + eSign preview':'eStamp only · Preview';
     documentLine.textContent=revision.fields.name+' · Revision '+revision.ref;
     if(onSign)journey(current<3?0:1);
-    else steps.replaceChildren(...stepLabels.map((label,index)=>h('li',{'aria-current':index===current?'step':undefined,class:index<current?'complete':''},h('span',{},String(index+1)),label)));
+    else steps.replaceChildren(...stepLabels.slice(0,4).map((label,index)=>h('li',{'aria-current':index===current?'step':undefined,class:index<current?'complete':''},h('span',{},String(index+1)),label)));
     const children=[h('h2',{tabindex:'-1'},onSign&&current===5?(order.artifact?'Ready for eSign':'Simulate stamp issuance'):stepLabels[current])];
     if (error) children.push(h('p',{class:'validation',role:'alert'},error));
     if(current>=3)children[0].append(localOnly());
@@ -268,7 +274,7 @@ export function stamping({stampAndSign,journey,root,steps,headline,documentLine,
   }
 
   return {open(nextRevision,continueSigning) {
-    if (revision!==nextRevision) {
+    if (revision!==nextRevision || Boolean(onSign)!==Boolean(continueSigning)) {
       reset();
       revision=nextRevision;
       details={...revision.fields,value:'',quantity:'1',jurisdiction:revision.fields.jurisdiction || '',type:revision.fields.type || '',signed:revision.fields.signed || '',

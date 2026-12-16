@@ -10,7 +10,9 @@
   <div class="flow-intro">
     <div><p class="eyebrow">Digital document execution</p>
     <h1>Preview your E-Stamp document.</h1>
-    <p>Choose your PDF to see a sample stamped layout directly on your device. Once the preview is ready, review a testing estimate or continue to your saved draft.</p></div>
+    <p><a class="cta" href="/nox/demo/?mode=upload&amp;flow=stamp">Open eStamp only preview →</a></p>
+    <p>Download a sample stamp sheet with your PDF without signing. No stamp is issued.</p>
+    <p>For the previous estimate and saved draft workflow, choose a PDF below.</p></div>
     <a href="drafts/">Open my saved drafts →</a>
   </div>
   <ol class="workflow-steps" aria-label="E-Stamp workflow steps">

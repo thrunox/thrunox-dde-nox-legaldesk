@@ -78,7 +78,29 @@ function executionPages(revision,request,run,status,rows){
   return layout(blocks);
 }
 
-export async function previewPdf({revision,stamp,run,request,status,rows}){
+function stampSheets(quote){
+  const d=quote.details;
+  const amount=value=>'INR '+Number(value).toLocaleString('en-IN',{maximumFractionDigits:2});
+  return layout([
+    ['warning','LOCAL PREVIEW ONLY  /  NO STAMP ISSUED'],
+    ['title','eStamp preview'],
+    ['text',quote.revision.fields.name],
+    ['heading',d.jurisdiction+'  /  '+d.type],
+    ['text','Sample stamp value: '+amount(quote.duty/100)+' ('+d.quantity+' × '+amount(d.value)+')'],
+    ['text','Consideration: '+amount(d.amount)],
+    ...[d.article&&'Article (unverified): '+d.article,d.purpose&&'Purpose: '+d.purpose,d.date&&'Execution date: '+d.date]
+      .filter(Boolean).map(line=>['text',line]),
+    ['heading','Parties'],
+    ['text','First party: '+d.first+' ('+d.firstType+')'],
+    ['text','Second party: '+d.second+' ('+d.secondType+')'],
+    ['text','Purchased by: '+d[d.purchaser]],
+    ['text','Duty payer: '+(d.payer==='shared'?'Shared by both':d[d.payer])],
+    ['note','Sample values only. No payment, stamp duty or signature has been processed.']
+  ]);
+}
+
+export async function previewPdf({revision,stamp,stampQuote,run,request,status,rows}){
+  const watermark=stampQuote?'PREVIEW - NO STAMP ISSUED':mark;
   const {PDFDocument,StandardFonts,degrees,rgb}=await import('../split-pdf/vendor/pdf-lib-1.17.1.js');
   const pdf=await PDFDocument.load(await revision.blob.arrayBuffer(),{updateMetadata:false});
   pdf.setTitle('NOX preview - '+revision.fields.name);
@@ -106,13 +128,21 @@ export async function previewPdf({revision,stamp,run,request,status,rows}){
     pdf.addPage([595,842]).drawImage(image,{x:0,y:0,width:595,height:842});
     canvas.width=canvas.height=0;
   }
+  if(stampQuote){
+    let index=0;
+    for(const canvas of stampSheets(stampQuote)){
+      const image=await pdf.embedJpg(canvas.toDataURL('image/jpeg',.94));
+      pdf.insertPage(index++,[595,842]).drawImage(image,{x:0,y:0,width:595,height:842});
+      canvas.width=canvas.height=0;
+    }
+  }
   for(const page of pdf.getPages()){
     const g=geometry(page);
-    const size=Math.min(g.width*.83/font.widthOfTextAtSize(mark,1),g.height*.09);
-    const length=font.widthOfTextAtSize(mark,size);
+    const size=Math.min(g.width*.83/font.widthOfTextAtSize(watermark,1),g.height*.09);
+    const length=font.widthOfTextAtSize(watermark,size);
     const theta=Math.atan2(g.height,g.width)*.58;
     const origin=g.point((g.width-length*Math.cos(theta))/2,(g.height-length*Math.sin(theta))/2);
-    page.drawText(mark,{...origin,font,size,rotate:degrees(g.angle+theta*180/Math.PI),color:rgb(.68,.13,.09),opacity:.22});
+    page.drawText(watermark,{...origin,font,size,rotate:degrees(g.angle+theta*180/Math.PI),color:rgb(.68,.13,.09),opacity:.22});
   }
   return new Blob([await pdf.save({updateFieldAppearances:false})],{type:'application/pdf'});
 }
@@ -125,7 +155,7 @@ export function previewButton(options,download){
     control.disabled=true;control.textContent='Preparing preview…';feedback.textContent='';
     try{
       const blob=await previewPdf(options);
-      if(control.isConnected)download(blob,options.revision.fields.name.replace(/\.pdf$/i,'')+'-preview.pdf');
+      if(control.isConnected)download(blob,options.revision.fields.name.replace(/\.pdf$/i,'')+(options.stampQuote?'-estamp-preview.pdf':'-preview.pdf'));
     }catch{
       feedback.textContent='Could not create this preview. Try again with a smaller, unencrypted PDF.';
     }finally{

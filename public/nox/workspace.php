@@ -105,7 +105,7 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
     <?php
 };
 $mobileServices = [
-    ['E-Stamp', 'stamp', 'Review a document for stamping.', ''],
+    ['E-Stamp', 'stamp', 'Preview a stamp without signing.', '', 'stamp'],
     ['E-Sign', 'sign', 'Sign a test PDF with Leegality.', '', 'sign'],
     ['E-Stamp + E-Sign', 'copy', 'Local stamping and signing demo.', '', 'both'],
     ['Contracts & CLM', 'folder', 'Prepare and manage contracts.', 'Contract Lifecycle Management (CLM)'],

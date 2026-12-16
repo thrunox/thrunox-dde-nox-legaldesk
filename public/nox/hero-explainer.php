@@ -215,7 +215,7 @@
                   <div class="nox-branch-lines" aria-hidden="true"><span></span></div>
                   <div class="nox-branch-targets">
                     <a class="nox-branch-btn" href="#nox-tools">Download &amp; Use</a>
-                    <a class="nox-branch-btn" href="/e-stamp/">Proceed to Execution</a>
+                    <a class="nox-branch-btn" href="/nox/demo/?mode=upload&amp;flow=stamp">Proceed to Execution</a>
                   </div>
                 </div>
 

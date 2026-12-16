@@ -99,7 +99,7 @@ $routeKey = 'nox';
           </div>
 
           <div style="display:grid;gap:8px;">
-            <a class="thx-btn thx-btn--primary" href="/e-stamp/">Use File in E-Stamp Preview &rarr;</a>
+            <a class="thx-btn thx-btn--primary" href="/nox/demo/?mode=upload&amp;flow=stamp">Use File in E-Stamp Preview &rarr;</a>
             <a class="thx-btn thx-btn--secondary" href="/support/">Enterprise Support Desk</a>
           </div>
         </div>

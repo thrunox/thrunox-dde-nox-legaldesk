@@ -133,7 +133,7 @@ $noxUseCases = [
             </div>
             <p>Explore the digital stamping journey.</p>
             <div class="nox-v-bento-links">
-              <a class="thx-btn thx-btn--secondary" href="/e-stamp/">Explore preview &rarr;</a>
+              <a class="thx-btn thx-btn--secondary" href="/nox/demo/?mode=upload&amp;flow=stamp">Explore preview &rarr;</a>
               <span class="nox-v-mini-note">Demo only &bull; No legal stamp</span>
             </div>
           </div>
@@ -270,7 +270,7 @@ $noxUseCases = [
                 <h4>Explore E-Stamp Placement</h4>
                 <p>Preview state selection, party details, Page-1 header overlay, and mock fee calculations. No real money or statutory certificate issued.</p>
                 <div class="nox-v-wf-actions">
-                  <a class="thx-btn thx-btn--navy" href="/e-stamp/">Explore E-Stamp Preview &rarr;</a>
+                  <a class="thx-btn thx-btn--navy" href="/nox/demo/?mode=upload&amp;flow=stamp">Explore E-Stamp Preview &rarr;</a>
                 </div>
               </div>
               <div class="nox-v-wf-illus" aria-hidden="true">

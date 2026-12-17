@@ -167,6 +167,13 @@ $('save').onclick=async()=>{
   finally{$('save').disabled=false}
 };
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('bulkOpen').onclick=async()=>{
+  const current=draft;
+  try{
+    const {openBatch}=await import('./batch.js');
+    if(current===draft)openBatch(current,download);
+  }catch{tell('Bulk PDF could not load. Refresh the page and try again.')}
+};
 function release(){
   clearTimeout(timer);revision++;
   if(pdfUrl)URL.revokeObjectURL(pdfUrl);

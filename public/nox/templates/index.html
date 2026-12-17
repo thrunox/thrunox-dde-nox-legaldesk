@@ -43,6 +43,7 @@
   <div class="toolbar">
     <button id="back">← Gallery</button>
     <strong id="current"></strong>
+    <button id="bulkOpen" aria-haspopup="dialog">Bulk PDF</button>
     <button id="save">Save draft</button>
   </div>
   <div id="steps" role="group" aria-label="Document steps"></div>
@@ -60,6 +61,37 @@
 <dialog id="modal" aria-labelledby="dialogTitle">
  <div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">×</button></div>
  <div id="dialogBody"></div>
+</dialog>
+<dialog id="batch" aria-labelledby="batchTitle">
+  <div class="row"><h2 id="batchTitle">Bulk PDF</h2><button id="batchClose" aria-label="Close bulk PDF">×</button></div>
+  <p id="batchTemplate"></p>
+  <p class="muted" id="batchIntro">Make up to 100 documents on this device. No files are uploaded, stamped or signed.</p>
+  <div id="batchSetup">
+    <h3>1. Download the field names</h3>
+    <p>Use one row per document. Keep the headers, enter dates and numbers as text and paste values only.</p>
+    <div class="row"><button id="xlsx">Excel sheet</button><button id="csv">CSV header</button></div>
+    <h3>2. Choose the completed sheet</h3>
+    <label class="batchPick">Choose XLSX or CSV · 2 MB max
+      <input id="batchInput" type="file" accept=".xlsx,.csv">
+    </label>
+  </div>
+  <p id="batchStatus" role="status"></p>
+  <div id="batchReview" hidden>
+    <div class="row"><h3>Review documents</h3><button id="replaceSheet">Change file</button></div>
+    <div class="row">
+      <button id="prevRow" aria-label="Previous document">←</button>
+      <select id="batchRow" aria-label="Spreadsheet row"></select>
+      <button id="nextRow" aria-label="Next document">→</button>
+    </div>
+    <details id="batchDetails"><summary>Check field values</summary><dl id="batchValues"></dl></details>
+    <div id="batchPages" class="sample" tabindex="0" aria-label="Document preview"></div>
+    <button type="button" id="batchZoom" aria-pressed="false">Enlarge preview</button>
+    <label class="batchConfirm"><input id="batchConsent" type="checkbox"> I checked the entries and the shared document text.</label>
+    <button class="primary wide" id="makeBatch" disabled>Create PDFs</button>
+    <a class="wide primary" id="batchLink" hidden>Download ZIP</a>
+    <button id="batchStop" class="wide" hidden>Cancel generation</button>
+  </div>
+  <p class="note">Every row replaces all guided answers. Text entered directly in Edit, including names or notes, repeats in every PDF. Review it before generating.</p>
 </dialog>
 <script type="module" src="studio.js"></script>
 </body></html>

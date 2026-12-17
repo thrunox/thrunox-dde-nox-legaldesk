@@ -143,3 +143,46 @@ dialog:has(.enlarged){width:min(96%,1050px)}
  article>span{font-size:11px;padding-top:8px}
  .thumb>span{font-size:9px}
 }
+
+#batch{overflow-wrap:anywhere;padding-top:10px}
+#batch>.row:first-child{top:-10px}
+#batchClose,#prevRow,#nextRow{min-width:44px;padding:6px;font-size:20px}
+#batchTemplate{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px}
+#batchSetup,#batchReview{margin:16px 0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#batchSetup h3{margin-top:8px}
+#batchSetup p,#batchReview label{font-size:14px}
+#batchSetup .row button{flex:1;padding-inline:6px}
+#xlsx{background:var(--gold);border-color:#ceaa64}
+.batchPick{position:relative;cursor:pointer;padding:16px 8px;background:#edf2f8;color:var(--ink);border:1px dashed #6c8199;border-radius:12px;text-align:center;font-weight:700;font-size:14px}
+.batchPick:focus-within{outline:3px solid #387be0}
+#batchInput{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#batchStatus{margin:12px 0;color:#235360;font-size:14px}
+#batchStatus.error{color:#952d26}
+#batchRow{flex:1;font-size:16px}
+.batchConfirm{display:flex;align-items:center;gap:10px;cursor:pointer}
+.batchConfirm input{accent-color:var(--ink);min-height:22px;width:22px;height:22px;flex:none}
+#batchPages{max-height:43dvh}
+#batchReview .row{flex-wrap:wrap}
+#batchReview .row:has(select){flex-wrap:nowrap}
+#batchPages:focus-visible{outline:3px solid #387be0}
+@media(max-width:820px){
+ .toolbar{gap:6px}
+ .toolbar button{padding:9px 7px;font-size:13px;flex:1}
+ #batch{padding:10px 14px 16px;width:95%}
+}
+
+#batch:has(#batchReview:not([hidden])) #batchIntro{display:none}
+#batchPages.zoomed canvas{min-width:760px}
+#batchZoom{justify-self:center;padding:8px 14px}
+#batchDetails{border:1px solid var(--edge);border-radius:10px}
+#batchDetails summary{cursor:pointer;padding:11px;font-weight:650;font-size:14px}
+#batchValues{max-height:34dvh;margin:0;overflow:auto;padding:0 12px}
+#batchValues dt{color:var(--muted);font-size:13px}
+#batchValues dd{margin:2px 0 12px;white-space:pre-wrap}
+@media(max-width:520px){
+  #batchTemplate{font-size:14px}
+  #batchReview{gap:8px;margin:10px 0}
+  #batchPages{max-height:31dvh}
+  #batchPages.zoomed{max-height:46dvh}
+  #batch button,#batch a,#batchInput{-webkit-tap-highlight-color:transparent}
+}

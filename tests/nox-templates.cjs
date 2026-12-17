@@ -59,7 +59,69 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
   assert.equal(await page.locator('#panel button:disabled').count(),3);
   await page.check('.consent input');
   assert.equal(await page.locator('#panel button:disabled').count(),0);
+  // Both file formats must use the exact fields from the edited draft.
+  const checked=await page.evaluate(async()=>{
+   const {catalog}=await import('./catalog.js');
+   const {fields,createDraft}=await import('./document.js');
+   const {workbook,csvHeader,importRows}=await import('./spreadsheet.js');
+   const {unzipSync}=await import('../split-pdf/vendor/fflate-0.8.3.js');
+   for(const t of catalog){
+    const keys=fields(createDraft(t));
+    const xlsx=unzipSync(new Uint8Array(await workbook(keys).arrayBuffer()));
+    const xml=new DOMParser().parseFromString(new TextDecoder().decode(xlsx['xl/worksheets/sheet1.xml']),'application/xml');
+    const headers=Array.from(xml.getElementsByTagNameNS('*','t'),n=>n.textContent);
+    if(JSON.stringify(keys)!==JSON.stringify(headers))throw Error(t.id);
+    const values=keys.map((k,i)=>i===0?'"Line one, ""quoted""\nLine two"':'Example').join(',');
+    const file=new File([csvHeader(keys),values],'sheet.csv');
+    const rows=await importRows(file,keys);
+    if(rows[0].values[keys[0]]!=='Line one, "quoted"\nLine two')throw Error(t.id);
+   }
+   return catalog.length;
+  });
+  assert.equal(checked,50);
+  await page.tap('#bulkOpen');
+  await page.waitForSelector('#csv');
+  const header=await page.evaluate(async()=>{
+   const {catalog}=await import('./catalog.js');
+   const {fields,createDraft}=await import('./document.js');
+   return fields(createDraft(catalog.find(t=>t.id==='nda'))).reverse();
+  });
+  const csv=rows=>page.setInputFiles('#batchInput',{name:'batch.csv',mimeType:'text/csv',
+   buffer:Buffer.from([header.join(','),...rows].join('\r\n'))});
+  const rows=Array.from({length:101},(_,i)=>header.map(()=>('Row-'+(i+1))).join(','));
+  await csv(rows);
+  await page.waitForSelector('#batchStatus.error');
+  assert.match(await page.innerText('#batchStatus'),/100/);
+  await csv(['missing']);
+  await page.waitForFunction(()=>document.getElementById('batchStatus').textContent.includes('Row 2'));
+  assert.equal(await page.isVisible('#batchLink'),false);
+  await csv(rows.slice(0,100));
+  await page.waitForSelector('#batchRow');
+  assert.equal(await page.locator('#batchRow option').count(),100);
+  await page.tap('#batchZoom');
+  assert.equal(await page.getAttribute('#batchZoom','aria-pressed'),'true');
+  await page.tap('#nextRow');
+  await page.tap('#batchDetails summary');
+  assert.equal(await page.locator('#batchValues dd').first().innerText(),'Row-2');
+  await page.tap('#batchDetails summary');
+  await page.check('#batchConsent');
+  await page.evaluate(()=>{document.getElementById('makeBatch').click();document.getElementById('batchStop').click()});
+  assert.equal(await page.isVisible('#batchLink'),false);
+  await page.tap('#makeBatch');
+  await page.waitForSelector('#batchLink:visible',{timeout:60000});
+  const archive=await page.evaluate(async()=>{
+   const {unzipSync}=await import('../split-pdf/vendor/fflate-0.8.3.js');
+   const {PDFDocument}=await import('../split-pdf/vendor/pdf-lib-1.17.1.js');
+   const zip=unzipSync(new Uint8Array(await (await fetch(document.getElementById('batchLink').href)).arrayBuffer()));
+   for(const data of Object.values(zip))await PDFDocument.load(data);
+   return Object.keys(zip);
+  });
+  assert.equal(archive.length,100);
+  assert.ok(archive.includes('nda-row-101.pdf'));
+  await page.click('#batchClose');
+  await page.tap('#bulkOpen');
+  assert.equal(await page.isVisible('#batchLink'),false);
   assert.deepEqual(errors,[]);
-  console.log('Template catalogue, exports, draft and review checks passed.');
+  console.log('Template catalogue, exports, draft, review and batch checks passed.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -24,6 +24,7 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/nox/tool-info.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/legaldesk.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/toolkit.css') ?>">
+  <link rel="stylesheet" href="<?= $v('/nox/mobile-home.css') ?>" media="(max-width: 1023px)">
 </head>
 <body class="thx-app-body nox-page">
 <?php require __DIR__ . '/workspace.php'; ?>

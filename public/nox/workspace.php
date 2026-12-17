@@ -25,6 +25,9 @@ $mobileIcons = [
     'download' => '<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
     'upload' => '<path d="M12 15V3M8 7l4-4 4 4M4 15v5h16v-5"/>',
     'hash' => '<path d="m10 3-4 18m12-18-4 18M4 9h17M3 15h17"/>',
+    'numbered' => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 11h8m-6 5 2-1v4m-2 0h4"/>',
+    'photo-stack' => '<rect x="6" y="3" width="15" height="15" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12M6 15l5-5 3 3 3-3 4 4"/><circle cx="16" cy="7" r="1"/>',
+    'photo-page' => '<path d="M5 2h10l4 4v16H5zM14 2v6h5M8 15l3-3 5 5H8z"/>',
     'image' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 5-4 3 3 4-5 4 5"/>',
     'flow' => '<circle cx="12" cy="4" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m11 6-5 11m7-11 5 11"/>',
     'check' => '<path d="m5 12 4 4L19 6"/>',
@@ -105,6 +108,9 @@ $toolSummaries = [
 ];
 $mobileToolCard = static function (array $tool, ?string $label = null, bool $catalog = false) use ($mobileIcon, $previewGuides, $toolInfoTooltip, $toolSummaries): void {
     [$name, $icon, $action, $keywords] = $tool;
+    if (!$catalog) {
+        $icon = ['Pagination'=>'numbered', 'Image to PDF'=>'photo-stack', 'PDF to Image'=>'photo-page'][$name] ?? $icon;
+    }
     $directTool = str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
     $status = $directTool ? 'Available' : match ($action) {
         'merge' => '',
@@ -131,17 +137,16 @@ $mobileToolCard = static function (array $tool, ?string $label = null, bool $cat
       <?php if ($catalog): ?>
         <small><?= htmlspecialchars($toolSummaries[$name] ?? $tool['description']) ?></small>
         <?php if (!$url): ?><span class="kit-soon"><?= htmlspecialchars($status) ?></span><?php endif; ?>
-      <?php elseif ($status || $url): ?><small><?= $url ? 'Open tool &rarr;' : $status ?></small><?php endif; ?>
+      <?php endif; ?>
     <?php if ($url): ?></a><?php elseif ($action): ?></button><?php else: ?></div><?php endif; ?>
-    <?php $toolInfoTooltip($label ?? $name, $tool['description'], $status); ?>
+    <?php if ($catalog) $toolInfoTooltip($label ?? $name, $tool['description'], $status); ?>
     </div>
     <?php
 };
 $mobileServices = [
-    ['E-Stamp', 'stamp', 'Preview a stamp without signing.', '', 'stamp'],
-    ['E-Sign', 'sign', 'Sign a test PDF with Leegality.', '', 'sign'],
-    ['E-Stamp + E-Sign', 'copy', 'Local stamping and signing demo.', '', 'both'],
-    ['Contracts & CLM', 'folder', 'Prepare and manage contracts.', 'Contract Lifecycle Management (CLM)'],
+    ['E-Stamp', 'stamp', 'Preview a stamp on a PDF.', 'stamp'],
+    ['E-Sign', 'sign', 'Sign a test PDF with Leegality.', 'sign'],
+    ['E-Stamp + E-Sign', 'copy', 'Try both steps together.', 'both'],
 ];
 ?>
 <div class="noxm">
@@ -170,36 +175,20 @@ $mobileServices = [
     <section id="noxMobileHome" data-nox-screen="home" aria-labelledby="noxMobileHomeTitle">
       <div class="noxm-home-mobile">
       <div class="noxm-hero">
-      <?php require __DIR__ . '/hero-atmosphere.php'; ?>
-      <div class="noxm-intro">
-        <h1 id="noxMobileHomeTitle" tabindex="-1">Prepare. Stamp. Sign. Manage.</h1>
-        <p>Use each service on its own or combine services in one document workflow.</p>
-        <p class="noxm-local"><?= $mobileIcon('check') ?> Free PDF tools keep files on your device.</p>
+        <?php require __DIR__ . '/hero-atmosphere.php'; ?>
+        <div class="home-start">
+          <p>Execution preview</p>
+          <h1 id="noxMobileHomeTitle" tabindex="-1">Start a document</h1>
+          <span>Upload a PDF or draft an agreement.</span>
+        </div>
+        <div class="home-actions">
+          <a href="/nox/demo/?mode=upload"><?= $mobileIcon('upload') ?> Upload PDF</a>
+          <a href="/nox/demo/?mode=create"><?= $mobileIcon('sign') ?> Create new</a>
+        </div>
       </div>
-      <div class="noxm-hero-actions">
-        <button type="button" class="thx-btn thx-btn--primary" data-hero-open="explore">Explore NOX LegalDesk</button>
-        <button type="button" class="thx-btn thx-btn--ghost-dark" data-hero-open="workflow">See how it works</button>
-      </div>
-      <?php $demoEntryCompact = true; require __DIR__ . '/demo-entry.php'; ?>
-      </div>
-      <h2 class="noxm-section-title" id="noxMobileServices" tabindex="-1">Digital Execution Services</h2>
-      <div class="noxm-services">
-        <?php foreach ($mobileServices as $service): [$title, $icon, $summary, $upcoming] = $service; ?>
-          <?php if ($upcoming): ?><button type="button" class="noxm-service" data-upcoming-service="<?= htmlspecialchars($upcoming) ?>">
-          <?php else: ?><a class="noxm-service" href="<?= isset($service[4]) ? '/nox/demo/?mode=upload&amp;flow='.$service[4] : '/e-stamp/' ?>"><?php endif; ?>
-            <?= $mobileIcon($icon) ?>
-            <span><strong><?= htmlspecialchars($title) ?></strong><span><?= htmlspecialchars($summary) ?></span><small><?= $upcoming ? 'Upcoming' : 'Preview' ?></small></span>
-          <?= $upcoming ? '</button>' : '</a>' ?>
-        <?php endforeach; ?>
-      </div>
-
-      <a class="noxm-flow" href="#execute" id="noxMobileFlow">
-        <span><?= $mobileIcon('flow') ?><strong>End-to-End Execution</strong><?= $mobileIcon('next') ?></span>
-        <span class="noxm-sequence"><b>Prepare</b><i aria-hidden="true">→</i><b>Stamp</b><i aria-hidden="true">→</i><b>Sign</b><i aria-hidden="true">→</i><b>Manage</b></span>
-      </a>
 
       <div class="noxm-heading-row">
-        <h2 class="noxm-section-title">PDF &amp; Legal Toolkit</h2>
+        <h2 class="noxm-section-title">PDF tools</h2>
         <a href="#nox-tools">View all <?= $mobileIcon('next') ?></a>
       </div>
       <div class="noxm-tool-grid noxm-shortcuts">
@@ -207,8 +196,27 @@ $mobileServices = [
             $mobileToolCard($mobileTools[$name], $name === 'Auto Index' ? 'Legal Index' : null);
         } ?>
       </div>
+      <div class="noxm-heading-row">
+        <h2 class="noxm-section-title" id="noxMobileServices" tabindex="-1">Stamp &amp; sign</h2>
+        <span class="home-preview">Preview</span>
+      </div>
+      <div class="noxm-services">
+        <?php foreach ($mobileServices as [$title, $icon, $summary, $flow]): ?>
+          <a class="noxm-service" href="/nox/demo/?mode=upload&amp;flow=<?= htmlspecialchars($flow) ?>">
+            <?= $mobileIcon($icon) ?>
+            <span><strong><?= htmlspecialchars($title) ?></strong><span><?= htmlspecialchars($summary) ?></span></span>
+            <?= $mobileIcon('next') ?>
+          </a>
+        <?php endforeach; ?>
+      </div>
+
+      <div class="noxm-hero-actions" aria-label="LegalDesk guides" role="group">
+        <button type="button" data-hero-open="explore"><?= $mobileIcon('grid') ?> Explore services</button>
+        <button type="button" data-hero-open="workflow"><?= $mobileIcon('flow') ?> How it works</button>
+      </div>
       <details class="noxm-overview" id="noxMobileOverview">
-        <summary>Explore the NOX workflow</summary>
+        <summary>More about LegalDesk</summary>
+        <p class="home-roadmap">Coming soon · Contract management</p>
         <?php
         require __DIR__ . '/hero-explainer.php';
         require __DIR__ . '/../shared/landing/product_tour.php';

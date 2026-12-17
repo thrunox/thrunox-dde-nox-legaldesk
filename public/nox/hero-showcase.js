@@ -141,8 +141,13 @@ function showMode(nextMode, {focus = false, source} = {}) {
   if (!focus) return;
   if (closing) {
     const visibleOpener = [...workspace.querySelectorAll('[data-hero-open="explore"]')].find(button => button.getClientRects().length);
-    (opener?.getClientRects().length ? opener : visibleOpener)?.focus({preventScroll: true});
-  } else title.focus({preventScroll: true});
+    const target = opener?.getClientRects().length ? opener : visibleOpener;
+    target?.focus({preventScroll: true});
+    if (!desktop.matches) target?.scrollIntoView({block: 'nearest'});
+  } else {
+    title.focus({preventScroll: true});
+    if (!desktop.matches) window.scrollTo(0, 0);
+  }
 }
 
 workspace.addEventListener('click', event => {

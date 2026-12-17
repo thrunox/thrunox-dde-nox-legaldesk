@@ -164,10 +164,11 @@ $mobileServices = [
   </div>
   <nav class="noxm-bottom" aria-label="NOX navigation">
     <a href="#home" data-nox-tab="home" aria-current="page"><?= $mobileIcon('home') ?>Home</a>
-    <a href="/nox/demo/?mode=upload" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
     <a href="#nox-tools" data-nox-tab="toolkit"><?= $mobileIcon('folder') ?>PDF Tools</a>
-    <a href="#manage" data-nox-tab="manage"><?= $mobileIcon('track') ?>Manage</a>
-    <a href="/e-stamp/drafts/"><?= $mobileIcon('account') ?>Account</a>
+    <a href="/nox/templates/"><?= $mobileIcon('grid') ?>Templates</a>
+    <a href="/nox/demo/?mode=upload" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
+    <a href="#manage" data-nox-tab="manage"><?= $mobileIcon('track') ?>My Docs</a>
+    <a class="nox-desktop-account" href="/e-stamp/drafts/"><?= $mobileIcon('account') ?>Account</a>
   </nav>
   </header>
 
@@ -179,11 +180,11 @@ $mobileServices = [
         <div class="home-start">
           <p>Execution preview</p>
           <h1 id="noxMobileHomeTitle" tabindex="-1">Start a document</h1>
-          <span>Upload a PDF or draft an agreement.</span>
+          <span>Upload a PDF or start with a template.</span>
         </div>
         <div class="home-actions">
           <a href="/nox/demo/?mode=upload"><?= $mobileIcon('upload') ?> Upload PDF</a>
-          <a href="/nox/demo/?mode=create"><?= $mobileIcon('sign') ?> Create new</a>
+          <a href="/nox/templates/"><?= $mobileIcon('grid') ?> Templates</a>
         </div>
       </div>
 
@@ -240,6 +241,7 @@ $mobileServices = [
       </div>
       <div class="ld-grid">
         <?php foreach ([
+          ['grid', 'Template drafts', 'Continue a document saved in this browser.', '/nox/templates/#drafts', 'Open drafts'],
           ['track', 'Track Documents', 'Monitor execution progress. Saved E-Stamp drafts are available after sign-in.', '/e-stamp/drafts/', 'View drafts'],
           ['download', 'Download Documents', 'Access completed documents.', '/roadmap/', 'View roadmap'],
           ['list', 'Transaction History', 'View previous transactions.', '/roadmap/', 'View roadmap'],
@@ -249,7 +251,7 @@ $mobileServices = [
             <?= $mobileIcon($icon) ?>
             <h2><?= $name ?></h2>
             <p><?= $summary ?></p>
-            <small><?= $icon === 'track' ? 'Draft access available' : 'Planned feature' ?></small>
+            <small><?= in_array($icon, ['track','grid'], true) ? 'Draft access available' : 'Planned feature' ?></small>
             <a class="ld-action" href="<?= $url ?>" aria-label="<?= $label ?> for <?= $name ?>"><?= $label ?> &rarr;</a>
           </article>
         <?php endforeach; ?>
@@ -366,6 +368,7 @@ $mobileServices = [
     <div class="noxm-heading-row"><h2 id="noxMobileMenuTitle">NOX LegalDesk</h2><form method="dialog"><button class="noxm-icon-button" aria-label="Close menu">×</button></form></div>
     <nav aria-label="NOX menu">
       <a href="#home">Home</a><a href="#execute">Digital Execution</a><a href="#nox-tools">PDF &amp; Legal Toolkit</a>
+      <a href="/nox/templates/">Template Gallery</a><a href="/nox/demo/?mode=create">Sample agreement editor</a>
       <a href="/e-stamp/drafts/">Track or sign in</a><a href="#product-tour">Product walkthrough</a><div class="noxm-menu-support">
         <h3 class="noxm-mobile-menu-item">Help &amp; Support</h3>
         <a class="noxm-mobile-menu-item" href="#faq" id="noxMobileFaqLink" aria-haspopup="dialog">FAQs</a>

@@ -1,0 +1,65 @@
+// Serve public/ locally. No execution provider calls or credentials required.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict');
+const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined});
+ try{
+  const page=await browser.newPage({isMobile:true,hasTouch:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(r.method()!=='GET')errors.push(r.method())});
+  page.on('dialog',d=>d.accept());
+  await page.goto(base+'/nox/templates/');
+  await page.waitForSelector('article');
+  for(const width of [320,390,768,1024,1440]){
+   await page.setViewportSize({width,height:840});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  }
+  const [templates,groups]=await page.evaluate(async()=>{
+   const {catalog,categories}=await import('./catalog.js');
+   const {createDraft,check,fields,layout,exportPdf,exportWord}=await import('./document.js');
+   const {PDFDocument}=await import('../split-pdf/vendor/pdf-lib-1.17.1.js');
+   const {readWord}=await import('../convert/word.js');
+   for(const t of catalog){
+    const d=createDraft(t);
+    if(!check(d))throw Error('Expected missing fields for '+t.id);
+    for(const key of fields(d))d.values[key]='Example '+key;
+    if(check(d))throw Error(check(d));
+    const pages=layout(d);
+    const file=await PDFDocument.load(await (await exportPdf(pages)).arrayBuffer());
+    if(file.getPageCount()!==pages.length)throw Error(t.id);
+    const word=readWord(new Uint8Array(await exportWord(d).arrayBuffer()));
+    if(!word.includes('Example')||word.includes('['))throw Error(t.id);
+   }
+   const long=createDraft(catalog[0]);
+   long.notes='More text here. '.repeat(200);
+   if(layout(long).length<2)throw Error('Page break missing');
+   return [new Set(catalog.map(t=>t.id)).size,categories.length];
+  });
+  assert.equal(templates,50);assert.equal(groups,11);
+  await page.setViewportSize({width:390,height:844});
+  await page.fill('#query','mutual nda');
+  await page.locator('article .star').first().tap();
+  await page.getByText('Saved',{exact:true}).tap();
+  assert.equal(await page.locator('article').count(),1);
+  await page.locator('.cardOpen').tap();
+  await page.getByText('Use this template').tap();
+  for(const field of await page.locator('#panel input,#panel textarea').all())await field.fill('Test entry');
+  await page.getByText('Edit',{exact:true}).tap();
+  await page.getByText('+ Add section').tap();
+  await page.locator('.block textarea').last().fill('Additional clause');
+  await page.click('#save');
+  await page.getByText('Draft saved in this browser.').waitFor();
+  await page.reload();
+  await page.tap('#myDrafts');
+  await page.getByText('Open',{exact:true}).tap();
+  await page.getByText('Review',{exact:true}).tap();
+  await page.waitForSelector('a[download]');
+  assert.equal(await page.locator('#panel button:disabled').count(),3);
+  await page.check('.consent input');
+  assert.equal(await page.locator('#panel button:disabled').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('Template catalogue, exports, draft and review checks passed.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

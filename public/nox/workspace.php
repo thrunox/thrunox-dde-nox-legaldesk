@@ -79,7 +79,31 @@ foreach ($mobileGroups as $category => [$heading, $tools]) {
 }
 $previewGuides = [
 ];
-$mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides, $toolInfoTooltip): void {
+$toolSummaries = [
+    'Merge PDF' => 'Combine files in your chosen order.',
+    'Split PDF' => 'Separate a PDF by page range.',
+    'Rearrange' => 'Drag pages into a new order.',
+    'Extract Pages' => 'Save selected pages as a new PDF.',
+    'Delete Pages' => 'Remove unwanted pages.',
+    'Rotate Pages' => 'Turn sideways pages upright.',
+    'Pagination' => 'Add page numbers and skip covers.',
+    'Auto Index' => 'Build a linked table of contents.',
+    'Annexures' => 'Add labels and divider sheets.',
+    'Bookmarks' => 'Create links to key pages.',
+    'Rebuild Index' => 'Refresh links after page changes.',
+    'Court Formatting' => 'Check margins, rotation and page size.',
+    'Image to PDF' => 'Turn photos or scans into one PDF.',
+    'PDF to Image' => 'Save pages as PNG or JPEG files.',
+    'DOC to PDF' => 'Create a PDF from Word text.',
+    'PDF to DOC' => 'Save text or page images as DOCX.',
+    'OCR' => 'Extract text from scanned pages.',
+    'Searchable PDF' => 'Make text in scans searchable.',
+    'Compress PDF' => 'Reduce the file size for sharing.',
+    'Watermark' => 'Mark pages as draft or confidential.',
+    'Compare PDF' => 'Find changes between two versions.',
+    'Verify File Hash' => 'Match a file to its SHA-256 checksum.',
+];
+$mobileToolCard = static function (array $tool, ?string $label = null, bool $catalog = false) use ($mobileIcon, $previewGuides, $toolInfoTooltip, $toolSummaries): void {
     [$name, $icon, $action, $keywords] = $tool;
     $directTool = str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
     $status = $directTool ? 'Available' : match ($action) {
@@ -94,7 +118,7 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
         default => '',
     };
     ?>
-    <div class="noxm-tool-slot" data-nox-tool-search="<?= htmlspecialchars("$name $keywords") ?>">
+    <div class="noxm-tool-slot" data-nox-tool-search="<?= htmlspecialchars("$name $keywords " . ($toolSummaries[$name] ?? '')) ?>">
     <?php if ($url): ?><a class="noxm-tool" href="<?= htmlspecialchars($url) ?>">
     <?php elseif ($action): ?>
       <?php [$toolName, $summary, $note] = $previewGuides[$action]; ?>
@@ -104,7 +128,10 @@ $mobileToolCard = static function (array $tool, ?string $label = null) use ($mob
     <?php else: ?><div class="noxm-tool"><?php endif; ?>
       <?= $mobileIcon($icon) ?>
       <span><?= htmlspecialchars($label ?? $name) ?></span>
-      <?php if ($status || $url): ?><small><?= $url ? 'Open tool &rarr;' : $status ?></small><?php endif; ?>
+      <?php if ($catalog): ?>
+        <small><?= htmlspecialchars($toolSummaries[$name] ?? $tool['description']) ?></small>
+        <?php if (!$url): ?><span class="kit-soon"><?= htmlspecialchars($status) ?></span><?php endif; ?>
+      <?php elseif ($status || $url): ?><small><?= $url ? 'Open tool &rarr;' : $status ?></small><?php endif; ?>
     <?php if ($url): ?></a><?php elseif ($action): ?></button><?php else: ?></div><?php endif; ?>
     <?php $toolInfoTooltip($label ?? $name, $tool['description'], $status); ?>
     </div>
@@ -220,35 +247,50 @@ $mobileServices = [
         <?php endforeach; ?>
       </div>
     </section>
-    <section data-nox-screen="toolkit" aria-labelledby="noxMobileToolkitTitle" hidden>
-      <nav class="ld-nav" aria-label="Document workflow">
-        <a href="/nox/#nox-tools" aria-current="step">01. Prepare</a>
-        <a href="/nox/demo/?mode=upload">02. Execute</a>
-        <a href="/nox/#manage">03. Manage</a>
-      </nav>
-      <div class="noxm-intro">
-        <h1 id="noxMobileToolkitTitle" tabindex="-1">Document Preparation Workspace</h1>
-        <p>Organize and prepare documents for execution.</p>
-        <p class="noxm-local"><?= $mobileIcon('check') ?> These preparation utilities process files on your device.</p>
-        <div class="ld-pdf-limits" id="noxToolkitLimits"></div>
+    <section class="kit-page" data-nox-screen="toolkit" aria-labelledby="noxMobileToolkitTitle" hidden>
+      <div class="kit-banner">
+        <div class="kit-copy">
+          <p class="kit-kicker"><?= $mobileIcon('check') ?> Files stay on your device</p>
+          <h1 id="noxMobileToolkitTitle" tabindex="-1">PDF &amp; Legal Toolkit</h1>
+          <p>Organize pages, prepare legal documents or convert files.</p>
+          <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF tools" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+        </div>
       </div>
-      <div class="ld-ready">
-        <div><strong>Already have your document ready?</strong><p>Skip preparation and select a sample PDF for the execution preview.</p></div>
-        <a class="ld-action" href="/nox/demo/?mode=upload">Prepare &amp; Execute &rarr;</a>
-      </div>
-      <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF &amp; legal tools"></label>
+      <div class="kit-filters">
       <div class="noxm-categories" role="group" aria-label="Tool category">
         <?php foreach (['All', ...array_keys($mobileGroups)] as $category): ?>
           <button type="button" data-nox-category="<?= htmlspecialchars($category) ?>" aria-pressed="<?= $category === 'All' ? 'true' : 'false' ?>"><?= htmlspecialchars($category) ?></button>
         <?php endforeach; ?>
       </div>
-      <p id="noxMobileEmpty" class="noxm-note" role="status" hidden>No tools match your search and category.</p>
+        <label class="kit-available"><input type="checkbox" id="noxMobileAvailable"> Available only</label>
+      </div>
+      <div class="kit-results">
+        <span id="noxMobileCount" role="status"></span>
+        <button type="button" id="noxMobileReset" hidden>Clear filters</button>
+        <button type="button" id="noxMobileGuide"><?= $mobileIcon('help') ?> How to use</button>
+      </div>
+      <p id="noxMobileEmpty" class="noxm-note" hidden>Try another keyword or clear the filters to see all tools.</p>
       <?php foreach ($mobileGroups as $category => [$heading, $tools]): ?>
         <section class="noxm-tool-group" data-nox-group="<?= htmlspecialchars($category) ?>">
-          <h2 class="noxm-section-title"><?= htmlspecialchars($heading) ?></h2>
-          <div class="noxm-tool-grid"><?php foreach ($tools as $tool) $mobileToolCard($tool); ?></div>
+          <h2 class="noxm-section-title"><?= htmlspecialchars($heading) ?> <span class="kit-total"><?= count($tools) ?></span></h2>
+          <div class="noxm-tool-grid"><?php foreach ($tools as $tool) $mobileToolCard($tool, null, true); ?></div>
         </section>
       <?php endforeach; ?>
+      <div class="kit-next">
+        <div><h2>Ready to sign or stamp?</h2><p>Preview the next step with your PDF or a sample file.</p></div>
+        <a href="/nox/demo/?mode=upload">Prepare &amp; Execute <?= $mobileIcon('next') ?></a>
+      </div>
+      <dialog id="noxMobileKitHelp" aria-labelledby="kitHelpTitle">
+        <h2 id="kitHelpTitle">Using the toolkit</h2>
+        <ol>
+          <li>Search for a task or choose a category. Select <b>Available only</b> to hide upcoming tools.</li>
+          <li>Open a tool and choose your files. Check its size and format limits before continuing.</li>
+          <li>Review the result and download a copy before leaving the tool. Keep your original file.</li>
+        </ol>
+        <p>Preparation runs on this device. Signing and stamping have separate steps.</p>
+        <div class="ld-pdf-limits" id="noxToolkitLimits"></div>
+        <form method="dialog"><button autofocus>Close</button></form>
+      </dialog>
     </section>
 
     <section data-nox-screen="merge" aria-labelledby="noxMobileMergeTitle" hidden>

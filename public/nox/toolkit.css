@@ -1,0 +1,121 @@
+/* Keep the catalogue theme local to the PDF Tools route. */
+.noxm:has(.kit-page:not([hidden])) {
+  background: radial-gradient(ellipse at 94% 12%,#dcece9,transparent 46%),
+    radial-gradient(ellipse at 0 42%,#e3eafa,transparent 42%),linear-gradient(158deg,#f8f6f0,#edf3f8 65%,#f6f2ea);
+  color:#122d43;
+}
+.noxm:has(.kit-page:not([hidden])) .noxm-header {background:#0b2336}
+.noxm:has(.kit-page:not([hidden])) .noxm-content {max-width:1208px}
+.noxm:has(.kit-page:not([hidden])) .noxm-bottom a[aria-current] {background:#f3d399;color:#112a3e;border-color:transparent}
+.noxm .kit-page {--accent:#126e72;--wash:#e1f3f0;--ink:#102d43;--sub:#506579}
+.kit-page :is(a,button,input,summary) {scroll-margin-block:100px}
+.kit-page button {cursor:pointer}
+.kit-banner {
+  border-radius:22px; padding:32px clamp(22px,3vw,42px); box-shadow:0 12px 28px #0c33451c;
+  background:url('./toolkit-art.svg') right center / auto 100% no-repeat,
+    radial-gradient(ellipse at 78% 15%,#236871,transparent 56%),linear-gradient(118deg,#0a2036,#113c50 84%,#0d3243);
+  color:#d7e8ee;
+}
+.kit-copy {width:58%;max-width:590px}
+.noxm .kit-page .kit-kicker {display:flex;align-items:center;gap:8px;font-size:13px;color:#b4efde;font-weight:650}
+.kit-kicker svg {width:19px;height:19px;border-radius:50%;padding:2px;border:1px solid #83d6bd}
+.noxm .kit-page #noxMobileToolkitTitle {font:600 clamp(32px,3.7vw,50px)/1.12 Georgia,serif;border:0;padding:0;letter-spacing:-.035em;color:#fff9ec;margin:10px 0 7px}
+.kit-banner h1:focus {outline:0}
+.noxm .kit-banner p {color:inherit;font-size:15px;line-height:1.5}
+.kit-page .noxm-search {margin-top:22px;border:0;border-radius:12px;background:white;box-shadow:0 6px 14px #04192922;padding-inline:17px;color:#223e54;gap:10px;max-width:none}
+.kit-page .noxm-search svg {width:21px;height:21px;color:#196d72}
+.kit-page .noxm-search:focus-within {outline:3px solid #f5cc80;outline-offset:3px}
+.noxm .kit-page .noxm-search input {min-height:54px;font-size:16px;outline:0}
+.kit-page input::placeholder {color:#5d6f7d;opacity:1}
+.kit-page kbd {color:#536677;border-radius:5px;border:1px solid #d5dee6;padding:2px 8px;background:#f6f8fa}
+.kit-filters,.kit-results,.kit-next {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.kit-filters {margin-top:24px;justify-content:space-between}
+.kit-page .noxm-categories {margin:0;gap:6px}
+.noxm .kit-page .noxm-categories button {
+  min-width:0;padding:9px 14px;min-height:42px;border-radius:24px;border:1px solid #cad7df;
+  color:#263f53;background:#ffffffd9;font-size:13px;font-weight:650;line-height:1.2
+}
+.noxm .kit-page .noxm-categories button:hover {border-color:#236473}
+.noxm .kit-page .noxm-categories button[aria-pressed=true] {color:white;background:#11384e;border-color:#11384e}
+.kit-available,.kit-results,.noxm .kit-results button {font-size:13px;font-weight:600;color:#40596b}
+.kit-available,.noxm .kit-results button {display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}
+.kit-available input {accent-color:#126c69;width:17px;height:17px;margin:0}
+.kit-results {margin-top:6px;border-bottom:1px solid #cbd9e2;padding-bottom:4px}
+.noxm .kit-results button {background:none;border:none;padding:0;color:#09605f}
+.noxm .kit-results button:hover {text-decoration:underline}
+#noxMobileGuide {margin-left:auto}
+#noxMobileGuide svg {width:17px;height:17px}
+.kit-page .noxm-note {margin-top:20px;padding:24px;background:#fffd;border-radius:15px}
+.noxm .kit-page .noxm-tool-group {margin:26px 0 0}
+.kit-page [data-nox-group="Legal"] {--accent:#8b5819;--wash:#fff1d7}
+.kit-page [data-nox-group="Convert"] {--accent:#325fb1;--wash:#e8efff}
+.kit-page [data-nox-group="OCR & Search"] {--accent:#67469a;--wash:#f2ebff}
+.kit-page [data-nox-group="Edit & Optimize"] {--accent:#934a3a;--wash:#ffede6}
+.kit-page [data-nox-group="Review & Verify"] {--accent:#38596e;--wash:#e8eff4}
+.noxm .kit-page .noxm-section-title {display:flex;align-items:center;gap:10px;border:none;font-size:21px;margin:0 0 13px;padding:0;font-weight:750;color:var(--ink)}
+.kit-total {font:600 12px/1.5 var(--thx-font-sans);min-width:24px;text-align:center;background:#ffffffbc;color:#40596b;border-radius:20px;padding:2px 6px}
+.noxm .kit-page[data-nox-screen] .noxm-tool-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.noxm .kit-page[data-nox-screen] .noxm-tool {
+  display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;gap:5px 15px;
+  align-content:center;align-items:center;justify-items:start;padding:20px 40px 20px 20px;
+  min-height:112px;color:var(--ink);border:1px solid #d9e3ea;border-radius:16px;
+  background:#fff;box-shadow:0 3px 4px #15395305,0 7px 16px #15395306;font-size:16px;font-weight:720;line-height:1.32;
+}
+.noxm .kit-page[data-nox-screen] .noxm-tool > svg {
+  width:48px;height:48px;grid-row:1/3;border-radius:14px;background:var(--wash);color:var(--accent);padding:11px;stroke-width:1.7
+}
+.noxm .kit-page[data-nox-screen] .noxm-tool small {color:var(--sub);font:500 13px/1.45 var(--thx-font-sans)}
+.noxm .kit-page .nox-tool-info {color:#62788b;place-items:center;padding:0;inset:3px 3px auto auto}
+.kit-page .noxm-tool-slot:has(a)::after {content:'↗';position:absolute;right:15px;bottom:12px;color:var(--accent);pointer-events:none;font-size:17px}
+.noxm .kit-page .noxm-tool-slot a.noxm-tool:is(:hover,:focus-visible) {border-color:var(--accent);background:#fff;box-shadow:0 7px 16px #15395316}
+.noxm .kit-page .noxm-tool-slot div.noxm-tool {background:#ffffffb8;border-style:dashed;border-color:#b7c9d1;box-shadow:none}
+.kit-soon {grid-column:2;font-weight:650;font-size:11px;color:#526378;background:#eaf0f4;border-radius:5px;padding:2px 7px}
+.kit-next {margin-top:30px;border-radius:18px;padding:25px 28px;justify-content:space-between;background:linear-gradient(110deg,#0c253b,#154955)}
+.noxm .kit-page .kit-next h2 {color:#fff8eb;font:600 23px/1.3 Georgia,serif}
+.noxm .kit-next p {color:#daebef;font-size:14px;margin:5px 0}
+.noxm .kit-next a,#noxMobileKitHelp button {background:#f6d69b;color:#142f43;border-radius:10px;display:inline-flex;align-items:center;gap:8px;padding:13px 18px;font-size:14px;font-weight:700;border:0}
+.kit-next a svg {width:16px;height:16px}
+#noxMobileKitHelp {max-width:min(460px,92%);border:none;border-radius:18px;color:#19364a;background:white;line-height:1.5;padding:24px}
+#noxMobileKitHelp::backdrop {background:#041829aa}
+#noxMobileKitHelp ol {list-style:decimal;padding:16px 0 0 22px}
+#noxMobileKitHelp li {margin-bottom:12px}
+#noxMobileKitHelp button {margin-top:16px}
+@media (min-width:960px) {
+  .noxm .kit-page [data-nox-group="Convert"] .noxm-tool-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1024px) {
+  .noxm:has(.kit-page:not([hidden])) .noxm-brand .nox-desktop-by {font-size:10.5px;letter-spacing:.08em}
+  .noxm:has(.kit-page:not([hidden])) .noxm-header {padding-inline:max(20px,calc((100% - 1152px)/2))}
+}
+@media (min-width:768px) and (max-width:1120px) {
+  .noxm:has(.kit-page:not([hidden])) .noxm-bottom a {font-size:12px;padding-inline:7px}
+  .noxm:has(.kit-page:not([hidden])) .noxm-bottom {gap:4px}
+  .noxm:has(.kit-page:not([hidden])) .noxm-header {gap:6px;padding-inline:12px}
+}
+@media (max-width:990px) {
+  .kit-banner {background-size:43% auto,cover,cover}
+  .kit-copy {width:62%}
+  .kit-filters {gap:4px}
+}
+@media (max-width:720px) {
+  .kit-banner {padding:21px 18px;border-radius:16px;background-size:152px auto,cover,cover;background-position:right -25px top 3px,center,center}
+  .kit-copy {width:100%}
+  .noxm .kit-page #noxMobileToolkitTitle {font-size:clamp(25px,6vw,32px);max-width:calc(100% - 85px)}
+  .noxm .kit-page .kit-kicker {font-size:11px}
+  .kit-banner .kit-copy>p:not(.kit-kicker) {font-size:13px;max-width:calc(100% - 67px)}
+  .kit-page .noxm-search {padding:0 10px;gap:4px;margin-top:14px}
+  .noxm .kit-page .noxm-search input {min-height:46px}
+  .kit-page kbd {display:none}
+  .kit-filters {margin-top:15px}
+  .noxm .kit-page .noxm-categories button {font-size:12px;min-height:40px;padding:7px 11px}
+  .kit-results {gap:5px 12px;margin-top:0}
+  .noxm .kit-page .noxm-section-title {font-size:18px;margin-bottom:10px}
+  .noxm .kit-page .noxm-tool-group {margin-top:19px}
+  .noxm .kit-page[data-nox-screen] .noxm-tool-grid {gap:9px}
+  .noxm .kit-page[data-nox-screen] .noxm-tool {min-height:96px;grid-template-columns:41px 1fr;gap:4px 11px;padding:14px 40px 14px 13px;border-radius:13px}
+  .noxm .kit-page[data-nox-screen] .noxm-tool > svg {width:41px;height:41px;padding:9px;border-radius:11px}
+  .kit-next {padding:20px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .kit-page a.noxm-tool {transition:border-color .16s,box-shadow .16s}
+}

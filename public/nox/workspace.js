@@ -202,32 +202,70 @@ el('FaqLink').addEventListener('click', syncMobileMotion);
 window.addEventListener('hashchange', syncMobileMotion);
 document.addEventListener('visibilitychange', syncMobileMotion);
 mobileMotion.addEventListener('change', syncMobileMotion);
+const kit = workspace.querySelector('[data-nox-screen="toolkit"]');
+const guide = el('KitHelp');
+const search = el('Search');
+const available = el('Available');
+const reset = el('Reset');
+const catalog = groups.map(group => ({
+  group,
+  tools: [...group.querySelectorAll('[data-nox-tool-search]')].map(slot => ({
+    slot,
+    ready: Boolean(slot.querySelector('a.noxm-tool')),
+    keywords: (slot.dataset.noxToolSearch + ' ' + group.dataset.noxGroup).toLowerCase()
+  }))
+}));
 function filterTools() {
-  const terms = el('Search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  let results = 0;
-  for (const group of groups) {
+  const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let results = 0, ready = 0;
+  for (const {group, tools} of catalog) {
     const inCategory = category === 'All' || category === group.dataset.noxGroup;
     let count = 0;
-    for (const tool of group.querySelectorAll('[data-nox-tool-search]')) {
-      const search = tool.dataset.noxToolSearch.toLowerCase();
-      const visible = inCategory && terms.every(term => search.includes(term));
-      tool.hidden = !visible;
-      if (visible) count++;
+    for (const tool of tools) {
+      const visible = inCategory && (!available.checked || tool.ready)
+        && terms.every(term => tool.keywords.includes(term));
+      tool.slot.hidden = !visible;
+      if (visible) {
+        count++;
+        if (tool.ready) ready++;
+      }
     }
     group.hidden = count === 0;
+    group.querySelector('.kit-total').textContent = String(count);
     results += count;
   }
+  el('Count').textContent = results
+    ? results + (results === 1 ? ' tool' : ' tools') + (ready < results ? ' · ' + ready + ' available' : '')
+    : 'No matching tools';
   el('Empty').hidden = results > 0;
+  reset.hidden = !terms.length && category === 'All' && !available.checked;
 }
-
-el('Search').addEventListener('input', filterTools);
-categories.forEach(button => {
-  button.addEventListener('click', () => {
-    category = button.dataset.noxCategory;
-    categories.forEach(chip => chip.setAttribute('aria-pressed', String(chip === button)));
-    filterTools();
-  });
+function selectCategory(value) {
+  category = value;
+  categories.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.noxCategory === category)));
+  filterTools();
+}
+search.addEventListener('input', filterTools);
+available.addEventListener('change', filterTools);
+categories.forEach(button => button.addEventListener('click', () => selectCategory(button.dataset.noxCategory)));
+reset.addEventListener('click', () => {
+  search.value = '';
+  available.checked = false;
+  selectCategory('All');
+  search.focus();
 });
+el('Guide').addEventListener('click', () => guide.showModal());
+el('Help').addEventListener('click', () => {
+  if (!kit.hidden && !guide.open) guide.showModal();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey || kit.hidden ||
+      document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable]')) return;
+  event.preventDefault();
+  search.focus();
+  search.select();
+});
+filterTools();
 
 function formatBytes(bytes) {
   if (bytes < 1_000) return bytes + ' B';

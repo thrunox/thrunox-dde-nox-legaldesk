@@ -59,8 +59,10 @@ $mobileGroups = [
         ['Verify File Hash', 'hash', '', 'sha-256 checksum'],
     ]],
     'Convert' => ['Convert Documents', [
-        ['Image to PDF', 'image', '', 'jpg png'],
-        ['PDF to Image', 'image', '', 'jpg png'],
+        ['Image to PDF', 'image', '/nox/convert/?tool=image-to-pdf', 'jpg jpeg png webp'],
+        ['PDF to Image', 'image', '/nox/convert/?tool=pdf-to-image', 'jpg jpeg png'],
+        ['DOC to PDF', 'pdf', '/nox/convert/?tool=doc-to-pdf', 'word docx'],
+        ['PDF to DOC', 'pdf', '/nox/convert/?tool=pdf-to-doc', 'word docx'],
     ]],
 ];
 $mobileTools = [];
@@ -75,7 +77,7 @@ $previewGuides = [
 ];
 $mobileToolCard = static function (array $tool, ?string $label = null) use ($mobileIcon, $previewGuides, $toolInfoTooltip): void {
     [$name, $icon, $action, $keywords] = $tool;
-    $directTool = str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
+    $directTool = str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
     $status = $directTool ? 'Available' : match ($action) {
         'merge' => '',
         '/nox/split-pdf/' => 'Available',

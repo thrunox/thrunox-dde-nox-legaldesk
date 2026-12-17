@@ -20,8 +20,10 @@ $toolDescriptions = [
     'Compress PDF' => 'Reduce PDF file size for easier sharing, uploading and storage.',
     'Watermark' => 'Add text or image watermarks to PDF pages.',
     'Verify File Hash' => 'Generate or compare a file’s digital hash to help verify its integrity.',
-    'Image to PDF' => 'Turn images into pages of a PDF document.',
-    'PDF to Image' => 'Export PDF pages as image files for use outside a PDF reader.',
+    'Image to PDF' => 'Combine images into a PDF in the order you choose.',
+    'PDF to Image' => 'Save pages as PNG or JPEG images.',
+    'DOC to PDF' => 'Create a reflowed PDF from Word document text.',
+    'PDF to DOC' => 'Export editable text or page images to Word (.docx).',
 ];
 $toolDescriptions['Legal Index'] = $toolDescriptions['Auto Index'];
 $withToolDescription = static fn(array $tool): array => $tool + ['description' => $toolDescriptions[$tool[0]]];

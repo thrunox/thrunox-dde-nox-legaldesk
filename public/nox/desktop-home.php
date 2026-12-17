@@ -35,6 +35,10 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['Rotate Pages', 'rotate', 'Correct sideways or upside-down pages.', 'available', 'organise', false, 'link', '/nox/organize/?mode=rotate', 'Open Rotate Pages'],
     ['Bookmarks', 'bookmark', 'Create and edit PDF section links.', 'available', 'legal', false, 'link', '/nox/prepare/?tool=bookmarks', 'Edit bookmarks'],
     ['Court Formatting', 'legal', 'Check page sizes, margins and text.', 'available', 'legal', false, 'link', '/nox/prepare/?tool=court', 'Review PDF'],
+    ['Image to PDF', 'image', 'Combine images into a PDF in the order you choose.', 'available', 'convert', false, 'link', '/nox/convert/?tool=image-to-pdf', 'Open Image to PDF'],
+    ['PDF to Image', 'image', 'Save pages as PNG or JPEG images.', 'available', 'convert', false, 'link', '/nox/convert/?tool=pdf-to-image', 'Open PDF to Image'],
+    ['DOC to PDF', 'pdf', 'Create a reflowed PDF from Word document text.', 'available', 'convert', false, 'link', '/nox/convert/?tool=doc-to-pdf', 'Open DOC to PDF'],
+    ['PDF to DOC', 'pdf', 'Export editable text or page images to Word (.docx).', 'available', 'convert', false, 'link', '/nox/convert/?tool=pdf-to-doc', 'Open PDF to DOC'],
     ['OCR', 'scan', 'Recognise text in scanned documents.', 'upcoming', 'advanced', false, 'none', '', ''],
     ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'upcoming', 'advanced', false, 'none', '', ''],
     ['Compress PDF', 'layers', 'Reduce PDF weight for filings.', 'upcoming', 'advanced', false, 'none', '', ''],
@@ -340,6 +344,7 @@ $noxUseCases = [
           <button type="button" role="tab" data-tk-cat="organise" aria-selected="false">Organise</button>
           <button type="button" role="tab" data-tk-cat="legal" aria-selected="false">Legal Prep</button>
           <button type="button" role="tab" data-tk-cat="advanced" aria-selected="false">Advanced</button>
+          <button type="button" role="tab" data-tk-cat="convert" aria-selected="false">Convert</button>
           <button type="button" role="tab" data-tk-cat="all" aria-selected="false">All (<?= count($noxToolkitItems) ?>)</button>
         </div>
       </div>

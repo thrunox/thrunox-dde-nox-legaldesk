@@ -50,19 +50,23 @@ $mobileGroups = [
         ['Rebuild Index', 'copy', '/nox/prepare/?tool=rebuild', 'regenerate refresh update ranges'],
         ['Court Formatting', 'legal', '/nox/prepare/?tool=court', 'court filing checks size rotation margins text'],
     ]],
-    'Advanced' => ['Advanced PDF Utilities', [
-        ['Compare PDF', 'copy', '', 'diff'],
-        ['OCR', 'scan', '', 'recognition'],
-        ['Searchable PDF', 'search', '', 'recognition'],
-        ['Compress PDF', 'layers', '', 'size reduce'],
-        ['Watermark', 'stamp', '', 'overlay'],
-        ['Verify File Hash', 'hash', '', 'sha-256 checksum'],
-    ]],
     'Convert' => ['Convert Documents', [
         ['Image to PDF', 'image', '/nox/convert/?tool=image-to-pdf', 'jpg jpeg png webp'],
         ['PDF to Image', 'image', '/nox/convert/?tool=pdf-to-image', 'jpg jpeg png'],
         ['DOC to PDF', 'pdf', '/nox/convert/?tool=doc-to-pdf', 'word docx'],
         ['PDF to DOC', 'pdf', '/nox/convert/?tool=pdf-to-doc', 'word docx'],
+    ]],
+    'OCR & Search' => ['OCR & Search', [
+        ['OCR', 'scan', '', 'recognition scanned extract text'],
+        ['Searchable PDF', 'search', '', 'ocr recognition scanned text'],
+    ]],
+    'Edit & Optimize' => ['Edit & Optimize', [
+        ['Compress PDF', 'layers', '', 'size reduce optimize shrink'],
+        ['Watermark', 'stamp', '', 'overlay stamp draft edit'],
+    ]],
+    'Review & Verify' => ['Review & Verify', [
+        ['Compare PDF', 'copy', '', 'diff changes revisions review'],
+        ['Verify File Hash', 'hash', '', 'sha-256 sha256 checksum integrity'],
     ]],
 ];
 $mobileTools = [];
@@ -235,13 +239,13 @@ $mobileServices = [
       <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF &amp; legal tools"></label>
       <div class="noxm-categories" role="group" aria-label="Tool category">
         <?php foreach (['All', ...array_keys($mobileGroups)] as $category): ?>
-          <button type="button" data-nox-category="<?= $category ?>" aria-pressed="<?= $category === 'All' ? 'true' : 'false' ?>"><?= $category ?></button>
+          <button type="button" data-nox-category="<?= htmlspecialchars($category) ?>" aria-pressed="<?= $category === 'All' ? 'true' : 'false' ?>"><?= htmlspecialchars($category) ?></button>
         <?php endforeach; ?>
       </div>
       <p id="noxMobileEmpty" class="noxm-note" role="status" hidden>No tools match your search and category.</p>
       <?php foreach ($mobileGroups as $category => [$heading, $tools]): ?>
-        <section class="noxm-tool-group" data-nox-group="<?= $category ?>">
-          <h2 class="noxm-section-title"><?= $heading ?></h2>
+        <section class="noxm-tool-group" data-nox-group="<?= htmlspecialchars($category) ?>">
+          <h2 class="noxm-section-title"><?= htmlspecialchars($heading) ?></h2>
           <div class="noxm-tool-grid"><?php foreach ($tools as $tool) $mobileToolCard($tool); ?></div>
         </section>
       <?php endforeach; ?>

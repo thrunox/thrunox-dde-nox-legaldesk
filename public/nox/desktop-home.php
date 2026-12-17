@@ -21,7 +21,7 @@ $noxStatusMeta = [
 
 // Full curated PDF & Legal Toolkit inventory (Merge PDF lives strictly in this section)
 $noxToolkitItems = array_map($withToolDescription, [
-    ['Inspect PDF', 'pdf', 'Check pages, SHA-256 & signatures locally.', 'available', 'organise', true, 'inspector', '', 'Open PDF inspection'],
+    ['Inspect PDF', 'pdf', 'Check pages, SHA-256 & signatures locally.', 'available', 'review', true, 'inspector', '', 'Open PDF inspection'],
     ['Merge PDF', 'merge', 'Combine PDFs in chosen order on-device.', 'available', 'organise', true, 'link', '#tool-merge', 'Merge PDFs'],
     ['Split PDF', 'split', 'Separate page ranges or extract selected pages on-device.', 'available', 'organise', true, 'link', '/nox/split-pdf/', 'Open Split PDF'],
     ['Rearrange', 'layers', 'Change the order of pages on-device.', 'available', 'organise', true, 'link', '/nox/organize/?mode=rearrange', 'Open Rearrange'],
@@ -29,7 +29,7 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['Auto Index', 'list', 'Create a linked index with PDF page ranges.', 'available', 'legal', true, 'link', '/nox/prepare/?tool=index', 'Build index'],
     ['Annexures', 'pdf', 'Label attachments and add divider sheets.', 'available', 'legal', true, 'link', '/nox/prepare/?tool=annexures', 'Arrange annexures'],
     ['Rebuild Index', 'copy', 'Review changed page ranges and refresh PDF links.', 'available', 'legal', false, 'link', '/nox/prepare/?tool=rebuild', 'Rebuild index'],
-    ['Compare PDF', 'copy', 'Spot text & layout diffs across revisions.', 'upcoming', 'advanced', true, 'none', '', ''],
+    ['Compare PDF', 'copy', 'Spot text & layout diffs across revisions.', 'upcoming', 'review', true, 'none', '', ''],
     ['Extract Pages', 'copy', 'Save selected pages as one or more PDFs.', 'available', 'organise', false, 'link', '/nox/organize/?mode=extract', 'Open Extract Pages'],
     ['Delete Pages', 'delete', 'Remove pages and review what remains.', 'available', 'organise', false, 'link', '/nox/organize/?mode=delete', 'Open Delete Pages'],
     ['Rotate Pages', 'rotate', 'Correct sideways or upside-down pages.', 'available', 'organise', false, 'link', '/nox/organize/?mode=rotate', 'Open Rotate Pages'],
@@ -39,10 +39,11 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['PDF to Image', 'image', 'Save pages as PNG or JPEG images.', 'available', 'convert', false, 'link', '/nox/convert/?tool=pdf-to-image', 'Open PDF to Image'],
     ['DOC to PDF', 'pdf', 'Create a reflowed PDF from Word document text.', 'available', 'convert', false, 'link', '/nox/convert/?tool=doc-to-pdf', 'Open DOC to PDF'],
     ['PDF to DOC', 'pdf', 'Export editable text or page images to Word (.docx).', 'available', 'convert', false, 'link', '/nox/convert/?tool=pdf-to-doc', 'Open PDF to DOC'],
-    ['OCR', 'scan', 'Recognise text in scanned documents.', 'upcoming', 'advanced', false, 'none', '', ''],
-    ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'upcoming', 'advanced', false, 'none', '', ''],
-    ['Compress PDF', 'layers', 'Reduce PDF weight for filings.', 'upcoming', 'advanced', false, 'none', '', ''],
-    ['Watermark', 'stamp', 'Apply draft/confidentiality overlays.', 'upcoming', 'advanced', false, 'none', '', ''],
+    ['OCR', 'scan', 'Recognise text in scanned documents.', 'upcoming', 'ocr', false, 'none', '', ''],
+    ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'upcoming', 'ocr', false, 'none', '', ''],
+    ['Compress PDF', 'layers', 'Reduce PDF weight for filings.', 'upcoming', 'edit', false, 'none', '', ''],
+    ['Verify File Hash', 'hash', 'Check a file against an expected SHA-256 hash.', 'upcoming', 'review', false, 'none', '', ''],
+    ['Watermark', 'stamp', 'Apply draft/confidentiality overlays.', 'upcoming', 'edit', false, 'none', '', ''],
 ]);
 
 $noxUseCases = [
@@ -343,8 +344,10 @@ $noxUseCases = [
           <button type="button" role="tab" class="is-active" data-tk-cat="featured" aria-selected="true">Featured (8)</button>
           <button type="button" role="tab" data-tk-cat="organise" aria-selected="false">Organise</button>
           <button type="button" role="tab" data-tk-cat="legal" aria-selected="false">Legal Prep</button>
-          <button type="button" role="tab" data-tk-cat="advanced" aria-selected="false">Advanced</button>
           <button type="button" role="tab" data-tk-cat="convert" aria-selected="false">Convert</button>
+          <button type="button" role="tab" data-tk-cat="ocr" aria-selected="false">OCR &amp; Search</button>
+          <button type="button" role="tab" data-tk-cat="edit" aria-selected="false">Edit &amp; Optimize</button>
+          <button type="button" role="tab" data-tk-cat="review" aria-selected="false">Review &amp; Verify</button>
           <button type="button" role="tab" data-tk-cat="all" aria-selected="false">All (<?= count($noxToolkitItems) ?>)</button>
         </div>
       </div>

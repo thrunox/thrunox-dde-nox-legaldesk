@@ -243,6 +243,12 @@ function filterTools() {
 function selectCategory(value) {
   category = value;
   categories.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.noxCategory === category)));
+  const chip = categories.find(button => button.dataset.noxCategory === category);
+  if (chip && chip.parentElement.scrollWidth > chip.parentElement.clientWidth) {
+    const rail = chip.parentElement;
+    rail.scrollLeft += chip.getBoundingClientRect().left - rail.getBoundingClientRect().left
+      - (rail.clientWidth - chip.offsetWidth) / 2;
+  }
   filterTools();
 }
 search.addEventListener('input', filterTools);
@@ -252,7 +258,8 @@ reset.addEventListener('click', () => {
   search.value = '';
   available.checked = false;
   selectCategory('All');
-  search.focus();
+  if (matchMedia('(pointer: coarse)').matches) categories[0].focus({preventScroll:true});
+  else search.focus();
 });
 el('Guide').addEventListener('click', () => guide.showModal());
 el('Help').addEventListener('click', () => {

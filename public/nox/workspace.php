@@ -203,7 +203,7 @@ $mobileServices = [
         <a href="#nox-tools">View all <?= $mobileIcon('next') ?></a>
       </div>
       <div class="noxm-tool-grid noxm-shortcuts">
-        <?php foreach (['Merge PDF', 'Split PDF', 'Pagination', 'Auto Index', 'Compare PDF', 'OCR'] as $name) {
+        <?php foreach (['Merge PDF', 'Split PDF', 'Pagination', 'Auto Index', 'Image to PDF', 'PDF to Image'] as $name) {
             $mobileToolCard($mobileTools[$name], $name === 'Auto Index' ? 'Legal Index' : null);
         } ?>
       </div>
@@ -253,21 +253,23 @@ $mobileServices = [
           <p class="kit-kicker"><?= $mobileIcon('check') ?> Files stay on your device</p>
           <h1 id="noxMobileToolkitTitle" tabindex="-1">PDF &amp; Legal Toolkit</h1>
           <p>Organize pages, prepare legal documents or convert files.</p>
-          <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF tools" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+          <label class="noxm-search"><?= $mobileIcon('search') ?><span class="thx-sr-only">Search PDF tools</span><input id="noxMobileSearch" type="search" placeholder="Search PDF tools" enterkeyhint="search" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
         </div>
       </div>
-      <div class="kit-filters">
-      <div class="noxm-categories" role="group" aria-label="Tool category">
-        <?php foreach (['All', ...array_keys($mobileGroups)] as $category): ?>
-          <button type="button" data-nox-category="<?= htmlspecialchars($category) ?>" aria-pressed="<?= $category === 'All' ? 'true' : 'false' ?>"><?= htmlspecialchars($category) ?></button>
-        <?php endforeach; ?>
-      </div>
-        <label class="kit-available"><input type="checkbox" id="noxMobileAvailable"> Available only</label>
-      </div>
-      <div class="kit-results">
-        <span id="noxMobileCount" role="status"></span>
-        <button type="button" id="noxMobileReset" hidden>Clear filters</button>
-        <button type="button" id="noxMobileGuide"><?= $mobileIcon('help') ?> How to use</button>
+      <div class="kit-controls">
+        <div class="kit-filters">
+          <div class="noxm-categories" role="group" aria-label="Tool category">
+            <?php foreach (['All', ...array_keys($mobileGroups)] as $category): ?>
+              <button type="button" data-nox-category="<?= htmlspecialchars($category) ?>" aria-pressed="<?= $category === 'All' ? 'true' : 'false' ?>"><?= htmlspecialchars($category) ?></button>
+            <?php endforeach; ?>
+          </div>
+          <label class="kit-available"><input type="checkbox" role="switch" id="noxMobileAvailable"> Available only</label>
+        </div>
+        <div class="kit-results">
+          <span id="noxMobileCount" role="status"></span>
+          <button type="button" id="noxMobileReset" hidden>Clear filters</button>
+          <button type="button" id="noxMobileGuide"><?= $mobileIcon('help') ?> How to use</button>
+        </div>
       </div>
       <p id="noxMobileEmpty" class="noxm-note" hidden>Try another keyword or clear the filters to see all tools.</p>
       <?php foreach ($mobileGroups as $category => [$heading, $tools]): ?>

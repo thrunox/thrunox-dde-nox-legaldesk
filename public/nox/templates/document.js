@@ -112,16 +112,28 @@ export function paper(lines,i,scale=1.6){
   for(const line of lines)drawLine(context,line,line.x,line.y);
   return c;
 }
-export async function exportPdf(pages){
+export async function exportPdf(pages,brand={}){
   const doc=await PDFDocument.create();
   const type=pages[0][0].style;
   const faces=await Promise.all(types[type].slice(0,2).map(f=>doc.embedFont(f)));
+  let logo=null;
+  if(brand.logo?.startsWith('data:image/png;base64,')){
+    const raw=atob(brand.logo.split(',')[1]);
+    logo=await doc.embedPng(Uint8Array.from(raw,c=>c.charCodeAt(0)));
+  }
+  const branded=Boolean(brand.name||brand.contact||logo),offset=branded?42:0;
   for(const lines of pages){
     const page=doc.addPage([width,height]);
+    if(branded){
+      if(brand.name)page.drawText(brand.name.slice(0,100),{x:margin,y:height-31,font:faces[1],size:12,color:rgb(.078,.133,.208),maxWidth:inner-145});
+      if(brand.contact)page.drawText(brand.contact.replace(/\s*\n\s*/g,' · ').slice(0,150),{x:margin,y:height-47,font:faces[0],size:8,color:rgb(.33,.38,.45),maxWidth:inner-145});
+      if(logo){const scale=Math.min(120/logo.width,36/logo.height,1);page.drawImage(logo,{x:width-margin-logo.width*scale,y:height-48-logo.height*scale,width:logo.width*scale,height:logo.height*scale});}
+      page.drawLine({start:{x:margin,y:height-58},end:{x:width-margin,y:height-58},thickness:.6,color:rgb(.82,.86,.9)});
+    }
     for(const l of lines){
       if(!l.text)continue;
       if(native(l.text)){
-        page.drawText(l.text,{x:l.x,y:height-l.y,font:faces[Number(l.bold)],size:l.size,
+        page.drawText(l.text,{x:l.x,y:height-l.y-(l.footer?0:offset),font:faces[Number(l.bold)],size:l.size,
           color:l.footer?rgb(.33,.38,.45):rgb(.078,.133,.208)});
       }else{
         // Use browser shaping for text outside WinAnsi, including Indian scripts.
@@ -130,13 +142,14 @@ export async function exportPdf(pages){
         const context=c.getContext('2d');context.scale(3,3);
         drawLine(context,l,3,l.size*1.35);
         const image=await doc.embedPng(c.toDataURL());
-        page.drawImage(image,{x:l.x-3,y:height-l.y-l.size*.65,width:c.width/3,height:c.height/3});
+        page.drawImage(image,{x:l.x-3,y:height-l.y-l.size*.65-(l.footer?0:offset),width:c.width/3,height:c.height/3});
       }
     }
   }
   return new Blob([await doc.save()],{type:'application/pdf'});
 }
-export function exportWord(d){
-  const items=[d.heading,d.title,...d.sections.map(s=>s.text),d.notes,d.signature?'\n\n'+d.signature:''];
+export function exportWord(d,brand={}){
+  const items=[brand.name,brand.contact,d.heading,d.title,...d.sections.map(s=>s.text),d.notes,d.signature?'\n\n'+d.signature:''];
   return makeWord([items.filter(s=>s.trim()).map(s=>fill(s,d.values)).join('\n\n')]);
 }
+

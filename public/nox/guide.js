@@ -1,3 +1,4 @@
+import {pageGuide} from './guide-context.js';
 import {character,movable} from './character.js';
 import {next,visible} from './guide-steps.js';
 import {catalog as allTemplates,categories} from './templates/catalog.js';
@@ -87,13 +88,14 @@ function option(label,fn,primary=false,symbol='',detail=''){
   if(primary)b.className='primary';
   $('choices').append(b);return b;
 }
-function link(label,url,primary=false){
+function link(label,url,primary=false,detail=""){
   if(!url.startsWith('/nox/')&&!url.startsWith('/e-stamp/'))return;
   const a=node('a','');
   const destination=new URL(url,location.origin);
   destination.searchParams.set('noxGuide','1');
   a.href=destination.href;
   const copy=node('span',label);
+  if(detail)copy.append(node('small',detail));
   if(primary)a.className='primary';
   // Keep an in-progress file and any editor state in the current tab.
   const away=!/^\/nox\/(index\.php)?$/.test(location.pathname);
@@ -113,7 +115,7 @@ function close(focus=true){
 function point(target){
   clearPoint();close(false);
   following=true;
-  const info=next();last=info.title+'|'+info.tip;lastTarget=info.target;
+  const info=currentStep();last=info.signature;lastTarget=info.target;
   if(!target?.isConnected||!target.getClientRects().length){open();return}
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
   if(target.matches('button,input,select,textarea,a,summary'))target.focus({preventScroll:true});
@@ -129,16 +131,48 @@ function point(target){
   }
   place();timer=setTimeout(()=>{clearPoint();if(following)promptStep()},4500);
 }
+function currentStep(){
+  const step=next(),context=pageGuide(step);
+  const names=(context.choices||[]).map(item=>[item.label,item.url,item.cards?.map(c=>c.url)]);
+  const signature=JSON.stringify([step.title,context.question,context.tip,names,!!step.final]);
+  return {...step,...context,signature};
+}
+function pageChoices(items){
+  for(const item of items||[]){
+    if(item.cards){
+      option(item.label,()=>{
+        say(item.question,'Choose a tool to open it with step-by-step guidance.','category');
+        pageChoices(item.cards);
+      },false,'pdf',item.detail);
+    }else if(item.url){
+      link(item.label,item.url,false,item.detail);
+    }else if(item.target){
+      option(item.label,()=>{
+        const fresh=currentStep().choices?.find(c=>c.label===item.label);
+        if(fresh?.target)point(fresh.target);
+        else go(guide,false);
+      },false,item.symbol,item.detail);
+    }
+  }
+}
 function guide(){
-  const info=next();last=info.title+'|'+info.tip;
+  const info=currentStep();last=info.signature;
   lastTarget=info.target;
-  say(info.title,info.tip,'step');
+  say(info.question,info.tip,'step');
+  if(info.local){
+    if(info.execution)routeOptions();
+    pageChoices(info.choices);
+    if(!info.execution&&!info.choices.length)option('All tasks',menu);
+    if(following)option('End walkthrough',finish,false,'done');
+    return;
+  }
   if(info.target||info.final){
     if(info.target)option('Show me where',()=>point(next().target),true,'aim','Highlight the control on this page');
+    pageChoices(info.choices);
     if(info.final)option('I’ve finished',finish,false,'done');
     const download=visible('#panel a[download],#download,.download,#batchLink,#noxMobileDownload,#org-files a,#sp-output-list a,#report');
-    if(download&&download!==info.target)option('Show download',()=>point(download),false,'folder');
-    if(visible('#studio')){
+    if(download&&download!==info.target&&(!visible('dialog[open]')||download.closest('dialog[open]')))option('Show download',()=>point(download),false,'folder');
+    if(!visible('dialog[open]')&&visible('#studio')){
       if(visible('#bulkOpen'))option('Make multiple copies',()=>point(visible('#bulkOpen')));
       if(visible('#save'))option('Keep my work',()=>point(visible('#save')));
     }
@@ -219,6 +253,9 @@ function templates(){
 }
 function execute(){
   say('What do you need?','Stamping is a preview. Signing can send a sandbox test invitation after you confirm. Select a route and I’ll guide you.');
+  routeOptions();
+}
+function routeOptions(){
   for(const [route,name] of [['stamp','eStamp preview'],['sign','eSign sandbox'],['both','Stamp then sign']]){
     option(name,()=>{
       const local=visible('#ld-'+route);
@@ -328,13 +365,13 @@ function suggest(){
   if(following)return promptStep();
   $('dismiss').setAttribute('aria-label','Dismiss tip');
   $('offer').querySelector('small').textContent='Tap for steps · Drag NOX to move';
-  $('greeting').textContent=location.pathname==='/nox/'?'Hi, I’m NOX. Need help?':'Hi! Need help?';
+  $('greeting').textContent=currentStep().question;
   avatar.wave();
 }
 function promptStep(){
   if(!following||!$('panel').hidden||document.hidden||document.activeElement?.matches('input[type=password]'))return;
-  const info=next();
-  $('greeting').textContent=info.target||info.final?info.title:'Choose a task';
+  const info=currentStep();
+  $('greeting').textContent=info.question;
   $('dismiss').setAttribute('aria-label','Stop walkthrough prompts');
   $('offer').querySelector('small').textContent=info.final?'Review & finish':'See step '+stepNumber+' · Tap for help';
   avatar.wave();
@@ -346,7 +383,7 @@ function sync(){
     host.toggleAttribute('popup',!!modal);
     parent.append(host);avatar.place();
   }
-  const info=next(),signature=info.title+'|'+info.tip;
+  const info=currentStep(),signature=info.signature;
   remember(info);
   const changed=signature!==last || (info.target!==lastTarget && lastTarget?.required && !lastTarget.validity?.valueMissing);
   if(changed&&following){
@@ -354,7 +391,11 @@ function sync(){
     clearPoint();
     if($('panel').hidden)promptStep();
   }
-  if(mode==='step'&&changed)guide();
+  if(changed){
+    if(mode==='step')guide();
+    else if(mode==='category')go(guide,false);
+    if(!following&&!$('bubble').hidden)$('greeting').textContent=info.question;
+  }
   last=signature;lastTarget=info.target;
 }
 function schedule(){
@@ -374,9 +415,12 @@ for(const event of ['input','change','click'])document.addEventListener(event,e=
   clearTimeout(tipTimer);tipTimer=setTimeout(suggest,45000);
 },true);
 document.addEventListener('invalid',()=>{schedule();setTimeout(suggest,300)},true);
-window.addEventListener('hashchange',schedule);
+window.addEventListener('hashchange',()=>{
+  schedule();clearTimeout(tipTimer);
+  if(!following)tipTimer=setTimeout(suggest,4500);
+});
 window.addEventListener('storage',e=>{
   if(e.key===key)try{saved=JSON.parse(e.newValue)||{};if(saved.off)avatar.reset()}catch{}
 });
 sync();ready.then(sync);
-if(!following)tipTimer=setTimeout(suggest,location.pathname==='/nox/'?4500:30000);
+if(!following)tipTimer=setTimeout(suggest,5000);

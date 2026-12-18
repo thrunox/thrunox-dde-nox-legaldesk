@@ -51,7 +51,8 @@ export function character(id){
       <path fill="#829ab5" d="M65 136h72l-4 5H71z"/>
       <path fill="url(#${id}-metal)" d="M81 104q-1-4 3-4h56q4 0 3 5l-6 31H87z"/>
     </g>
-    <path d="M104 124l2-12h4l6 7 1-7h4l-2 12h-4l-6-7-1 7z" fill="#183457"/>
+    <path class="monogram" d="M104 124l2-12h4l6 7 1-7h4l-2 12h-4l-6-7-1 7z" fill="#183457"/>
+    <path class="laptop-mark" transform="translate(102 107) scale(.94)" fill="none" stroke="#142c49" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M121 108h5l-1 4h-5z" fill="#f4b947"/>
     <path d="M92 142q-8-3-10 1t8 6l10-1q5-1 4-6z" fill="#ffbf88" stroke="#ce804f"/>
   </g>

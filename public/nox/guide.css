@@ -7,12 +7,60 @@ button:hover,a:hover{border-color:#b38532;background:#fff8e8;color:#14263e}
 :focus-visible{outline:3px solid #3784dd;outline-offset:2px}
 #launch,header,.bar{display:flex;align-items:center;gap:8px}
 article{box-shadow:0 12px 40px #0c213539,0 2px 8px #0c213519}
-header{color:white;background:var(--thx-brand-header,#102139)}
 article{width:min(388px,calc(100vw - 24px));max-height:min(670px,calc(100dvh - 48px));display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:#f4f7fb;border:1px solid #dce2eb}
-header{padding:6px 12px}
-header b{font-size:17px}
-header small{display:block;color:#f1ce87;font-size:12px}
-header button{background:transparent;border:0;font-size:22px;margin-left:auto}
+#mast{
+  --sky:#315d8b;position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 16% 80%,var(--sky),transparent 47%),linear-gradient(115deg,#122b49,#0b182e 64%,#183658);
+  color:#fff;flex:none;gap:10px;padding:0 8px 0 12px;border-bottom:2px solid #ebc37a
+}
+#mast[data-product=template],#mast[data-product=folder]{--sky:#237478}
+#mast[data-product=stamp],#mast[data-product=execute],#mast[data-product=sign]{--sky:#655494}
+#mast[data-product=done]{--sky:#287759}
+#mast::before,#mast::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+#mast::before{width:300px;height:175px;bottom:-151px;right:-25px;border:1px solid #ebc98459;border-radius:50%;transform:rotate(-13deg);box-shadow:0 0 0 8px #152d49,0 0 0 9px #ebc98429,0 0 0 17px #142b47,0 0 0 18px #ebc9841f}
+#mast::after{inset:0 0 0 60%;background:radial-gradient(#ccdeff38 .8px,transparent 1px) 0 0/10px 10px;mask-image:linear-gradient(90deg,transparent,#000)}
+.portrait{position:relative;flex:none;width:104px;height:110px}
+.portrait::before{content:"";position:absolute;inset:12px 2px -2px;border-radius:50%;border:1px solid #ffda8e85;background:linear-gradient(140deg,#ffdc982b,#ffffff05);box-shadow:0 0 0 6px #ffffff08}
+#mast .nox-person{position:absolute;top:8px;left:-3px;width:110px;filter:drop-shadow(0 3px 4px #06162740)}
+#mast .monogram{display:none}
+#mast .wave-arm{transform:rotate(-7deg)}
+#mast[data-product=done] .head{transform:rotate(6deg)}
+#mast[data-product=done] .spark{display:inline}
+#mast[data-product=review] .head,#mast[data-product=template] .head{transform:rotate(5deg)}
+#mast[data-product=stamp] .wave-arm,#mast[data-product=sign] .wave-arm{transform:rotate(6deg)}
+.identity{flex:1;min-width:0;position:relative}
+.identity b{display:flex;align-items:center;gap:5px;font-size:24px;line-height:1.1;letter-spacing:-.04em}
+.identity svg{width:19px;fill:#ffda89}
+.identity small{display:block;color:#ffdb92;font-size:13px;line-height:1.28;font-weight:600;margin-top:6px}
+.papers{flex:none;width:78px;margin-right:30px;transform:translateY(6px);filter:drop-shadow(0 6px 6px #04183155)}
+#close{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:white;font:400 23px/1 system-ui}
+#close::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#ffffff0e;border:1px solid #ffffff30}
+#close:hover::before{background:#ffffff24}
+@media(max-width:406px),(max-height:590px){
+  #mast{padding-left:7px;gap:6px}
+  .portrait{width:85px;height:91px}
+  #mast .nox-person{width:91px;top:7px}
+  .papers{width:60px;margin-right:31px}
+  .identity b{font-size:21px}
+  .identity small{font-size:12px}
+}
+@media(max-width:370px){
+  .papers{width:49px;margin-right:27px;transform:translateY(10px)}
+}
+@media(max-width:326px),(max-height:440px){
+  .papers{display:none}
+  .identity{padding-right:42px}
+}
+@media(max-height:440px){
+  .portrait{width:58px;height:62px}
+  #mast .nox-person{width:60px;top:5px}
+  .identity b{font-size:18px}
+  .identity small{margin-top:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .papers{animation:paper-arrival .45s ease-out}
+  @keyframes paper-arrival{from{opacity:.25;transform:translate(5px,16px) rotate(6deg)}}
+}
 main{overflow:auto;overscroll-behavior:contain;padding:14px}
 h2{font-size:17px;margin:0 0 5px;line-height:1.28}
 p{margin:0 0 10px}
@@ -77,20 +125,20 @@ p{margin:0 0 10px}
 :host([moving]) #launch{cursor:grabbing}
 .nox-person{display:block;width:104px;height:auto;overflow:visible;flex:none}
 #launch svg{filter:drop-shadow(0 2px 1px #fff) drop-shadow(0 4px 5px #13294529)}
-header svg{width:54px}
+
 .joy,.spark,:host([happy]) .eyes{display:none}
 :host([happy]) .joy,:host([happy]) .spark,:host([waving]) .spark{display:inline}
 :host([popup]) #launch svg{width:66px}
 @media(max-width:900px),(max-height:540px){
   #launch svg{width:74px}
   #launch span{font-size:11px;line-height:16px;padding:2px 9px}
-  header svg{width:44px}
+
 }
 @media(max-height:420px){
   #launch svg{width:54px}
   :host(:not([expanded])){bottom:10px}
-  header svg{width:33px}
-  header{padding:2px 10px}
+
+
   main{padding:9px}
 }
 @media(prefers-reduced-motion:no-preference){

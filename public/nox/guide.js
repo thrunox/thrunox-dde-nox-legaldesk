@@ -1,16 +1,37 @@
 import {pageGuide} from './guide-context.js';
-import {character,movable} from './character.js';
+import {character,movable} from './character.js?v=product-header-1';
 import {next,visible} from './guide-steps.js';
 import {catalog as allTemplates,categories} from './templates/catalog.js';
 const catalog=allTemplates.filter(t=>!t.custom);
 
 const host=document.createElement('nox-guide');
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<link rel="stylesheet" href="/nox/guide.css">
+root.innerHTML=`<link rel="stylesheet" href="/nox/guide.css?v=product-header-1">
 <button id="launch" draggable="false" title="NOX Guide · Drag to move" aria-label="NOX Guide for help. Use arrow keys to move or Home to reset." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home" aria-controls="panel" aria-expanded="false">${character('desk')}<span>NOX Guide</span></button>
 <div id="bubble" hidden><button id="offer"><span id="greeting">Hi! Need help?</span><small>Tap for steps · Drag NOX to move</small></button><button id="dismiss" aria-label="Dismiss tip">×</button></div>
 <article id="panel" role="dialog" aria-label="NOX guide" hidden>
-<header>${character('chat')}<div><b>NOX</b><small>Your step-by-step guide</small></div><button id="close" aria-label="Close guide">×</button></header>
+<header id="mast">
+  <div class="portrait" aria-hidden="true">${character('chat')}</div>
+  <div class="identity"><b>NOX<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M10 1Q11 11 20 12Q11 13 10 23Q9 13 0 12Q9 11 10 1M21 0Q22 5 26 5Q22 6 21 10Q20 6 16 5Q20 5 21 0"/></svg></b>
+  <small id="specialty"></small></div>
+  <svg class="papers" viewBox="0 0 88 94" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-12 40 45)" stroke="#97bce2" stroke-width="1.4">
+      <rect x="14" y="15" width="43" height="58" rx="5" fill="#203f66"/>
+      <path d="M20 24h12m-12 6h14M20 36h12"/>
+    </g>
+    <g transform="rotate(9 52 47)">
+      <path d="M30 17q0-5 5-5h26l13 13v44q0 5-5 5H35q-5 0-5-5Z" fill="#fff8e7"/>
+      <path d="M61 12v10q0 3 3 3h10" fill="#e8b85f"/>
+      <path d="M38 23h14" stroke="#223e62" stroke-width="3"/>
+      <path d="M38 32h27m-27 6h24m-24 6h16" stroke="#98acc3" stroke-width="2"/>
+      <path d="M37 63q9-17 10-9t-7 10q12-9 11-4t8 0" stroke="#385883" stroke-width="1.6"/>
+    </g>
+    <circle cx="66" cy="65" r="17" fill="#fbd58e" stroke="#132947" stroke-width="2"/>
+    <path id="emblem" transform="translate(55 54) scale(.92)" stroke="#122c4b" stroke-width="2.2"/>
+    <path d="M12 66q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M19 3q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5" fill="#ffd685"/>
+  </svg>
+  <button id="close" aria-label="Close guide">×</button>
+</header>
 <main><div id="trail"><button id="back" hidden>‹ Back</button><span id="context"></span></div><div tabindex="-1" id="reply" aria-live="polite"></div><div id="choices"></div></main>
 <div class="bar"><button id="now">My step</button><button id="home">All tasks</button><button id="memory">Memory</button></div>
 </article>`;
@@ -47,6 +68,9 @@ async function updates(){
 }
 function node(tag,txt){const el=document.createElement(tag);el.textContent=txt;return el}
 const icons={
+  stamp:'M4 21h16M4 17v-2q0-2 2-2h4c0-3-2-4-2-7a4 4 0 0 1 8 0c0 3-2 4-2 7h4q2 0 2 2v2z',
+  convert:'M3 7h17l-4-4m5 14H4l4 4',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
   template:'M5 3h14v18H5z M9 8h6M9 12h6M9 16h3',
   pdf:'M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4M4 20h16',
   sign:'M3 17q8-20 9-12t-8 13q9-8 8-3t5-1l4 2M4 21h16',
@@ -69,7 +93,40 @@ function go(render,save=true){
   screen=render;render();
   if(!$('panel').hidden)$('reply').focus({preventScroll:true});
 }
-function say(title,body,view='menu'){
+const specialties={
+  home:['Your document guide','pdf'],pdf:['Your PDF guide','pdf'],
+  convert:['File conversion','convert'],review:['Review & verify','search'],
+  template:['Your template guide','template'],folder:['My documents','folder'],
+  stamp:['eStamp preview','stamp'],sign:['eSign sandbox','sign'],
+  execute:['Stamp & sign','sign'],done:['Walkthrough complete','done']
+};
+function pageProduct(){
+  const path=location.pathname;
+  if(path.includes('/templates/'))return location.hash==='#drafts'&&!visible('#studio')?'folder':'template';
+  if(path.includes('/e-stamp/'))return 'stamp';
+  if(path.includes('/demo/')){
+    if(visible('#ld-stamp[aria-pressed=true]'))return 'stamp';
+    if(visible('#ld-sign[aria-pressed=true]'))return 'sign';
+    return 'execute';
+  }
+  if(path.includes('/review/'))return 'review';
+  if(path.includes('/convert/')||visible('[data-nox-category="Convert"][aria-pressed=true]'))return 'convert';
+  if(visible('[data-nox-category="Review & Verify"][aria-pressed=true]'))return 'review';
+  if(visible('[data-nox-screen="manage"]'))return 'folder';
+  if(visible('[data-nox-screen="toolkit"]'))return 'pdf';
+  if(visible('#noxInspectorDialog'))return 'review';
+  if(['#services','#execute'].includes(location.hash))return 'execute';
+  return visible('[data-nox-screen="home"]')||visible('#noxDesktopHero')?'home':'pdf';
+}
+function brand(product){
+  const [label,symbol]=specialties[product];
+  $('mast').setAttribute('data-product',product);
+  $('specialty').textContent=label;
+  $('emblem').setAttribute('d',icons[symbol]);
+  $('mast').querySelector('.laptop-mark')?.setAttribute('d',icons[symbol]);
+}
+function say(title,body,view='menu',product){
+  brand(product||(view==='done'?'done':view==='step'?pageProduct():'home'));
   mode=view;
   $('back').hidden=!previous.length;
   $('context').textContent=view==='step'?(following?'Guided step '+stepNumber:'On this page'):view==='done'?'Finished':'Choose an option';
@@ -141,7 +198,7 @@ function pageChoices(items){
   for(const item of items||[]){
     if(item.cards){
       option(item.label,()=>{
-        say(item.question,'Choose a tool to open it with step-by-step guidance.','category');
+        say(item.question,'Choose a tool to open it with step-by-step guidance.','category',item.cards[0].url.includes('/convert/')?'convert':item.cards[0].url.includes('/review/')?'review':'pdf');
         pageChoices(item.cards);
       },false,'pdf',item.detail);
     }else if(item.url){
@@ -210,7 +267,7 @@ function stuck(){
   option('Help me choose a tool',()=>menu());
 }
 function documents(){
-  say('Where did you save it?','Local drafts and copies stay in the browser that saved them. Downloaded files are in your device’s Downloads folder.');
+  say('Where did you save it?','Local drafts and copies stay in the browser that saved them. Downloaded files are in your device’s Downloads folder.','menu','folder');
   const download=visible('#panel a[download],#download,.download,#batchLink,#noxMobileDownload,#org-files a,#sp-output-list a,#report');
   if(download)option('Show download',()=>point(download),true,'folder');
   if(visible('#myDrafts'))option('Show My Documents',()=>point(visible('#myDrafts')));
@@ -231,28 +288,28 @@ function menu(home=false){
   if(home&&visible('[data-open-inspector]'))option('Inspect a PDF',()=>point(visible('[data-open-inspector]')));
 }
 function templates(){
-  say('Where are you starting?','Pick a ready-made example, write a new template or import the text from Word.');
+  say('Where are you starting?','Pick a ready-made example, write a new template or import the text from Word.','menu','template');
   option('Browse '+catalog.length+' examples',()=>{
-    say('What is this for?','Pick a category to see its templates.');
+    say('What is this for?','Pick a category to see its templates.','menu','template');
     for(const name of categories)option(name,()=>matches(catalog.filter(t=>t.group===name),[]));
   });
   if(visible('#createTemplate'))option('Show Create template',()=>point(visible('#createTemplate')));
   else link('Create or import a template',gallery+'#create-template');
   option('Make many copies from a spreadsheet',()=>{
-    say('One document per row','Open the template first. Choose Bulk PDF, download its field sheet, then fill one row per copy. Check every preview before creating the ZIP.');
+    say('One document per row','Open the template first. Choose Bulk PDF, download its field sheet, then fill one row per copy. Check every preview before creating the ZIP.','menu','template');
     if(visible('#bulkOpen'))option('Show Bulk PDF',()=>point(visible('#bulkOpen')),true);
     else link('Choose a template',gallery,true);
   });
   for(const clause of [false,true])option(clause?'Reuse a clause':'Add branding or a logo',()=>{
     const target=visible(clause?'#panel .row button':'#brandProfile')||visible('#steps button:nth-child(2)');
-    say(clause?'Reuse a clause':'Company branding',clause?'In Customize, choose Save as clause beside a section. Open My clauses to insert it again.':'Choose Brand profile in the gallery or Company branding in Customize. Add your logo and check the PDF preview.');
+    say(clause?'Reuse a clause':'Company branding',clause?'In Customize, choose Save as clause beside a section. Open My clauses to insert it again.':'Choose Brand profile in the gallery or Company branding in Customize. Add your logo and check the PDF preview.','menu','template');
     if(target)option('Show me where',()=>point(target),true,'aim');
     else link('Open Templates',gallery);
   });
   link('Open the gallery',gallery);
 }
 function execute(){
-  say('What do you need?','Stamping is a preview. Signing can send a sandbox test invitation after you confirm. Select a route and I’ll guide you.');
+  say('What do you need?','Stamping is a preview. Signing can send a sandbox test invitation after you confirm. Select a route and I’ll guide you.','menu','execute');
   routeOptions();
 }
 function routeOptions(){
@@ -260,7 +317,7 @@ function routeOptions(){
     option(name,()=>{
       const local=visible('#ld-'+route);
       const summary=visible('#panel details:has(.consent) summary, #dialogBody details:has(.consent) summary');
-      say(name,'Do you already have a PDF? You can also start with a template.');
+      say(name,'Do you already have a PDF? You can also start with a template.','menu',route==='both'?'execute':route);
       if(local&&!local.disabled)option('Show this choice',()=>point(local),true);
       if(summary)option('Use the PDF on this page',()=>point(summary),true);
       if(visible('#studio'))option('Help me finish this template',guide);
@@ -274,7 +331,7 @@ function routeOptions(){
 }
 
 function toolkit(){
-  say('What should change?','Pick a group to see the tools inside.');
+  say('What should change?','Pick a group to see the tools inside.','menu','pdf');
   if(!tools.length){
     link('Open PDF Tools',base+'#nox-tools');
     ready.then(()=>{if(mode==='toolkit'&&tools.length)toolkit()});
@@ -285,15 +342,15 @@ function toolkit(){
 }
 function group(name){if(!tools.length)return toolkit();matches([],tools.filter(t=>t.group===name))}
 function matches(templatesFound,toolsFound){
-  say(toolsFound[0]?.group||templatesFound[0]?.group||'Choose a task','Select an option to see how to start.');
+  say(toolsFound[0]?.group||templatesFound[0]?.group||'Choose a task','Select an option to see how to start.','menu',templatesFound.length?'template':'pdf');
   for(const t of toolsFound)option(t.name,()=>{
-    say(t.name,t.help);
+    say(t.name,t.help,'menu',t.url.includes('/convert/')?'convert':t.url.includes('/review/')?'review':'pdf');
     if(currentRoute()===t.url)option('Guide me here',guide,true);
     else link('Open '+t.name,t.url,true);
     option('See other tools',toolkit);
   });
   for(const t of templatesFound)option(t.title,()=>{
-    say(t.title,t.summary+' Preview it first, then choose Use this template.');
+    say(t.title,t.summary+' Preview it first, then choose Use this template.','menu','template');
     link('Preview template',gallery+'#template='+t.id,true);
     option('Browse templates',templates);
   });

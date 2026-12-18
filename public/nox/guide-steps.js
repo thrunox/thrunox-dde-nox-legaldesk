@@ -5,17 +5,19 @@ export function visible(selector,root=document){
 const v=visible;
 const ready=s=>{const el=v(s);return el&&!el.disabled};
 const step=(title,tip,target)=>({title,tip,target:typeof target==='string'?v(target):target});
-const required=root=>Array.from(root.querySelectorAll('[required]')).find(el=>el.getClientRects().length&&!el.disabled&&el.validity?.valueMissing);
+const required=root=>Array.from(root?.querySelectorAll('[required]')||[]).find(el=>el.getClientRects().length&&!el.disabled&&el.validity?.valueMissing);
+
+const result=(...args)=>({...step(...args),final:true});
 
 function popup(dialog){
   const q=s=>v(s,dialog);
   if(dialog.id==='batch'){
-    if(q('#batchLink'))return step('Download your PDFs','Save the ZIP and open it to check each document.',q('#batchLink'));
+    if(q('#batchLink'))return result('Download your PDFs','Save the ZIP and open it to check each document.',q('#batchLink'));
     if(q('#batchStop'))return step('Creating PDFs','Keep this tab open while the files are prepared.',q('#batchStatus'));
     if(q('#batchConsent'))return step('Check every row','Use the arrows to review each copy. Confirm only after checking the entries and shared wording.',q('#batchConsent').checked?q('#makeBatch'):q('#batchRow'));
     return step('Make several copies','Download the Excel sheet, keep the first row and add one person per row. Choose the completed file here.',q('#xlsx')||q('#batchStatus'));
   }
-  if(dialog.id==='noxInspectorDialog')return q('#noxPreviewCanvas')?step('Inspect the file','Use the arrows to review pages and check the file information.',q('#noxCanvasToolbar')):step('Inspect a PDF','Choose a PDF to review its pages and file information.',q('#noxSelectFilesBtn'));
+  if(dialog.id==='noxInspectorDialog')return q('#noxPreviewCanvas')?result('Inspect the file','Use the arrows to review pages and check the file information.',q('#noxCanvasToolbar')):step('Inspect a PDF','Choose a PDF to review its pages and file information.',q('#noxSelectFilesBtn'));
   if(dialog.id==='modal'){
     if(q('.sample'))return step('Does this look right?','Look through the sample. Choose Use this template to enter your own details.',q('button.primary'));
     if(q('#dialogBody textarea')){
@@ -26,7 +28,7 @@ function popup(dialog){
     if(q('.draft'))return step('Choose a saved item','Open an item to continue, or use a copy to keep the original.',q('.draft button'));
     if(q('.choices'))return step('Review your PDF','Check the pages before downloading, editing or choosing an execution preview.',q('.choices'));
   }
-  return step('Finish this window','Review the options here. Close or cancel if you are unsure. You can ask me again on the previous screen.',required(dialog)||q('[data-close],#close,button[aria-label*="Close"]'));
+  return step('Finish this window','Review the options here. Close or cancel if you are unsure. Open NOX again on the previous screen.',required(dialog)||q('[data-close],#close,button[aria-label*="Close"]'));
 }
 function templates(){
   if(v('#gallery'))return step('Find your document','Search for a purpose like rent, invoice or leave. Preview a card, then choose Use template. You can also create your own.',v('#query')?.value?v('.cardOpen')||v('#query'):v('#query'));
@@ -40,7 +42,7 @@ function templates(){
   if(v('#panel details[open] .choices button')&&!v('#panel .consent'))return step('Continue with this PDF','Pick the tool you need. Keep this tab open so you can return to the original.','#panel details[open] .choices');
   if(v('#panel .consent'))return step('Check your selection','Choose stamp, sign or both. Read the notice and confirm only after checking the PDF. Continue opens a new tab.','#panel details[open] select');
   if(!v('#panel a[download]'))return step('Check the document','Read the current message. If details are missing, return to Details and complete the highlighted fields.','#panel p');
-  return step('Your next action','Download your PDF, save a copy, or expand Edit PDF, Review & verify or eStamp & eSign. Keep this tab open while the next tool loads.','#panel a[download],#panel p');
+  return result('Your next action','Download your PDF, save a copy, or expand Edit PDF, Review & verify or eStamp & eSign. Keep this tab open while the next tool loads.','#panel a[download],#panel p');
 }
 const stages={
   Agreement:'Check the document type and state. Follow the form instructions for your agreement.',
@@ -65,7 +67,8 @@ function execution(){
     const card=v('#workflow-card'),title=card?.querySelector('h2')?.textContent.trim();
     const field=card&&required(card);
     const known=Object.hasOwn(stages,title);
-    return step(known?title:'Execution preview',known?stages[title]:'Read the current status and review the available choices. Check contacts before sending a sandbox request.',field||v('#workflow-card [aria-invalid=true],#workflow-card .error')||v('#workflow-card form button[type=submit],#workflow-card .actions .primary')||card);
+    const describe=known&&['Result','Local simulation result'].includes(title)?result:step;
+    return describe(known?title:'Execution preview',known?stages[title]:'Read the current status and review the available choices. Check contacts before sending a sandbox request.',field||v('#workflow-card [aria-invalid=true],#workflow-card .error')||v('#workflow-card form button[type=submit],#workflow-card .actions .primary')||card);
   }
   if(v('#entry'))return step('Start with your document','Choose upload if you already have a PDF. Otherwise create an agreement or browse Templates.','[data-start=upload]');
   if(v('#templates'))return step('Choose an agreement','Open a sample to see the wording, then choose the one that fits.','#template-grid');
@@ -92,12 +95,12 @@ export function next(){
   if(path.includes('/e-stamp/')){
     if(v('#auth-gate'))return step('Access saved drafts','Sign in here or create an account. Enter credentials only in the sign-in form.',v('#auth-gate form:not([hidden]) input')||v('#google'));
     if(v('#drafts'))return step('Continue your draft','Open your draft, check the details and save before reviewing the estimate.',v('#drafts')||v('#save'));
-    if(v('#estimate-result')?.textContent.trim())return step('Check the estimate','Review the estimate before opening your drafts.','#continue-drafts');
+    if(v('#estimate-result')?.textContent.trim())return result('Check the estimate','Review the estimate before opening your drafts.','#continue-drafts');
     return ready('#get-estimate')?step('Review the document','Check the preview and request an estimate.','#get-estimate'):step('Start a stamp preview','Choose a document for the estimate or open the eStamp preview.','#document-file');
   }
   if(path.includes('/review/')){
     const hash=v('#hashOptions');
-    if(v('#answer'))return hash?step('Check the result','A match means the digests agree. Check the source separately. You can save the report below.','#outcome'):step('Review differences','Use the arrows for page pairs. Red shows the original, green the revision. You can download a report.','#jump');
+    if(v('#answer'))return hash?result('Check the result','A match means the digests agree. Check the source separately. You can save the report below.','#outcome'):result('Review differences','Use the arrows for page pairs. Red shows the original, green the revision. You can download a report.','#jump');
     if(v('#cancel'))return step('Review in progress','Keep this tab open. Cancel if you chose the wrong files.','#status');
     if(!v('#first.loaded'))return step('Choose the first file',hash?'Choose the file you want to verify.':'Choose the original PDF first.','#first');
     if(v('#second:not(.loaded)'))return step('Choose a reference',hash?'Choose the second file to compare its checksum.':'Select the revised PDF. Check the order before comparing.','#second');
@@ -106,37 +109,37 @@ export function next(){
   }
   if(path.includes('/optimize/')){
     if(v('#drop'))return step('Choose your PDF','Use Choose a PDF to pick one unlocked file.','#drop');
-    if(v('#result'))return step('Compare and save','Check the result against the original. Download the copy or use Save to My Documents.','#download');
+    if(v('#result'))return result('Compare and save','Check the result against the original. Download the copy or use Save to My Documents.','#download');
     if(v('#cancel')||v('#status:not(:empty)'))return step('Check the status','Read the result. If there was no saving, keep the original or try another level.','#status');
     if(v('#picture'))return step('Use a logo','Choose a PNG, JPEG or WebP. Adjust size and placement, check the preview, then apply.','#logo');
     return v('#mark')?step('Design the watermark','Enter your text or choose a logo. Adjust opacity and pages, then preview and apply.','#word'):step('Choose compression','Try Balanced first. Smallest scan turns pages into pictures and removes text search. Choose Compress PDF to compare sizes.','#compression');
   }
   if(path.includes('/convert/')){
-    if(v('.download'))return step('Download the copy','Save the converted file and check the layout.','.download');
+    if(v('.download'))return result('Download the copy','Save the converted file and check the layout.','.download');
     if(ready('#convert'))return step('Convert the file','Check the order and output format where available, then choose Convert.','#convert');
     return step('Choose your source',v('#help')?.textContent||'Choose a supported file from your device.','.pick');
   }
   if(path.includes('/split-pdf/')){
-    if(v('#sp-results'))return step('Save the results','Check the page ranges and download the files or prepare a ZIP.','#sp-output-list');
+    if(v('#sp-results'))return result('Save the results','Check the page ranges and download the files or prepare a ZIP.','#sp-output-list');
     if(v('#sp-pick'))return step('Choose a PDF','Select the file you want to divide.','#sp-pick');
     if(v('#sp-review-consent:not(:checked),#sp-overlap-consent:not(:checked)'))return step('Check the warning','Read the limitations and any overlapping ranges. Decide whether to continue.','#sp-review-consent:not(:checked),#sp-overlap-consent:not(:checked)');
     return step('Choose pages','Select a method, enter ranges such as 1-3 and 4-6, then check the output plan before splitting.',ready('#sp-split')?'#sp-split':'#sp-mode');
   }
   if(path.includes('/organize/')){
-    if(v('#org-results'))return step('Save the edited PDF','Preview the result and download the copy.','#org-files');
+    if(v('#org-results'))return result('Save the edited PDF','Preview the result and download the copy.','#org-files');
     if(v('#org-pick'))return step('Choose your PDF','Select the PDF you want to organize.','#org-pick');
     if(v('#org-review:not(:checked)'))return step('Read the limitations','Check what may change before deciding to continue.','#org-review');
     return step('Organize pages',v('#org-instructions')?.textContent.trim()||'Use the page controls. Review the order before saving.',ready('#org-save')?'#org-save':'#org-grid');
   }
   if(path.includes('/prepare/')){
-    if(v('#download'))return step('Review the prepared PDF','Check page numbers and links. Download the result or return to Templates.','#download');
+    if(v('#download'))return result('Review the prepared PDF','Check page numbers and links. Download the result or return to Templates.','#download');
     if(v('#choose'))return step('Choose your PDF','Choose an unlocked PDF. Use the tabs above to change the task.','#choose');
     if(v('#bundle'))return step('Build your bundle','Add PDFs in order, label the sections, then build and review the combined file.',ready('#make')?'#make':'#more');
     if(v('#markForm'))return step('Add a bookmark','Enter a label and destination page. Add it to the list, then prepare the PDF.','#name');
     if(v('#manual'))return step('Check filing margins','Open the guides and review each page against your filing requirements.','#manual');
     return step('Prepare the pages','Choose a numbering range, check the first and last page, then prepare your PDF.',v('#enabled:not(:checked)')||v('#build'));
   }
-  if(v('#noxMobileDownload'))return step('Save the merged PDF','Check the result and download it.','#noxMobileDownload');
+  if(v('#noxMobileDownload'))return result('Save the merged PDF','Check the result and download it.','#noxMobileDownload');
   if(v('#noxMobilePick'))return ready('#noxMobileGenerate')?step('Check file order','Move the files into the right order, then choose Generate PDF.','#noxMobileGenerate'):step('Combine PDFs','Add at least two PDF files in the order you want.','#noxMobilePick');
   return step('Hi, I’m NOX.','What would you like to do? I can walk you through it, one step at a time.');
 }

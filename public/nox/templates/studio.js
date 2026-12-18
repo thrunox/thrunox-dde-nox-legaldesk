@@ -74,11 +74,16 @@ function card(t){
   const info=node('span',t.fields.length+' fields · English');
   const actions=[button('Preview',()=>inspect(t)),button('Use template',()=>begin(t),'primary')];
   if(t.custom)actions.push(button('Edit template',()=>uploadTemplate(t)),button('Delete',async()=>{
-    const saved=await records('getAll'),linked=saved.filter(d=>d.template===t.id);
-    if(linked.length)return tell('This template has '+linked.length+' saved draft'+(linked.length===1?'':'s')+'. Delete those drafts before removing the template.');
-    if(!confirm('Delete this custom template from this browser?'))return;
-    try{await storeRecord('delete',t.id,'templates');customTemplates=customTemplates.filter(x=>x.id!==t.id);catalog.splice(catalog.findIndex(x=>x.id===t.id),1);gallery()}
-    catch{tell('Could not delete this template.')}
+    try{
+      const saved=await records('getAll'),linked=saved.filter(d=>d.template===t.id);
+      if(linked.length)return tell('This template has '+linked.length+' saved draft'+(linked.length===1?'':'s')+'. Delete those drafts before removing the template.');
+      if(!confirm('Delete this custom template from this browser?'))return;
+      await storeRecord('delete',t.id,'templates');
+      customTemplates=customTemplates.filter(x=>x.id!==t.id);
+      catalog.splice(catalog.findIndex(x=>x.id===t.id),1);
+      liked=liked.filter(id=>id!==t.id);recent=recent.filter(id=>id!==t.id);
+      storeIds('saved',liked);storeIds('recent',recent);gallery();
+    }catch{tell('Could not delete this template.')}
   }));
   article.append(open,fav,info,row(...actions));
   return article;
@@ -198,7 +203,8 @@ $('bulkOpen').onclick=async()=>{
   const current=draft;
   try{
     const {openBatch}=await import('./batch.js');
-    if(current===draft)openBatch(current,download);
+    const profile=(await storeRecord('getAll',undefined,'brand')).find(x=>x.id==='profile')||{};
+    if(current===draft)openBatch(current,download,profile);
   }catch{tell('Bulk PDF could not load. Refresh the page and try again.')}
 };
 function release(){

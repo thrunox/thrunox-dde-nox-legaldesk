@@ -1,22 +1,15 @@
+import {character,movable} from './character.js';
 import {next,visible} from './guide-steps.js';
 import {catalog as allTemplates,categories} from './templates/catalog.js';
 const catalog=allTemplates.filter(t=>!t.custom);
 
 const host=document.createElement('nox-guide');
 const root=host.attachShadow({mode:'open'});
-const face=`<svg viewBox="0 0 60 60" aria-hidden="true">
-<circle cx="30" cy="30" r="29" fill="#f5ce86"/>
-<path d="M30 9v6" stroke="#173352" stroke-width="3"/><circle cx="30" cy="8" r="3" fill="#173352"/>
-<rect x="6" y="25" width="48" height="13" rx="5" fill="#173352"/>
-<rect x="10" y="14" width="40" height="34" rx="14" fill="#fff"/>
-<rect x="14" y="19" width="32" height="22" rx="10" fill="#132943"/>
-<path d="M23 27v3m14-3v3m-10 4q3 3 6 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-<path d="M25 49l5 4 5-4" stroke="#132943" stroke-width="3" fill="none"/></svg>`;
 root.innerHTML=`<link rel="stylesheet" href="/nox/guide.css">
-<button id="launch" aria-label="Ask NOX for help" aria-controls="panel" aria-expanded="false">${face}<span>Ask NOX</span></button>
-<div id="bubble" hidden><button id="offer">Need help with the next step?</button><button id="dismiss" aria-label="Dismiss tip">×</button></div>
+<button id="launch" draggable="false" title="Ask NOX · Drag to move" aria-label="Ask NOX for help. Use arrow keys to move or Home to reset." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home" aria-controls="panel" aria-expanded="false">${character('desk')}<span>Ask NOX</span></button>
+<div id="bubble" hidden><button id="offer"><span id="greeting">Hi! Need help?</span><small>Tap to ask · Drag NOX to move</small></button><button id="dismiss" aria-label="Dismiss tip">×</button></div>
 <article id="panel" role="dialog" aria-label="NOX guide" hidden>
-<header>${face}<div><b>NOX</b><small>Your document guide</small></div><button id="close" aria-label="Close guide">×</button></header>
+<header>${character('chat')}<div><b>NOX</b><small>Happy to help!</small></div><button id="close" aria-label="Close guide">×</button></header>
 <main><div id="reply" aria-live="polite"></div><div id="choices"></div></main>
 <div class="bar"><button id="now">Next step</button><button id="home">All tasks</button><button id="memory">Memory</button></div>
 <form><input maxlength="180" placeholder="Try “make my PDF smaller”" autocomplete="off" aria-label="Ask about a NOX task"><button>Ask</button></form>
@@ -70,6 +63,7 @@ function clearPoint(){pointed?.remove();pointed=null;clearTimeout(timer)}
 function close(focus=true){
   $('panel').hidden=true;$('launch').hidden=false;host.removeAttribute('expanded');
   $('launch').setAttribute('aria-expanded','false');field.value='';mode='';
+  avatar.place();avatar.cheer();
   if(focus)$('launch').focus({preventScroll:true});
 }
 function point(target){
@@ -105,7 +99,7 @@ function guide(){
 function open(){
   clearPoint();$('bubble').hidden=true;$('launch').hidden=true;
   $('panel').hidden=false;host.setAttribute('expanded','');$('launch').setAttribute('aria-expanded','true');
-  guide();$('close').focus({preventScroll:true});
+  avatar.place();avatar.cheer();guide();$('close').focus({preventScroll:true});
 }
 function stuck(){
   const error=visible('[aria-invalid=true],input:invalid:not([type=password]),textarea:invalid,select:invalid',document.querySelector('dialog[open]:modal')||document);
@@ -295,19 +289,23 @@ function memory(){
     if(task.url.startsWith(gallery))link('Find saved drafts',gallery+'#drafts');
   }
   option(saved.off?'Enable memory':'Turn off and clear memory',()=>{
-    saved={off:!saved.off,quiet:!!saved.quiet};persist();memory();
+    saved={off:!saved.off,quiet:!!saved.quiet};if(saved.off)avatar.reset();persist();memory();
   });
   option(saved.quiet?'Show help suggestions':'Mute help suggestions',()=>{
     saved.quiet=!saved.quiet;persist();$('bubble').hidden=true;memory();
   });
+  option('Reset NOX position',()=>{avatar.reset();close()});
   option('Clear last task',()=>{ignored=currentRoute();saved={off:!!saved.off,quiet:!!saved.quiet};persist();memory()});
 }
-$('launch').onclick=$('offer').onclick=open;
+const avatar=movable(host,root,open,()=>!saved.off);
+$('offer').onclick=open;
+$('choices').addEventListener('click',()=>avatar.cheer(),true);
+$('now').addEventListener('click',()=>avatar.cheer());
 $('close').onclick=()=>close();
 $('dismiss').onclick=()=>{$('bubble').hidden=true;waiting=false};
 $('now').onclick=guide;$('home').onclick=()=>menu();$('memory').onclick=memory;
 root.querySelector('form').onsubmit=async e=>{
-  e.preventDefault();const question=field.value;field.value='';await ready;
+  e.preventDefault();avatar.cheer();const question=field.value;field.value='';await ready;
   if(!$('panel').hidden)ask(question);
 };
 root.addEventListener('keydown',e=>{
@@ -315,16 +313,16 @@ root.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('panel').hidden){e.preventDefault();e.stopPropagation();close()}
 });
 function suggest(){
-  if(saved.quiet||!$('panel').hidden||document.hidden||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
-  root.getElementById('offer').textContent=waiting?'Ready for the next step?':location.pathname==='/nox/'?'Hi, I’m NOX. Need help?':'Need help with the next step?';
-  $('bubble').hidden=false;
+  if(saved.quiet||!$('panel').hidden||document.hidden||document.activeElement?.matches('input[type=password]'))return;
+  $('greeting').textContent=waiting?'Ready for the next step?':location.pathname==='/nox/'?'Hi, I’m NOX. Need help?':'Hi! Need help?';
+  avatar.wave();
 }
 function sync(){
   const modal=Array.from(document.querySelectorAll('dialog[open]:modal')).at(-1);
   const parent=modal||document.body;
   if(host.parentElement!==parent){
     host.toggleAttribute('popup',!!modal);
-    parent.append(host);
+    parent.append(host);avatar.place();
   }
   const info=next(),signature=info.title+'|'+info.tip;
   remember(info);
@@ -346,7 +344,7 @@ for(const event of ['input','change','click'])document.addEventListener(event,e=
 document.addEventListener('invalid',()=>{schedule();setTimeout(suggest,300)},true);
 window.addEventListener('hashchange',schedule);
 window.addEventListener('storage',e=>{
-  if(e.key===key)try{saved=JSON.parse(e.newValue)||{}}catch{}
+  if(e.key===key)try{saved=JSON.parse(e.newValue)||{};if(saved.off)avatar.reset()}catch{}
 });
 sync();ready.then(sync);
 tipTimer=setTimeout(suggest,location.pathname==='/nox/'?4500:30000);

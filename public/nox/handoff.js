@@ -1,7 +1,7 @@
 // Only the tab with the random fragment can request the PDF. No server or storage.
 const message='Download the PDF and select it in the destination tool.';
 export function sendPdf(blob,name,flow='',target=''){
-  const routes={compress:'/nox/optimize/?tool=compress',watermark:'/nox/optimize/?tool=watermark',prepare:'/nox/prepare/?tool=pagination',organize:'/nox/organize/?mode=rearrange'};
+  const routes={compare:'/nox/review/?tool=compare',hash:'/nox/review/?tool=hash',compress:'/nox/optimize/?tool=compress',watermark:'/nox/optimize/?tool=watermark',prepare:'/nox/prepare/?tool=pagination',organize:'/nox/organize/?mode=rearrange'};
   const path=routes[target]||'/nox/demo/?mode=upload&flow='+encodeURIComponent(flow);
   if(!blob)return;
   if(blob.size>40000000)return alert('NOX accepts one PDF up to 40 MB. Reduce the file size first.');

@@ -29,7 +29,7 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['Auto Index', 'list', 'Create a linked index with PDF page ranges.', 'available', 'legal', true, 'link', '/nox/prepare/?tool=index', 'Build index'],
     ['Annexures', 'pdf', 'Label attachments and add divider sheets.', 'available', 'legal', true, 'link', '/nox/prepare/?tool=annexures', 'Arrange annexures'],
     ['Rebuild Index', 'copy', 'Review changed page ranges and refresh PDF links.', 'available', 'legal', false, 'link', '/nox/prepare/?tool=rebuild', 'Rebuild index'],
-    ['Compare PDF', 'copy', 'Spot text & layout diffs across revisions.', 'upcoming', 'review', true, 'none', '', ''],
+    ['Compare PDF', 'copy', 'Review text and visual changes between two PDFs.', 'available', 'review', true, 'link', '/nox/review/?tool=compare', 'Open Compare PDF'],
     ['Extract Pages', 'copy', 'Save selected pages as one or more PDFs.', 'available', 'organise', false, 'link', '/nox/organize/?mode=extract', 'Open Extract Pages'],
     ['Delete Pages', 'delete', 'Remove pages and review what remains.', 'available', 'organise', false, 'link', '/nox/organize/?mode=delete', 'Open Delete Pages'],
     ['Rotate Pages', 'rotate', 'Correct sideways or upside-down pages.', 'available', 'organise', false, 'link', '/nox/organize/?mode=rotate', 'Open Rotate Pages'],
@@ -42,7 +42,7 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['OCR', 'scan', 'Recognise text in scanned documents.', 'upcoming', 'ocr', false, 'none', '', ''],
     ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'upcoming', 'ocr', false, 'none', '', ''],
     ['Compress PDF', 'layers', 'Reduce file size and compare the result.', 'available', 'edit', false, 'link', '/nox/optimize/?tool=compress', 'Open Compress PDF'],
-    ['Verify File Hash', 'hash', 'Check a file against an expected SHA-256 hash.', 'upcoming', 'review', false, 'none', '', ''],
+    ['Verify File Hash', 'hash', 'Check a SHA-256 checksum or compare two files.', 'available', 'review', false, 'link', '/nox/review/?tool=hash', 'Open Verify File Hash'],
     ['Watermark', 'stamp', 'Add text or a logo to selected pages.', 'available', 'edit', false, 'link', '/nox/optimize/?tool=watermark', 'Open Watermark'],
 ]);
 

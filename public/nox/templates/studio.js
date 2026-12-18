@@ -597,7 +597,11 @@ function actions(panel,blob,name){
   const next=button('Continue in a new tab ↗',()=>sendPdf(blob,name,select.value),'primary');
   next.disabled=true;box.onchange=()=>next.disabled=!box.checked;
   choices.append(node('p','Stamping is simulated. Signing can send a test invitation after separate confirmation.','note'),select,consent,next);
-  panel.append(edit,execute);
+  const reviewTools=node('details'),reviewList=node('div',undefined,'choices');
+  reviewTools.append(node('summary','Review & verify'),reviewList);
+  reviewList.append(button('Compare with another PDF ↗',()=>sendPdf(blob,name,'','compare')),
+    button('Verify SHA-256 ↗',()=>sendPdf(blob,name,'','hash')));
+  panel.append(edit,reviewTools,execute);
 }
 async function openCopy(file){
   if(!file)throw Error('Missing copy');

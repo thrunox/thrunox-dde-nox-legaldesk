@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Review &amp; Verify · NOX LegalDesk</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/nox-brand.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><a href="/nox/"><small>THRUNOX SYSTEMS</small>NOX <b>LegalDesk</b></a><a href="/nox/#nox-tools">← PDF Tools</a></div></header>
+<main>
+<nav aria-label="Review tools"><button id="compare">Compare PDF</button><button id="hash">Verify File Hash</button></nav>
+<h1 id="title">Review &amp; Verify</h1><p id="intro"></p>
+<section id="setup">
+<div id="inputs">
+<button class="pick" id="first"><b id="firstTitle">Original PDF</b><strong id="firstName">Choose file</strong><small id="firstSize">or drop it here</small></button>
+<button class="pick" id="second"><b id="secondTitle">Revised PDF</b><strong id="secondName">Choose file</strong><small id="secondSize">or drop it here</small></button>
+</div>
+<input type="file" id="input1" hidden><input type="file" id="input2" hidden>
+<div id="hashOptions" hidden>
+<label for="method">How would you like to check the file?</label>
+<select id="method"><option value="paste">Compare with a trusted checksum</option><option value="file">Compare with another file</option><option value="only">Generate SHA-256 only</option></select>
+<div id="paste">
+<label for="expected">Expected SHA-256</label>
+<textarea rows="2" id="expected" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="512" placeholder="Paste 64 hexadecimal characters"></textarea>
+<button id="import">Load .sha256 or .txt</button><input type="file" id="checksum" accept=".sha256,.txt" hidden>
+</div>
+</div>
+<div id="compareOptions" class="bar"><button id="swap">⇄ Swap versions</button>
+<label>Page pairing <select id="pair"><option value="auto">Detect inserted pages</option><option value="number">By page number</option></select></label></div>
+<div class="bar controls"><button id="reset">Clear</button><button class="primary" id="run" disabled>Compare PDFs</button><button id="cancel" hidden>Cancel</button></div>
+</section>
+<p id="status" role="status"></p><progress hidden id="progress"></progress>
+<section id="answer" hidden>
+<h2 id="outcome" tabindex="-1"></h2><p id="explain"></p>
+<div id="details"></div>
+<div id="pages" hidden>
+<div id="metrics"></div>
+<div class="bar"><label class="toggle"><input id="filter" type="checkbox"> Changes only</label><button id="zoom">Enlarge</button></div>
+<div class="bar pager"><button id="prev" aria-label="Previous pair">←</button><select id="jump" aria-label="Page pair"></select><button id="next" aria-label="Next pair">→</button></div>
+<div class="bar"><select id="view" aria-label="Preview style"><option value="both">Side by side</option><option value="left">Original</option><option value="right">Revised</option></select><label class="toggle"><input type="checkbox" id="paint" checked> Highlight changes</label></div>
+<p id="pageStatus" role="status"></p>
+<div id="scroll"><div id="sheets"><figure id="left"><figcaption></figcaption><canvas></canvas></figure><figure id="right"><figcaption></figcaption><canvas></canvas></figure></div></div>
+<div id="words"></div>
+</div>
+<div class="bar actions"><button id="report" class="primary">Download report</button><button id="sum">Save .sha256</button><button id="copy">Copy SHA-256</button></div>
+<p id="feedback" role="status"></p>
+</section>
+<footer>Files stay on your device. Clear the workspace when you finish.</footer>
+<noscript>Enable JavaScript to review files.</noscript>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -68,8 +68,8 @@ $mobileGroups = [
         ['Watermark', 'stamp', '/nox/optimize/?tool=watermark', 'overlay stamp draft edit'],
     ]],
     'Review & Verify' => ['Review & Verify', [
-        ['Compare PDF', 'copy', '', 'diff changes revisions review'],
-        ['Verify File Hash', 'hash', '', 'sha-256 sha256 checksum integrity'],
+        ['Compare PDF', 'copy', '/nox/review/?tool=compare', 'diff changes revisions review'],
+        ['Verify File Hash', 'hash', '/nox/review/?tool=hash', 'sha-256 sha256 checksum integrity'],
     ]],
 ];
 $mobileTools = [];
@@ -111,7 +111,7 @@ $mobileToolCard = static function (array $tool, ?string $label = null, bool $cat
     if (!$catalog) {
         $icon = ['Pagination'=>'numbered', 'Image to PDF'=>'photo-stack', 'PDF to Image'=>'photo-page'][$name] ?? $icon;
     }
-    $directTool = str_starts_with($action, '/nox/optimize/?tool=') || str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
+    $directTool = str_starts_with($action, '/nox/review/?tool=') || str_starts_with($action, '/nox/optimize/?tool=') || str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
     $status = $directTool ? 'Available' : match ($action) {
         'merge' => '',
         '/nox/split-pdf/' => 'Available',

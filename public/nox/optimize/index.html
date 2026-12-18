@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Edit &amp; Optimize · NOX LegalDesk</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/nox-brand.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><a href="/nox/"><small>THRUNOX SYSTEMS</small>NOX <b>LegalDesk</b></a><a href="/nox/#nox-tools">← PDF Tools</a></div></header>
+<main>
+<nav aria-label="Edit and optimize"><button id="compress">Compress PDF</button><button id="watermark">Watermark</button></nav>
+<h1 id="heading">Edit &amp; Optimize</h1><p id="intro"></p>
+<input type="file" id="file" hidden accept=".pdf,application/pdf">
+<button id="drop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 4h19l11 11v29H9zM28 4v11h11M24 36V21m-7 7 7-7 7 7"/></svg><strong>Choose a PDF</strong><span>or drop it here · Up to 40 MB and 300 pages</span></button>
+<div id="summary" hidden><div><strong id="filename"></strong><p id="stats"></p></div><button id="replace">Change file</button></div>
+<div id="work" hidden>
+<section>
+<fieldset id="settings">
+<div id="compression">
+<h2>Compression level</h2>
+<label class="option"><input type="radio" name="level" value="lossless"><span>Original quality<small>Optimize PDF structure without reducing image quality.</small></span></label>
+<label class="option"><input type="radio" name="level" value="balanced" checked><span>Balanced<small>Reduce large JPEG images and keep selectable text.</small></span></label>
+<label class="option"><input type="radio" name="level" value="small"><span>Smallest scan<small>Turn every page into a compressed image. Text search, links, bookmarks and accessibility features are lost.</small></span></label>
+</div>
+<div id="mark" hidden>
+<h2>Watermark design</h2>
+<label>Content<select id="kind"><option value="text">Text</option><option value="logo">Image or logo</option></select></label>
+<div id="words"><label>Watermark text<input type="text" id="word" maxlength="80" value="DRAFT"></label>
+<div class="chips"><button>DRAFT</button><button>CONFIDENTIAL</button><button>COPY</button></div>
+<label>Colour<input type="color" id="color" value="#213b60"></label></div>
+<label id="picture" hidden>PNG, JPEG or WebP · 2 MB max<input type="file" accept="image/png,image/jpeg,image/webp" id="logo"></label>
+<label>Placement<select id="position"><option value="diagonal">Diagonal</option><option value="center">Centre</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="repeat">Repeat across page</option></select></label>
+<label>Size <output id="sizeValue"></output><input id="size" type="range" min="10" max="90" value="65"></label>
+<label>Opacity <output id="opacityValue"></output><input id="opacity" type="range" min="5" max="100" value="20"></label>
+<label>Pages<input type="text" id="range" placeholder="All pages or 1, 3-5" maxlength="1200"></label>
+</div>
+</fieldset>
+<button id="jump">View preview ↑</button>
+<p id="status" role="status"></p>
+<button id="run" class="primary"></button><button id="cancel" hidden>Cancel</button>
+<div id="result" hidden>
+<a class="primary" id="download">Download PDF</a>
+<button id="save">Save to My Documents</button>
+<button id="other"></button>
+<button id="sign">eStamp preview / eSign sandbox ↗</button>
+</div>
+</section>
+<aside id="viewer"><div class="bar"><h2 id="preview">Preview</h2><button id="zoom">Enlarge</button></div>
+<div id="stage"><canvas id="canvas" aria-label="PDF page preview"></canvas></div>
+<div class="bar"><button id="prev" aria-label="Previous page">←</button><span id="page"></span><button id="next" aria-label="Next page">→</button></div>
+<p id="note"></p><button id="adjust">Back to controls ↓</button></aside>
+</div>
+<p id="notice" role="alert"></p>
+<footer>Processed on this device. Use an unsigned, unlocked PDF without interactive forms, annotations or links. Keep your original.</footer>
+<noscript>Enable JavaScript to edit a PDF.</noscript>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>

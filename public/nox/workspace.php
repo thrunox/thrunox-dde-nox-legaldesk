@@ -64,8 +64,8 @@ $mobileGroups = [
         ['Searchable PDF', 'search', '', 'ocr recognition scanned text'],
     ]],
     'Edit & Optimize' => ['Edit & Optimize', [
-        ['Compress PDF', 'layers', '', 'size reduce optimize shrink'],
-        ['Watermark', 'stamp', '', 'overlay stamp draft edit'],
+        ['Compress PDF', 'layers', '/nox/optimize/?tool=compress', 'size reduce optimize shrink'],
+        ['Watermark', 'stamp', '/nox/optimize/?tool=watermark', 'overlay stamp draft edit'],
     ]],
     'Review & Verify' => ['Review & Verify', [
         ['Compare PDF', 'copy', '', 'diff changes revisions review'],
@@ -111,7 +111,7 @@ $mobileToolCard = static function (array $tool, ?string $label = null, bool $cat
     if (!$catalog) {
         $icon = ['Pagination'=>'numbered', 'Image to PDF'=>'photo-stack', 'PDF to Image'=>'photo-page'][$name] ?? $icon;
     }
-    $directTool = str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
+    $directTool = str_starts_with($action, '/nox/optimize/?tool=') || str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
     $status = $directTool ? 'Available' : match ($action) {
         'merge' => '',
         '/nox/split-pdf/' => 'Available',

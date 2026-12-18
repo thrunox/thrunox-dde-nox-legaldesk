@@ -572,9 +572,11 @@ function actions(panel,blob,name){
   tools.append(node('p','Open a tool in a new tab. Save and return to keep a separate PDF copy.','muted'),
     button('Arrange, rotate or remove pages ↗',()=>sendPdf(blob,name,'','organize')),
     button('Page numbers, bookmarks or annexures ↗',()=>sendPdf(blob,name,'','prepare')));
+  tools.append(button('Compress PDF ↗',()=>sendPdf(blob,name,'','compress')),
+    button('Add watermark ↗',()=>sendPdf(blob,name,'','watermark')));
   const modifiers=import('./modify.js');
   modifiers.catch(()=>{});
-  for(const [mode,label] of [['merge','Append a PDF'],['watermark','Add watermark'],['compress','Compress PDF']]){
+  for(const [mode,label] of [['merge','Append a PDF']]){
     const control=button(label,async()=>{
       control.disabled=true;
       try{

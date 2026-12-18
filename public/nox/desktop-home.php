@@ -41,9 +41,9 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['PDF to DOC', 'pdf', 'Export editable text or page images to Word (.docx).', 'available', 'convert', false, 'link', '/nox/convert/?tool=pdf-to-doc', 'Open PDF to DOC'],
     ['OCR', 'scan', 'Recognise text in scanned documents.', 'upcoming', 'ocr', false, 'none', '', ''],
     ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'upcoming', 'ocr', false, 'none', '', ''],
-    ['Compress PDF', 'layers', 'Reduce PDF weight for filings.', 'upcoming', 'edit', false, 'none', '', ''],
+    ['Compress PDF', 'layers', 'Reduce file size and compare the result.', 'available', 'edit', false, 'link', '/nox/optimize/?tool=compress', 'Open Compress PDF'],
     ['Verify File Hash', 'hash', 'Check a file against an expected SHA-256 hash.', 'upcoming', 'review', false, 'none', '', ''],
-    ['Watermark', 'stamp', 'Apply draft/confidentiality overlays.', 'upcoming', 'edit', false, 'none', '', ''],
+    ['Watermark', 'stamp', 'Add text or a logo to selected pages.', 'available', 'edit', false, 'link', '/nox/optimize/?tool=watermark', 'Open Watermark'],
 ]);
 
 $noxUseCases = [

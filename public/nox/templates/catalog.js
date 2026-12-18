@@ -6,20 +6,26 @@ function add(id, title, summary, type, body, signing, options = []) {
   const fields = [...new Set([...body.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]))];
   catalog.push({id, title, group, summary, type, blocks, fields, signing, options});
 }
+const roles={
+  rent:['Owner','Tenant'],nda:['First party','Second party'],mou:['First party','Second party'],
+  vendor:['Buyer','Supplier'],services:['Client','Service provider'],employment:['Employer','Employee'],
+  loan:['Lender','Borrower'],freelance:['Client','Freelancer'],creator:['Client','Creator'],
+  licence:['Licensor','Licensee'],'vehicle-sale':['Seller','Buyer']
+};
 const contract = (id,title,summary,parties,terms,options=[]) =>
   add(id,title,summary,'Agreement',
     'Effective date: [Effective date]     Place: [Place]|'+parties+'|'+terms,
-    'First party                         Second party',options);
+    roles[id].join('     '),options);
 const letter = (id,title,summary,body,author='Sender',recipient='Recipient') =>
   add(id,title,summary,'Letter',
-    'Date: [Date]|To\n['+recipient+']\n[Recipient address]|Subject: '+title+'|'+body+'|[Contact details]',
-    '['+author+']');
+    'Date: [Date]|To\n['+recipient+']\n[Recipient address]|'+body+'|Contact: [Contact details]',
+    'Yours sincerely,\n['+author+']');
 const record = (id,title,summary,body,sign='Authorised signatory') =>
   add(id,title,summary,'Record','Date: [Date]|'+body,sign);
 const statement = (id,title,summary,body) =>
   add(id,title,summary,'Declaration',
     'Place: [Place]     Date: [Date]|I, [Full name], residing at [Address], state the following.|'+body+
-    '|I confirm the information above is true to the best of my knowledge and belief.','[Full name]');
+    '|I confirm that the information above is true to the best of my knowledge and belief.','[Full name]');
 const business='[First party and address] and [Second party and address] agree to the following terms.';
 const work='[Client and address] engages [Service provider and address] for the project described below.';
 
@@ -35,12 +41,12 @@ record('handover','Property handover record','Document keys, inventory and meter
 letter('vacate','Notice to vacate','Notify an owner of a planned move and request inspection.',
   'I intend to vacate [Property address] on [Move out date] under the rental agreement dated [Agreement date].|Please arrange a joint inspection, confirm the key handover and share a statement of the deposit settlement.','Tenant','Owner');
 letter('repair','Repair request','Ask a landlord to arrange repairs.',
-  'Please arrange repairs at [Property address]. The following issue was reported on [Report date]: [Problem description].|Access is available [Access hours]. Please confirm a visit and expected completion date.','Tenant','Property manager');
+  'Please arrange repairs at [Property address]. I reported the following issue on [Report date]: [Problem description].|Access is available [Access hours]. Please confirm when you can visit and when you expect to complete the repairs.','Tenant','Property manager');
 statement('owner-noc','Owner no-objection letter','Record consent to use a property for a specific purpose.',
   'I am the owner of [Property address]. I have no objection to [Person or organisation] using the premises for [Permitted purpose].|This consent is limited to [Duration and conditions].');
 
 group='Business';
-contract('nda','Mutual NDA','Define confidential information and permitted use.',business,
+contract('nda','Mutual non-disclosure agreement','Define confidential information and permitted use.',business,
   'Purpose — [Business purpose]|Confidential information — [Information covered]|Each party will use the information only for the purpose above and share it only with people who need it and are bound by confidentiality obligations.|Exclusions — [Exceptions and required disclosures]|Protection period — [Duration]|Return or destruction of information — [Return terms]',
   ['Neither party receives a licence to the other party’s intellectual property under this agreement.']);
 contract('mou','Memorandum of understanding','Outline a collaboration and each party’s commitments.',business,
@@ -61,7 +67,7 @@ letter('offer','Job offer letter','Offer a role with joining and compensation de
 letter('appointment','Appointment letter','Confirm employment, duties and probation.',
   'Your appointment as [Position] at [Company] takes effect on [Start date].|Your responsibilities include [Duties]. You will report to [Manager].|Pay and working hours — [Employment terms]|Probation and notice — [Probation and notice terms]','Authorised employer','Employee');
 letter('resignation','Resignation letter','Give notice and propose a final working day.',
-  'I resign from my position as [Role] at [Organisation]. My proposed last working day is [Last working date].|I will coordinate [Handover plan]. Please confirm the exit process and final settlement. Thank you for the opportunity.','Employee','Manager');
+  'I resign from my position as [Role] at [Organisation]. My proposed last working day is [Last working date].|My handover plan is as follows: [Handover plan]. Please confirm the exit process and final settlement. Thank you for the opportunity.','Employee','Manager');
 record('experience','Experience certificate','Confirm an employee’s role and period of service.',
   'To whom it may concern|This certifies that [Employee] worked at [Employer] as [Designation] from [Start date] to [End date].|Key responsibilities included [Responsibilities].|For verification, contact [Office contact].','[Issuing officer and title]');
 letter('leave','Employee leave application','Request time off and arrange work coverage.',
@@ -95,8 +101,8 @@ letter('collection','Document collection consent','Permit a representative to co
   'Please release [Documents to collect] to [Collector name] on [Collection date]. The collector will present [Proof of authority].|This permission is for one collection only.');
 
 group='Education';
-letter('bonafide','Bonafide certificate request','Ask a school or college to certify enrolment.',
-  'I am enrolled in [Course and year] under student reference [Student reference]. Please issue a bonafide certificate for [Purpose] by [Required date].','Student','Principal or registrar');
+letter('bonafide','Bona fide certificate request','Ask a school or college to certify enrolment.',
+  'I am enrolled in [Course and year] under student reference [Student reference]. Please issue a bona fide certificate for [Purpose] by [Required date].','Student','Principal or registrar');
 letter('internship','Internship application','Introduce your skills and request an internship.',
   'I am studying [Course] at [Institution]. I would like to apply for an internship in [Department] from [Start date] to [End date].|My relevant experience includes [Skills and projects]. I would welcome an opportunity to discuss the role.','Applicant','Hiring manager');
 letter('scholarship','Scholarship application','Explain achievements and the need for financial support.',
@@ -119,7 +125,7 @@ group='Freelancers';
 contract('freelance','Freelance contract','Agree on milestones, revisions and payment.',work,
   'Project — [Project description]|Deliverables and dates — [Milestones]|Fees — [Fee and payment schedule]|Included revisions — [Revision allowance]|Ownership and portfolio rights — [Intellectual property terms]|Cancellation and outstanding fees — [Cancellation terms]',
   ['Changes to the scope require written agreement on cost and timing before work begins.']);
-contract('creator','Creator collaboration','Plan sponsored content, approvals and usage.',work,
+contract('creator','Creator collaboration agreement','Plan sponsored content, approvals and usage.',work,
   'Campaign — [Campaign name and platforms]|Content and publishing dates — [Posting schedule]|Approvals and disclosures — [Review and disclosure process]|Fee and expenses — [Payment terms]|Usage period and exclusivity — [Usage restrictions]');
 contract('licence','Content licence','Specify use of creative work, duration and territory.',
   '[Licensor and address] grants [Licensee and address] permission to use [Work description].',
@@ -139,11 +145,11 @@ add('case-note','Case brief for counsel','Collect facts and questions before a c
 
 group='Invoices & orders';
 record('invoice','Service invoice','Bill a client for services and state the payment terms.',
-  'Invoice number: [Invoice number]|From: [Supplier and address]|Bill to: [Client and address]|Services and charges — [Itemised services and charges]|Adjustments and applicable taxes — [Adjustments and taxes]|Total payable: INR [Total amount]|Due date: [Due date]|Payment instructions: [Payment instructions]');
+  'Invoice no. — [Invoice number]|From: [Supplier and address]|Bill to: [Client and address]|Services and charges — [Itemised services and charges]|Adjustments and applicable taxes — [Adjustments and taxes]|Total payable: INR [Total amount]|Due date: [Due date]|Payment instructions: [Payment instructions]');
 record('quote','Quotation','Present item prices and how long the quote is valid.',
   'Reference: [Quotation number]|Prepared by [Supplier] for [Customer].|Items, quantities and rates — [Itemised quote]|Total quoted: INR [Total amount]|Delivery and payment terms — [Terms]|Valid until [Expiry date].');
 record('purchase','Purchase order','Order items with quantities, delivery and payment terms.',
-  'Purchase order: [Order number]|Buyer: [Buyer]|Supplier: [Supplier]|Goods, quantities and rates — [Order items]|Total order value: INR [Total amount]|Deliver to [Delivery address] by [Delivery date].|Payment terms — [Payment terms]','[Buyer representative]');
+  'Order no. — [Order number]|Buyer: [Buyer]|Supplier: [Supplier]|Goods, quantities and rates — [Order items]|Total order value: INR [Total amount]|Deliver to [Delivery address] by [Delivery date].|Payment terms — [Payment terms]','[Buyer representative]');
 record('delivery','Delivery acknowledgement','Document the goods delivered and any exceptions.',
   'Delivery reference: [Delivery reference]|Delivered by [Supplier] to [Recipient] at [Delivery location].|Description and quantity — [Items received]|Condition and exceptions — [Condition or exceptions]','[Recipient representative]');
 

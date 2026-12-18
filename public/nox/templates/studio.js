@@ -61,7 +61,7 @@ function thumb(t){
   box.dataset.type=t.type;box.setAttribute('aria-hidden','true');
   let page;try{page=paper(layout(createDraft(t))[0],0,.6)}catch{return node('p','Edit to shorten this document.')}
   page.className='mini';
-  box.append(page,node('span',t.type));
+  box.append(page,node('span',t.id==='experience'?'Certificate':t.type));
   return box;
 }
 function card(t){
@@ -77,7 +77,7 @@ function card(t){
   },'star');
   fav.setAttribute('aria-label','Favourite '+t.title);
   fav.setAttribute('aria-pressed',String(liked.includes(t.id)));
-  const info=node('span',t.fields.length+' fields · English');
+  const info=node('span',fields(createDraft(t)).length+' fields · English');
   const actions=[button('Preview',()=>inspect(t)),button('Use template',()=>begin(t),'primary')];
   if(t.custom)actions.push(button('Edit template',()=>uploadTemplate(t)),button('Delete',async()=>{
     try{
@@ -272,7 +272,7 @@ function begin(t,saved){
   if(!t)return;
   clearTimeout(saveTimer);
   release();$('modal').close();
-  template=t;draft=saved||{...createDraft(t),brand:defaultBrand};dirty=Boolean(saved&&!saved.id);
+  template=t;draft=saved||{...createDraft(t),brand:defaultBrand};draft.kind??=t.type;dirty=Boolean(saved&&!saved.id);
   previous=saved?.id?snapshot(saved):null;
   if(!draft.id)delete draft.versions;
   undo=[];redo=[];
@@ -338,7 +338,7 @@ function details(panel){
   panel.append(node('h2','Fill in your details'),node('p','Each entry updates every matching field. Use Edit to change or remove sections.','muted'));
   for(const key of keys){
     const value=Object.hasOwn(draft.values,key)?draft.values[key]:'';
-    const multi=/address|description|schedule|details|terms|conditions|items|entries|grounds|notes|duties|reference list|events|itemised|facts|scope|process|responsibilities/i.test(key);
+    const multi=/page ranges|charges|rates|address|description|schedule|details|terms|conditions|items|entries|grounds|notes|duties|reference list|events|itemised|facts|scope|process|responsibilities/i.test(key);
     const field=input(key,value,v=>{draft.values={...draft.values,[key]:v}}, {multi,max:multi?2500:500});
     field.lastChild.required=true;
     panel.append(field);

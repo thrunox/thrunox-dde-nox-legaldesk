@@ -166,6 +166,17 @@ workspace.addEventListener('keydown', event => {
   }
 });
 
+// Explore links navigate directly. Only the separate Workflow tour selects steps.
+panel.querySelectorAll('[data-hero-link]').forEach(link => {
+  const preview = () => {
+    const index = Number(link.dataset.heroLink);
+    if (mode === 'explore' && step !== index) selectStep(index);
+  };
+  link.addEventListener('focus', preview);
+  link.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') preview();
+  });
+});
 cards.forEach(card => card.addEventListener('click', () => {
   playing = false;
   selectStep(Number(card.dataset.heroSelect), {manual: true});

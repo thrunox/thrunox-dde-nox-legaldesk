@@ -51,7 +51,7 @@
 .nox-showcase #noxShowcaseTitle:focus-visible { outline: 2px solid var(--thx-focus); outline-offset: 4px; }
 .nox-showcase-layout { display: grid; gap: 12px; align-items: stretch; }
 .nox-showcase-options { display: grid; gap: 8px; }
-.nox-showcase-options button {
+.nox-showcase-options :is(button, a[data-hero-link]) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -65,8 +65,8 @@
   text-align: left;
   cursor: pointer;
 }
-.nox-showcase-options button:is(:hover, [aria-pressed="true"]) { border-color: var(--thx-gold); }
-.nox-showcase-options button[aria-pressed="true"] { box-shadow: inset 3px 0 var(--thx-gold); }
+.nox-showcase-options :is(button, a[data-hero-link]):is(:hover, [aria-pressed="true"]) { border-color: var(--thx-gold); }
+.nox-showcase-options :is(button, a[data-hero-link])[aria-pressed="true"] { box-shadow: inset 3px 0 var(--thx-gold); }
 .nox-showcase-option-copy > * { display: block; }
 .nox-showcase-option-copy small { color: var(--thx-on-dark-muted); font-size: .78rem; line-height: 1.35; }
 .nox-showcase-icon {
@@ -130,11 +130,11 @@
   .nox-showcase .nox-showcase-control { padding-inline: 7px; }
   .nox-showcase-toolbar [data-hero-sound] span { display: none; }
   .nox-showcase-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nox-showcase-options button { grid-template-columns: minmax(0, 1fr); gap: 3px; align-content: start; justify-items: start; padding: 8px; }
-  .nox-showcase-options button .nox-showcase-icon { width: 26px; height: 26px; }
-  .nox-showcase-options button .nox-showcase-icon svg { width: 17px; height: 17px; }
-  .nox-showcase-options button strong { font-size: .84rem; line-height: 1.25; }
-  .nox-showcase-options button small { font-size: .72rem; }
+  .nox-showcase-options :is(button, a[data-hero-link]) { grid-template-columns: minmax(0, 1fr); gap: 3px; align-content: start; justify-items: start; padding: 8px; }
+  .nox-showcase-options :is(button, a[data-hero-link]) .nox-showcase-icon { width: 26px; height: 26px; }
+  .nox-showcase-options :is(button, a[data-hero-link]) .nox-showcase-icon svg { width: 17px; height: 17px; }
+  .nox-showcase-options :is(button, a[data-hero-link]) strong { font-size: .84rem; line-height: 1.25; }
+  .nox-showcase-options :is(button, a[data-hero-link]) small { font-size: .72rem; }
   .nox-v-hero .nox-showcase-art .nox-hero-art { height: clamp(128px, 17dvh, 160px); }
   .nox-showcase-description p { min-height: 0; }
   .nox-showcase .nox-showcase-desktop-link { display: none; }
@@ -160,3 +160,10 @@
 @keyframes noxShowcaseInk { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes noxShowcasePen { from { transform: translate(-36px, -14px); } 70% { transform: translate(-10px, -10px); } to { transform: none; } }
 @keyframes noxShowcaseFile { from { transform: translateY(-26px); } to { transform: none; } }
+
+.nox-showcase-options a[data-hero-link] { text-decoration:none; position:relative; }
+.nox-showcase-options a[data-hero-link]:focus-visible { outline:3px solid var(--thx-gold); outline-offset:2px; }
+.nox-showcase-options a[data-hero-link] strong::after { content:" →"; color:var(--thx-gold); }
+@media (width < 1024px) {
+  [data-hero-mode="explore"] .nox-showcase-preview { display:none; }
+}

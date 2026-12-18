@@ -4,7 +4,7 @@ $showcaseStages = [
     ['E-Stamping', 'Preview digital stamp placement.', 'Demo', 'preview', 'stamp', 'Use a sample PDF to try the stamping process. This simulation does not issue a certificate.', '/nox/demo/?mode=upload&flow=stamp', 'Preview E-Stamping'],
     ['E-Signing', 'Sign a test PDF with Leegality.', 'Sandbox', 'preview', 'sign', 'Send one test invitation or resume a request with your document ID and IRN. Admin access required.', '/nox/demo/?mode=upload&flow=sign', 'Open eSign'],
     ['E-Stamp &amp; E-Sign', 'Explore the local demo.', 'Demo', 'preview', 'legal', 'Simulate a stamp order and carry the parties into signing for the same document.', '/nox/demo/?mode=upload&flow=both', 'Preview both'],
-    ['Contract Management', 'Track and organize agreements.', 'Upcoming', 'upcoming', 'folder', 'Access saved drafts and explore planned contract management features.', '#manage', 'Manage your documents'],
+    ['Contract Management', 'View saved drafts and planned features.', 'Upcoming', 'upcoming', 'folder', 'Access saved drafts and explore planned contract management features.', '#manage', 'Manage your documents'],
 ];
 ?>
 <div id="noxHeroShowcase" class="nox-showcase" hidden>
@@ -24,12 +24,12 @@ $showcaseStages = [
       <?php foreach (['explore' => 'Product features', 'workflow' => 'Document lifecycle steps'] as $mode => $label): ?>
         <div class="nox-showcase-options" data-hero-options="<?= $mode ?>" role="group" aria-label="<?= $label ?>" hidden>
         <?php if ($mode === 'explore'): ?>
-        <?php foreach ($showcaseStages as $i => [$title, $benefit, $status, $statusKey, $icon]): ?>
-          <button type="button" data-hero-select="<?= $i ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>" aria-controls="noxShowcaseFeature<?= $i ?>">
+        <?php foreach ($showcaseStages as $i => [$title, $benefit, $status, $statusKey, $icon, , $destination]): ?>
+          <a href="<?= htmlspecialchars($destination, ENT_QUOTES, 'UTF-8') ?>" data-hero-link="<?= $i ?>">
             <span class="nox-showcase-icon"><?= $mobileIcon($icon) ?></span>
             <span class="nox-showcase-option-copy"><strong><?= $title ?></strong><small><?= $benefit ?></small></span>
             <?php if ($mode === 'explore'): ?><span class="nox-hero-status is-<?= $statusKey ?>"><?= $status ?></span><?php endif; ?>
-          </button>
+          </a>
         <?php endforeach; ?>
         <?php else: ?>
           <?php foreach ([

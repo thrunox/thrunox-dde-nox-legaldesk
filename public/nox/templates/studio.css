@@ -34,6 +34,7 @@ p{color:var(--muted)}
 .search input:focus{outline:none}
 .filters{margin:22px 0;flex-wrap:wrap}
 .filters select{max-width:100%}
+.galleryActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #count,.muted,.footnote,article>span,.draft small{font-size:13px;color:var(--muted)}
 #cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0}
 article,.empty,#panel,.draft{border:1px solid var(--edge);background:white;border-radius:18px;padding:14px;box-shadow:0 3px 10px #14294106;min-width:0}
@@ -107,6 +108,7 @@ dialog:has(.enlarged){width:min(96%,1050px)}
  main{padding:12px 0 calc(100px + env(safe-area-inset-bottom))}
  .hero{padding:20px;background-size:36% auto,cover,cover;background-position:right -12px top 8px,center,center}
  .hero p{max-width:72%;font-size:13px}
+ .galleryActions{width:100%}.galleryActions>*{flex:1}
  .search{width:100%;margin-top:16px}
  .workspace{display:flex;flex-direction:column}
  #panel,#viewer{width:100%;padding:14px}
@@ -186,3 +188,4 @@ dialog:has(.enlarged){width:min(96%,1050px)}
   #batchPages.zoomed{max-height:46dvh}
   #batch button,#batch a,#batchInput{-webkit-tap-highlight-color:transparent}
 }
+

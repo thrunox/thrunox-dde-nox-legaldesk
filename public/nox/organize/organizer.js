@@ -1,4 +1,5 @@
-import {sendPdf} from '../handoff.js';
+import {returnCopy} from '../copies.js';
+import {receivePdf,sendPdf} from '../handoff.js';
 import {
   createPages, retained, finalRotation, History, selectPages, selectionRange, movePages,
   moveStep, reorder, rotatePages, setDeleted, outputPlan, MODES,
@@ -328,6 +329,7 @@ function publish(plan, blobs) {
     const choices = node('div',{className:'sp-actions'});
     choices.append(button('Preview output', () => preview.open(output.filename, 0, signal =>
       loaded.openVerifiedPdf(output.blob, signal, output.expectedPageCount))), downloadLink(output.blob, output.filename, 'Download PDF'),
+      button('Save & return to Templates',()=>returnCopy(output.blob,output.filename)),
       button('Stamp or sign',()=>sendPdf(output.blob,output.filename)));
     item.append(caption, choices);
     return item;
@@ -485,3 +487,5 @@ $('cancel').onclick = () => controller?.abort();
 window.addEventListener('pagehide', resetSession);
 if (!supported) showError(new SplitError('browser','Local PDF editing needs a recent browser over HTTPS.'));
 updateScreen();
+
+if(supported)receivePdf(file=>void inspect(file),error=>showError(new SplitError('transfer',error)));

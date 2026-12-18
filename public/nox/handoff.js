@@ -1,17 +1,19 @@
 // Only the tab with the random fragment can request the PDF. No server or storage.
-const message='Open the PDF in the execution workspace by downloading it and selecting it there.';
-export function sendPdf(blob,name,flow=''){
+const message='Download the PDF and select it in the destination tool.';
+export function sendPdf(blob,name,flow='',target=''){
+  const routes={prepare:'/nox/prepare/?tool=pagination',organize:'/nox/organize/?mode=rearrange'};
+  const path=routes[target]||'/nox/demo/?mode=upload&flow='+encodeURIComponent(flow);
   if(!blob)return;
-  if(blob.size>40000000)return alert('Execution preview accepts one PDF up to 40 MB. Reduce the file size first.');
+  if(blob.size>40000000)return alert('NOX accepts one PDF up to 40 MB. Reduce the file size first.');
   if(!window.BroadcastChannel||!crypto.randomUUID)return alert(message);
   const id=crypto.randomUUID();
   const channel=new BroadcastChannel('nox-execution-'+id);
-  const timer=setTimeout(()=>{channel.close();alert('The preview did not open. Allow pop-ups or download your PDF.')},30000);
+  const timer=setTimeout(()=>{channel.close();alert('The PDF did not transfer. Allow pop-ups or download your PDF.')},30000);
   channel.onmessage=({data})=>{
     if(data==='ready')channel.postMessage(new File([blob],name,{type:'application/pdf'}));
     if(data==='received'){clearTimeout(timer);channel.close()}
   };
-  window.open('/nox/demo/?mode=upload&flow='+encodeURIComponent(flow)+'#pdf='+id,'_blank','noopener,noreferrer');
+  window.open(path+'#pdf='+id,'_blank','noopener,noreferrer');
 }
 export function receivePdf(onFile,onError){
   const id=location.hash.match(/^#pdf=([a-f0-9-]{36})$/)?.[1];

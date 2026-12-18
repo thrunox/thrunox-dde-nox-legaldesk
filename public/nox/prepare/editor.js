@@ -1,4 +1,5 @@
-import {sendPdf} from '../handoff.js';
+import {returnCopy} from '../copies.js';
+import {receivePdf,sendPdf} from '../handoff.js';
 import {inspectSource, openVerifiedPdf, operateWorker, readFile} from '../split-pdf/processing.js';
 import {DESKTOP_LIMIT, JOB_TIMEOUT} from '../split-pdf/limits.js';
 const version=new URL(import.meta.url).search;
@@ -82,8 +83,12 @@ function accept(input,checked,outline,layout,impact){
   $('pages').setAttribute('aria-expanded',String(!rail.hidden));
   mount(source.document,0);zoom(1);endEdit();list();update();
 }
+const backToStudio=document.createElement('button');
+backToStudio.type='button';backToStudio.textContent='Save & return to Templates';
+$('handoff').append(backToStudio);
 function publish(blob){
   for(const btn of $('handoff').children)btn.onclick=()=>sendPdf(blob,$('download').download,btn.dataset.flow);
+  backToStudio.onclick=()=>returnCopy(blob,$('download').download);
   url=URL.createObjectURL(blob);
   $('download').href=url;
   $('download').download=file.name.replace(/\.pdf$/i,'')+'-prepared.pdf';
@@ -435,3 +440,5 @@ async function prepare(){
 }
 $('build').onclick=prepare;
 $('choose').disabled=false;
+
+receivePdf(file=>void load(file),error=>message(error,true));

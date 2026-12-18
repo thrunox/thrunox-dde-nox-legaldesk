@@ -138,7 +138,7 @@ make.onclick=async()=>{
       status('Creating document '+(i+1)+' of '+entries.length+'…');
       await new Promise(resolve=>setTimeout(resolve,0));
       if(run!==generation)return;
-      const pdf=await exportPdf(layout(rowDoc(entry)),brand);
+      const pdf=await exportPdf(layout(rowDoc(entry)));
       if(run!==generation)return;
       bytes+=pdf.size;
       if(bytes>40000000)throw Error('Output exceeds 40 MB. Split the sheet into smaller batches.');
@@ -158,10 +158,10 @@ make.onclick=async()=>{
   }finally{if(run===generation)busy(false)}
 };
 
-export function openBatch(draft,download,brand={}){
+export function openBatch(draft,download,brand=draft.brand||{}){
   reset();
   model=structuredClone(draft);
-  model.values={};
+  model.brand=brand;model.values={};
   keys=fields(model);
   $('batchTemplate').textContent=(model.title||'Untitled')+' · '+keys.length+' fields'+(brand.name?' · Branded as '+brand.name:'');
   modal.showModal();

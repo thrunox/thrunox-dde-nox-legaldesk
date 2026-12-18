@@ -66,12 +66,22 @@ function wrap(text,style,size,bold){
 export function layout(d){
   const pages=[[]],style=d.style;
   let y=margin,chars=0;
+  // The letterhead is part of the first page layout, including in bulk review.
+  if(d.brand){
+    const {name,contact,logo}=d.brand;
+    if(logo){
+      pages[0].push({logo,x:margin,y,w:inner,h:44,style});
+      y+=52;
+    }
+    if(name)block(name,14,true,'center',4,false,true);
+    if(contact)block(contact,10,false,'center',12,false,true);
+  }
   function page(){
     if(pages.length>=20)throw Error('This document exceeds 20 pages. Shorten the content or reduce the font size.');
     pages.push([]);y=margin;
   }
-  function block(text,size,bold=false,align='left',gap=12,keep=false){
-    const resolved=fill(text,d.values).replace(/\r\n?/g,'\n').replace(/\t/g,'    ').replace(/[\x00-\x09\x0b-\x1f]/g,'');
+  function block(text,size,bold=false,align='left',gap=12,keep=false,literal=false){
+    const resolved=(literal?text:fill(text,d.values)).replace(/\r\n?/g,'\n').replace(/\t/g,'    ').replace(/[\x00-\x09\x0b-\x1f]/g,'');
     chars+=resolved.length;
     if(chars>60000)throw Error('Document is too long. Limit the combined text to 60,000 characters.');
     const rows=wrap(resolved,style,size,bold);
@@ -109,31 +119,35 @@ export function paper(lines,i,scale=1.6){
   const context=c.getContext('2d');
   context.scale(scale,scale);
   context.fillStyle='white';context.fillRect(0,0,width,height);
-  for(const line of lines)drawLine(context,line,line.x,line.y);
+  for(const line of lines){
+    if(!line.logo){drawLine(context,line,line.x,line.y);continue}
+    const img=new Image();
+    img.onload=()=>context.drawImage(img,...logoRect(line,img));
+    img.src=line.logo;
+  }
   return c;
 }
-export async function exportPdf(pages,brand={}){
+function logoRect(line,img){
+  const scale=Math.min(line.w/img.width,line.h/img.height);
+  const w=img.width*scale,h=img.height*scale;
+  return [line.x+(line.w-w)/2,line.y,w,h];
+}
+export async function exportPdf(pages){
   const doc=await PDFDocument.create();
   const type=pages[0][0].style;
   const faces=await Promise.all(types[type].slice(0,2).map(f=>doc.embedFont(f)));
-  let logo=null;
-  if(brand.logo?.startsWith('data:image/png;base64,')){
-    const raw=atob(brand.logo.split(',')[1]);
-    logo=await doc.embedPng(Uint8Array.from(raw,c=>c.charCodeAt(0)));
-  }
-  const branded=Boolean(brand.name||brand.contact||logo),offset=branded?42:0;
   for(const lines of pages){
     const page=doc.addPage([width,height]);
-    if(branded){
-      if(brand.name)page.drawText(brand.name.slice(0,100),{x:margin,y:height-31,font:faces[1],size:12,color:rgb(.078,.133,.208),maxWidth:inner-145});
-      if(brand.contact)page.drawText(brand.contact.replace(/\s*\n\s*/g,' · ').slice(0,150),{x:margin,y:height-47,font:faces[0],size:8,color:rgb(.33,.38,.45),maxWidth:inner-145});
-      if(logo){const scale=Math.min(120/logo.width,36/logo.height,1);page.drawImage(logo,{x:width-margin-logo.width*scale,y:height-48-logo.height*scale,width:logo.width*scale,height:logo.height*scale});}
-      page.drawLine({start:{x:margin,y:height-58},end:{x:width-margin,y:height-58},thickness:.6,color:rgb(.82,.86,.9)});
-    }
     for(const l of lines){
+      if(l.logo){
+        const image=await doc.embedPng(l.logo);
+        const [x,y,w,h]=logoRect(l,image);
+        page.drawImage(image,{x,y:height-y-h,width:w,height:h});
+        continue;
+      }
       if(!l.text)continue;
       if(native(l.text)){
-        page.drawText(l.text,{x:l.x,y:height-l.y-(l.footer?0:offset),font:faces[Number(l.bold)],size:l.size,
+        page.drawText(l.text,{x:l.x,y:height-l.y,font:faces[Number(l.bold)],size:l.size,
           color:l.footer?rgb(.33,.38,.45):rgb(.078,.133,.208)});
       }else{
         // Use browser shaping for text outside WinAnsi, including Indian scripts.
@@ -142,14 +156,15 @@ export async function exportPdf(pages,brand={}){
         const context=c.getContext('2d');context.scale(3,3);
         drawLine(context,l,3,l.size*1.35);
         const image=await doc.embedPng(c.toDataURL());
-        page.drawImage(image,{x:l.x-3,y:height-l.y-l.size*.65-(l.footer?0:offset),width:c.width/3,height:c.height/3});
+        page.drawImage(image,{x:l.x-3,y:height-l.y-l.size*.65,width:c.width/3,height:c.height/3});
       }
     }
   }
   return new Blob([await doc.save()],{type:'application/pdf'});
 }
-export function exportWord(d,brand={}){
-  const items=[brand.name,brand.contact,d.heading,d.title,...d.sections.map(s=>s.text),d.notes,d.signature?'\n\n'+d.signature:''];
-  return makeWord([items.filter(s=>s.trim()).map(s=>fill(s,d.values)).join('\n\n')]);
+export function exportWord(d,brand=d.brand||{}){
+  const items=[d.heading,d.title,...d.sections.map(s=>s.text),d.notes,d.signature?'\n\n'+d.signature:''];
+  const body=items.filter(s=>s.trim()).map(s=>fill(s,d.values));
+  return makeWord([[brand.name,brand.contact,...body].filter(Boolean).join('\n\n')]);
 }
 

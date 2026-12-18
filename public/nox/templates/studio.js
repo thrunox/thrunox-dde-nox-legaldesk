@@ -1,5 +1,6 @@
 import {catalog,categories,featured} from './catalog.js';
 import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js';
+import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';
 
 const $=id=>document.getElementById(id);
@@ -19,6 +20,11 @@ function row(...children){
 }
 let notice;
 function tell(text){
+  if($('modal').open){
+    let info=$('modal').querySelector('[role=status]');
+    if(!info){info=node('p','','note');info.setAttribute('role','status');$('dialogBody').append(info)}
+    info.textContent=text;info.scrollIntoView({block:'nearest'});return;
+  }
   clearTimeout(notice);
   $('message').textContent=text;$('message').hidden=false;
   notice=setTimeout(()=>$('message').hidden=true,5000);
@@ -42,7 +48,7 @@ function storeIds(key,items){
 }
 let liked=ids('saved'),recent=ids('recent'),tab='Featured',limit=12;
 let draft,template,step,dirty=false,pdfUrl='',revision=0,timer,undo=[],redo=[];
-let customTemplates=[];
+let customTemplates=[],defaultBrand=null;
 const labels=['Featured','All','Saved','Recent','My templates'];
 for(const category of categories)$('category').add(new Option(category,category));
 for(const label of labels)$('tabs').append(button(label,()=>{
@@ -53,7 +59,7 @@ function find(id){return catalog.find(t=>t.id===id)}
 function thumb(t){
   const box=node('div',undefined,'thumb');
   box.dataset.type=t.type;box.setAttribute('aria-hidden','true');
-  const page=paper(layout(createDraft(t))[0],0,.6);
+  let page;try{page=paper(layout(createDraft(t))[0],0,.6)}catch{return node('p','Edit to shorten this document.')}
   page.className='mini';
   box.append(page,node('span',t.type));
   return box;
@@ -98,7 +104,9 @@ function gallery(){
   $('heading').textContent=cat||({Featured:'Featured templates',All:'All templates',Recent:'Recently opened',Saved:'Saved templates','My templates':'My templates'})[tab];
   $('count').textContent=matches.length+' template'+(matches.length===1?'':'s');
   $('cards').replaceChildren(...matches.slice(0,limit).map(card));
-  if(!matches.length){
+  if(!matches.length&&tab==='My templates'&&!customTemplates.length){
+    const start=node('div',undefined,'empty');start.append(node('p','Create your first template or import Word or text.'),button('Create template',()=>uploadTemplate(),'primary'));$('cards').append(start);
+  }else if(!matches.length){
     const box=node('div',undefined,'empty');
     box.append(node('p',tab==='Saved'&&!liked.length?'Tap a star to save a template here.':tab==='Recent'&&!recent.length?'Templates you use will appear here.':'No matching templates.'),button('Browse all',()=>$('tabs').children[1].click()));
     $('cards').append(box);
@@ -116,7 +124,7 @@ const warning='Review this example for your state, institution and purpose. It m
 function inspect(t){
   const d=createDraft(t);
   const sample=node('div',undefined,'sample');
-  sample.append(...layout(d).map((lines,i)=>paper(lines,i)));
+  try{sample.append(...layout(d).map((lines,i)=>paper(lines,i)))}catch(e){sample.append(node('p',e.message))}
   dialog(t.title,node('p',t.summary),node('p','Bracketed text marks details you can fill in. '+warning,'note'),sample,
     button('Use this template',()=>begin(t),'primary wide'));
 }
@@ -145,6 +153,7 @@ function records(method,value){
 function storeRecord(method,value,store){return records(method,{store,value})}
 async function refreshTemplates(){
   try{
+    defaultBrand=(await storeRecord('getAll',undefined,'brand')).find(b=>b.name||b.contact||b.logo)||null;
     customTemplates=await storeRecord('getAll',undefined,'templates');
     for(const t of customTemplates){
       if(!catalog.some(x=>x.id===t.id))catalog.push(t);
@@ -154,10 +163,12 @@ async function refreshTemplates(){
   }catch{customTemplates=[]}
   gallery();
 }
-const privacy='Saved drafts contain your entries and are visible to anyone using this browser profile. They are not synced. Download a copy before clearing browser data.';
-function canLeave(){return !dirty||confirm('Discard unsaved changes to this document?')}
+const privacy='Saved drafts and PDF copies contain your entries and are visible to anyone using this browser profile. They are not synced. Download a copy before clearing browser data.';
+function canLeave(){if(saving){tell('Finishing your save. Please try again.');return false}return !dirty||confirm('Discard unsaved changes to this document?')}
 async function listDrafts(){
   try{
+    if(saving)return tell('Saving your draft. Try again in a moment.');
+    if(draft?.id&&dirty)await persist(true);
     const docs=await records('getAll');
     const list=node('div');
     if(!docs.length)list.append(node('p','No drafts saved here yet. Choose a template and select Save draft.'));
@@ -170,41 +181,85 @@ async function listDrafts(){
             if(canLeave())begin(find(d.template),{...d,id:null,values:{}});
           }),
           button('Delete',async()=>{
-            if(!confirm('Delete this saved draft from this browser?'))return;
+            if(saving)return tell('Wait for the current save to finish.');
+            if(!confirm('Delete this draft and its previous versions from this browser?'))return;
+            if(draft?.id===d.id)clearTimeout(saveTimer);
             try{
               await records('delete',d.id);
-              if(draft?.id===d.id){draft.id=null;dirty=true}
+              if(draft?.id===d.id){draft.id=null;previous=null;delete draft.versions;dirty=true;progress()}
               listDrafts();
             }catch{alert('Could not delete this draft.')}
           })));
+      if(d.versions?.length){
+        const history=node('details');history.append(node('summary','Previous versions ('+d.versions.length+')'));
+        for(const v of d.versions)history.append(button('Open copy · '+new Date(v.updated).toLocaleString(),()=>{
+          if(canLeave())begin(find(v.template),{...v,id:null});
+        },'wide'));
+        entry.append(history);
+      }
       list.append(entry);
     }
-    dialog('My drafts',node('p',privacy,'note'),node('p','Reuse layout clears guided answers. Text you typed directly into the document stays in place.','muted'),list);
+    const files=node('div');
+    try{
+      const all=await copies('getAll');
+      if(all.length)files.append(node('h3','PDF copies'));
+      for(const file of all.sort((a,b)=>b.updated-a.updated)){
+        const card=node('div',undefined,'draft');
+        card.append(node('strong',file.name),node('small',new Date(file.updated).toLocaleString()),
+          row(button('Open PDF',()=>openCopy(file),'primary'),button('Download',()=>download(file.blob,file.name)),
+          button('Delete',async()=>{
+            if(!confirm('Remove this PDF from this browser?'))return;
+            try{await copies('delete',file.id);listDrafts()}catch{tell('Could not remove this PDF.')}
+          })));
+        files.append(card);
+      }
+    }catch{files.append(node('p','PDF storage is unavailable.'))}
+    const manage=node('a','Track signing and execution ↗','primary wide');
+    manage.href='/nox/#manage';manage.target='_blank';manage.rel='noopener';
+    dialog('My Documents',manage,files,node('h3','Editable drafts'),node('p',privacy,'note'),node('p','Reuse layout clears guided answers. Text you typed directly into the document stays in place.','muted'),list);
   }catch{alert('Browser storage is unavailable. You can still download your document.')}
 }
 $('myDrafts').onclick=listDrafts;
-$('save').onclick=async()=>{
-  if(!draft.id&&!confirm(privacy+' Save this draft?'))return;
-  const current=draft,rev=revision;
-  $('save').disabled=true;
+document.querySelector('nav a[href="/nox/#manage"]').onclick=e=>{e.preventDefault();listDrafts()};
+let saveTimer,saving=false,previous=null;
+function snapshot(value){
+  const {versions,...data}=value;
+  return structuredClone(data);
+}
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  if(draft?.id&&dirty)saveTimer=setTimeout(()=>persist(true),950);
+}
+async function persist(auto=false){
+  if(!draft||saving||auto&&(!dirty||!draft.id))return;
+  if(draft.id&&!dirty)return tell('Already saved on this device.');
+  if(!draft.id&&!confirm(privacy+' Save this draft and automatically save future changes, including up to five previous versions?'))return;
+  clearTimeout(saveTimer);
+  const current=draft,record=snapshot(current);
+  const versions=[...(previous?[previous]:[]),...(current.versions||[])].slice(0,5);
+  saving=$('save').disabled=true;
   try{
-    const id=draft.id||crypto.randomUUID();
-    await records('put',{...draft,id,updated:Date.now()});
+    record.id=current.id||crypto.randomUUID();record.updated=Date.now();
+    await records('put',{...record,versions});
     if(current===draft){
-      draft.id=id;
-      if(revision===rev)dirty=false;
-      tell('Draft saved in this browser.');
+      const latest=snapshot(current);
+      latest.id=record.id;latest.updated=record.updated;
+      current.id=record.id;current.updated=record.updated;current.versions=versions;
+      previous=record;
+      dirty=JSON.stringify(latest)!==JSON.stringify(record);
+      progress();if(dirty)scheduleSave();
+      if(!auto)tell('Saved locally. Automatic saving is on.');
     }
-  }catch{tell('Draft could not be saved. Check your browser storage.')}
-  finally{$('save').disabled=false}
-};
+  }catch{tell('Save failed. Download a copy before leaving.')}
+  finally{saving=$('save').disabled=false}
+}
+$('save').onclick=()=>persist();
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 $('bulkOpen').onclick=async()=>{
   const current=draft;
   try{
     const {openBatch}=await import('./batch.js');
-    const profile=(await storeRecord('getAll',undefined,'brand')).find(x=>x.id==='profile')||{};
-    if(current===draft)openBatch(current,download,profile);
+    if(current===draft)openBatch(current,download);
   }catch{tell('Bulk PDF could not load. Refresh the page and try again.')}
 };
 function release(){
@@ -213,9 +268,13 @@ function release(){
   pdfUrl='';
 }
 function begin(t,saved){
+  if(!t&&saved)t={title:saved.title,id:saved.template,options:[]};
   if(!t)return;
+  clearTimeout(saveTimer);
   release();$('modal').close();
-  template=t;draft=saved||createDraft(t);dirty=Boolean(saved&&!saved.id);
+  template=t;draft=saved||{...createDraft(t),brand:defaultBrand};dirty=Boolean(saved&&!saved.id);
+  previous=saved?.id?snapshot(saved):null;
+  if(!draft.id)delete draft.versions;
   undo=[];redo=[];
   recent=[t.id,...recent.filter(id=>id!==t.id)].slice(0,12);
   storeIds('recent',recent);
@@ -225,7 +284,7 @@ function begin(t,saved){
 }
 $('back').onclick=()=>{
   if(!canLeave())return;
-  release();draft=null;dirty=false;undo=[];redo=[];
+  clearTimeout(saveTimer);release();draft=null;dirty=false;undo=[];redo=[];
   $('paper').replaceChildren();$('panel').replaceChildren();$('dialogBody').replaceChildren();
   $('studio').hidden=true;$('gallery').hidden=false;gallery();window.scrollTo(0,0);
 };
@@ -237,8 +296,13 @@ function paint(){
     $('previewTitle').textContent='A4 preview · '+pages.length+' page'+(pages.length===1?'':'s');
   }catch(e){$('paper').replaceChildren(node('p',e.message))}
 }
+function progress(){
+  const keys=fields(draft),done=keys.filter(k=>Object.hasOwn(draft.values,k)&&draft.values[k].trim()).length;
+  $('progress').textContent='Step '+(steps.indexOf(step)+1)+' of 4 · '+done+' of '+keys.length+' fields filled · '+(dirty?'Unsaved changes':draft.id?'Saved on device':'New document');
+  $('current').textContent=draft.title||'Untitled';
+}
 function changed(){
-  dirty=true;release();
+  dirty=true;release();progress();scheduleSave();
   timer=setTimeout(paint,180);
 }
 function input(label,value,onchange,{multi=false,max=4000}={}){
@@ -248,17 +312,25 @@ function input(label,value,onchange,{multi=false,max=4000}={}){
   control.oninput=()=>{onchange(control.value);changed()};
   wrap.append(control);return wrap;
 }
-const steps=['Fill details','Edit','Review'];
-for(const label of steps)$('steps').append(button(label,()=>show(label)));
+const steps=['Fill details','Edit','Review','Finish'];
+const titles=['Details','Customize','Review','Finish'];
+steps.forEach((label,i)=>$('steps').append(button(titles[i],()=>show(label))));
 function show(label){
   release();step=label;
+  const index=steps.indexOf(label);
+  const nav=$('navigation');
+  nav.replaceChildren(button(index?'← '+titles[index-1]:'← Gallery',()=>index?show(steps[index-1]):$('back').click()),
+    button('Preview',()=>$('zoom').click()));
+  if(index<3)nav.append(button(titles[index+1]+' →',()=>show(steps[index+1]),'primary'));
+  else nav.append(button('Save draft',()=>$('save').click(),'primary'));
+  progress();
   $('studio').dataset.view=label;
-  for(const b of $('steps').children)b.setAttribute('aria-pressed',String(b.textContent===label));
+  [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const panel=$('panel');panel.replaceChildren();
   if(label==='Fill details')details(panel);
   if(label==='Edit')edit(panel);
   paint();
-  if(label==='Review')review(panel);
+  if(label==='Review'||label==='Finish')void review(panel);
   window.scrollTo(0,0);
 }
 function details(panel){
@@ -272,7 +344,7 @@ function details(panel){
     panel.append(field);
   }
   if(!keys.length)panel.append(node('p','This document has no remaining fields. Edit the text or review it.'));
-  panel.append(row(button('Edit wording',()=>show('Edit')),button('Review document',()=>show('Review'),'primary')));
+  panel.append(node('p','Next, customize the wording or go straight to Review.','muted'));
 }
 function edit(panel){
   function refresh(i){
@@ -293,6 +365,9 @@ function edit(panel){
   }
   panel.append(node('h2','Edit document'),node('p','Keep [Field names] to reuse form values. Add new fields in brackets. Undo and redo apply to sections.','muted'),
     row(button('My clauses',()=>clausesDialog()),button('Company branding',()=>brandDialog())));
+  if(defaultBrand||draft.brand)panel.append(button(draft.brand?'Remove branding from this document':'Use saved branding',()=>{
+    draft.brand=draft.brand?null:defaultBrand;changed();refresh();
+  }));
   const style=node('select'),size=node('select');
   style.setAttribute('aria-label','Typeface');size.setAttribute('aria-label','Text size');
   for(const name of ['Classic','Modern'])style.add(new Option(name,name,false,name===draft.style));
@@ -324,7 +399,7 @@ function edit(panel){
         .setAttribute('aria-label','Move section '+(i+1)+(delta<0?' up':' down'));
     }
     action('Remove',()=>draft.sections.splice(i,1));
-    action('Save as clause',()=>saveClause(section.text));
+    controls.append(button('Save as clause',()=>saveClause(section.text)));
     div.append(text,controls);panel.append(div);
   });
   function add(text){
@@ -337,8 +412,7 @@ function edit(panel){
     if(!draft.sections.some(s=>s.text===clause))panel.append(button('+ '+clause,()=>add(clause),'clause'));
   }
   panel.append(input('Additional notes (optional)',draft.notes,v=>draft.notes=v,{multi:true}),
-    input('Signature names or roles',draft.signature,v=>draft.signature=v,{multi:true,max:500}),
-    row(button('Fill details',()=>show('Fill details')),button('Review document',()=>show('Review'),'primary')));
+    input('Signature names or roles',draft.signature,v=>draft.signature=v,{multi:true,max:500}));
 }
 function textField(label,value,multi=false,max=4000){
   const wrap=node('label',label),control=node(multi?'textarea':'input');
@@ -347,30 +421,42 @@ function textField(label,value,multi=false,max=4000){
   wrap.append(control);return {wrap,control};
 }
 function uploadTemplate(existing=null){
-  const title=textField('Template name',existing?.title||''),group=textField('Category',existing?.group||'Business'),summary=textField('Short description',existing?.summary||''),body=textField('Document text. Use [Field name] for details users fill in.',existing?.blocks?.join('\n')||'',true,20000);
+  const title=textField('Template name',existing?.title||'',false,140),group=textField('Category',existing?.group||'Business'),summary=textField('Short description',existing?.summary||''),body=textField('Document text. Use [Field name] for details users fill in.',existing?.blocks?.join('\n')||'',true,20000);
   const file=node('input');file.type='file';file.accept='.docx,.doc,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const pick=node('label','Import a DOCX, DOC or TXT file (2 MB maximum)');pick.append(file);
   file.onchange=async()=>{
     const chosen=file.files?.[0];if(!chosen)return;
     try{
       if(chosen.size>2*1024*1024)throw Error('Choose a file smaller than 2 MB.');
+      if(!/\.(docx?|txt)$/i.test(chosen.name))throw Error('Choose DOC, DOCX or TXT.');
+      save.disabled=file.disabled=true;
       const bytes=new Uint8Array(await chosen.arrayBuffer());
       let text;
       if(/\.docx?$/i.test(chosen.name)){
         const {readWord}=await import('../convert/word.js');text=readWord(bytes);
       }else text=new TextDecoder().decode(bytes);
-      body.control.value=text.slice(0,20000);
+      text=text.replace(/\r\n?|\f/g,'\n');
+      if(text.length>20000)throw Error('Shorten the file to 20,000 characters. No text was imported.');
+      if(!text.trim())throw Error('No readable text found.');
+      if(body.control.value.trim()&&!confirm('Replace the current template text with this file?'))return;
+      body.control.value=text;
       if(!title.control.value)title.control.value=chosen.name.replace(/\.[^.]+$/,'');
-    }catch(e){tell('Could not read that file. '+e.message)}
+    }catch(e){tell('Could not read that file. '+e.message)}finally{save.disabled=file.disabled=false;file.value=''}
   };
   const save=button('Save template',async()=>{
-    const name=title.control.value.trim(),blocks=body.control.value.split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,50);
+    const name=title.control.value.trim(),blocks=body.control.value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    if(name.length>140||blocks.length>50||blocks.some(x=>x.length>4000))return tell('Use a title up to 140 characters and up to 50 sections of 4,000 characters each. Each new line starts a section.');
     if(!name||!blocks.length)return tell('Add a template name and at least one text section.');
     const t={id:existing?.id||'custom-'+crypto.randomUUID(),title:name,group:group.control.value.trim()||'My templates',summary:summary.control.value.trim()||'Custom template stored on this device.',type:'Custom',blocks,fields:[...new Set([...blocks.join('\n').matchAll(/\[([^\[\]\n]+)\]/g)].map(m=>m[1]))],signing:'',options:[],custom:true};
+    try{
+      const model=createDraft(t);t.fields=fields(model);layout(model);
+      const issue=check({...model,values:Object.fromEntries(t.fields.map(k=>[k,'Example']))});
+      if(issue)return tell(issue);
+    }catch(e){return tell(e.message)}
     try{await storeRecord('put',t,'templates');customTemplates=customTemplates.filter(x=>x.id!==t.id);customTemplates.push(t);const pos=catalog.findIndex(x=>x.id===t.id);if(pos<0)catalog.push(t);else catalog[pos]=t;if(![...$('category').options].some(o=>o.value===t.group))$('category').add(new Option(t.group,t.group));$('modal').close();tab='My templates';$('query').value='';$('category').value='';gallery();tell('Template saved on this device.')}
     catch{tell('Could not save the template. Browser storage may be full.')}
   },'primary wide');
-  dialog('Create a template',node('p','Create one from scratch or upload a Word/text document. Bracketed labels such as [Client name] become fillable fields. Saved template text stays in this browser.','muted'),title.wrap,group.wrap,summary.wrap,pick,body.wrap,save);
+  dialog(existing?'Edit template':'Create a template',node('p','Import text only, up to 20,000 characters and 50 sections. Bracketed labels such as [Client name] become fillable fields. Saved template text stays in this browser.','muted'),title.wrap,group.wrap,summary.wrap,pick,body.wrap,save);
 }
 async function saveClause(text){
   if(!text.trim())return tell('Add text to this section before saving it as a clause.');
@@ -387,7 +473,7 @@ async function clausesDialog(insert=false){
       const actions=[button(insert?'Insert clause':'Use in this document',()=>{
         if(!draft)return;
         if(draft.sections.length>=50)return tell('Use up to 50 sections.');
-        draft.sections.push({text:c.text,bold:false,align:'left'});dirty=true;$('modal').close();show('Edit');
+        undo.push(structuredClone(draft.sections));redo=[];draft.sections.push({text:c.text,bold:false,align:'left'});changed();$('modal').close();show('Edit');
       },'primary')];
       actions.push(button('Delete',async()=>{if(confirm('Delete this saved clause?')){await storeRecord('delete',c.id,'clauses');clausesDialog(insert)}}));
       item.append(row(...actions));list.append(item);
@@ -398,7 +484,7 @@ async function clausesDialog(insert=false){
 async function brandDialog(){
   let brand={id:'profile',name:'',contact:'',logo:''};
   try{brand={...brand,...((await storeRecord('getAll',undefined,'brand')).find(x=>x.id==='profile')||{})}}catch{}
-  const name=textField('Company or organization name',brand.name),contact=textField('Address, phone, email or website',brand.contact,true,500);
+  const name=textField('Company or organization name',brand.name,false,150),contact=textField('Address, phone, email or website',brand.contact,true,500);
   const file=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';
   const pick=node('label','Logo (PNG, JPEG or WebP, up to 2 MB)');pick.append(file);
   let logo=brand.logo;
@@ -406,19 +492,25 @@ async function brandDialog(){
     const chosen=file.files?.[0];if(!chosen)return;
     if(chosen.size>2*1024*1024||!/^image\/(png|jpeg|webp)$/.test(chosen.type))return tell('Choose a PNG, JPEG or WebP image under 2 MB.');
     try{
+      save.disabled=clear.disabled=file.disabled=true;
       const image=await createImageBitmap(chosen);const scale=Math.min(1,800/image.width,300/image.height),canvas=document.createElement('canvas');
       canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
       canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();logo=canvas.toDataURL('image/png');tell('Logo ready to save.');
-    }catch{tell('Could not read this logo image.')}
+    }catch{tell('Could not read this logo image.')}finally{save.disabled=clear.disabled=file.disabled=false;file.value=''}
   };
   const clear=button('Remove current logo',()=>{logo='';tell('Logo will be removed when you save.');});
   const save=button('Save brand profile',async()=>{
-    try{await storeRecord('put',{id:'profile',name:name.control.value.trim(),contact:contact.control.value.trim(),logo},'brand');$('modal').close();tell('Brand profile saved on this device.')}
+    try{
+      const profile={id:'profile',name:name.control.value.trim(),contact:contact.control.value.trim(),logo};
+      await storeRecord('put',profile,'brand');
+      defaultBrand=profile.name||profile.contact||logo?profile:null;
+      if(draft){draft.brand=defaultBrand;changed();show(step)}
+      $('modal').close();tell('Brand profile saved on this device.')}
     catch{tell('Could not save the brand profile. Browser storage may be full.')}
   },'primary wide');
   dialog('Company branding',node('p','Your name, contact details and logo are saved in this browser and added to generated PDFs.','muted'),name.wrap,contact.wrap,pick,clear,save);
 }
-$('createTemplate').onclick=uploadTemplate;$('brandProfile').onclick=brandDialog;
+$('createTemplate').onclick=()=>uploadTemplate();$('brandProfile').onclick=brandDialog;
 $('zoom').onclick=()=>{
   const wrap=node('div',undefined,'enlarged');
   try{wrap.append(...layout(draft).map((lines,i)=>paper(lines,i)));dialog('Document preview',wrap)}
@@ -430,38 +522,120 @@ function download(blob,name){
 }
 async function review(panel){
   const rev=revision;
-  panel.append(node('h2','Review your document'));
+  panel.append(node('h2',step==='Finish'?'Finish your document':'Review your document'));
   const error=check(draft);
   if(error){
+    $('navigation').lastChild.disabled=true;
     panel.append(node('p',error,'note'),row(button('Fill details',()=>show('Fill details'),'primary'),button('Edit wording',()=>show('Edit'))));
+    return;
+  }
+  if(step==='Review'){
+    try{
+      const count=layout(draft).length;
+      panel.append(node('strong',count+(count===1?' page':' pages')+' · All fields complete'),
+        node('p','Check names, dates, amounts, signature spaces and page breaks.'),
+        node('p',draft.brand?'Company letterhead included on page one.':'No company branding applied.','muted'),
+        node('p',warning,'note'));
+    }catch(e){panel.append(node('p',e.message,'note'));$('navigation').lastChild.disabled=true}
     return;
   }
   const status=node('p','Preparing PDF…');status.setAttribute('role','status');panel.append(status);
   try{
     const pages=layout(draft);
-    const profile=(await storeRecord('getAll',undefined,'brand')).find(x=>x.id==='profile')||{};
-    const blob=await exportPdf(pages,profile);
+    const blob=await exportPdf(pages);
     if(revision!==rev)return;
     const name=draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
     pdfUrl=URL.createObjectURL(blob);
     const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';
     status.textContent='Your PDF is ready. Check all pages before using it.';
-    panel.append(link,button('Download editable Word file',()=>download(exportWord(draft,profile),name+'.docx'),'wide'),
-      node('p','Word exports preserve the text. Layout and pagination can differ.','muted'),
-      node('p',warning,'note'),node('h3','Continue to execution preview'),
-      node('p','Opens a separate NOX tab with this PDF. Stamping is simulated. Sandbox signing may send a test invitation after confirmation.','muted'));
-    const consent=node('label','', 'consent');
-    const agreed=node('input');agreed.type='checkbox';
-    consent.append(agreed,'I reviewed the PDF and want to open it in the preview workspace.');
-    panel.append(consent);
-    const choices=[];
-    for(const [key,label] of [['stamp','E-Stamp preview'],['sign','E-Sign sandbox'],['both','E-Stamp + E-Sign preview']]){
-      const b=button(label+' ↗',()=>sendPdf(blob,name+'.pdf',key),'wide');
-      b.disabled=true;choices.push(b);panel.append(b);
-    }
-    agreed.onchange=()=>choices.forEach(b=>b.disabled=!agreed.checked);
+    panel.append(link,button('Download editable Word',()=>download(exportWord(draft),name+'.docx')),
+      node('p','Word includes the text. Logos and page layout are PDF only.','muted'),
+      button('Save PDF to My Documents',async()=>{
+        if(!confirm(privacy+' Save the PDF here?'))return;
+        try{await saveCopy(blob,name+'.pdf');tell('PDF saved in My Documents.')}catch{tell('Storage unavailable. Download your PDF instead.')}
+      }));
+    actions(panel,blob,name+'.pdf');
   }catch(e){status.textContent='Unable to prepare the PDF. '+e.message}
 }
-refreshTemplates();
+await refreshTemplates();
+const copyId=location.hash.match(/^#copy=([a-f0-9-]{36})$/)?.[1];
+if(copyId){
+  history.replaceState(null,'',location.pathname);
+  try{await openCopy(await copies('get',copyId))}catch{tell('Copy unavailable. Check My Documents.')}
+}
 if(location.hash==='#drafts')listDrafts();
 
+
+function actions(panel,blob,name){
+  const edit=node('details'),tools=node('div',undefined,'choices');
+  edit.append(node('summary','Edit PDF'),tools);
+  tools.append(node('p','Open a tool in a new tab. Save and return to keep a separate PDF copy.','muted'),
+    button('Arrange, rotate or remove pages ↗',()=>sendPdf(blob,name,'','organize')),
+    button('Page numbers, bookmarks or annexures ↗',()=>sendPdf(blob,name,'','prepare')));
+  const modifiers=import('./modify.js');
+  modifiers.catch(()=>{});
+  for(const [mode,label] of [['merge','Append a PDF'],['watermark','Add watermark'],['compress','Compress PDF']]){
+    const control=button(label,async()=>{
+      control.disabled=true;
+      try{
+        const {modify}=await modifiers;
+        const result=await modify(blob,mode);
+        if(result)openCopy({blob:result,name:name.replace(/\.pdf$/i,'')+'-'+mode+'.pdf'});
+      }catch(e){tell(e.message)}
+      finally{control.disabled=false}
+    });
+    tools.append(control);
+  }
+  const execute=node('details'),choices=node('div',undefined,'choices');
+  execute.append(node('summary','eStamp & eSign'),choices);
+  const select=node('select');select.setAttribute('aria-label','Stamping and signing options');
+  for(const [key,label] of [['stamp','eStamp preview'],['sign','eSign sandbox'],['both','eStamp + eSign preview']])select.add(new Option(label,key));
+  const consent=node('label',undefined,'consent'),box=node('input');box.type='checkbox';
+  consent.append(box,'I reviewed this PDF.');
+  const next=button('Continue in a new tab ↗',()=>sendPdf(blob,name,select.value),'primary');
+  next.disabled=true;box.onchange=()=>next.disabled=!box.checked;
+  choices.append(node('p','Stamping is simulated. Signing can send a test invitation after separate confirmation.','note'),select,consent,next);
+  panel.append(edit,execute);
+}
+async function openCopy(file){
+  if(!file)throw Error('Missing copy');
+  const {blob,name}=file;
+  const panel=node('div',undefined,'choices'),canvas=node('canvas'),status=node('p','Opening PDF…');
+  const prev=button('Previous',()=>render(index-1)),next=button('Next',()=>render(index+1));
+  prev.disabled=next.disabled=true;
+  const controls=row(prev,status,next);
+  panel.append(controls,canvas,button('Download PDF',()=>download(blob,name),'primary'));
+  if(!file.id)panel.append(button('Save copy on this device',async event=>{
+    const btn=event.currentTarget;
+    if(!confirm(privacy+' Save PDF?'))return;
+    try{file.id=await saveCopy(blob,name);btn.textContent='Saved in My Documents';btn.disabled=true}
+    catch{tell('Unable to save. Download the PDF instead.')}
+  }));
+  actions(panel,blob,name);
+  panel.append(button('My Documents',listDrafts));
+  dialog(name,panel);
+  let pdf,index=1;
+  const observer=new MutationObserver(()=>{
+    if(!$('modal').open||!panel.isConnected){
+      observer.disconnect();pdf?.destroy();
+    }
+  });
+  observer.observe($('modal'),{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+  async function render(n){
+    next.disabled=prev.disabled=true;
+    try{
+      const page=await pdf.getPage(n),size=page.getViewport({scale:1});
+      const viewport=page.getViewport({scale:Math.min(1400/size.width,2100/size.height)});
+      canvas.width=viewport.width;canvas.height=viewport.height;
+      await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+      index=n;status.textContent=n+' / '+pdf.numPages;
+    }catch{status.textContent='Download to review this page.'}
+    prev.disabled=index===1;next.disabled=index===pdf.numPages;
+  }
+  try{
+    const {loadLocalPdf}=await import('../pdf-local.js');
+    pdf=await loadLocalPdf(new Uint8Array(await blob.arrayBuffer()));
+    if(!panel.isConnected||!$('modal').open){pdf.destroy();return}
+    await render(1);
+  }catch{status.textContent='Download to review the PDF.'}
+}

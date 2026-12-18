@@ -497,7 +497,14 @@ const requested=new URLSearchParams(location.search).get('mode');
 start(['create','upload'].includes(requested)?requested:undefined);
 
 if(requested==='upload'&&flow==='resume')el('resume-sign').click();
-if(requested==='upload')receivePdf(file=>{if(!upload&&!processing&&mode==='upload')void chooseFile(file)},message=>{el('upload-status').textContent=message});
+if(requested==='upload')receivePdf(async file=>{
+  if(upload||processing||mode!=='upload')return;
+  if(await chooseFile(file)&&selected){
+    el('upload-status').textContent=file.name+' • Check the pages, then continue. Stamping is simulated. Sandbox invitations require confirmation.';
+    el('continue-flow').focus({preventScroll:true});
+    el('ld-execution').scrollIntoView({block:'nearest'});
+  }
+},message=>{el('upload-status').textContent=message});
 
 el('mobile-continue').onclick=()=>{
   if(selected)el('continue-flow').click();

@@ -1,10 +1,10 @@
 import {button,h} from './dom.js';
-const {previewButton}=await import('./preview-pdf.js'+new URL(import.meta.url).search);
-const {localOnly}=await import('./output-guide.js'+new URL(import.meta.url).search);
-const {roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act}=
-  await import('./routing.js'+new URL(import.meta.url).search);
-const {placement,fieldModel}=await import('./placement.js'+new URL(import.meta.url).search);
-const {sandbox}=await import('./sandbox.js'+new URL(import.meta.url).search);
+const version=new URL(import.meta.url).search;
+const [{previewButton},{localOnly},{roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act},
+  {placement,fieldModel},{sandbox},{number}]=await Promise.all([
+  import('./preview-pdf.js'+version),import('./output-guide.js'+version),import('./routing.js'+version),
+  import('./placement.js'+version),import('./sandbox.js'+version),import('./model.js'+version)
+]);
 const labels=['Recipients','Placement','Review','Signing','Result'];
 const row=(key,value,local=false)=>[h('dt',{},key,local?localOnly():undefined),h('dd',{},value)];
 const field=(title,control,local=false)=>h('label',{class:'field-row'},h('span',{},title,local?localOnly():undefined),control);
@@ -19,7 +19,7 @@ function select(key,options,value,change){
   return el;
 }
 
-const {number}=await import('./model.js'+new URL(import.meta.url).search);
+
 
 function stampRecord(stamp){
   const {details:d,duty,fee,tax,total}=stamp.quote;

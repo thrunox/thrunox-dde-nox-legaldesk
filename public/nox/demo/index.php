@@ -10,7 +10,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Document workspace demo | Thrunox NOX LegalDesk</title>
+  <title>Execute · Stamp &amp; sign | Thrunox NOX LegalDesk</title>
   <link rel="icon" href="/logo.png">
   <link rel="stylesheet" href="<?= $asset('/shared/fonts.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/shared/tokens.css') ?>">
@@ -19,16 +19,34 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="stylesheet" href="<?= $asset('/nox/legaldesk.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/execution.css') ?>">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/placement.css') ?>">
+  <link rel="modulepreload" href="./model.js">
+  <link rel="modulepreload" href="./dom.js">
+  <link rel="modulepreload" href="./assistant.js">
+  <link rel="modulepreload" href="./draft.js">
+  <link rel="modulepreload" href="../handoff.js">
+  <link rel="modulepreload" href="../pdf-limits.js">
+  <link rel="stylesheet" href="<?= $asset('/nox/demo/execute-shell.css') ?>">
+  <script type="module" src="<?= $asset('/nox/guide.js') ?>"></script>
   <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/preview-pdf.js'),filemtime(__DIR__.'/output-guide.js'),filemtime(__DIR__.'/draft.js'),filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="/nox/"><span class="brand-mark"><img src="/1000081988-removebg-preview.png" alt=""></span><span>NOX <b>LegalDesk</b><small>Thrunox Systems LLP</small></span></a>
-  <a class="back-link" href="/nox/">← Back to NOX</a>
-  <button type="button" id="reset" class="btn subtle">Reset demo</button>
+<header class="exec-bar">
+ <div class="exec-inner">
+  <a class="exec-brand" href="/nox/#home"><span><img src="/1000081988-removebg-preview.png" alt="">Thrunox Systems</span><strong>NOX <b>LegalDesk</b><small>By Thrunox</small></strong></a>
+  <nav aria-label="NOX navigation">
+    <a href="/nox/#home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Home</a>
+    <a href="/nox/#nox-tools"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3z"/></svg>PDF Tools</a>
+    <a href="/nox/templates/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Templates</a>
+    <a href="/nox/demo/?mode=upload" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg>Execute</a>
+    <a href="/nox/#manage"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>My Docs</a>
+    <a href="/e-stamp/drafts/"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a>
+  </nav>
+  <a class="exec-account" href="/e-stamp/drafts/">Account</a>
+ </div>
 </header>
 <main id="workspace">
-  <div class="notice"><span class="tag">Test workspace</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span></div>
+  <div class="notice"><span class="tag">Test workspace</span><span>Use fictional data and sample PDFs only. Do not enter real customer information.</span><button type="button" id="reset" class="text-button">Reset demo</button></div>
+  <p id="boot" role="status">Opening your document workspace…</p>
   <div class="saved-bar" id="saved-bar" hidden>
     <span id="saved-label"></span><button class="btn" id="resume">Resume draft</button><button id="forget" class="text-button">Delete</button>
   </div>
@@ -50,16 +68,16 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
 
   <section id="editor" aria-labelledby="editor-title" hidden>
     <div id="ld-steps" hidden><nav aria-label="Document workflow" class="journey">
-      <a href="/nox/#nox-tools">← PDF tools</a><b aria-current="step">1 &nbsp; Document</b><span>2 &nbsp; Details</span><span>3 &nbsp; Review</span><span>4 &nbsp; Result</span>
+      <b aria-current="step">1 &nbsp; Document</b><span>2 &nbsp; Details</span><span>3 &nbsp; Review</span><span>4 &nbsp; Result</span>
     </nav></div>
     <div class="workspace-heading">
       <div><h1 id="editor-title" tabindex="-1">Service Agreement</h1><p id="doc-status" role="status">Draft in this tab</p></div>
-      <div class="actions"><a id="use-template" class="btn" href="?mode=create">Use a template</a><button id="save-local" class="btn" type="button">Save draft</button><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Choose execution</button></div>
+      <div class="actions"><button id="exec-help" class="btn" type="button" hidden>✦ Guide me</button><a id="use-template" class="btn" href="?mode=create">Use a template</a><button id="save-local" class="btn" type="button">Save draft</button><button id="download-draft" class="btn" type="button">Download draft</button><button id="review" disabled class="btn primary" type="button">Choose execution</button></div>
     </div>
     <nav class="mobile-tabs" aria-label="Workspace views">
       <button type="button" data-pane="details" aria-pressed="true">Details</button>
       <button type="button" data-pane="preview" aria-pressed="false">Preview</button>
-      <button type="button" data-pane="assistant" aria-pressed="false">Assistant</button>
+      <button type="button" data-pane="assistant" aria-pressed="false">Clauses</button>
     </nav>
     <div id="editor-grid" class="editor-grid" data-pane="details">
       <section class="panel details" aria-label="Document details">
@@ -118,23 +136,22 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
         <details id="transcript" class="transcript"><summary>Read agreement text</summary><div id="agreement-text"></div></details>
       </section>
 
-      <section class="panel assistant" aria-label="NOX Assistant">
-        <div class="panel-heading"><b>NOX Assistant</b><span class="tag">Demo mode</span><button id="assistant-toggle" class="text-button" type="button" aria-expanded="true" aria-controls="assistant-body">Collapse</button></div>
+      <section class="panel assistant" aria-label="Agreement help">
+        <div class="panel-heading"><b>Agreement help</b><span class="tag">Demo mode</span><button id="assistant-toggle" class="text-button" type="button" aria-expanded="true" aria-controls="assistant-body">Collapse</button></div>
         <div id="assistant-body" class="assistant-body">
           <div id="chat" class="chat" role="log" aria-label="Assistant conversation"></div>
           <div id="prompts" class="prompts" aria-label="Suggested questions"></div>
-          <form id="chat-form" class="chat-form"><label for="chat-input" class="sr">Ask the demo assistant</label><input id="chat-input" maxlength="400" placeholder="Ask about this agreement" required><button class="btn primary" type="submit">Send</button></form>
-          <button id="reset-chat" class="text-button" type="button">Reset conversation</button>
+          <button id="reset-chat" class="text-button" type="button">Reset suggestions</button>
         </div>
       </section>
     </div>
     <button type="button" class="btn primary" id="mobile-continue" hidden>Choose execution ↓</button>
     <section id="ld-execution" hidden aria-labelledby="ld-choose">
-      <h2 id="ld-choose">How would you like to proceed?</h2>
+      <h2 id="ld-choose">Choose how to proceed</h2>
       <div class="ld-options" role="group" aria-labelledby="ld-choose">
-        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>eStamp only<small>Leegality stock or local preview</small></span></button>
-        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>eSign<small>Local preview or Leegality</small></span></button>
-        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>eStamp + eSign<small>Local preview or Leegality</small></span></button>
+        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>eStamp only<small>Preview a stamp or check test inventory</small></span></button>
+        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>eSign<small>Place signatures and review test recipients</small></span></button>
+        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>eStamp + eSign<small>Preview a stamp first, then add signers</small></span></button>
       </div>
       <button class="btn primary" type="button" id="continue-flow" disabled>Continue →</button>
       <p role="status" id="ld-hint">Choose a PDF to preview stamping, signing or both.</p>
@@ -165,6 +182,6 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <div class="actions"><button type="button" data-close="reset-dialog" class="btn">Keep working</button><button type="button" id="confirm-reset" class="btn primary">Reset demo</button></div>
 </dialog>
 <noscript><p class="warning">Enable JavaScript to use the document demo.</p></noscript>
-<script type="module" src="/nox/guide.js"></script>
+
 </body>
 </html>

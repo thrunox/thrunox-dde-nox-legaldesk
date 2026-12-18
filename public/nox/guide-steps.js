@@ -78,6 +78,8 @@ function execution(){
     if(field)return step('Complete the agreement','Fill the highlighted field. Use the agreement assistant for help with clauses.',field);
     if(!ready('#review'))return step('Check required details','Open each section and complete missing answers. Look at the required field count.','#required-progress');
   }
+  if(v('#browse-file:disabled')&&v('#upload-status:not(:empty)'))return step('Checking your PDF','Keep this page open while the preview loads.','#upload-status');
+  if(v('#editor.ld-loaded')&&v('#ld-stamp:disabled')&&v('#ld-hint'))return step('Check the document','Read the note below the execution options. Make sure the PDF is unsigned and has a name.','#ld-hint');
   if(v('#browse-file')&&!v('#editor.ld-loaded'))return step('Choose your PDF','Select an unsigned PDF or try the sample. Review the preview before continuing.','#browse-file');
   if(ready('#continue-flow')||ready('#mobile-continue')&&v('#ld-execution [aria-pressed=true]'))return step('Review the selected route','Check the preview and your selection. Continue to enter details. Stamping is simulated and sandbox signing may send test invitations.',v('#continue-flow')||v('#mobile-continue'));
   if(ready('#ld-stamp'))return step('What do you need?','Choose eStamp for a stamp preview, eSign for signatures, or both to stamp first. Then continue.','#ld-execution');

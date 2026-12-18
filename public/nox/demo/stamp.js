@@ -1,9 +1,8 @@
 import {h,button} from './dom.js';
-const {localOnly}=await import('./output-guide.js'+new URL(import.meta.url).search);
 const version=new URL(import.meta.url).search;
-const {previewButton}=await import('./preview-pdf.js'+version);
-const {demoOrder,eligibility,makeQuote,number,paymentNote,agreements,organizations,sampleSeries,seriesFor}=await import('./model.js'+version);
-const {exportPdf,summaryPages}=await import('./document.js'+version);
+const [{localOnly},{previewButton},{demoOrder,eligibility,makeQuote,number,paymentNote,agreements,organizations,sampleSeries,seriesFor},{exportPdf,summaryPages}]=await Promise.all([
+  import('./output-guide.js'+version),import('./preview-pdf.js'+version),import('./model.js'+version),import('./document.js'+version)
+]);
 
 const stepLabels=['Agreement','Parties','Stamps','Review','Payment','Result'];
 const choices=items=>items.map(item=>[item,item]);

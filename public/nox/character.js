@@ -95,9 +95,19 @@ export function movable(host,root,open,remember){
     if(bubble.hidden)return;
     bubble.style.width=Math.min(w,222)+'px';
     const bw=bubble.offsetWidth,bh=bubble.offsetHeight;
-    bubble.style.left=(x+clamp(left-x+(r.width-bw)/2,w-bw)-left)+'px';
-    const above=top-y>=bh+8;
-    bubble.style.top=(above?-bh-8:Math.min(r.height+8,y+h-top-bh))+'px';
+    const bx=x+clamp(left-x+(r.width-bw)/2,w-bw);
+    let by=top-y>=bh+8?top-bh-8:Math.min(top+r.height+8,y+h-bh);
+    // Leave the upload controls usable when an Execute tip appears on a phone.
+    if(host.hasAttribute('execute')&&!drag){
+      const controls=Array.from(document.querySelectorAll('#editor button:not(:disabled),#editor a,#editor input'))
+        .map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.right>bx&&b.left<bx+bw)
+        .sort((a,b)=>b.top-a.top);
+      for(const b of controls){
+        if(by+bh>b.top-5&&by<b.bottom+5&&b.top-bh-6>=y)by=b.top-bh-6;
+      }
+    }
+    bubble.style.left=(bx-left)+'px';
+    bubble.style.top=(by-top)+'px';
   }
   function move(left,top){
     const {x,y,w,h}=bounds();

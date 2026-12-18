@@ -1,23 +1,41 @@
 import {agreementBlocks, freezeRevision, issues, library, optionalClauses, sections, template} from './model.js';
 import {applySuggestion, prompts, reply} from './assistant.js';
-import {agreementPages, exportPdf, inspectPdf, sampleAgreementFile} from './document.js';
-const version=new URL(import.meta.url).search;
-const {stamping,stampSummaryButton}=await import('./stamp.js'+version);
-const {signing}=await import('./signing.js'+version);
-import {LIMITS} from '../pdf-local.js';
-import {button, h} from './dom.js';
+import {LIMITS} from '../pdf-limits.js';
+import {button,h} from './dom.js';
+import {localDraft} from './draft.js';
+import {receivePdf} from '../handoff.js';
 
-const el = id=>document.getElementById(id);
-const {localDraft}=await import('./draft.js'+version);
-const {createReader}=await import('./reader.js'+version);
-const {receivePdf}=await import('../handoff.js'+version);
-const reader=createReader(el);
+const version=new URL(import.meta.url).search;
+const el=id=>document.getElementById(id);
+let reader, pdfReady, executionReady, stamp, sign, combined, stampedSigning;
+
+// The upload screen and guide do not need PDF.js or the signing SDK to start.
+function pdfTools(){
+  return pdfReady??=Promise.all([import('./document.js'),import('./reader.js'+version)])
+    .then(([pdf,{createReader}])=>{
+      reader=createReader(el);
+      return pdf;
+    }).catch(()=>{
+      pdfReady=null;
+      throw new Error('Could not load the PDF viewer. Check your connection and try again.');
+    });
+}
+function executionTools(){
+  return executionReady??=Promise.all([pdfTools(),import('./stamp.js'+version),import('./signing.js'+version)])
+    .then(([,stamps,signatures])=>{
+      Object.assign(workflowUI,{reader,stampSummaryButton:stamps.stampSummaryButton});
+      sign=signatures.signing(workflowUI);
+      combined=signatures.signing(workflowUI);
+      stampedSigning=signatures.signing(workflowUI);
+      stamp=stamps.stamping(workflowUI);
+    }).catch(error=>{executionReady=null;throw error});
+}
 const views=['entry','templates','editor','workflow'];
 const urls=new Set();
 const mobile=matchMedia('(max-width: 1023px)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const heading=id=>el(id).querySelector('h1');
-const names={create:'Service Agreement',upload:'Document Execution Workspace'};
+const names={create:'Service Agreement',upload:'Stamp & sign a PDF'};
 let mode, draft, upload, revision, ordinal=0, epoch=0, processing;
 let canvases=[],frame,waiting,dirty=false;
 const docName=el('document-name');
@@ -53,12 +71,8 @@ function signAnother(){
 function stampAndSign(series,back){
   stampedSigning.open(revision,undefined,{series,back});
 }
-const workflowUI={stampAndSign,signAnother,journey,stampSummaryButton,reader,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
+const workflowUI={stampAndSign,signAnother,journey,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
   documentLine:el('workflow-document'),download};
-const sign=signing(workflowUI);
-const combined=signing(workflowUI);
-const stampedSigning=signing(workflowUI);
-const stamp=stamping(workflowUI);
 let linkedStamp;
 function execute(kind){
   dirty=true;
@@ -72,7 +86,7 @@ function execute(kind){
 }
 
 function show(view,focus=true) {
-  reader.restore();
+  reader?.restore();
   views.forEach(id=>{el(id).hidden=id!==view;});
   if (focus) heading(view).focus();
   window.scrollTo({top:0});
@@ -96,14 +110,14 @@ function invalidate() {
   dirty=true;
   const hadOrder=Boolean(revision);
   revision=undefined;
-  linkedStamp=undefined;stamp.reset();sign.reset();combined.reset();stampedSigning.reset();
+  linkedStamp=undefined;stamp?.reset();sign?.reset();combined?.reset();stampedSigning?.reset();
   el('doc-status').textContent=hadOrder
     ? 'Document updated. Review the new revision before continuing.'
-    : mode==='upload' ? 'Review your PDF, then choose an execution option.' : 'Draft in this tab';
+    : mode==='upload' ? 'Review your PDF, then choose eStamp, eSign or both.' : 'Draft in this tab';
   status('');
 }
 function clearUpload() {
-  reader.clear();
+  reader?.clear();
   const previous=upload;
   upload=undefined;
   previous?.doc.loadingTask.destroy().catch(()=>{});
@@ -121,7 +135,6 @@ function resetChat() {
   clearTimeout(waiting);
   waiting=undefined;
   el('chat').replaceChildren();
-  el('chat-input').value='';
   message('assistant','I can guide you through the agreement, explain clauses, or review missing details. Use sample documents only.');
 }
 function resetWork() {
@@ -148,12 +161,14 @@ function openEditor(kind) {
   if(kind==='upload')el('editor-grid').insertBefore(el('ld-execution'),el('editor-grid').querySelector('.assistant'));
   else el('editor').append(el('ld-execution'));
   el('ld-paper-size').hidden=kind==='upload';
-  if (el('assistant-body').hidden !== (kind==='upload' && !mobile.matches)) el('assistant-toggle').click();
+  el('editor-grid').querySelector('.assistant').hidden=kind==='upload';
+  document.querySelector('button[data-pane="assistant"]').hidden=kind==='upload';
+  if(kind==='create'&&el('assistant-body').hidden)el('assistant-toggle').click();
   el('ld-steps').hidden=kind!=='upload';
   el('ld-execution').hidden=false;
   el('review').hidden=kind==='upload';
   el('editor-title').textContent=names[kind];
-  el('doc-status').textContent=kind==='upload'?'Review your PDF, then choose an execution option.':'Draft in this tab';
+  el('doc-status').textContent=kind==='upload'?'Review your PDF, then choose eStamp, eSign or both.':'Draft in this tab';
   el('create-controls').hidden=kind!=='create';
   el('upload-controls').hidden=kind!=='upload';
   el('download-draft').textContent=kind==='upload'?'Download original':'Download draft';
@@ -275,9 +290,13 @@ el('load-sample').addEventListener('click',()=>{
 function update() {
   el('required-progress').textContent=issues(draft).length ? issues(draft).length+' fields to review' : 'Required details complete';
   cancelAnimationFrame(frame);
-  frame=requestAnimationFrame(()=>{
+  frame=requestAnimationFrame(async()=>{
+    const current=epoch;
+    let pdf;
+    try{pdf=await pdfTools()}catch(error){if(current===epoch)status(error.message,true);return}
+    if(current!==epoch)return;
     if (!draft || mode!=='create') return;
-    canvases=agreementPages(draft);
+    canvases=pdf.agreementPages(draft);
     el('agreement-text').replaceChildren(...agreementBlocks(draft).map(([kind,value])=>h(kind==='heading'?'h3':'p',{},kind==='signature'
       ? value.map(party=>party.filter(Boolean).join(' · ')).join('\n') : value)));
     void displayPage();
@@ -300,7 +319,7 @@ function refreshActions() {
   el('continue-flow').hidden=mode==='upload'&&!upload;
   for(const id of ['ld-stamp','ld-sign','ld-both'])el(id).disabled=blocked;
   el('ld-hint').textContent=processing?'Checking the document…':upload?.signed?'Signature markers found. Use an unsigned sample PDF.':
-    invalidName?'Enter a document name before continuing.':blocked?(mode==='upload'?'Choose a PDF or use the sample above.':'Complete the required agreement details first.'):
+    invalidName?'Enter a document name before continuing.':blocked?(mode==='upload'?'Choose a PDF or try the sample to unlock these options.':'Complete the required agreement details first.'):
     !selected?'Choose an option above.':selected==='sign'?(upload?.file.size>15000000?'Local preview available. Leegality accepts up to 15 MB.':'Choose local simulation or Leegality at final review.'):selected==='both'?'Choose local preview or a sandbox stamp series.':'Check Leegality stock or preview sample details. No stamp is issued.';
   el('download-draft').hidden=mode==='upload' && !upload;
   el('download-draft').disabled=Boolean(processing)||!ready||Boolean(invalidName);
@@ -323,6 +342,8 @@ async function chooseFile(file, sample=false) {
   const operation=Symbol();
   processing=operation;refreshActions();
   try {
+    const {inspectPdf,sampleAgreementFile}=await pdfTools();
+    if(epoch!==version)return;
     const checked=await inspectPdf(sample ? await sampleAgreementFile(template.initial(true)) : file);
     if (epoch!==version) {await checked.doc.loadingTask.destroy();return;}
     clearUpload();
@@ -357,9 +378,16 @@ async function chooseFile(file, sample=false) {
 el('upload-limits').textContent=`One PDF · up to ${LIMITS.maxFileBytes/1_000_000} MB and ${LIMITS.maxPages} pages`;
 el('browse-file').addEventListener('click',()=>el('pick-file').click());
 el('pick-file').addEventListener('change',()=>{const file=el('pick-file').files[0];el('pick-file').value='';void chooseFile(file);});
-const {sandbox}=await import('./sandbox.js'+version);
-el('resume-sign').onclick=()=>{
-  if(processing)return;
+el('resume-sign').onclick=async()=>{
+  if(processing||el('resume-sign').disabled)return;
+  const current=epoch;
+  el('resume-sign').disabled=true;
+  el('resume-sign').textContent='Opening sandbox…';
+  let sandbox;
+  try{({sandbox}=await import('./sandbox.js'+version))}
+  catch{if(current===epoch)status('Could not open sandbox signing. Check your connection and try again.',true);return}
+  finally{el('resume-sign').disabled=false;el('resume-sign').textContent='Resume sandbox signing'}
+  if(current!==epoch||processing||mode!=='upload')return;
   show('workflow');
   workflowUI.headline.textContent='Resume sandbox signing';
   workflowUI.documentLine.textContent='Existing Leegality request · No new upload';
@@ -381,7 +409,7 @@ for (const event of ['dragover','dragleave','drop']) el('dropzone').addEventList
 });
 
 function displayPage(){
-  reader.mount(mode==='upload'?upload?.doc:null,mode==='create'?canvases:null);
+  reader?.mount(mode==='upload'?upload?.doc:null,mode==='create'?canvases:null);
 }
 
 async function prepare(review,kind) {
@@ -404,7 +432,14 @@ async function prepare(review,kind) {
   processing=operation;refreshActions();
   status(review?'Finalizing your PDF revision…':'Preparing the PDF download…');
   try {
-    const blob=mode==='upload'?upload.file:await exportPdf(agreementPages(draft));
+    const pdf=await pdfTools();
+    if(epoch!==version)return;
+    if(review){
+      status('Opening the execution tools…');
+      await executionTools();
+      if(epoch!==version)return;
+    }
+    const blob=mode==='upload'?upload.file:await pdf.exportPdf(pdf.agreementPages(draft));
     if(epoch!==version) return;
     if(review) {
       const frozen=await freezeRevision(blob,fields,ordinal+1);
@@ -436,7 +471,7 @@ el('review').onclick=()=>{el('ld-execution').scrollIntoView({block:'center'});el
 el('back-editor').addEventListener('click',()=>show('editor'));
 
 function message(role,text,actions=[]) {
-  const node=h('div',{class:'chat-message '+role},h('b',{},role==='user'?'You':'NOX Assistant'),h('p',{},text));
+  const node=h('div',{class:'chat-message '+role},h('b',{},role==='user'?'You':'Agreement help'),h('p',{},text));
   for(const action of actions) {
     if(action.type==='navigate') {
       node.append(button(action.label,()=>{
@@ -479,7 +514,6 @@ function ask(value) {
   },reduced.matches?0:180);
 }
 el('prompts').replaceChildren(...prompts.map(text=>button(text,()=>ask(text))));
-el('chat-form').addEventListener('submit',event=>{event.preventDefault();ask(el('chat-input').value);el('chat-form').reset();});
 el('reset-chat').addEventListener('click',resetChat);
 el('assistant-toggle').addEventListener('click',()=>{
   const open=el('assistant-body').hidden;
@@ -490,11 +524,13 @@ el('assistant-toggle').addEventListener('click',()=>{
 document.querySelectorAll('[data-close]').forEach(control=>control.addEventListener('click',()=>el(control.dataset.close).close()));
 el('reset').addEventListener('click',()=>el('reset-dialog').showModal());
 el('confirm-reset').addEventListener('click',()=>{el('reset-dialog').close();history.replaceState(null,'',location.pathname);start();});
+
 const flow=new URLSearchParams(location.search).get('flow');
 let selected;
 selectFlow(['stamp','sign','both'].includes(flow)?flow:null);
 const requested=new URLSearchParams(location.search).get('mode');
 start(['create','upload'].includes(requested)?requested:undefined);
+el('boot').hidden=true;
 
 if(requested==='upload'&&flow==='resume')el('resume-sign').click();
 if(requested==='upload')receivePdf(async file=>{

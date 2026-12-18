@@ -1,6 +1,6 @@
 import {pageGuide} from './guide-context.js';
-import {character,movable} from './character.js?v=product-header-1';
-import {next,visible} from './guide-steps.js';
+import {character,movable} from './character.js?v=execute-2';
+import {next,visible} from './guide-steps.js?v=execute-2';
 import {catalog as allTemplates,categories} from './templates/catalog.js';
 const catalog=allTemplates.filter(t=>!t.custom);
 
@@ -191,7 +191,8 @@ function point(target){
 function currentStep(){
   const step=next(),context=pageGuide(step);
   const names=(context.choices||[]).map(item=>[item.label,item.url,item.cards?.map(c=>c.url)]);
-  const signature=JSON.stringify([step.title,context.question,context.tip,names,!!step.final]);
+  const route=location.pathname.includes('/demo/')?document.querySelector('#ld-execution [aria-pressed=true]')?.id:'';
+  const signature=JSON.stringify([step.title,context.question,context.tip,names,!!step.final,route]);
   return {...step,...context,signature};
 }
 function pageChoices(items){
@@ -224,8 +225,17 @@ function guide(){
     return;
   }
   if(info.target||info.final){
-    if(info.target)option('Show me where',()=>point(next().target),true,'aim','Highlight the control on this page');
-    pageChoices(info.choices);
+    if(info.target?.id==='browse-file'&&visible('#editor.ld-upload:not(.ld-loaded)')&&!info.target.disabled){
+      const startPdf=id=>{
+        const control=visible('#'+id);
+        if(!control||control.disabled||visible('#editor.ld-loaded'))return go(guide,false);
+        following=true;close(false);control.click();
+      };
+      option('Choose a PDF',()=>startPdf('browse-file'),true,'folder','Open your file picker');
+      if(visible('#sample-file:not(:disabled)'))option('Try a sample PDF',()=>startPdf('sample-file'),false,'template','See how stamping and signing work');
+      option('Show me where',()=>point(next().target),false,'aim');
+    }else if(info.target)option('Show me where',()=>point(next().target),true,'aim','Highlight the control on this page');
+    if(info.target?.id!=='browse-file')pageChoices(info.choices);
     if(info.final)option('I’ve finished',finish,false,'done');
     const download=visible('#panel a[download],#download,.download,#batchLink,#noxMobileDownload,#org-files a,#sp-output-list a,#report');
     if(download&&download!==info.target&&(!visible('dialog[open]')||download.closest('dialog[open]')))option('Show download',()=>point(download),false,'folder');
@@ -402,6 +412,17 @@ function memory(){
 }
 const avatar=movable(host,root,open,()=>!saved.off);
 $('offer').onclick=open;
+const executeHelp=document.getElementById('exec-help');
+if(executeHelp){
+  host.setAttribute('execute','');
+  executeHelp.hidden=false;
+  executeHelp.onclick=open;
+  // Give the page back to the user while they read or scroll through a PDF.
+  document.addEventListener('scroll',()=>{
+    if($('bubble').hidden||!$('panel').hidden)return;
+    $('bubble').hidden=true;
+  },{capture:true,passive:true});
+}
 $('choices').addEventListener('click',()=>avatar.cheer(),true);
 $('now').addEventListener('click',()=>avatar.cheer());
 $('close').onclick=()=>close();
@@ -444,7 +465,7 @@ function sync(){
   remember(info);
   const changed=signature!==last || (info.target!==lastTarget && lastTarget?.required && !lastTarget.validity?.valueMissing);
   if(changed&&following){
-    if(last)stepNumber++;
+    if(last&&info.title!=='Checking your PDF')stepNumber++;
     clearPoint();
     if($('panel').hidden)promptStep();
   }
@@ -462,7 +483,7 @@ let timerSync;
 const observer=new MutationObserver(schedule);
 observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','disabled','aria-pressed','data-view','aria-invalid','class','checked']});
 for(const event of ['input','change','click'])document.addEventListener(event,e=>{
-  if(e.target===host)return;
+  if(e.target===host||e.target===executeHelp)return;
   if(e.type==='input')clearPoint();
   $('bubble').hidden=true;
   if(following&&e.type==='click'&&e.target.closest?.('a[download],#download,#report,#batchLink,#noxMobileDownload,.download')){

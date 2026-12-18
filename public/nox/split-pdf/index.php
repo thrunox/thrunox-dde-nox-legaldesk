@@ -264,5 +264,6 @@ $methods = [
       </form>
     </dialog>
   </main>
+<script type="module" src="/nox/guide.js"></script>
 </body>
 </html>

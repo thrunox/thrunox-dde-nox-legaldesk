@@ -137,4 +137,5 @@ $version = max(filemtime(__DIR__.'/court.js'), filemtime(__DIR__.'/rebuild.js'),
   </section>
 </div>
 </main>
+<script type="module" src="/nox/guide.js"></script>
 </body></html>

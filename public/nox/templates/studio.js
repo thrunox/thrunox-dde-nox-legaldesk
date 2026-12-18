@@ -564,6 +564,15 @@ if(copyId){
   try{await openCopy(await copies('get',copyId))}catch{tell('Copy unavailable. Check My Documents.')}
 }
 if(location.hash==='#drafts')listDrafts();
+function guidedTemplate(){
+  if(draft)return;
+  const id=location.hash.match(/^#template=([a-z0-9-]+)$/)?.[1];
+  const selected=id&&find(id);
+  if(selected&&!selected.custom)inspect(selected);
+  if(location.hash==='#create-template')uploadTemplate();
+}
+guidedTemplate();
+window.addEventListener('hashchange',guidedTemplate);
 
 
 function actions(panel,blob,name){

@@ -1,0 +1,22 @@
+[
+  {
+    "title": "What happens to my documents?",
+    "topics": "privacy upload saved data local",
+    "answer": "PDF tools process files in your browser. Template drafts and saved PDF copies stay in this browser profile. Account drafts and sandbox signing use separate services. Check the confirmation before sending anything."
+  },
+  {
+    "title": "What changed in PDF tools?",
+    "topics": "new changes latest release",
+    "answer": "You can compare PDF versions, check SHA-256, reduce file size or add a watermark. From a finished template, expand Edit PDF or Review & verify to send your copy to a tool."
+  },
+  {
+    "title": "Can I resume my work?",
+    "topics": "recovery restore previous version autosave",
+    "answer": "Choose Save draft once to start automatic saving in Templates. My Documents can reopen the draft and up to five earlier versions. Guide memory alone does not save your file."
+  },
+  {
+    "title": "Is this a real stamp or signature?",
+    "topics": "real official legally signed preview sandbox",
+    "answer": "Stamping here is a preview. Local signing simulates the steps. A sandbox invitation can contact a test recipient after confirmation. A preview is not proof of issuance or completion."
+  }
+]

@@ -165,5 +165,6 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <div class="actions"><button type="button" data-close="reset-dialog" class="btn">Keep working</button><button type="button" id="confirm-reset" class="btn primary">Reset demo</button></div>
 </dialog>
 <noscript><p class="warning">Enable JavaScript to use the document demo.</p></noscript>
+<script type="module" src="/nox/guide.js"></script>
 </body>
 </html>

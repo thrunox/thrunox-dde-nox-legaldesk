@@ -121,5 +121,6 @@ $routeKey = 'nox';
   <script type="module" src="<?= $v('/nox/workspace.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/hero-showcase.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/tool-info.js') ?>"></script>
+<script type="module" src="/nox/guide.js"></script>
 </body>
 </html>

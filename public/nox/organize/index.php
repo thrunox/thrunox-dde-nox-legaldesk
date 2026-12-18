@@ -202,5 +202,6 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
       </form>
     </dialog>
   </main>
+<script type="module" src="/nox/guide.js"></script>
 </body>
 </html>

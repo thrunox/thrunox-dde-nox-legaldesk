@@ -202,4 +202,5 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
   </div>
 </section>
 <p role="status" id="notice"></p></div><script src="drafts.js?v=<?= filemtime(__DIR__ . '/drafts.js') ?>" defer></script><script type="module" src="../document-preview.js"></script>
-<?php endif; ?></div></main></body></html>
+<?php endif; ?></div></main><script type="module" src="/nox/guide.js"></script>
+</body></html>

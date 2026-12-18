@@ -33,4 +33,5 @@
 </main>
 <script type="module" src="document-preview.js"></script>
 <script src="public-estimate.js" defer></script>
+<script type="module" src="/nox/guide.js"></script>
 </body></html>

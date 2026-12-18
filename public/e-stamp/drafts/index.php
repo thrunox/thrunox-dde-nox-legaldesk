@@ -8,6 +8,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-Stamp drafts | Thrunox</title>
 <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../feature.css"><link rel="stylesheet" href="../document-preview.css">
+<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 </head><body><?php require dirname(__DIR__).'/header.php'; ?><main class="auth auth--wide">
 <p><a href="../">← E-Stamp overview</a></p><div class="card"><p class="eyebrow">Digital document execution</p><h1>E-Stamp drafts</h1>
 <p><a class="cta secondary" href="/nox/demo/?mode=upload">Continue without signing in</a></p>
@@ -202,5 +203,5 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
   </div>
 </section>
 <p role="status" id="notice"></p></div><script src="drafts.js?v=<?= filemtime(__DIR__ . '/drafts.js') ?>" defer></script><script type="module" src="../document-preview.js"></script>
-<?php endif; ?></div></main><script type="module" src="/nox/guide.js"></script>
+<?php endif; ?></div></main><script type="module" async src="/nox/guide.js?v=welcome-1"></script>
 </body></html>

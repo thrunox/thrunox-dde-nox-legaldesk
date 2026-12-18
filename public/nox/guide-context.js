@@ -85,7 +85,9 @@ export function pageGuide(step){
       return card('Picking up where you left off?','Choose what you saved and I’ll show you where to find it.');
     }
     if(visible('[data-nox-screen="home"]')||visible('#noxDesktopHero')){
-      if(['#execute','#services'].includes(location.hash))return {...card('Thinking of stamping or signing?','Choose a preview or a sandbox signing workflow.'),execution:true};
+      const hero=document.getElementById('noxDesktopHero')?.dataset?.heroMode;
+      if(hero==='explore'||location.hash==='#services')return {question:'Hey, which service would you like to try?',tip:'Choose a service to open it in one tap.'};
+      if(hero==='workflow'||location.hash==='#execute')return {...card('Thinking of stamping or signing?','Choose a preview or a sandbox signing workflow.'),execution:true};
       return {question:'Hey, what are you working on today?',tip:'Start with a template or bring your own PDF.'};
     }
   }

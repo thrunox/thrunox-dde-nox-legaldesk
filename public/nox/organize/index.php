@@ -32,6 +32,7 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
   <link rel="stylesheet" href="../split-pdf/split.css">
   <link rel="stylesheet" href="organizer.css?v=<?= filemtime(__DIR__ . '/organizer.css') ?>">
   <script type="module" src="organizer.js?v=<?= $version ?>"></script>
+<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 </head>
 <body class="sp-body org-body">
   <a class="sp-skip" href="#org-main">Skip to organizer</a>
@@ -202,6 +203,6 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
       </form>
     </dialog>
   </main>
-<script type="module" src="/nox/guide.js"></script>
+<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
 </body>
 </html>

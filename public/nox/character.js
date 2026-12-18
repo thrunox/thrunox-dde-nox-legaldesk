@@ -148,6 +148,7 @@ export function movable(host,root,open,remember){
   };
   function wave(){
     if(drag)return;
+    host.removeAttribute('waving');
     bubble.hidden=false;place();
     host.setAttribute('waving','');clearTimeout(waveTimer);
     waveTimer=setTimeout(()=>host.removeAttribute('waving'),2600);

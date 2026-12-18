@@ -60,6 +60,7 @@ li button{min-width:44px}
  li span{flex-basis:100%}
 }
 </style>
+<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 </head>
 <body>
 <header><div><strong>NOX <span>LegalDesk</span></strong><a href="/nox/#nox-tools">← PDF Tools</a></div></header>
@@ -87,5 +88,5 @@ Choose files from your device
 </main>
 <script>setTimeout(()=>{if(document.querySelector('#source').disabled&&!document.querySelector('nav a'))document.querySelector('#error').textContent='Unable to load the converter. Refresh in a current browser.'},10000)</script>
 <script type="module" src="convert.js"></script>
-<script type="module" src="/nox/guide.js"></script>
+<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
 </body></html>

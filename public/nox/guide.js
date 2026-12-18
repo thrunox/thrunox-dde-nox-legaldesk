@@ -1,5 +1,5 @@
-import {pageGuide} from './guide-context.js';
-import {character,movable} from './character.js?v=execute-2';
+import {pageGuide} from './guide-context.js?v=welcome-1';
+import {character,movable} from './character.js?v=welcome-1';
 import {next,visible} from './guide-steps.js?v=execute-2';
 import {catalog as allTemplates,categories} from './templates/catalog.js';
 const catalog=allTemplates.filter(t=>!t.custom);
@@ -46,6 +46,8 @@ if(following){
   history.replaceState(history.state,'',arrival);
 }
 let screen,previous=[],lastTarget,stepNumber=1;
+let welcomeTimer, pendingWelcome=false, lastPage='', recentInput=0;
+const welcomeDelay=850, idleDelay=18000;
 let ignored='',saved={},storage=true,mode='',tools=[],pointed,timer,tipTimer,last='';
 try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{};if(typeof saved!=='object')saved={}}catch{storage=false}
 function persist(){
@@ -256,6 +258,7 @@ function finish(){
   option('Close guide',()=>close(),false,'done');
 }
 function open(){
+  stopPrompts();
   clearPoint();$('bubble').hidden=true;$('launch').hidden=true;
   $('panel').hidden=false;host.setAttribute('expanded','');$('launch').setAttribute('aria-expanded','true');
   avatar.place();avatar.cheer();go(guide,false);
@@ -426,7 +429,7 @@ if(executeHelp){
 $('choices').addEventListener('click',()=>avatar.cheer(),true);
 $('now').addEventListener('click',()=>avatar.cheer());
 $('close').onclick=()=>close();
-$('dismiss').onclick=()=>{$('bubble').hidden=true;following=false;stepNumber=1;clearTimeout(tipTimer)};
+$('dismiss').onclick=()=>{$('bubble').hidden=true;following=false;stepNumber=1;stopPrompts()};
 $('back').onclick=()=>{
   const render=previous.pop()||guide;
   screen=null;go(render);
@@ -438,8 +441,26 @@ root.addEventListener('keydown',e=>{
   e.stopPropagation();
   if(e.key==='Escape'&&!$('panel').hidden){e.preventDefault();e.stopPropagation();close()}
 });
+function stopPrompts(){
+  clearTimeout(welcomeTimer);clearTimeout(tipTimer);pendingWelcome=false;
+}
+function welcome(){
+  stopPrompts();
+  if(saved.quiet||following||!$('panel').hidden)return;
+  pendingWelcome=true;
+  welcomeTimer=setTimeout(()=>{
+    if(document.hidden)return;
+    pendingWelcome=false;
+    if(Date.now()-recentInput<1200){
+      tipTimer=setTimeout(suggest,idleDelay);
+      return;
+    }
+    suggest();
+  },welcomeDelay);
+}
 function suggest(){
   if((saved.quiet&&!following)||!$('panel').hidden||document.hidden||document.activeElement?.matches('input[type=password]'))return;
+  if(!$('bubble').hidden)return;
   if(following)return promptStep();
   $('dismiss').setAttribute('aria-label','Dismiss tip');
   $('offer').querySelector('small').textContent='Tap for steps · Drag NOX to move';
@@ -462,6 +483,18 @@ function sync(){
     parent.append(host);avatar.place();
   }
   const info=currentStep(),signature=info.signature;
+  // Identify actual screen changes without using file names or form values.
+  const page=[location.pathname,location.search,location.hash,modal?.id,
+    document.getElementById('noxDesktopHero')?.dataset?.heroMode,
+    document.querySelector('[data-nox-screen]:not([hidden])')?.dataset?.noxScreen,
+    info.title].join('|');
+  if(page!==lastPage){
+    lastPage=page;
+    if(!following){
+      $('bubble').hidden=true;
+      welcome();
+    }
+  }
   remember(info);
   const changed=signature!==last || (info.target!==lastTarget && lastTarget?.required && !lastTarget.validity?.valueMissing);
   if(changed&&following){
@@ -477,28 +510,36 @@ function sync(){
   last=signature;lastTarget=info.target;
 }
 function schedule(){
-  clearTimeout(timerSync);timerSync=setTimeout(sync,140);
+  if(timerSync==null)timerSync=setTimeout(()=>{timerSync=null;sync()},90);
 }
 let timerSync;
 const observer=new MutationObserver(schedule);
-observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','disabled','aria-pressed','data-view','aria-invalid','class','checked']});
+observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','disabled','aria-pressed','data-view','data-hero-mode','data-pane','aria-invalid','class','checked']});
 for(const event of ['input','change','click'])document.addEventListener(event,e=>{
   if(e.target===host||e.target===executeHelp)return;
-  if(e.type==='input')clearPoint();
+  if(e.type==='input'){clearPoint();recentInput=Date.now()}
   $('bubble').hidden=true;
   if(following&&e.type==='click'&&e.target.closest?.('a[download],#download,#report,#batchLink,#noxMobileDownload,.download')){
     setTimeout(()=>{if(following&&next().final)promptStep()},600);
   }
   schedule();
-  clearTimeout(tipTimer);tipTimer=setTimeout(suggest,45000);
+  clearTimeout(tipTimer);tipTimer=setTimeout(suggest,idleDelay);
 },true);
 document.addEventListener('invalid',()=>{schedule();setTimeout(suggest,300)},true);
-window.addEventListener('hashchange',()=>{
-  schedule();clearTimeout(tipTimer);
-  if(!following)tipTimer=setTimeout(suggest,4500);
+window.addEventListener('hashchange',schedule);
+window.addEventListener('popstate',schedule);
+function resumeGuide(){
+  if(document.hidden)return;
+  sync();
+  if(following)promptStep();
+  else if(pendingWelcome)welcome();
+}
+document.addEventListener('visibilitychange',resumeGuide);
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){pendingWelcome=true;resumeGuide()}
 });
 window.addEventListener('storage',e=>{
   if(e.key===key)try{saved=JSON.parse(e.newValue)||{};if(saved.off)avatar.reset()}catch{}
 });
 sync();ready.then(sync);
-if(!following)tipTimer=setTimeout(suggest,5000);
+

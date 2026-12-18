@@ -36,6 +36,7 @@ $methods = [
   <link rel="stylesheet" href="/shared/shell.css">
   <link rel="stylesheet" href="<?= $asset('split.css') ?>">
   <script type="module" src="<?= $asset('split.js') ?>&amp;preview=<?= filemtime(__DIR__ . '/view.js') ?>"></script>
+<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 </head>
 <body class="sp-body">
   <a class="sp-skip" href="#sp-main">Skip to Split PDF</a>
@@ -264,6 +265,6 @@ $methods = [
       </form>
     </dialog>
   </main>
-<script type="module" src="/nox/guide.js"></script>
+<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
 </body>
 </html>

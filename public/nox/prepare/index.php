@@ -15,6 +15,7 @@ $version = max(filemtime(__DIR__.'/court.js'), filemtime(__DIR__.'/rebuild.js'),
 <link rel="stylesheet" href="../split-pdf/split.css?v=<?= $version ?>">
 <link rel="stylesheet" href="editor.css?v=<?= $version ?>">
 <script type="module" src="editor.js?v=<?= $version ?>"></script>
+<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 </head>
 <body>
 <header><a href="/nox/">NOX <strong>LegalDesk</strong></a><a href="/nox/#nox-tools">← PDF tools</a></header>
@@ -137,5 +138,5 @@ $version = max(filemtime(__DIR__.'/court.js'), filemtime(__DIR__.'/rebuild.js'),
   </section>
 </div>
 </main>
-<script type="module" src="/nox/guide.js"></script>
+<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
 </body></html>

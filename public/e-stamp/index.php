@@ -4,6 +4,7 @@
   <title>Preview your E-Stamp document | Thrunox Systems</title>
   <link rel="stylesheet" href="feature.css">
   <link rel="stylesheet" href="document-preview.css">
+<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 </head><body>
 <?php require __DIR__.'/header.php'; ?>
 <main class="document-flow">
@@ -33,5 +34,5 @@
 </main>
 <script type="module" src="document-preview.js"></script>
 <script src="public-estimate.js" defer></script>
-<script type="module" src="/nox/guide.js"></script>
+<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
 </body></html>

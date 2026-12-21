@@ -1,5 +1,5 @@
 import {catalog,categories,featured} from './catalog.js?v=phase1a';
-import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=phase1a';
+import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=word1';
 import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';
 
@@ -606,7 +606,7 @@ async function brandDialog(){
       $('modal').close();tell('Brand profile saved on this device.')}
     catch{tell('Could not save the brand profile. Browser storage may be full.')}
   },'primary wide');
-  dialog('Company branding',node('p','Your name, contact details and logo are saved in this browser and added to generated PDFs.','muted'),name.wrap,contact.wrap,pick,clear,save);
+  dialog('Company branding',node('p','Your name, contact details and logo are saved in this browser and included in PDFs and Thrunox Word templates.','muted'),name.wrap,contact.wrap,pick,clear,save);
 }
 $('createTemplate').onclick=()=>uploadTemplate();$('brandProfile').onclick=brandDialog;
 $('zoom').onclick=()=>{
@@ -647,7 +647,7 @@ async function review(panel){
     const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';
     status.textContent='Your PDF is ready. Check all pages before using it.';
     panel.append(link,button('Download editable Word',()=>download(exportWord(draft),name+'.docx')),
-      node('p','Word includes the text. Logos and page layout are PDF only.','muted'),
+      node('p',template.source?'Editable Word includes your letterhead and logo when applied. Page breaks may vary by app.':'Word includes the text. Logos and page layout are PDF only.','muted'),
       button('Save PDF to My Documents',async()=>{
         if(!confirm(privacy+' Save the PDF here?'))return;
         try{await saveCopy(blob,name+'.pdf');tell('PDF saved in My Documents.')}catch{tell('Storage unavailable. Download your PDF instead.')}

@@ -1,3 +1,4 @@
+import {styledWord} from './styled-word.js';
 import {PDFDocument, StandardFonts, rgb} from '../split-pdf/vendor/pdf-lib-1.17.1.js';
 import {makeWord} from '../convert/word.js';
 
@@ -289,9 +290,9 @@ function sourceFooter(d){
   return [d.template,d.footer,d.template==='NOX-T000'?'Draft for legal review':''].filter(Boolean).join(' | ');
 }
 export function exportWord(d,brand=d.brand||{}){
+  if(d.source)return styledWord(layout({...d,brand}),{width,height,margin,logoRect});
   const items=[d.heading,d.title,...d.sections.map(s=>s.text),d.notes,d.signature?'\n\n'+d.signature:''];
   const body=items.filter(s=>s.trim()).map(s=>fill(s,d.values));
-  if(d.source)body.push(sourceFooter(d));
   return makeWord([[brand.name,brand.contact,...body].filter(Boolean).join('\n\n')]);
 }
 

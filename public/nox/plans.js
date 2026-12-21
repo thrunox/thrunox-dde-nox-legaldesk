@@ -5,6 +5,7 @@ const plans={
  premium:{name:'Pro',price:'₹299',annual:'₹2,499 yearly',docs:100,drafts:100,custom:10,batch:50,ai:100},
  agent:{name:'Partner',price:'₹999',annual:'₹9,999 yearly',docs:500,drafts:1000,custom:100,batch:500,ai:500}
 };
+const accountPath='/e-stamp/drafts/';
 const key='nox-test-role';
 function read(k){try{return sessionStorage.getItem(k)}catch{return null}}
 const selected=enabled&&read(key);
@@ -44,7 +45,7 @@ export function openPlans(message=''){
   <form id="login" autocomplete="off"><input aria-label="Demo username" placeholder="normal, premium or agent" maxlength="12" required><input aria-label="Demo PIN" placeholder="Demo PIN" inputmode="numeric" maxlength="4" required><button>Log in</button></form>
   <p id="error" role="alert"></p>
   <small>Sample prices and limits. Sessions and counters last in this tab. Saved drafts stay in this browser after logout. Use sample data only. No cloud storage. AI requires a compatible device.</small>
-  <p><a href="/e-stamp/drafts/">Go to eStamp drafts ↗</a></p>`;
+  <p><a href="${accountPath}">Open Account and eStamp drafts</a></p>`;
   const get=s=>root.querySelector(s);
   get('#notice').textContent=message;
   get('#close').onclick=()=>modal.close();
@@ -77,7 +78,25 @@ export function openPlans(message=''){
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
+function accountSummary(){
+  if(!plan)return '<p>Choose a demo plan to see your username, plan limits and usage.</p>';
+  const totals=usage();
+  const details=[
+    ['Demo username',role],
+    ['Current plan','NOX '+plan.name],
+    ['Sample price',plan.batch?plan.price+' monthly · '+plan.annual:plan.price],
+    ['Template access',role==='normal'?'15 templates':'All 83 templates'],
+    ['Template starts',totals.docs+' of '+plan.docs],
+    ['On-device AI requests',totals.ai+' of '+plan.ai],
+    ['Local draft limit',plan.drafts],
+    ['Custom template limit',plan.custom||'Unavailable'],
+    ['Bulk PDF limit',plan.batch?plan.batch+' rows per batch':'Unavailable'],
+    ['Company branding',plan.batch?'Available':'Unavailable']
+  ];
+  return '<dl>'+details.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')+'</dl>';
+}
 if(enabled){
+  const isAccount=location.pathname===accountPath||location.pathname===accountPath+'index.php';
   const host=document.createElement('nox-plans');
   root=host.attachShadow({mode:'open'});
   root.innerHTML=`<style>
@@ -96,19 +115,35 @@ if(enabled){
   input,select{flex:1;width:100%;background:white;color:#142c44}
   #login button,.active button,#launch{background:#f6d48e;color:#11253a}
   #launch{margin:6px auto;display:block;font-size:14px}
+  .account{margin:0 0 18px;background:#f6f7f7}
+  .account h1{margin:0;font-size:24px}
+  .account h2{margin:12px 0 0;font-size:18px}
+  .account dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin:12px 0}
+  .account dt{font-size:14px;color:#465971}
+  .account dd{margin:2px 0 0;font-weight:bold}
+  .account #launch{margin:0}
+  [hidden]{display:none!important}
   button:hover{filter:brightness(1.13)}#error,#notice{color:#924412}
   @media(max-width:650px){.grid{display:flex;overflow:auto;scroll-snap-type:x mandatory;padding:2px 0 8px}article{min-width:83%;scroll-snap-align:start}form>*{flex-basis:100%}main{padding:0 14px 14px}.head{margin:0 -14px}input{font-size:16px}}
-  </style><button id="launch">${plan?'NOX '+plan.name+' · Demo':'Demo login · Compare plans'}</button><dialog><main></main></dialog>`;
+  </style>${isAccount?`<section class="account" aria-labelledby="account-title">
+    <h1 id="account-title">NOX Account</h1>
+    <h2>Demo plan and user details</h2>
+    ${accountSummary()}
+    <p>Demo usage applies to this tab. Drafts stay in this browser. Use the separate eStamp sign-in below for eStamp drafts.</p>
+    <div class="actions"><button id="launch">${plan?'Manage demo plan':'Demo login · Compare plans'}</button><a href="/nox/templates/">Open templates</a></div>
+  </section>`:`<button id="launch">${plan?'NOX '+plan.name+' · Demo':'Demo login · Compare plans'}</button>`}<dialog><main></main></dialog>`;
   modal=root.querySelector('dialog');
   const launch=root.querySelector('#launch');
   launch.onclick=()=>openPlans();
   const accounts=document.querySelectorAll('#noxMobileAccount,.nox-desktop-account');
   for(const a of accounts){
-    a.setAttribute('aria-label','Demo login and plans');
-    a.onclick=e=>{e.preventDefault();openPlans()};
-    if(a.classList.contains('nox-desktop-account'))a.lastChild.textContent=plan?plan.name:'Demo login';
+    a.setAttribute('aria-label','Account');
+    if(a instanceof HTMLAnchorElement)a.href=accountPath;
+    a.onclick=event=>{event.preventDefault();location.assign(accountPath)};
+    if(a.classList.contains('nox-desktop-account'))a.lastChild.textContent='Account';
   }
-  if(accounts.length){launch.hidden=true;launch.style.display='none';document.body.append(host)}
+  if(isAccount)document.querySelector('main').prepend(host);
+  else if(accounts.length){launch.hidden=true;document.body.append(host)}
   else{
     const header=document.querySelector('header');
     if(location.pathname.startsWith('/nox/templates/'))document.querySelector('main').prepend(host);else if(header)header.after(host);else document.body.prepend(host);

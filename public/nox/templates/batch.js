@@ -1,5 +1,5 @@
 import {zipSync} from '../split-pdf/vendor/fflate-0.8.3.js';
-import {check,exportPdf,fields,layout,paper} from './document.js';
+import {check,exportPdf,fields,layout,paper} from './document.js?v=phase1a';
 import {validateHeaders,workbook,csvHeader,importRows} from './spreadsheet.js';
 
 const $=id=>document.getElementById(id);
@@ -142,7 +142,7 @@ make.onclick=async()=>{
       if(run!==generation)return;
       bytes+=pdf.size;
       if(bytes>40000000)throw Error('Output exceeds 40 MB. Split the sheet into smaller batches.');
-      const filename=model.template+'-row-'+String(entry.number).padStart(3,'0')+'.pdf';
+      const filename=(model.source?.replace(/\.docx$/i,'')||model.template)+'-row-'+String(entry.number).padStart(3,'0')+'.pdf';
       files[filename]=new Uint8Array(await pdf.arrayBuffer());
       if(run!==generation)return;
     }
@@ -163,7 +163,7 @@ export function openBatch(draft,download,brand=draft.brand||{}){
   model=structuredClone(draft);
   model.brand=brand;model.values={};
   keys=fields(model);
-  $('batchTemplate').textContent=(model.title||'Untitled')+' · '+keys.length+' fields'+(brand.name?' · Branded as '+brand.name:'');
+  $('batchTemplate').textContent=(model.source||model.title||'Untitled')+' · '+keys.length+' fields'+(brand.name?' · Branded as '+brand.name:'');
   modal.showModal();
   modal.scrollTop=0;
   try{

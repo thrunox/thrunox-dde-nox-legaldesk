@@ -2,8 +2,9 @@ import {PDFDocument, StandardFonts, rgb} from '../split-pdf/vendor/pdf-lib-1.17.
 import {makeWord} from '../convert/word.js';
 
 export function createDraft(template) {
-  return {template:template.id, kind:template.type, title:template.title, heading:'', style:['Record','Letter'].includes(template.type)&&template.id!=='experience'?'Modern':'Classic', size:12,
-    sections:template.blocks.map(text=>({text,bold:false,align:'left'})),
+  return {template:template.id, kind:template.type, title:template.id==='NOX-T000'?'[Document title]':template.title,
+    ...(template.source?{source:template.source,footer:''}:{}), heading:'', style:['Record','Letter'].includes(template.type)&&template.id!=='experience'?'Modern':'Classic', size:12,
+    sections:template.blocks.map(text=>({text,bold:!!template.source&&/^(?:\d+\. [^.\[]+$|Signatures$|Statement and purpose$|Supporting records$|Authentication$|Schedule A —)/.test(text),align:'left'})),
     signature:template.signing, values:{}, notes:'', id:null};
 }
 const tags = /\[([^\[\]\n]+)\]/g;
@@ -15,6 +16,7 @@ export function fill(text,values) {
   return text.replace(tags,(match,key)=>Object.hasOwn(values,key) && values[key].trim() || match);
 }
 export function check(d) {
+  if(d.source&&d.footer&&/[\r\n\[\]]/.test(d.footer))return 'Use plain text in the footer.';
   if(!d.title.trim()) return 'Add a document title under Edit.';
   if(!d.sections.some(s=>s.text.trim())) return 'Add document text under Edit.';
   const missing=fields(d).filter(key=>!Object.hasOwn(d.values,key)||!d.values[key].trim());
@@ -156,12 +158,12 @@ export function layout(d){
   for(const [i,p] of parts.entries()){
     const raw=p.text.trim();
     const meta=/^(Date|Place|Effective date): /.test(raw);
-    const pair=raw.match(/^([^\n\[\]]{1,65}?) (?:—) (.+)$/s)||
-      (record&&raw.match(/^([^\n\[\]]{1,38}): (.+)$/s));
+    const pair=!d.source&&(raw.match(/^([^\n\[\]]{1,65}?) (?:—) (.+)$/s)||
+      (record&&raw.match(/^([^\n\[\]]{1,38}): (.+)$/s)));
     const total=account&&pair&&/^Total (payable|quoted|order value):/.test(raw);
     const caption=letter&&raw.startsWith('To\n');
     const verdict=kind==='Declaration'&&raw.startsWith('I confirm');
-    const numbered=agreement&&i>0&&!meta||kind==='Declaration'&&i>1&&!verdict;
+    const numbered=!d.source&&(agreement&&i>0&&!meta||kind==='Declaration'&&i>1&&!verdict);
     const indent=numbered?32:0;
     if(meta&&raw.includes('     ')){
       const fields=raw.split(/ {5,}/);
@@ -183,7 +185,7 @@ export function layout(d){
       }
       y+=14;continue;
     }
-    room((pair?24:0)+d.size*3.1);
+    room(d.source&&p.bold?d.size*6:(pair?24:0)+d.size*3.1);
     if(numbered)line(String(++number).padStart(2,'0'),margin,y+10,9,true,'#835a22','Modern');
     if(pair){
       block(pair[1],{face:'Modern',size:10,bold:true,gap:2,color:account?accent:ink,indent,after:d.size*3.1});
@@ -214,6 +216,12 @@ export function layout(d){
   }
   pages.forEach((lines,i)=>{
     const text='Page '+(i+1)+' of '+pages.length;
+    if(d.source){
+      const label=sourceFooter(d);
+      const w=measure(label,'Modern',9,false);
+      if(w>inner-85)throw Error('Shorten the footer in Customize to fit the page.');
+      lines.push({text:label,x:margin,y:height-40,size:9,bold:false,style:'Modern',w,color:muted,footer:true});
+    }
     lines.push({rect:true,x:margin,y:height-56,w:inner,h:.6,color:rule,style});
     lines.push({text,x:width-margin-measure(text,'Modern',9,false),y:height-40,size:9,bold:false,style:'Modern',w:measure(text,'Modern',9,false),color:muted,footer:true});
   });
@@ -277,9 +285,13 @@ export async function exportPdf(pages){
   }
   return new Blob([await doc.save()],{type:'application/pdf'});
 }
+function sourceFooter(d){
+  return [d.template,d.footer,d.template==='NOX-T000'?'Draft for legal review':''].filter(Boolean).join(' | ');
+}
 export function exportWord(d,brand=d.brand||{}){
   const items=[d.heading,d.title,...d.sections.map(s=>s.text),d.notes,d.signature?'\n\n'+d.signature:''];
   const body=items.filter(s=>s.trim()).map(s=>fill(s,d.values));
+  if(d.source)body.push(sourceFooter(d));
   return makeWord([[brand.name,brand.contact,...body].filter(Boolean).join('\n\n')]);
 }
 

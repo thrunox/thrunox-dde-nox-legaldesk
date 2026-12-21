@@ -1,3 +1,4 @@
+import {phaseOne,openInstructions} from './phase-one.js';
 // Bracketed labels become guided fields. Repeated labels share a value.
 export const catalog = [];
 let group;
@@ -160,5 +161,20 @@ contract('vehicle-sale','Vehicle sale agreement','Record a vehicle sale, price a
 record('vehicle-delivery','Vehicle handover receipt','Confirm possession, keys, mileage and documents.',
   'Vehicle: [Make and registration number]|[Person handing over] delivers the vehicle to [Person receiving] at [Location and time].|Odometer reading — [Mileage]|Keys and documents — [Items transferred]|Condition at delivery — [Condition notes]','Delivered by                         Received by');
 
+// Preserve legacy draft IDs, saved links and compact forms as alternate editions.
+const quickVersions={nda:'NOX-T001',mou:'NOX-T036',loss:'NOX-T075',noc:'NOX-T079'};
+for(const t of catalog)if(quickVersions[t.id]){
+  t.quick=true;
+  t.summary+=' Quick version. See '+quickVersions[t.id]+' for the Thrunox edition.';
+}
+for(const t of phaseOne){
+  const open=t.group==='General Open Templates';
+  const type=t.group==='Declarations'?'Declaration':t.id==='NOX-T044'?'Letter':t.id==='NOX-T045'||t.id==='NOX-T050'?'Record':'Agreement';
+  const summary=t.id==='NOX-T000'?'Write your own contract with editable sections and additional provisions.':
+    t.options.length?t.blocks[5].split('[')[1].split(']')[0]+'.':open?'Complete the guided prompts and review the terms.':t.blocks[7].split(': ')[1].replace(']','');
+  const fields=[...new Set([...t.blocks.join(' ').matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]))];
+  if(t.id==='NOX-T000')fields.unshift('Document title');
+  catalog.push({...t,fields,type,summary,signing:'',notice:open?openInstructions:t.notice});
+}
 export const categories = [...new Set(catalog.map(t=>t.group))];
 export const featured = ['rent','nda','offer','invoice','freelance','experience','resignation','name'];

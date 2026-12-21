@@ -247,3 +247,12 @@ article .row button{flex:1 1 42%}
   .thumb .mini{width:78%;top:14px}
   .thumb>span{bottom:7px;left:6px;padding:4px 6px}
 }
+
+.sourceNote{white-space:pre-line;overflow-wrap:anywhere;border-left:3px solid #dca343;border-radius:10px;background:#fff6df;color:#563d14;padding:12px 14px;font-size:13px;line-height:1.5}
+.sourceNote p{margin:6px 0 0}
+.sourceOptions{padding:12px;border:1px solid var(--edge);border-radius:12px}
+.sourceOptions summary{cursor:pointer;font-weight:700}
+.sourceOptions button{margin-top:10px}
+#tabs{overflow-x:auto}
+#tabs button{flex-shrink:0}
+#panel .omitField{justify-self:start;color:#40556d;text-decoration:underline;border:0;background:none;font-size:13px;margin-top:-10px}

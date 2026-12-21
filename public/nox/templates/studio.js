@@ -1,5 +1,5 @@
-import {catalog,categories,featured} from './catalog.js';
-import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js';
+import {catalog,categories,featured} from './catalog.js?v=phase1a';
+import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=phase1a';
 import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';
 
@@ -49,7 +49,7 @@ function storeIds(key,items){
 let liked=ids('saved'),recent=ids('recent'),tab='Featured',limit=12;
 let draft,template,step,dirty=false,pdfUrl='',revision=0,timer,undo=[],redo=[];
 let customTemplates=[],defaultBrand=null;
-const labels=['Featured','All','Saved','Recent','My templates'];
+const labels=['Featured','All','Thrunox','Saved','Recent','My templates'];
 for(const category of categories)$('category').add(new Option(category,category));
 for(const label of labels)$('tabs').append(button(label,()=>{
   tab=label;limit=12;
@@ -67,7 +67,7 @@ function thumb(t){
 function card(t){
   const article=node('article');
   const open=button('',()=>inspect(t),'cardOpen');
-  open.append(thumb(t),node('small',t.group),node('h3',t.title),node('p',t.summary));
+  open.append(thumb(t),node('small',t.source?t.id+' · '+t.group:t.quick?t.group+' · Quick version':t.group),node('h3',t.title),node('p',t.summary));
   const fav=button(liked.includes(t.id)?'★':'☆',()=>{
     liked=liked.includes(t.id)?liked.filter(id=>id!==t.id):[t.id,...liked];
     storeIds('saved',liked);
@@ -97,11 +97,11 @@ function card(t){
 function gallery(){
   const q=$('query').value.toLowerCase().trim().split(/\s+/);
   const cat=$('category').value;
-  const selected=tab==='Featured'?featured.map(find):tab==='Saved'?liked.map(find):tab==='Recent'?recent.map(find):tab==='My templates'?customTemplates:catalog;
+  const selected=tab==='Thrunox'?catalog.filter(t=>t.source):tab==='Featured'?featured.map(find):tab==='Saved'?liked.map(find):tab==='Recent'?recent.map(find):tab==='My templates'?customTemplates:catalog;
   const matches=selected.filter(t=>(!cat||cat===t.group)&&q.every(term=>
-    [t.title,t.group,t.type,t.summary,...t.blocks].join(' ').toLowerCase().includes(term)));
+    [t.id,t.source,t.title,t.group,t.type,t.summary,...t.blocks].join(' ').toLowerCase().includes(term)));
   for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===tab));
-  $('heading').textContent=cat||({Featured:'Featured templates',All:'All templates',Recent:'Recently opened',Saved:'Saved templates','My templates':'My templates'})[tab];
+  $('heading').textContent=cat||({Thrunox:'Thrunox · Phase 1A',Featured:'Featured templates',All:'All templates',Recent:'Recently opened',Saved:'Saved templates','My templates':'My templates'})[tab];
   $('count').textContent=matches.length+' template'+(matches.length===1?'':'s');
   $('cards').replaceChildren(...matches.slice(0,limit).map(card));
   if(!matches.length&&tab==='My templates'&&!customTemplates.length){
@@ -125,7 +125,7 @@ function inspect(t){
   const d=createDraft(t);
   const sample=node('div',undefined,'sample');
   try{sample.append(...layout(d).map((lines,i)=>paper(lines,i)))}catch(e){sample.append(node('p',e.message))}
-  dialog(t.title,node('p',t.summary),node('p','Bracketed text marks details you can fill in. '+warning,'note'),sample,
+  dialog(t.title,...(t.source?[sourceNote(t)]:[]),node('p',t.summary),node('p','Bracketed text marks details you can fill in. '+warning,'note'),sample,
     button('Use this template',()=>begin(t),'primary wide'));
 }
 
@@ -258,7 +258,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
 $('bulkOpen').onclick=async()=>{
   const current=draft;
   try{
-    const {openBatch}=await import('./batch.js');
+    const {openBatch}=await import('./batch.js?v=phase1a');
     if(current===draft)openBatch(current,download);
   }catch{tell('Bulk PDF could not load. Refresh the page and try again.')}
 };
@@ -299,7 +299,7 @@ function paint(){
 function progress(){
   const keys=fields(draft),done=keys.filter(k=>Object.hasOwn(draft.values,k)&&draft.values[k].trim()).length;
   $('progress').textContent='Step '+(steps.indexOf(step)+1)+' of 4 · '+done+' of '+keys.length+' fields filled · '+(dirty?'Unsaved changes':draft.id?'Saved on device':'New document');
-  $('current').textContent=draft.title||'Untitled';
+  $('current').textContent=(draft.source?draft.template+' · ':'')+(draft.title==='[Document title]'?draft.values['Document title']||template.title:draft.title||'Untitled');
 }
 function changed(){
   dirty=true;release();progress();scheduleSave();
@@ -315,6 +315,79 @@ function input(label,value,onchange,{multi=false,max=4000}={}){
 const steps=['Fill details','Edit','Review','Finish'];
 const titles=['Details','Customize','Review','Finish'];
 steps.forEach((label,i)=>$('steps').append(button(titles[i],()=>show(label))));
+// Source notices are UI-only. They never enter a draft, a batch row or an export.
+function sourceNote(t){
+  const note=node('aside',undefined,'sourceNote');
+  note.append(node('strong',t.source),node('p',t.notice));
+  return note;
+}
+function insertProvision(text,marker=''){
+  if(draft.sections.length>=50){tell('Use up to 50 sections.');return false}
+  const before=draft.sections.findIndex(s=>/^(?:Signatures$|Authentication$|Party A:|Customer: \[Customer signature|Discloser: \[Discloser signature|\[Signature blocks|\[Optional schedules|\d+\. Execution\b)/i.test(s.text.trim()));
+  const starter=draft.template==='NOX-T000'?draft.sections.findIndex(s=>s.text==='[Start writing here. Insert clauses from the approved library or AI suggestions.]'&&!draft.values[s.text.slice(1,-1)]?.trim()):-1;
+  const index=starter>=0?starter:before<0?draft.sections.length:before;
+  undo.push(structuredClone(draft.sections));
+  if(undo.length>25)undo.shift();
+  redo=[];
+  draft.sections.splice(index,starter>=0?1:0,{text,bold:false,align:'left',marker});
+  changed();$('modal').close();show('Edit');
+  $('panel').querySelectorAll('.block textarea')[index]?.focus();
+  return true;
+}
+function provisions(){
+  const topic=textField('What should the clause cover? Use generic terms only.','',true,900);
+  topic.control.rows=3;
+  const content=textField('Proposed wording · review and edit before adding','',true,4000);
+  const status=node('p','Write a clause, paste reviewed wording or use on-device AI where available. Only your brief is used. Keep names and private details out of it.','muted');
+  status.setAttribute('role','status');
+  const promptText=()=>[
+    'Draft one short contract provision for human review in plain English.',
+    'Return only the wording. Use [Field name] for missing facts. Avoid invented facts and legal conclusions.',
+    topic.control.value.trim()
+  ].join('\n');
+  const copy=button('Copy AI prompt',async()=>{
+    if(!topic.control.value.trim())return status.textContent='Describe the provision first.';
+    try{await navigator.clipboard.writeText(promptText());status.textContent='Prompt copied. Review it before using an AI tool, then paste the wording below.'}
+    catch{const manual=textField('Copy this prompt',promptText(),true);copy.replaceWith(manual.wrap);manual.control.select()}
+  });
+  const generate=button('Draft with AI',async()=>{
+    if(!topic.control.value.trim())return status.textContent='Describe the provision first.';
+    if(content.control.value.trim()&&!confirm('Replace the proposed wording with a new draft?'))return;
+    let session;
+    generate.disabled=true;content.control.readOnly=true;
+    status.textContent='Preparing a suggestion on this device…';
+    try{
+      if(!globalThis.LanguageModel||await LanguageModel.availability()!=='available')throw Error();
+      session=await LanguageModel.create();
+      const answer=(await session.prompt(promptText())).trim();
+      if(!answer||answer.length>4000)throw Error();
+      content.control.value=answer;
+      status.textContent='AI suggestion only. Check the terms, placeholders and compatibility with the agreement before adding.';
+    }catch{status.textContent='On-device drafting is unavailable. Copy the prompt for your AI tool or write the wording below.'}
+    finally{session?.destroy();generate.disabled=false;content.control.readOnly=false}
+  });
+  const accept=button('Add reviewed provision',()=>{
+    const text=content.control.value.trim();
+    if(!text||generate.disabled)return tell('Enter and review the wording first.');
+    insertProvision(text);
+  },'primary');
+  dialog('Additional contract provision',topic.wrap,row(generate,copy),status,content.wrap,
+    node('p','Adding a provision changes the draft only. Obtain legal review before use.','note'),accept);
+}
+function clauseTools(panel){
+  panel.append(button('+ Additional provision · AI or manual',provisions,'wide'));
+  if(!template.options?.length||!template.source)return;
+  const box=node('details',undefined,'sourceOptions');
+  box.append(node('summary','Optional provisions · select and tailor'));
+  for(const text of template.options){
+    const label=text.split(':')[0];
+    const present=draft.sections.some(s=>s.marker===label||s.text===text);
+    const add=button(present?label+' added':'+ '+label,()=>insertProvision(text,label));
+    add.disabled=present;
+    box.append(add,node('p',text,'muted'));
+  }
+  panel.append(box);
+}
 function show(label){
   release();step=label;
   const index=steps.indexOf(label);
@@ -327,6 +400,7 @@ function show(label){
   $('studio').dataset.view=label;
   [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   const panel=$('panel');panel.replaceChildren();
+  if(template.source)panel.append(sourceNote(template));
   if(label==='Fill details')details(panel);
   if(label==='Edit')edit(panel);
   paint();
@@ -336,19 +410,41 @@ function show(label){
 function details(panel){
   const keys=fields(draft);
   panel.append(node('h2','Fill in your details'),node('p','Each entry updates every matching field. Use Edit to change or remove sections.','muted'));
+  if(template.source){
+    panel.append(row(button('Letterhead & logo',()=>brandDialog()),button('Customize wording',()=>show('Edit'))));
+    clauseTools(panel);
+  }
   for(const key of keys){
     const value=Object.hasOwn(draft.values,key)?draft.values[key]:'';
-    const multi=/page ranges|charges|rates|address|description|schedule|details|terms|conditions|items|entries|grounds|notes|duties|reference list|events|itemised|facts|scope|process|responsibilities/i.test(key);
+    const multi=!!template.source&&(key.length>36||/statement|signature|particulars|procedure|terms/i.test(key))||/page ranges|charges|rates|address|description|schedule|details|terms|conditions|items|entries|grounds|notes|duties|reference list|events|itemised|facts|scope|process|responsibilities/i.test(key);
     const field=input(key,value,v=>{draft.values={...draft.values,[key]:v}}, {multi,max:multi?2500:500});
     field.lastChild.required=true;
+    const hint=template.hints?.[key];
+    if(typeof hint==='string'&&hint.length>20)field.insertBefore(node('small',hint,'muted'),field.lastChild);
     panel.append(field);
+    if(template.source&&/^(?:Optional\b|insert if applicable$)|— optional$/i.test(key)){
+      const omit=button('Omit this optional field',()=>{
+        const tag='['+key+']';
+        const original=structuredClone(draft.sections);
+        const remaining=draft.sections.flatMap(section=>{
+          if(!section.text.includes(tag))return [section];
+          if(section.text.trim()===tag||section.text.trim()==='Additional parties / witnesses: '+tag)return [];
+          return [{...section,text:section.text.replaceAll(tag,'').trim()}];
+        });
+        if(!confirm('Remove this optional field from the document? You can undo this in Customize.'))return;
+        undo.push(original);redo=[];draft.sections=remaining;changed();show('Fill details');
+      },'omitField');
+      panel.append(omit);
+    }
   }
   if(!keys.length)panel.append(node('p','This document has no remaining fields. Edit the text or review it.'));
   panel.append(node('p','Next, customize the wording or go straight to Review.','muted'));
 }
 function edit(panel){
   function refresh(i){
-    panel.replaceChildren();edit(panel);paint();
+    panel.replaceChildren();
+    if(template.source)panel.append(sourceNote(template));
+    edit(panel);paint();
     if(i!==undefined)panel.querySelectorAll('.block textarea')[i]?.focus();
   }
   function change(fn,i){
@@ -365,6 +461,8 @@ function edit(panel){
   }
   panel.append(node('h2','Edit document'),node('p','Keep [Field names] to reuse form values. Add new fields in brackets. Undo and redo apply to sections.','muted'),
     row(button('My clauses',()=>clausesDialog()),button('Company branding',()=>brandDialog())));
+  clauseTools(panel);
+  if(template.source)panel.append(input('Footer (optional)',draft.footer||'',v=>draft.footer=v,{max:46}));
   if(defaultBrand||draft.brand)panel.append(button(draft.brand?'Remove branding from this document':'Use saved branding',()=>{
     draft.brand=draft.brand?null:defaultBrand;changed();refresh();
   }));
@@ -408,7 +506,7 @@ function edit(panel){
   }
   panel.append(button('+ Add section',()=>add(''),'wide'));
   panel.append(button('Insert from my clauses',()=>clausesDialog(true),'wide'));
-  for(const clause of template.options){
+  for(const clause of template.source?[]:template.options){
     if(!draft.sections.some(s=>s.text===clause))panel.append(button('+ '+clause,()=>add(clause),'clause'));
   }
   panel.append(input('Additional notes (optional)',draft.notes,v=>draft.notes=v,{multi:true}),
@@ -473,7 +571,7 @@ async function clausesDialog(insert=false){
       const actions=[button(insert?'Insert clause':'Use in this document',()=>{
         if(!draft)return;
         if(draft.sections.length>=50)return tell('Use up to 50 sections.');
-        undo.push(structuredClone(draft.sections));redo=[];draft.sections.push({text:c.text,bold:false,align:'left'});changed();$('modal').close();show('Edit');
+        insertProvision(c.text);
       },'primary')];
       actions.push(button('Delete',async()=>{if(confirm('Delete this saved clause?')){await storeRecord('delete',c.id,'clauses');clausesDialog(insert)}}));
       item.append(row(...actions));list.append(item);
@@ -544,7 +642,7 @@ async function review(panel){
     const pages=layout(draft);
     const blob=await exportPdf(pages);
     if(revision!==rev)return;
-    const name=draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
+    const name=template.source?.replace(/\.docx$/i,'')||draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
     pdfUrl=URL.createObjectURL(blob);
     const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';
     status.textContent='Your PDF is ready. Check all pages before using it.';
@@ -566,7 +664,7 @@ if(copyId){
 if(location.hash==='#drafts')listDrafts();
 function guidedTemplate(){
   if(draft)return;
-  const id=location.hash.match(/^#template=([a-z0-9-]+)$/)?.[1];
+  const id=location.hash.match(/^#template=([a-z0-9-]+)$/i)?.[1];
   const selected=id&&find(id);
   if(selected&&!selected.custom)inspect(selected);
   if(location.hash==='#create-template')uploadTemplate();
@@ -602,7 +700,9 @@ function actions(panel,blob,name){
   const select=node('select');select.setAttribute('aria-label','Stamping and signing options');
   for(const [key,label] of [['stamp','eStamp preview'],['sign','eSign sandbox'],['both','eStamp + eSign preview']])select.add(new Option(label,key));
   const consent=node('label',undefined,'consent'),box=node('input');box.type='checkbox';
-  consent.append(box,'I reviewed this PDF.');
+  consent.append(box,/^NOX-T\d{3}/.test(name)
+    ?'I reviewed this PDF, resolved the alternatives and confirmed applicable stamp duty, signing eligibility, formalities and legal approval.'
+    :'I reviewed this PDF.');
   const next=button('Continue in a new tab ↗',()=>sendPdf(blob,name,select.value),'primary');
   next.disabled=true;box.onchange=()=>next.disabled=!box.checked;
   choices.append(node('p','Stamping is simulated. Signing can send a test invitation after separate confirmation.','note'),select,consent,next);

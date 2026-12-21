@@ -38,6 +38,9 @@ jobs:
                           assert name in msg
                           if int(id[-3:])<=6: assert 'Reviewer instructions' in msg
                       note()
+                      click('#steps','Review')
+                      assert 'Complete ' in loc('#panel').inner_text()
+                      click('#steps','Details')
                       loc('#panel button').filter(has_text='Additional provision').first.click()
                       assert loc('#modal').get_by_text('Draft with AI').is_visible()
                       loc('#modal textarea').nth(1).fill('TestClause [QA value]')
@@ -78,7 +81,7 @@ jobs:
                   except Exception as exc:
                       failed.append(id)
                       traceback.print_exc(limit=1)
-                      if len(failed)==3 and id==list(sources)[2]: break
+                      if len(failed)==3 and id==list(sources)[2]: print('Checking remaining templates')
                       page.goto(url,timeout=60000)
                       click('#tabs','Thrunox')
               print('FAILED',failed)

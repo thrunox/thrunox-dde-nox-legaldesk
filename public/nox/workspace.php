@@ -133,7 +133,7 @@ $mobileServices = [
     <a href="/nox/templates/"><?= $mobileIcon('grid') ?>Templates</a>
     <a href="/nox/demo/?mode=upload" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
     <a href="#manage" data-nox-tab="manage"><?= $mobileIcon('track') ?>My Docs</a>
-    <a class="nox-desktop-account" href="/e-stamp/drafts/"><?= $mobileIcon('account') ?>Account</a>
+    <a class="nox-desktop-account" href="/e-stamp/drafts/" data-nox-tab="account"><?= $mobileIcon('account') ?>Account</a>
   </nav>
   </header>
 
@@ -324,6 +324,10 @@ $mobileServices = [
         <a href="#nox-tools"><?= $mobileIcon('grid') ?><span>Continue with PDF Tools</span><?= $mobileIcon('next') ?></a>
       </div>
       <p class="noxm-note">Open your merged PDF in a new tab for a local preview. No invitations or payments.</p>
+    </section>
+    <section id="account" data-nox-screen="account" aria-labelledby="nox-account-title" hidden>
+      <h1 id="nox-account-title" tabindex="-1">NOX Account</h1>
+      <div id="nox-account-panel"></div>
     </section>
   </main>
 

@@ -1,4 +1,5 @@
 import {sendPdf} from './handoff.js';
+import {enabled as demoPlansEnabled} from './plans.js';
 import { MOBILE_BREAKPOINT, MOBILE_LIMITS, DESKTOP_LIMITS, checkMagicPdfHeader, hasPdfSignatureMarker, loadLocalPdf } from './pdf-local.js';
 
 const isMobile = matchMedia(MOBILE_BREAKPOINT);
@@ -43,6 +44,7 @@ function route(focus = false) {
     return;
   }
   const routes = {'#manage': 'manage', '#nox-tools': 'toolkit', '#tool-merge': 'merge', '#document-ready': 'ready'};
+  if (demoPlansEnabled) routes['#account'] = 'account';
   let active = routes[hash] ?? (hash.startsWith('#tool-') ? 'toolkit' : 'home');
   if (active === 'ready' && !outputUrl) {
     history.replaceState(null, '', '#tool-merge');
@@ -71,12 +73,12 @@ function route(focus = false) {
   el('Back').hidden = home;
   el('Back').href = {toolkit: '#home', merge: '#nox-tools', ready: '#tool-merge'}[active] || '#home';
   el('Account').hidden = !home;
-  el('Help').hidden = home || active === 'manage';
+  el('Help').hidden = home || active === 'manage' || active === 'account';
   el('Title').innerHTML = active === 'merge' ? 'Merge PDF' : 'NOX <b>LegalDesk</b>';
-  el('Subtitle').textContent = home || active === 'manage' ? 'Digital Document Execution' : 'PDF & Legal Toolkit';
+  el('Subtitle').textContent = home || active === 'manage' || active === 'account' ? 'Digital Document Execution' : 'PDF & Legal Toolkit';
 
   workspace.querySelectorAll('[data-nox-tab]').forEach(link => {
-    const selected = active === 'manage' ? 'manage' : home ? (execute ? 'execute' : 'home') : 'toolkit';
+    const selected = active === 'manage' || active === 'account' ? active : home ? (execute ? 'execute' : 'home') : 'toolkit';
     if (link.dataset.noxTab === selected) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });

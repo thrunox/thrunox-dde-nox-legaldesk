@@ -43,9 +43,7 @@ jobs:
               assert len(rows)==33
               for r in rows:
                   name=r['id']+'.docx'
-                  with p.expect_download() as dl:
-                      p.evaluate("url=>{let a=document.createElement('a');a.download='test.docx';a.href=url;a.click()}",r['url'])
-                  dl.value.save_as(name)
+                  Path(name).write_bytes(base64.b64decode(p.evaluate("async url=>{const bytes=new Uint8Array(await (await fetch(url)).arrayBuffer());return btoa(String.fromCharCode(...bytes))}",r['url'])))
                   with zipfile.ZipFile(name) as z:
                       assert not z.testzip()
                       root=ET.fromstring(z.read('word/document.xml'))

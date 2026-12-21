@@ -1,6 +1,6 @@
 import {zipSync} from '../split-pdf/vendor/fflate-0.8.3.js';
 import {check,exportPdf,fields,layout,paper} from './document.js?v=phase1a';
-import {validateHeaders,workbook,csvHeader,importRows} from './spreadsheet.js';
+import {validateHeaders,workbook,csvHeader,importRows} from './spreadsheet.js?v=plans1';
 
 const $=id=>document.getElementById(id);
 const modal=$('batch'),input=$('batchInput'),select=$('batchRow'),link=$('batchLink');

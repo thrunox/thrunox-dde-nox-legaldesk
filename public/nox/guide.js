@@ -543,3 +543,5 @@ window.addEventListener('storage',e=>{
 });
 sync();ready.then(sync);
 
+
+if(['thrunox-website-staging.onrender.com','localhost','127.0.0.1'].includes(location.hostname))void import('./plans.js');

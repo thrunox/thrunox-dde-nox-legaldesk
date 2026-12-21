@@ -1,3 +1,5 @@
+import {role,scope,plan,allowed,consume,openPlans} from '../plans.js';
+if(plan&&plan.batch)document.getElementById('batchIntro').textContent='Make up to '+plan.batch+' documents on this device. No files are uploaded, stamped or signed.';
 import {catalog,categories,featured} from './catalog.js?v=phase1a';
 import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=word1';
 import {copies,saveCopy} from '../copies.js';
@@ -38,12 +40,12 @@ function dialog(title,...content){
 $('close').onclick=()=>$('modal').close();
 function ids(key){
   try{
-    const values=JSON.parse(localStorage.getItem('nox-gallery-'+key));
+    const values=JSON.parse(localStorage.getItem('nox-gallery-'+scope+key));
     return Array.isArray(values)?values.filter(id=>catalog.some(t=>t.id===id)):[];
   }catch{return []}
 }
 function storeIds(key,items){
-  try{localStorage.setItem('nox-gallery-'+key,JSON.stringify(items))}
+  try{localStorage.setItem('nox-gallery-'+scope+key,JSON.stringify(items))}
   catch{tell('Browser storage is unavailable. Changes will last only in this tab.')}
 }
 let liked=ids('saved'),recent=ids('recent'),tab='Featured',limit=12;
@@ -78,7 +80,7 @@ function card(t){
   fav.setAttribute('aria-label','Favourite '+t.title);
   fav.setAttribute('aria-pressed',String(liked.includes(t.id)));
   const info=node('span',fields(createDraft(t)).length+' fields · English');
-  const actions=[button('Preview',()=>inspect(t)),button('Use template',()=>begin(t),'primary')];
+  const actions=[button('Preview',()=>inspect(t)),button(allowed(t.id)?'Use template':'Pro · View plans',()=>begin(t),'primary')];
   if(t.custom)actions.push(button('Edit template',()=>uploadTemplate(t)),button('Delete',async()=>{
     try{
       const saved=await records('getAll'),linked=saved.filter(d=>d.template===t.id);
@@ -126,13 +128,13 @@ function inspect(t){
   const sample=node('div',undefined,'sample');
   try{sample.append(...layout(d).map((lines,i)=>paper(lines,i)))}catch(e){sample.append(node('p',e.message))}
   dialog(t.title,...(t.source?[sourceNote(t)]:[]),node('p',t.summary),node('p','Bracketed text marks details you can fill in. '+warning,'note'),sample,
-    button('Use this template',()=>begin(t),'primary wide'));
+    button(allowed(t.id)?'Use this template':'Pro · View plans',()=>begin(t),'primary wide'));
 }
 
 // Drafts are stored on this browser only after the user explicitly saves.
 function records(method,value){
   return new Promise((resolve,reject)=>{
-    const open=indexedDB.open('nox-template-drafts',2);
+    const open=indexedDB.open('nox-template-drafts'+scope,2);
     open.onupgradeneeded=()=>{
       const db=open.result;
       for(const name of ['drafts','templates','clauses','brand'])
@@ -239,6 +241,7 @@ async function persist(auto=false){
   const versions=[...(previous?[previous]:[]),...(current.versions||[])].slice(0,5);
   saving=$('save').disabled=true;
   try{
+    if(plan&&!current.id&&(await records('getAll')).length>=plan.drafts)return openPlans('Draft limit reached. Delete a draft or switch plans.');
     record.id=current.id||crypto.randomUUID();record.updated=Date.now();
     await records('put',{...record,versions});
     if(current===draft){
@@ -256,9 +259,10 @@ async function persist(auto=false){
 $('save').onclick=()=>persist();
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 $('bulkOpen').onclick=async()=>{
+  if(role==='normal')return openPlans('Bulk generation is available with Pro and Partner.');
   const current=draft;
   try{
-    const {openBatch}=await import('./batch.js?v=phase1a');
+    const {openBatch}=await import('./batch.js?v=plans1');
     if(current===draft)openBatch(current,download);
   }catch{tell('Bulk PDF could not load. Refresh the page and try again.')}
 };
@@ -270,6 +274,8 @@ function release(){
 function begin(t,saved){
   if(!t&&saved)t={title:saved.title,id:saved.template,options:[]};
   if(!t)return;
+  if(!allowed(t.id))return openPlans('Choose Pro or Partner to use this template.');
+  if(!saved?.id&&!consume('docs'))return;
   clearTimeout(saveTimer);
   release();$('modal').close();
   template=t;draft=saved||{...createDraft(t),brand:defaultBrand};draft.kind??=t.type;dirty=Boolean(saved&&!saved.id);
@@ -358,6 +364,7 @@ function provisions(){
     status.textContent='Preparing a suggestion on this device…';
     try{
       if(!globalThis.LanguageModel||await LanguageModel.availability()!=='available')throw Error();
+      if(!consume('ai'))return;
       session=await LanguageModel.create();
       const answer=(await session.prompt(promptText())).trim();
       if(!answer||answer.length>4000)throw Error();
@@ -519,6 +526,7 @@ function textField(label,value,multi=false,max=4000){
   wrap.append(control);return {wrap,control};
 }
 function uploadTemplate(existing=null){
+  if(plan&&!existing&&customTemplates.length>=plan.custom)return openPlans('Custom template allowance reached. Choose another plan.');
   const title=textField('Template name',existing?.title||'',false,140),group=textField('Category',existing?.group||'Business'),summary=textField('Short description',existing?.summary||''),body=textField('Document text. Use [Field name] for details users fill in.',existing?.blocks?.join('\n')||'',true,20000);
   const file=node('input');file.type='file';file.accept='.docx,.doc,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const pick=node('label','Import a DOCX, DOC or TXT file (2 MB maximum)');pick.append(file);
@@ -580,6 +588,7 @@ async function clausesDialog(insert=false){
   }catch{tell('Could not open the clause library.')}
 }
 async function brandDialog(){
+  if(role==='normal')return openPlans('Company branding is available with Pro and Partner.');
   let brand={id:'profile',name:'',contact:'',logo:''};
   try{brand={...brand,...((await storeRecord('getAll',undefined,'brand')).find(x=>x.id==='profile')||{})}}catch{}
   const name=textField('Company or organization name',brand.name,false,150),contact=textField('Address, phone, email or website',brand.contact,true,500);

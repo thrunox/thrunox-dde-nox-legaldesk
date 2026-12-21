@@ -1,8 +1,9 @@
+import {plan} from '../plans.js';
 import {zipSync,unzipSync} from '../split-pdf/vendor/fflate-0.8.3.js';
 
 const encoder=new TextEncoder();
 const decoder=new TextDecoder('utf-8',{fatal:true});
-export const MAX_ROWS=100;
+export const MAX_ROWS=plan?.batch??100;
 const MAX_COLUMNS=100;
 function requireThat(condition,message){if(!condition)throw Error(message)}
 const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

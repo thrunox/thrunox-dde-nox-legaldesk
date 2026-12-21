@@ -34,34 +34,34 @@ jobs:
                       loc('#query').fill(id)
                       click('#cards','Use template')
                       def note():
-                          msg=loc('#panel .sourceNote').inner_text()
+                          msg=loc('#studio #panel .sourceNote').inner_text()
                           assert name in msg
                           if int(id[-3:])<=6: assert 'Reviewer instructions' in msg
                       note()
-                      click('#steps','Review')
-                      assert 'Complete ' in loc('#panel').inner_text()
-                      click('#steps','Details')
-                      loc('#panel button').filter(has_text='Additional provision').first.click()
-                      assert loc('#modal').get_by_text('Draft with AI').is_visible()
-                      loc('#modal textarea').nth(1).fill('TestClause [QA value]')
-                      click('#modal','Add reviewed provision')
+                      click('#studio #steps','Review')
+                      assert 'Complete ' in loc('#studio #panel').inner_text()
+                      click('#studio #steps','Details')
+                      loc('#studio #panel button').filter(has_text='Additional provision').first.click()
+                      assert loc('dialog#modal').get_by_text('Draft with AI').is_visible()
+                      loc('dialog#modal textarea').nth(1).fill('TestClause [QA value]')
+                      click('dialog#modal','Add reviewed provision')
                       note()
-                      loc('#panel label').filter(has_text='Footer (optional)').locator('input').fill('QAfooter')
-                      click('#steps','Details')
-                      fields=loc('#panel [required]')
+                      loc('#studio #panel label').filter(has_text='Footer (optional)').locator('input').fill('QAfooter')
+                      click('#studio #steps','Details')
+                      fields=loc('#studio #panel [required]')
                       values=['Test%03dx'%i for i in range(fields.count())]
                       assert values
                       for i,v in enumerate(values): fields.nth(i).fill(v)
                       fields.first.fill('Changed01')
                       values[0]='Changed01'
-                      click('#steps','Review')
+                      click('#studio #steps','Review')
                       note()
-                      assert 'All fields complete' in loc('#panel').inner_text(),loc('#panel').inner_text()[-180:]
-                      click('#steps','Finish')
+                      assert 'All fields complete' in loc('#studio #panel').inner_text(),loc('#studio #panel').inner_text()[-180:]
+                      click('#studio #steps','Finish')
                       note()
                       for ext,label in [('pdf','Download PDF'),('docx','Download editable Word')]:
                           with page.expect_download() as download:
-                              loc('#panel').get_by_text(label,exact=True).click()
+                              loc('#studio #panel').get_by_text(label,exact=True).click()
                           file=download.value
                           assert file.suggested_filename==name[:-4]+ext,file.suggested_filename
                           if ext=='pdf':
@@ -77,7 +77,7 @@ jobs:
                               assert token in body, (ext,token)
                           assert 'Reviewer instructions' not in body and '[' not in body
                           print(id,ext,'PASS',len(values))
-                      loc('#back').click()
+                      loc('#studio #back').click()
                   except Exception as exc:
                       failed.append(id)
                       traceback.print_exc(limit=1)

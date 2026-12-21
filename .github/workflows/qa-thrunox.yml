@@ -1,0 +1,85 @@
+name: Verify staging template downloads
+on:
+  push:
+    branches: ['qa/thrunox-33-f1bd4e0']
+permissions: {}
+jobs:
+  templates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: pip install playwright==1.51.0 pypdf==5.4.0
+      - shell: python -u {0}
+        run: |
+          from playwright.sync_api import sync_playwright
+          import io,zipfile,traceback,xml.etree.ElementTree as ET
+          from pypdf import PdfReader
+          url='https://thrunox-website-staging.onrender.com/nox/templates/'
+          sources={"NOX-T000":"NOX-T00_Open Template- Make Any Contract.docx","NOX-T001":"NOX-T001_Mutual_Non_Disclosure_Agreement.docx","NOX-T002":"NOX-T002_Unilateral_Non_Disclosure_Agreement.docx","NOX-T003":"NOX-T003_Master_Services_Agreement.docx","NOX-T004":"NOX-T004_Statement_of_Work.docx","NOX-T005":"NOX-T005_Contract_Amendment_Agreement.docx","NOX-T006":"NOX-T006_Contract_Renewal_Agreement.docx","NOX-T035":"NOX-T035_Service_Level_Agreement.docx","NOX-T036":"NOX-T036_Memorandum_of_Understanding.docx","NOX-T037":"NOX-T037_Business_Collaboration_Agreement.docx","NOX-T038":"NOX-T038_Consultancy_Agreement.docx","NOX-T039":"NOX-T039_Professional_Services_Agreement.docx","NOX-T040":"NOX-T040_Outsourcing_Agreement.docx","NOX-T041":"NOX-T041_Agency_Agreement.docx","NOX-T042":"NOX-T042_Business_Referral_Agreement.docx","NOX-T043":"NOX-T043_Contract_Addendum.docx","NOX-T044":"NOX-T044_Contract_Extension_Letter.docx","NOX-T045":"NOX-T045_Contract_Termination_Notice.docx","NOX-T046":"NOX-T046_Mutual_Termination_Agreement.docx","NOX-T047":"NOX-T047_Contract_Change_Order.docx","NOX-T048":"NOX-T048_Contract_Novation_Agreement.docx","NOX-T049":"NOX-T049_Contract_Assignment_Agreement.docx","NOX-T050":"NOX-T050_Contract_Closure_and_Acceptance_Certificate.docx","NOX-T071":"NOX-T071_General_Affidavit.docx","NOX-T072":"NOX-T072_Name_Correction_Affidavit.docx","NOX-T073":"NOX-T073_Address_Declaration.docx","NOX-T074":"NOX-T074_Date_of_Birth_Affidavit.docx","NOX-T075":"NOX-T075_Lost_Document_Affidavit.docx","NOX-T076":"NOX-T076_Self_Declaration.docx","NOX-T077":"NOX-T077_Financial_Undertaking.docx","NOX-T078":"NOX-T078_Indemnity_Bond.docx","NOX-T079":"NOX-T079_No_Objection_Certificate.docx","NOX-T080":"NOX-T080_General_Undertaking.docx"}
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(channel='chrome')
+              page=browser.new_page(viewport={'width':1440,'height':980})
+              page.set_default_timeout(6000)
+              page.on('pageerror',lambda e:print(str(e)[:140]))
+              page.on('dialog',lambda d:d.accept())
+              page.goto(url,timeout=90000,wait_until='domcontentloaded')
+              print(page.url,page.title())
+              loc=page.locator
+              def click(scope,label):
+                  loc(scope).get_by_role('button',name=label,exact=True).click()
+              click('#tabs','Thrunox')
+              failed=[]
+              for id,name in sources.items():
+                  try:
+                      loc('#query').fill(id)
+                      click('#cards','Use template')
+                      def note():
+                          msg=loc('#panel .sourceNote').inner_text()
+                          assert name in msg
+                          if int(id[-3:])<=6: assert 'Reviewer instructions' in msg
+                      note()
+                      loc('#panel button').filter(has_text='Additional provision').first.click()
+                      assert loc('#modal').get_by_text('Draft with AI').is_visible()
+                      loc('#modal textarea').nth(1).fill('TestClause [QA value]')
+                      click('#modal','Add reviewed provision')
+                      note()
+                      loc('#panel label').filter(has_text='Footer (optional)').locator('input').fill('QAfooter')
+                      click('#steps','Details')
+                      fields=loc('#panel [required]')
+                      values=['Test%03dx'%i for i in range(fields.count())]
+                      assert values
+                      for i,v in enumerate(values): fields.nth(i).fill(v)
+                      fields.first.fill('Changed01')
+                      values[0]='Changed01'
+                      click('#steps','Review')
+                      note()
+                      assert 'All fields complete' in loc('#panel').inner_text(),loc('#panel').inner_text()[-180:]
+                      click('#steps','Finish')
+                      note()
+                      for ext,label in [('pdf','Download PDF'),('docx','Download editable Word')]:
+                          with page.expect_download() as download:
+                              loc('#panel').get_by_text(label,exact=True).click()
+                          file=download.value
+                          assert file.suggested_filename==name[:-4]+ext,file.suggested_filename
+                          if ext=='pdf':
+                              pages=PdfReader(file.path()).pages
+                              data=[p.extract_text() for p in pages]
+                              assert data and all(id in s and 'QAfooter' in s for s in data)
+                              body=' '.join(data)
+                          else:
+                              with zipfile.ZipFile(file.path()) as z:
+                                  assert not z.testzip()
+                                  body=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
+                          for token in [id,'TestClause','QAfooter']+values:
+                              assert token in body, (ext,token)
+                          assert 'Reviewer instructions' not in body and '[' not in body
+                          print(id,ext,'PASS',len(values))
+                      loc('#back').click()
+                  except Exception as exc:
+                      failed.append(id)
+                      traceback.print_exc(limit=1)
+                      if len(failed)==3 and id==list(sources)[2]: break
+                      page.goto(url,timeout=60000)
+                      click('#tabs','Thrunox')
+              print('FAILED',failed)
+              assert not failed

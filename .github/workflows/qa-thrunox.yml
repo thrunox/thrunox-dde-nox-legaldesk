@@ -1,0 +1,62 @@
+name: Verify branded Word rendering
+on:
+  push:
+    branches: ['qa/word-e37d660']
+permissions: {contents: read}
+jobs:
+  templates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation
+      - run: pip install Pillow playwright==1.51.0 pypdf==5.4.0
+      - shell: python -u {0}
+        run: |
+          from playwright.sync_api import sync_playwright
+          from pypdf import PdfReader
+          import os, subprocess, time, base64, zipfile, xml.etree.ElementTree as ET
+          from pathlib import Path
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          import threading
+          os.chdir('public')
+          server=ThreadingHTTPServer(('127.0.0.1',8080),SimpleHTTPRequestHandler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(channel='chrome')
+              p=browser.new_page()
+              p.goto('http://127.0.0.1:8080/nox/templates/')
+              p.wait_for_selector('#tabs button')
+              rows=p.evaluate("""async()=>{
+              const {catalog}=await import('./catalog.js?v=phase1a')
+              const m=await import('./document.js?v=word1')
+              const c=document.createElement('canvas');c.width=200;c.height=60
+              const ctx=c.getContext('2d');ctx.fillStyle='navy';ctx.fillRect(0,0,200,60);ctx.fillStyle='white';ctx.font='30px Arial';ctx.fillText('NOX',35,40)
+              return catalog.filter(t=>t.source).map(t=>{
+                let d=m.createDraft(t);d.brand={name:'Test & Partners',contact:'Test City',logo:c.toDataURL()};d.footer='Review copy'
+                d.values=Object.fromEntries(m.fields(d).map((k,i)=>[k,'Value'+i+'x']))
+                return {id:t.id,count:m.layout(d).length,url:URL.createObjectURL(m.exportWord(d)),n:m.fields(d).length}
+              })
+              }""")
+              assert len(rows)==33
+              for r in rows:
+                  name=r['id']+'.docx'
+                  with p.expect_download() as dl:
+                      p.evaluate("url=>{let a=document.createElement('a');a.download='test.docx';a.href=url;a.click()}",r['url'])
+                  dl.value.save_as(name)
+                  with zipfile.ZipFile(name) as z:
+                      assert not z.testzip()
+                      root=ET.fromstring(z.read('word/document.xml'))
+                      assert 'Company logo' in str(z.read('word/document.xml'))
+                      assert r['id'] in str(z.read('word/footer1.xml'))
+                      assert all('Value'+str(i)+'x' in ''.join(root.itertext()) for i in range(r['n']))
+          subprocess.run(['libreoffice','-env:UserInstallation=file:///tmp/noxqa','--headless','--convert-to','pdf',*[r['id']+'.docx' for r in rows]],check=True)
+          bad=[]
+          for r in rows:
+              pages=PdfReader(r['id']+'.pdf').pages
+              body=' '.join(x.extract_text() for x in pages)
+              print(r['id'],len(pages),r['count'],len(pages[0].images))
+              if len(pages)!=r['count'] or not all(r['id'] in x.extract_text() for x in pages) or not any(im.image.width==200 for im in pages[0].images) or not all('Value'+str(i)+'x' in body for i in range(r['n'])):bad.append(r['id'])
+          assert not bad,bad

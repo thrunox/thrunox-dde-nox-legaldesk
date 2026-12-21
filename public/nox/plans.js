@@ -63,7 +63,12 @@ export function openPlans(message=''){
   };
   if(plan){
     get('#out').onclick=()=>change('');
-    get('#reset').onclick=()=>{sessionStorage.removeItem(meter);openPlans('Usage reset.')};
+    get('#reset').onclick=()=>{
+      sessionStorage.removeItem(meter);
+      const details=get('#account-details');
+      if(details)details.innerHTML=accountSummary();
+      openPlans('Usage reset.');
+    };
   }
   if(role==='agent'){
     const jobs=JSON.parse(read('nox-sample-jobs')||'[]'),form=get('#job');
@@ -128,7 +133,7 @@ if(enabled){
   </style>${isAccount?`<section class="account" aria-labelledby="account-title">
     <h1 id="account-title">NOX Account</h1>
     <h2>Demo plan and user details</h2>
-    ${accountSummary()}
+    <div id="account-details">${accountSummary()}</div>
     <p>Demo usage applies to this tab. Drafts stay in this browser. Use the separate eStamp sign-in below for eStamp drafts.</p>
     <div class="actions"><button id="launch">${plan?'Manage demo plan':'Demo login · Compare plans'}</button><a href="/nox/templates/">Open templates</a></div>
   </section>`:`<button id="launch">${plan?'NOX '+plan.name+' · Demo':'Demo login · Compare plans'}</button>`}<dialog><main></main></dialog>`;

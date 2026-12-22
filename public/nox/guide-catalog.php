@@ -24,8 +24,8 @@ $mobileGroups = [
         ['PDF to DOC', 'pdf', '/nox/convert/?tool=pdf-to-doc', 'word docx'],
     ]],
     'OCR & Search' => ['OCR & Search', [
-        ['OCR', 'scan', '', 'recognition scanned extract text'],
-        ['Searchable PDF', 'search', '', 'ocr recognition scanned text'],
+        ['OCR', 'scan', '/nox/ocr/?tool=ocr', 'recognition scanned extract text'],
+        ['Searchable PDF', 'search', '/nox/ocr/?tool=searchable-pdf', 'ocr recognition scanned text'],
     ]],
     'Edit & Optimize' => ['Edit & Optimize', [
         ['Compress PDF', 'layers', '/nox/optimize/?tool=compress', 'size reduce optimize shrink'],

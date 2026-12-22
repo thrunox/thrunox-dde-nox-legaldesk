@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OCR &amp; Search · NOX LegalDesk</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/nox-brand.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--thx-bg-subtle);color:var(--thx-ink);font:16px/1.55 var(--thx-font-sans)}
+main,header div{width:min(760px,92%);margin:auto}
+header{background:var(--thx-brand-header);color:white;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+header div,li,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header a{margin-left:auto;color:white;padding:10px 12px;background:#ffffff10;border:1px solid #ffffff30;border-radius:12px;text-decoration:none;font-size:14px}
+header strong span{color:var(--thx-brand-ink)}
+main{padding:36px 0}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:8px}
+nav a,button,.download{display:inline-block;text-align:center;border-radius:8px;padding:10px 12px;background:white;color:inherit;border:1px solid #bccbd6;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+nav [aria-current]{background:var(--thx-brand-ink);color:var(--thx-gold-ink);border-color:var(--thx-gold)}
+.primary{color:white;background:var(--thx-navy);border-color:var(--thx-navy)}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.2;margin:0;border-left:4px solid var(--thx-gold);padding-left:12px}
+section{padding:clamp(16px,4vw,32px);margin:20px 0;background:white;border:1px solid #d4dfe6;border-radius:14px}
+p{color:var(--thx-muted)}
+.pick{position:relative;display:block;padding:24px 16px;background:var(--thx-gold-soft);border:1px dashed var(--thx-gold-deep);cursor:pointer;border-radius:10px;text-align:center;font-weight:600}
+.pick svg{display:block;margin:0 auto 8px;color:var(--thx-gold-deep)}
+.pick:focus-within{outline:3px solid var(--thx-focus);outline-offset:3px}
+.pick:active{background:var(--thx-brand-ink)}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#limits{margin-top:6px;font-size:13px;color:var(--thx-muted)}
+input,select{display:block;margin:10px auto;max-width:100%;font:inherit}
+select,input::file-selector-button{padding:9px;border-radius:6px;background:white;color:inherit;border:1px solid #a4b7c6;cursor:pointer}
+select{margin-left:0}
+small{display:block;font-weight:400}
+ol{padding:0;list-style:none}
+li{border-bottom:1px solid #dde6eb;padding:8px 0;gap:6px}
+li span{flex:1;overflow-wrap:anywhere;min-width:70px}
+li button{padding:5px 10px}
+.actions{margin-top:22px}
+.download{background:var(--thx-brand-ink);color:var(--thx-gold-ink);border-color:var(--thx-gold);overflow-wrap:anywhere;max-width:100%}
+button:disabled{cursor:default;opacity:.48}
+[hidden]{display:none!important}
+#status{margin-bottom:0;overflow-wrap:anywhere}
+#error{color:#9a321f}
+a,button,select,input::file-selector-button{min-height:44px;touch-action:manipulation}
+li button{min-width:44px}
+:focus-visible{outline:3px solid var(--thx-focus);outline-offset:2px}
+@media(max-width:720px){
+ main{padding:16px 0 calc(28px + env(safe-area-inset-bottom))}
+ nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav a,button,.download{padding:12px 5px;font-size:14px;border-radius:13px;box-shadow:0 2px 0 #0f172a12}
+ nav a:active,button:enabled:active,.download:active{box-shadow:inset 0 2px 6px #0f172a30}
+ section{margin:16px 0;border-radius:18px}
+ .actions>*{flex:1}
+ .actions .download{flex-basis:100%}
+ .pick{padding:18px 10px}
+ select{width:100%}
+ li span{flex-basis:100%}
+}
+</style>
+<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
+</head>
+<body>
+<header><div><strong>NOX <span>LegalDesk</span></strong><a href="/nox/#nox-tools">← PDF Tools</a></div></header>
+<main>
+<nav aria-label="OCR and search">
+<a href="?tool=ocr">OCR</a><a href="?tool=searchable-pdf">Searchable PDF</a>
+</nav>
+<section>
+<h1>OCR</h1>
+<p id="help"></p>
+<label class="pick">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 16V3m-6 6 6-6 6 6"/></svg>
+Choose a scanned PDF or image
+<input type="file" id="source" accept=".pdf,.jpg,.jpeg,.png,.webp" disabled>
+<small id="limits">English · PDF, JPG, PNG or WebP · Up to 25 MB and 50 pages</small></label>
+<p id="filename" style="overflow-wrap:anywhere"></p>
+<div class="actions">
+<button id="run" class="primary" disabled>Extract text</button>
+<button id="clear" disabled>Clear</button>
+<a class="download" hidden></a>
+</div>
+<p role="status" id="status"></p><p role="alert" id="error"></p>
+<label hidden id="preview">Recognized text
+<textarea readonly rows="12" style="width:100%;padding:12px;font:inherit"></textarea></label>
+<noscript>Enable JavaScript to recognize text on your device.</noscript>
+</section>
+<small>Files stay on this device. Use upright, clear scans and check names and numbers before filing. Editing a PDF can invalidate signatures.</small>
+</main>
+<script src="vendor/tesseract.min.js"></script>
+<script type="module" src="ocr.js"></script>
+<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
+</body></html>

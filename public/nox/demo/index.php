@@ -27,7 +27,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="modulepreload" href="../pdf-limits.js">
   <link rel="stylesheet" href="<?= $asset('/nox/demo/execute-shell.css') ?>">
   <script type="module" src="<?= $asset('/nox/guide.js') ?>"></script>
-  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/preview-pdf.js'),filemtime(__DIR__.'/output-guide.js'),filemtime(__DIR__.'/draft.js'),filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
+  <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/preview-pdf.js'),filemtime(__DIR__.'/output-guide.js'),filemtime(__DIR__.'/draft.js'),filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js'),filemtime(__DIR__.'/journey.js')) ?>"></script>
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 </head>
 <body>
@@ -150,9 +150,9 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
     <section id="ld-execution" hidden aria-labelledby="ld-choose">
       <h2 id="ld-choose">Choose how to proceed</h2>
       <div class="ld-options" role="group" aria-labelledby="ld-choose">
-        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>eStamp only<small>Preview a stamp or check test inventory</small></span></button>
-        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>eSign<small>Place signatures and review test recipients</small></span></button>
-        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>eStamp + eSign<small>Preview a stamp first, then add signers</small></span></button>
+        <button type="button" class="ld-action" id="ld-stamp" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2a2 2 0 0 1 2-2h4l-1-5a3 3 0 0 1 6 0l-1 5h4a2 2 0 0 1 2 2v2zm1 4h14"/></svg><span>eStamp only<small>View test stock or make a local preview. No stamp is issued.</small></span></button>
+        <button type="button" class="ld-action" id="ld-sign" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg><span>eSign only<small>One signer identified by email. Sign with Virtual Sign in the sandbox.</small></span></button>
+        <button type="button" class="ld-action" id="ld-both" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M8 20h8M3 7h18M6 7l-3 7h6zm12 0-3 7h6z"/></svg><span>eStamp + eSign<small>Existing matching stamp series, unused stock and one email signer</small></span></button>
       </div>
       <button class="btn primary" type="button" id="continue-flow" disabled>Continue →</button>
       <p role="status" id="ld-hint">Choose a PDF to preview stamping, signing or both.</p>
@@ -163,9 +163,9 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
     <button id="back-editor" class="text-button" type="button">← Back to document</button>
     <h1 id="workflow-title" tabindex="-1">Simulated E-Stamp workflow</h1>
     <p id="workflow-document"></p>
-    <ol id="workflow-steps" aria-label="Stamping progress"></ol>
+    <ol id="workflow-steps" aria-label="Execution progress"></ol>
     <div class="workflow-card" id="workflow-card"></div>
-    <p class="warning">Only “Send for Test Signing” uploads your PDF.</p>
+    <p class="warning">Your PDF stays in this browser until you confirm a sandbox send. Stock checks do not upload it. Use fictional data only.</p>
   </section>
 </main>
 

@@ -6,6 +6,7 @@ import {localDraft} from './draft.js';
 import {receivePdf} from '../handoff.js';
 
 const version=new URL(import.meta.url).search;
+const {paths}=await import('./journey.js'+version);
 const el=id=>document.getElementById(id);
 let reader, pdfReady, executionReady, stamp, sign, combined, stampedSigning;
 
@@ -54,7 +55,7 @@ function download(blob,name) {
   el('doc-status').textContent='Download started.';
 }
 function journey(stage){
-  const labels=['Stamp details','Order','Recipients','Placement','Review','Signing','Result'];
+  const labels=['Stamp details','Stamp review','Recipients','Placement','Review','Signing','Result'];
   const steps=el('workflow-steps');
   steps.setAttribute('aria-label','eStamp and eSign progress');
   steps.replaceChildren(...labels.map((label,i)=>h('li',{
@@ -68,16 +69,20 @@ function signAnother(){
   el('workflow-card').replaceChildren();
   el('browse-file').focus();
 }
-function stampAndSign(series,back){
-  stampedSigning.open(revision,undefined,{series,back});
+function stampAndSign(stampChoice,back){
+  stampedSigning.open(revision,undefined,{...stampChoice,back});
+}
+function openSignOnly(){
+  sign.open(revision,undefined,{back:()=>show('editor'),localPreview:()=>sign.open(revision)});
 }
 const workflowUI={stampAndSign,signAnother,journey,root:el('workflow-card'),steps:el('workflow-steps'),headline:el('workflow-title'),
   documentLine:el('workflow-document'),download};
 let linkedStamp;
 function execute(kind){
+  if(!Object.hasOwn(paths,kind))return;
   dirty=true;
   show('workflow');
-  if(kind==='sign')sign.open(revision);
+  if(paths[kind].signer&&!paths[kind].stamp)openSignOnly();
   else if(kind==='both' && linkedStamp?.quote.revision===revision)combined.open(revision,linkedStamp);
   else stamp.open(revision,kind==='both'?artifact=>{
     linkedStamp=artifact;
@@ -320,7 +325,7 @@ function refreshActions() {
   for(const id of ['ld-stamp','ld-sign','ld-both'])el(id).disabled=blocked;
   el('ld-hint').textContent=processing?'Checking the document…':upload?.signed?'Signature markers found. Use an unsigned sample PDF.':
     invalidName?'Enter a document name before continuing.':blocked?(mode==='upload'?'Choose a PDF or try the sample to unlock these options.':'Complete the required agreement details first.'):
-    !selected?'Choose an option above.':selected==='sign'?(upload?.file.size>15000000?'Local preview available. Leegality accepts up to 15 MB.':'Choose local simulation or Leegality at final review.'):selected==='both'?'Choose local preview or a sandbox stamp series.':'Check Leegality stock or preview sample details. No stamp is issued.';
+    !selected?'Choose an option above.':selected==='sign'?(upload?.file.size>15000000?'Local preview available. Leegality accepts up to 15 MB.':'One email signer and Virtual Sign. A local simulation is also available.'):selected==='both'?'Compare an existing sandbox series, then add one email signer. A local preview is also available.':'Check Leegality stock or preview sample details. No stamp is issued.';
   el('download-draft').hidden=mode==='upload' && !upload;
   el('download-draft').disabled=Boolean(processing)||!ready||Boolean(invalidName);
   for(const id of ['browse-file','sample-file','remove-file','load-sample']) el(id).disabled=processing;
@@ -344,10 +349,11 @@ async function chooseFile(file, sample=false) {
   try {
     const {inspectPdf,sampleAgreementFile}=await pdfTools();
     if(epoch!==version)return;
-    const checked=await inspectPdf(sample ? await sampleAgreementFile(template.initial(true)) : file);
+    const checked=await inspectPdf(file ?? await sampleAgreementFile(template.initial(true)));
     if (epoch!==version) {await checked.doc.loadingTask.destroy();return;}
     clearUpload();
     upload=checked;
+    if(sample)upload.sampleValues=template.initial(true).values;
     docName.value=cleanName(upload.file.name).slice(0,120);
     el('rename').hidden=false;
     el('editor').classList.add('ld-loaded');
@@ -422,11 +428,12 @@ async function prepare(review,kind) {
   }
   const version=epoch;
   const name=filename();
-  const fields=mode==='create' ? {
-    name,type:'Service Agreement',jurisdiction:draft.values.jurisdiction,first:draft.values.providerName.trim(),
-    firstType:draft.values.providerType,firstAddress:draft.values.providerAddress,
-    secondType:draft.values.clientType,secondAddress:draft.values.clientAddress,date:draft.values.date,
-    second:draft.values.clientName.trim(),amount:draft.values.amount,currency:draft.values.currency,signed:'no',
+  const values=mode==='create'?draft.values:upload?.sampleValues;
+  const fields=values ? {
+    name,type:'Service Agreement',jurisdiction:values.jurisdiction,first:values.providerName.trim(),
+    firstType:values.providerType,firstAddress:values.providerAddress,
+    secondType:values.clientType,secondAddress:values.clientAddress,date:values.date,
+    second:values.clientName.trim(),amount:values.amount,currency:values.currency,signed:'no',
   } : {name,signed:upload.signed?'yes':''};
   const operation=Symbol();
   processing=operation;refreshActions();
@@ -460,10 +467,11 @@ for(const kind of ['stamp','sign','both']){
   el('ld-'+kind).onclick=()=>selectFlow(kind);
 }
 function selectFlow(kind){
+  if(!Object.hasOwn(paths,kind))kind=undefined;
   if(mode&&selected!==kind)dirty=true;
   selected=kind;
   for(const id of ['stamp','sign','both'])el('ld-'+id).setAttribute('aria-pressed',String(kind===id));
-  el('continue-flow').textContent=kind?'Continue to '+({stamp:'eStamp only',sign:'eSign',both:'eStamp + eSign'})[kind]+' →':'Continue →';
+  el('continue-flow').textContent=kind?'Continue to '+paths[kind].title+' →':'Continue →';
   if(mode)refreshActions();
 }
 el('continue-flow').onclick=()=>{if(selected)void prepare(true,selected)};
@@ -552,7 +560,7 @@ const saveSnapshot=localDraft(el,async saved=>{
   if(saved.mode==='create'){
     openEditor('create');draft=saved.draft;renderForm();update();
   }else{
-    if(!await chooseFile(saved.file))return;
+    if(!saved.file||!await chooseFile(saved.file,saved.sample===true))return;
     docName.value=saved.name;
   }
   selectFlow(saved.selected);dirty=false;
@@ -560,7 +568,7 @@ const saveSnapshot=localDraft(el,async saved=>{
 });
 el('save-local').onclick=async()=>{
   const before=epoch,route=selected;
-  if(await saveSnapshot({mode,draft,file:upload?.file,name:docName.value,selected})&&epoch===before&&route===selected){
+  if(await saveSnapshot({mode,draft,file:upload?.file,sample:Boolean(upload?.sampleValues),name:docName.value,selected})&&epoch===before&&route===selected){
     dirty=Boolean(revision);
     el('doc-status').textContent='Document saved on this device. Execution steps stay in this tab.';
   }

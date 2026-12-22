@@ -79,3 +79,14 @@
 @media(min-width:1024px){
  #workspace:has(#editor.ld-upload:not([hidden])){padding-left:134px}
 }
+
+/* Keep the review readable when provider values or references are long. */
+#workflow .summary dd, #workflow .stamp-help, #workflow .sandbox p { min-width: 0; overflow-wrap: anywhere; }
+#workflow .stamp-form :is(input, select) { max-width: 100%; }
+#workflow .stamp-form :is(input, select, button):focus-visible,
+#workflow :is(button, summary, a):focus-visible { outline: 3px solid #9b671d; outline-offset: 3px; }
+#workflow .actions { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  #workflow .stamp-fields { grid-template-columns: minmax(0, 1fr); }
+  #workflow .stamp-form :is(input, select), #workflow button { min-height: 44px; font-size: 16px; }
+}

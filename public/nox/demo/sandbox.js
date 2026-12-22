@@ -1,9 +1,16 @@
 // Leegality Web SDK, GitLab tag v8. Keep the vendor file unchanged.
 import './leegalityv8.js';
 import {h,button} from './dom.js';
+const {requestLedger,statusView,stampFields}=await import('./journey.js'+new URL(import.meta.url).search);
 
 const errors={
   stamp:'Enter a valid stamp series and confirm the reservation.',
+  stampDetails:'Complete the agreement details and review your series again.',
+  stockMismatch:'Stock recheck found different state, value, purpose or parties. No provider send occurred.',
+  stockMissing:'The selected Series ID is absent from the inventory. No provider send occurred.',
+  stockEmpty:'This series has no unused stamps. No provider send occurred.',
+  stockUnknown:'Unused stock could not be confirmed. No provider send occurred.',
+  stockUnavailable:'The stock recheck was unavailable. Return to review and try again. No provider send occurred.',
   stampRejected:'Leegality declined the request. Check the series ID, unused inventory and signer in the sandbox.',
   placement:'Invalid signature coordinates. Review the signature boxes.',
   reference:'Check both the document ID and IRN in the Via API tab.',
@@ -16,18 +23,11 @@ const errors={
   provider:'Could not retrieve the latest result. Try refreshing the status later.'
 };
 
-// Returning to review keeps the request. A newly finalized upload, even of
-// identical bytes, gets its own request and still requires explicit consent.
-const attempts=new WeakMap();
-function attemptFor(doc,signer){
-  if(!attempts.has(doc))attempts.set(doc,new Map());
-  const entries=attempts.get(doc);
-  const key=JSON.stringify([signer.name,signer.email,signer.positions,signer.stampSeries]);
-  if(!entries.has(key))entries.set(key,crypto.randomUUID());
-  return entries.get(key);
-}
 export function sandbox(doc,download,back,signer,signAnother){
-  const attempt=doc?attemptFor(doc,signer):null;
+  let storage;
+  try{storage=sessionStorage}catch{}
+  const ledger=doc?requestLedger(storage,doc.fingerprint,()=>crypto.randomUUID()):null;
+  const attempt=ledger?.attempt;
   let currentId=null;
   const root=h('div',{class:'stamp-content sandbox'});
   const note=h('p',{role:'status','aria-live':'polite'});
@@ -47,14 +47,17 @@ export function sandbox(doc,download,back,signer,signAnother){
   }
   function render(title,...nodes){
     note.textContent='';
-    root.replaceChildren(h('h2',{tabindex:'-1'},title),
+    const phase=['Leegality sandbox','Review test invitation','Review stamp and signer'].includes(title)?0:1;
+    const progress=h('ol',{'aria-label':'Sandbox progress',class:'timeline'},
+      ...['Authorize and review','Track test request'].map((label,i)=>h('li',{'aria-current':phase===i?'step':undefined},label)));
+    root.replaceChildren(h('h2',{tabindex:'-1'},title),progress,
       ...(doc&&!resumed?[h('strong',{},doc.fields.name+' · '+(doc.blob.size/1e6).toFixed(2)+' MB')]:[]),
       ...nodes,note,home);
     root.querySelector('h2').focus();
   }
   async function call(action,values={},signal=AbortSignal.timeout(45000)){
     const body=new FormData();
-    body.set('action',action);body.set('digest',doc?.fingerprint||'resume');
+    body.set('action',action);body.set('digest',resumed||action==='resume'?'resume':doc?.fingerprint||'resume');
     if(attempt)body.set('attempt',attempt);
     if(currentId&&['status','signed','audit'].includes(action))body.set('expectedId',currentId);
     if(resumed && ['status','signed','audit'].includes(action)){
@@ -66,6 +69,10 @@ export function sandbox(doc,download,back,signer,signAnother){
   }
   async function request(action,values={}){
     if(busy)return;
+    if(action==='send'&&!ledger?.reserve()){
+      note.textContent='Sending is blocked. Check the existing reference or allow session storage to preserve the send marker.';
+      return;
+    }
     busy=true;
     const controls=[...root.querySelectorAll('button,input')];
     controls.forEach(c=>c.disabled=true);
@@ -93,6 +100,15 @@ export function sandbox(doc,download,back,signer,signAnother){
       if(!root.isConnected)return;
       if(result.error==='session')unlock();
       if(result.error){
+        const noSend=['input','placement','stamp','stampDetails','stockMismatch','stockMissing','stockEmpty','stockUnknown','stockUnavailable','session','config'];
+        if(action==='send'&&noSend.includes(result.error))ledger.clear();
+        if(action==='send'&&['stampRejected','rejected'].includes(result.error)){
+          track({status:'REJECTED',irn:result.irn,message:errors[result.error]});
+          return;
+        }
+        if(action==='send'&&!noSend.includes(result.error)){
+          track({status:'UNKNOWN',irn:result.irn});return;
+        }
         note.textContent=errors[result.error]||'Request blocked. Check the staging configuration.';
         return;
       }
@@ -103,8 +119,12 @@ export function sandbox(doc,download,back,signer,signAnother){
       if(result.status==='READY'&&signer?.stampSeries&&!result.stampSeriesSupported){
         note.textContent='Stamping is unavailable on this server. No request was sent.';return;
       }
-      if(result.status==='READY')doc?recipient():resume();
-      else if(action==='unlock'&&result.status==='PENDING'&&result.id&&!signingUrl(result)){
+      if(result.status==='READY'){
+        if(!doc)resume();
+        else if(ledger.blocked())track({status:'UNKNOWN'});
+        else recipient();
+      }
+      else if(action==='unlock'&&result.id&&!signingUrl(result)){
         // An existing session stores the reference only. Fetch its current signing URL.
         track(result);
         queueMicrotask(()=>request('status'));
@@ -136,28 +156,41 @@ export function sandbox(doc,download,back,signer,signAnother){
     render('Find your test document',h('p',{},'Copy both values from Leegality → Workflows → Via API. This checks the existing request without sending another invitation.'),form);
   }
   function recipient(){
-    const {name,email,positions,stampSeries}=signer;
+    const {name,email,positions,stampSeries,stampChoice}=signer;
+    const rows=(pairs)=>pairs.flatMap(([label,value])=>[h('dt',{},label),h('dd',{},value||'Unknown')]);
+    const reviewed=stampChoice?.provider;
+    const expected=stampChoice?.expected;
     const reserve=h('input',{type:'checkbox',required:true});
     const consent=h('input',{type:'checkbox',required:true});
     const form=h('form',{class:'stamp-form'},h('dl',{class:'summary'},
       stampSeries?[h('dt',{},'Stamp series'),h('dd',{style:'overflow-wrap:anywhere'},stampSeries),
-        h('dt',{},'Availability'),h('dd',{},'Checked when you send')]:undefined,
+        h('dt',{},'Availability'),h('dd',{},reviewed?'Provider stock is rechecked before send':'Manual verification selected; NOX still attempts a stock recheck')]:undefined,
       h('dt',{},'Test signer'),h('dd',{},name),h('dt',{},'Email'),h('dd',{},email)),
+      expected?h('div',{},h('h3',{},'Agreement details · entered in NOX'),
+        h('dl',{class:'summary'},rows(stampFields.map(([key,label])=>[label,expected[key]])))):undefined,
+      reviewed?h('div',{},h('h3',{},'Series details · returned by Leegality'),
+        h('dl',{class:'summary'},rows([...stampFields.filter(([key])=>key!=='document').map(([key,label])=>[label,String(reviewed[key]||'Unknown')]),
+          ['Party legend',reviewed.legend],['Previously observed unused stock',String(reviewed.unused??'Unknown')]]))):undefined,
+      h('p',{},stampSeries?'Send transmits the PDF, signer name and email address, signature positions and exact series ID to Leegality. NOX compares agreement details separately. One existing stamp may be reserved. Test signing may use sandbox credits. There is no payment.':
+        'Send uploads this PDF, signer name, email and signature positions to Leegality. Test signing may use sandbox credits. No stamp or payment is requested.'),
       stampSeries?h('p',{class:'stamp-help'},'The stamp uses the party names and wording saved in Leegality. Changing the signer leaves these details unchanged.'):undefined,
-      h('label',{class:'checkbox'},consent,'I control this inbox and authorize sending this sample PDF, name and email to Leegality. This may send email and use sandbox credits.'),
-      stampSeries?h('label',{class:'checkbox'},reserve,'I checked the state, value, purpose and parties. Reserve one sandbox stamp for this agreement.'):undefined,
+      h('label',{class:'checkbox'},consent,'I control this inbox and authorize sending the sample PDF and test request to Leegality.'),
+      stampSeries?h('label',{class:'checkbox'},reserve,'I checked this exact series, state, value, purpose, parties, party legend and unused stock. I authorize reserving one sandbox stamp.'):undefined,
       submit(stampSeries?'Send for test stamping and signing':'Send for Test Signing'));
     form.onsubmit=e=>{
       e.preventDefault();
+      if(!consent.checked||(stampSeries&&!reserve.checked))return;
       request('send',{name,email,consent:'yes',pdf:doc.blob,
-        ...(stampSeries?{stampSeries,stampConsent:reserve.checked?'reserve':''}:{}),
+        ...(stampSeries?{stampSeries,stampConsent:reserve.checked?'reserve':'',
+          stampExpected:JSON.stringify(expected),manualStock:stampChoice?.manual&&reserve.checked?'verified':''}:{}),
         ...(positions?{appearances:JSON.stringify(positions)}:{})});
     };
     render(stampSeries?'Review stamp and signer':'Review test invitation',
       stampSeries?h('p',{class:'warning'},'Series '+stampSeries+' · Check the state and denomination before sending. The review PDF excludes the stamp. Confirm it appears in the signing window before signing.'):undefined,
       h('strong',{},positions?'Virtual Sign · '+positions.length+' signature boxes · Page(s) '+[...new Set(positions.map(b=>b.page))].join(', '):'Saved workflow · NOX positions excluded'),
-      h('p',{},'This creates a new request for the PDF shown above. Sign in a Leegality popup. Keep NOX open for your signed PDF and audit trail.'),
-      button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),form);
+      h('p',{},'This creates a new request for the PDF shown above. Open the Leegality signing window from NOX. Virtual Sign uses the email address to identify the signer. This route has email notifications disabled. Save the request reference to check for files later.'),
+      button('Download PDF to review',()=>download(doc.blob,doc.fields.name)),
+      stampChoice?.back?button('Change stamp series',stampChoice.back):undefined,form);
   }
   function openSigning(job,url){
     const message=h('p',{role:'status'},'Finish signing in the Leegality window. NOX will check the result automatically.');
@@ -220,22 +253,24 @@ export function sandbox(doc,download,back,signer,signAnother){
   function track(job){
     currentId=job.id||null;
     if(job.resumed)resumed=job;
-    const complete=job.status==='COMPLETED',unknown=job.status==='UNKNOWN';
+    const view=statusView(job);
     const actions=h('div',{class:'actions'});
     const link=signingUrl(job);
     if(link)actions.append(button('Sign now',()=>openSigning(job,link),'btn primary'));
-    if(!unknown)actions.append(button('Refresh status',()=>request('status')));
-    if(complete)actions.append(button('Download signed PDF',()=>request('signed'),'btn primary'),
-      button('Download audit trail',()=>request('audit')));
-    if(signAnother)actions.append(button('Sign another PDF',signAnother));
-    render((job.stampSeries?'Stamp + signing':'Test signing')+' · '+job.status,
+    if(view.refresh)actions.append(button('Refresh status',()=>request('status')));
+    if(!job.id&&job.status==='UNKNOWN'){
+      actions.append(button('Check saved attempt',unlock),
+        button('Find by Document ID and reference',resume));
+    }
+    if(view.signed)actions.append(button('Download signed PDF',()=>request('signed'),'btn primary'));
+    if(view.audit)actions.append(button('Download audit trail',()=>request('audit')));
+    if(signAnother&&job.status!=='UNKNOWN'&&job.status!=='PENDING')actions.append(button('Start another PDF',signAnother));
+    render(view.title,
       job.stampSeries?h('strong',{},'Requested stamp series '+job.stampSeries):undefined,
       h('p',{},[job.id&&'Document ID '+job.id,job.irn&&'Reference '+job.irn].filter(Boolean).join(' · ')),
-      h('p',{},unknown?'Delivery is uncertain. Check Via API in Leegality before attempting another invitation.':
-        complete?'Leegality reports completion. Download your test files below.':
-        job.recipientUnverified?'Signer email missing or different. Signing is blocked. Refresh status and check the invitee before continuing.':
-        link?'Sign now opens a Leegality popup. Already signed? Refresh status in a few seconds.':
-        job.status==='PENDING'?'Signing is not available yet. Refresh status to check again.':'This request is closed.'),
+      h('p',{},job.message||view.message),
+      job.recipientUnverified?h('p',{class:'warning'},'The provider did not confirm this signer. Check the existing request before continuing.'):undefined,
+      job.status==='COMPLETED'?h('p',{},'Signed PDF: '+(view.signed?'available':'not available')+' · Audit trail: '+(view.audit?'available':'not available')):undefined,
       h('small',{},'Keep the document ID and reference to resume this request later.'),actions);
   }
   unlock();

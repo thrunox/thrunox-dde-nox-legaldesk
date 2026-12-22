@@ -9,10 +9,10 @@ function menu(label,options){
 function position(el,b){
   Object.assign(el.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%'});
 }
-export function placement(reader,model,people,back,next,local=false){
+export function placement(reader,model,people,back,next,local=false,signatureOnly=false){
   const paper=reader.paper,pages=[...paper.children],count=pages.length;
   const signers=people.flatMap((p,i)=>p.role==='signer'?[[i,(i+1)+' · '+p.name]]:[]);
-  const owner=menu('Active signer',signers),kind=menu('Field type',Object.entries(kinds));
+  const owner=menu('Active signer',signers),kind=menu('Field type',signatureOnly?[['signature',kinds.signature]]:Object.entries(kinds));
   const boxList=menu('Placed fields',[]);
   const viewer=h('div',{class:'place-view'});
   const notice=h('p',{role:'status',class:'place-notice'});

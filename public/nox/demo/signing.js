@@ -1,5 +1,6 @@
 import {button,h} from './dom.js';
 const version=new URL(import.meta.url).search;
+const {testSigner}=await import('./journey.js'+version);
 const [{previewButton},{localOnly},{roles,methods,requiresAction,contact,recipient,validate,invitation,progress,act},
   {placement,fieldModel},{sandbox},{number}]=await Promise.all([
   import('./preview-pdf.js'+version),import('./output-guide.js'+version),import('./routing.js'+version),
@@ -22,10 +23,10 @@ function select(key,options,value,change){
 
 
 function stampRecord(stamp){
-  const {details:d,duty,fee,tax,total}=stamp.quote;
+  const {details:d,duty}=stamp.quote;
   return {ref:stamp.ref,date:stamp.date,payment:stamp.payment,jurisdiction:d.jurisdiction,
     agreement:d.type,parties:[d.first,d.second],quantity:Number(d.quantity),faceValueINR:Number(d.value),
-    amountsInPaise:{duty,fee,tax,total}};
+    sampleStampValueInPaise:duty};
 }
 
 export function signing({signAnother,journey,stampSummaryButton,root,steps,headline,documentLine,download,reader}){
@@ -61,7 +62,8 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     const form=h('form',{class:'stamp-form people-form',autocomplete:'off'});
     const count=people.filter(requiresAction).length;
     const heading=h('div',{class:'people-line'},h('strong',{},people.length+' of 4 recipients'));
-    if(stampTest)heading.replaceChildren(h('strong',{},'Virtual Sign · One email signer'),button('Change series',stampTest.back,'text-button'));
+    if(stampTest)heading.replaceChildren(h('strong',{},'Virtual Sign · One email signer'),button(stampTest.series?'Change series':'Back to document',stampTest.back,'text-button'),
+      ...(stampTest.localPreview?[button('Try local simulation',stampTest.localPreview,'text-button')]:[]));
     else if(!stamp)heading.append(button('Use two sample signers',()=>{
       if(people.some(p=>p.name||p.email||p.phone)&&!confirm('Replace the recipient list with two sample signers?'))return;
       people=[sample(0),sample(1)];move(0);
@@ -97,8 +99,8 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
       channel.disabled=p.role==='cc';
       if(stampTest){role.disabled=true;channel.disabled=true}
       const fields=h('div',{class:'stamp-fields'},
-        input(p,'name','Full name',i),field('Role',role),
-        input(p,p.channel,p.channel==='phone'?'Test mobile number':'Test email',i),field('Invitation channel',channel));
+        input(p,'name','Full name',i),stampTest?undefined:field('Role',role),
+        input(p,p.channel,p.channel==='phone'?'Test mobile number':'Test email',i),stampTest?undefined:field('Invitation channel',channel));
       const card=h('fieldset',{class:'recipient person','data-slot':i},
         h('legend',{},'Recipient '+(i+1),stamp||!emailSigner(p)?localOnly('Leegality accepts one email signer only.'):undefined),tools,fields);
       if(!stampTest&&p.role==='signer')card.append(field('Signing method',select('method',methods,p.method,value=>{p.method=value}),true));
@@ -138,13 +140,13 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     return own.length+(own.length===1?' field':' fields')+' · Signature on '+(pages.length>10?pages.length+' pages':'page '+pages.join(', '));
   }
   function stampPanel(){
-    const {details:d,total}=stamp.quote;
+    const {details:d,duty}=stamp.quote;
     const panel=h('details',{class:'linked-stamp',open:step===2||step===4},
-      h('summary',{},'Demo stamp · '+d.jurisdiction+' · '+number(total/100)),
+      h('summary',{},'Demo stamp · '+d.jurisdiction+' · '+number(duty/100)),
       h('dl',{class:'summary'},
         row('Order',stamp.ref),row('Agreement',d.type),row('Stamp parties',d.first+' / '+d.second),
         row('Sample stamps',d.quantity+' × '+number(Number(d.value))),
-        row('Payment',stamp.payment)),
+        row('Preview status',stamp.payment)),
       h('p',{},'No stamp issued. The original PDF is unchanged.'));
     if(step===0)panel.append(h('p',{},'The parties are suggested signers. Changing recipients leaves the stamp order unchanged.'));
     if(step===4)panel.append(h('div',{class:'actions'},stampSummaryButton(stamp,download),
@@ -155,7 +157,7 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     const eligible=people.filter(emailSigner);
     const panel=h('section',{class:'execution-choice provider'},
       h('h4',{},'Leegality sandbox'),
-      h('span',{},'One signer · Signed PDF and audit trail'));
+      h('span',{},'One email signer · Provider files appear when available'));
     const blocked=revision.blob.size>15000000?'Choose a PDF of 15 MB or less to use Leegality.':
       !eligible.length?'Edit recipients and give a signer an email address.':'';
     if(blocked){
@@ -171,7 +173,7 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
       'Virtual Sign uses the selected signer’s signature boxes. Other fields stay local.':
       'Leegality chooses placement and signing method. NOX fields stay local.'};
     mode.onchange=explain;explain();
-    if(stampTest)panel.append(h('small',{},'Signature boxes stay on the agreement. Check the stamp in the signing window before accepting.'));
+    if(stampTest)panel.append(h('small',{},stampTest.series?'Signature boxes stay on the agreement. Check the stamp in the signing window before accepting.':'Review the positions on your agreement before sending.'),info);
     else panel.append(field('Signature placement',mode),info);
     const open=button('Continue to Leegality',async ()=>{
       const original=revision,selected=chosen;
@@ -190,10 +192,13 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
         if(!open.isConnected||original!==revision||selected!==chosen)return;
       }
       if(!chosen)return;
+      if(mode.value==='custom'&&!testSigner(chosen.name,chosen.email,positions)){
+        info.textContent='Enter one valid email signer and place a signature box inside the agreement.';return;
+      }
       headline.textContent='Leegality sandbox';
       steps.replaceChildren();
       steps.setAttribute('aria-label','Sandbox');
-      root.replaceChildren(sandbox(revision,download,()=>move(2),{name:chosen.name,email:chosen.email,positions,stampSeries:stampTest?.series},signAnother));
+      root.replaceChildren(sandbox(revision,download,()=>move(2),{name:chosen.name,email:chosen.email,positions,stampSeries:stampTest?.series,stampChoice:stampTest?.series?stampTest:undefined},signAnother));
       root.querySelector('h2').focus();
     },'btn primary');
     open.disabled=!chosen;
@@ -226,7 +231,7 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     markRecipients(null);
     const summary=h('div',{class:'stamp-form'},
       h('dl',{class:'summary'},row('Document',revision.fields.name),row('Revision',revision.ref),
-        stamp?undefined:row('Stamp',stampTest?'Sandbox series '+stampTest.series:'No stamp requested'),stampTest?undefined:row('Invitation order',routes[preview.routing],true),
+        stamp?undefined:row('Stamp',stampTest?.series?'Sandbox series '+stampTest.series:'No stamp requested'),stampTest?undefined:row('Invitation order',routes[preview.routing],true),
         stampTest?undefined:row('Expires after',settings.days===1?'24 hours':settings.days+' days',true),
         stampTest?undefined:row('Message',preview.message||'No custom message',true),
         row('Placement',fields.boxes.length+(fields.boxes.length===1?' field':' fields'),Boolean(stamp))),
@@ -249,7 +254,7 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
       move(3);
     };
     const choices=h('div',{class:'execution-choices'},stampTest?undefined:form);
-    if(!stamp)choices.append(sandboxChoice(markRecipients));
+    if(stampTest)choices.append(sandboxChoice(markRecipients));
     summary.append(h('h3',{},stampTest?'Review sandbox execution':stamp?'Preview this combined request':'How would you like to proceed?'),choices);
     return summary;
   }
@@ -302,8 +307,8 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     clearTimeout(timer);
     reader.restore();
     if(step===3&&progress(run).status!=='pending')step=4;
-    headline.textContent=stampTest?'eStamp + eSign sandbox':stamp?'eStamp + eSign preview':'eSign';
-    documentLine.textContent=revision.fields.name+' · '+revision.ref+(stampTest?' · Series '+stampTest.series:stamp?' · Demo stamp '+stamp.ref:'');
+    headline.textContent=stampTest?(stampTest.series?'eStamp + eSign sandbox':'eSign only · Sandbox'):stamp?'eStamp + eSign preview':'eSign';
+    documentLine.textContent=revision.fields.name+' · '+revision.ref+(stampTest?.series?' · Series '+stampTest.series:stamp?' · Demo stamp '+stamp.ref:'');
     if(stamp)journey(step+2);
     else {
     steps.setAttribute('aria-label','Signing progress');
@@ -311,13 +316,14 @@ export function signing({signAnother,journey,stampSummaryButton,root,steps,headl
     }
     root.replaceChildren(h('h2',{tabindex:'-1'},stamp&&step===2?'Review stamp and invitation':['Who needs to participate?','Place signatures','Review your invitation','Track sample invitations','Local simulation result'][step]),
       ...(stamp&&step!==1?[stampPanel()]:[]),
-      step===0?setup():step===1?placement(reader,fields,people,()=>move(0),()=>move(2),Boolean(stamp)):step===2?review():track());
+      step===0?setup():step===1?placement(reader,fields,people,()=>move(0),()=>move(2),Boolean(stamp),Boolean(stampTest)):step===2?review():track());
   }
   return {reset,open(doc,artifact,test){
-    if(doc!==revision||artifact!==stamp||test?.series!==stampTest?.series){
+    if(doc!==revision||artifact!==stamp||Boolean(test)!==Boolean(stampTest)||test?.series!==stampTest?.series||JSON.stringify(test?.expected)!==JSON.stringify(stampTest?.expected)){
       reset();revision=doc;stamp=artifact;stampTest=test;
       people=artifact?[artifact.quote.details.first,artifact.quote.details.second].map(name=>recipient(name)):[recipient()];
     }
+    stampTest=test;
     render();headline.focus();
   }};
 }

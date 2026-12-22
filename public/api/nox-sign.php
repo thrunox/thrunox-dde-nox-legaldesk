@@ -43,7 +43,8 @@ if (!$inventory) {
     if ($key !== 'resume') {
         $attempt = field('attempt');
         if (!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $attempt)) respond(['error'=>'input'],400);
-        $key = $digest . ':' . $attempt;
+        // The active sandbox session permits one submitted attempt per PDF digest.
+        $key = $_SESSION['documentAttempts'][$digest] ?? ($digest . ':' . $attempt);
     }
 }
 if ($action === 'unlock' || $inventory) {
@@ -69,7 +70,7 @@ if ($action === 'unlock' || $inventory) {
             respond(['error'=>'inventory'],502);
         }
     }
-    session_regenerate_id(true);
+    if (($_SESSION['until'] ?? 0) <= time() && !session_regenerate_id(true)) respond(['error'=>'session'],503);
     $_SESSION['until'] = time()+1200;
     $existing = $_SESSION['jobs'][$key] ?? ['status'=>'READY','stampSeriesSupported'=>true];
     unset($existing['recipientHash']);
@@ -103,7 +104,19 @@ try {
                 respond(['error'=>'stamp'],400);
             }
         }
-        // Persist the reservation before any network I/O. Never retry an ambiguous send.
+        if (isset($payload['stampSeries'])) {
+            $expected = json_decode(field('stampExpected'), true, 8);
+            if (!is_array($expected)) respond(['error'=>'stampDetails'],400);
+            try {
+                $rows = sandboxInventory($token);
+            } catch (\Throwable) {
+                $rows = null;
+            }
+            $stockError = verifyStampStock($rows, $payload['stampSeries'], $expected, field('manualStock') === 'verified');
+            if ($stockError !== null) respond(['error'=>$stockError],409);
+        }
+        // Reserve the attempt before sending to the provider. Never retry an ambiguous send.
+        $_SESSION['documentAttempts'][$digest] = $key;
         $_SESSION['jobs'][$key] = ['status'=>'UNKNOWN','irn'=>$irn];
         if (!session_write_close()) respond(['error'=>'session'],503);
         $data = sandboxRequest($token,$payload);
@@ -149,9 +162,9 @@ try {
 } catch (\DomainException) {
     if ($action === 'send') {
         session_start();
-        unset($_SESSION['jobs'][$key]);
+        $_SESSION['jobs'][$key] = ['status'=>'REJECTED','irn'=>$irn];
     }
-    respond(['error'=>isset($payload['stampSeries'])?'stampRejected':'rejected'],422);
+    respond(['error'=>isset($payload['stampSeries'])?'stampRejected':'rejected','irn'=>$irn ?? ''],422);
 } catch (\Throwable) {
     if ($action === 'send') respond(['status'=>'UNKNOWN','irn'=>$irn ?? '']);
     respond(['error'=>'provider'],502);

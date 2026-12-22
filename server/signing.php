@@ -100,6 +100,28 @@ function inventoryRows(array $body): array
     return $rows;
 }
 
+// Comparison inputs are for NOX preflight only and stay out of the provider payload.
+function verifyStampStock(?array $rows, string $id, array $expected, bool $manual): ?string
+{
+    $normalize = static fn(string $text): string => strtolower(preg_replace('/\s+/', ' ', trim($text)));
+    foreach (['state','denomination','purpose','firstPartyName','secondPartyName'] as $key) {
+        if (!is_string($expected[$key] ?? null) || trim($expected[$key]) === '' || strlen($expected[$key]) > 480) return 'stampDetails';
+    }
+    if (!is_numeric($expected['denomination']) || (float)$expected['denomination'] <= 0
+        || (float)$expected['denomination'] > 100000000) return 'stampDetails';
+    if ($rows === null) return $manual ? null : 'stockUnavailable';
+    $matches = array_values(array_filter($rows, static fn(array $row): bool => $row['seriesNumber'] === $id));
+    if (count($matches) !== 1) return 'stockMissing';
+    $row = $matches[0];
+    foreach (['state','purpose','firstPartyName','secondPartyName'] as $key) {
+        if ($row[$key] !== '' && $normalize($row[$key]) !== $normalize($expected[$key])) return 'stockMismatch';
+    }
+    if ((float)$row['denomination'] !== (float)$expected['denomination']) return 'stockMismatch';
+    if ($row['unused'] === 0) return 'stockEmpty';
+    if (!is_int($row['unused']) || $row['unused'] < 1) return 'stockUnknown';
+    return null;
+}
+
 function sandboxInventory(string $token): array
 {
     $client = curl_init('https://sandbox.leegality.com/api/v3.1/series/list'
@@ -150,8 +172,17 @@ function signingStatus(array $data): string
 {
     $status = strtoupper((string)($data['status'] ?? ''));
     if (in_array($status, ['EXPIRED','DECLINED','REJECTED','CANCELLED','FAILED'], true)) return $status;
-    if (!empty($data['auditTrail']) || $status === 'COMPLETED') return 'COMPLETED';
-    return 'PENDING';
+    if ($status === 'COMPLETED') return 'COMPLETED';
+    $people = $data['requests'] ?? $data['invitees'] ?? $data['invitations'] ?? [];
+    if (is_array($people) && count($people) === 1 && is_array($people[0] ?? null)) {
+        foreach (['expired'=>'EXPIRED','declined'=>'DECLINED','rejected'=>'REJECTED','cancelled'=>'CANCELLED'] as $flag=>$state) {
+            if (filter_var($people[0][$flag] ?? false, FILTER_VALIDATE_BOOLEAN)) return $state;
+        }
+        // A signed invitee alone does not establish document completion.
+        if ($status === '' && !filter_var($people[0]['signed'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            && filter_var($people[0]['active'] ?? false, FILTER_VALIDATE_BOOLEAN)) return 'PENDING';
+    }
+    return $status === 'PENDING' ? 'PENDING' : 'UNKNOWN';
 }
 
 function completedPdf(array $data, string $action): ?string
@@ -183,6 +214,10 @@ function signingView(array $job, array $data): array
 {
     $job['status'] = signingStatus($data);
     $job['signUrl'] = signingLink($data);
+    $job['artifacts'] = [
+        'signed'=>completedPdf($data, 'signed') !== null,
+        'audit'=>completedPdf($data, 'audit') !== null,
+    ];
     if (isset($job['recipientHash'])) {
         $people = $data['requests'] ?? $data['invitees'] ?? $data['invitations'] ?? [];
         $email = $people[0]['email'] ?? null;

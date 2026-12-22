@@ -111,9 +111,9 @@ export function summaryPages(artifact) {
     ['heading','Internal demonstration record'],
     ['text',`Reference: ${ref}\nGenerated: ${date}\nDocument: ${revision.fields.name}\nDocument revision: ${revision.ref}\nAgreement type: ${details.type}\nJurisdiction: ${details.jurisdiction}`],
     ['text',`Execution date: ${details.date||'Unspecified'}\nPurpose: ${details.purpose||'Unspecified'}\nArticle reference (unverified): ${details.article||'Unspecified'}\nConsideration: ${number(Number(details.amount))}\nSample stamps: ${details.quantity} × ${number(Number(details.value))}`],
-    ['heading','Parties and payment simulation'],
+    ['heading','Parties and preview status'],
     ['text',`First party: ${details.first} (${details.firstType})\nSecond party: ${details.second} (${details.secondType})\nPurchaser: ${details.purchaser==='first' ? details.first : details.second}\nDuty payer: ${details.payer==='shared' ? 'Shared' : details.payer==='first' ? details.first : details.second}\nStatus: ${payment}`],
-    ['text',`Sample stamp value: ${number(quote.duty/100)}\nDemonstration service fee: ${number(quote.fee/100)}\nIllustrative tax: ${number(quote.tax/100)}\nSimulated total: ${number(quote.total/100)}`],
+    ['text',`Sample stamp value: ${number(quote.duty/100)}`],
     ['note','This internal record describes a fictional workflow. It confers no legal stamp status.'],
   ],{artifact:true});
 }

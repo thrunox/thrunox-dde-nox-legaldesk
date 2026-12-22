@@ -50,7 +50,7 @@ expect('PENDING',signingStatus(['status'=>'PENDING'] + $pending));
 if (completedPdf($pending,'signed') !== null) throw new \RuntimeException('Premature download');
 $auditOnly = $pending + ['auditTrail'=>base64_encode($pdf)];
 expect('UNKNOWN',signingStatus($auditOnly));
-expect(null, completedPdf($auditOnly,'audit'));
+if (completedPdf($auditOnly,'audit') !== null) throw new \RuntimeException('Audit download without completion');
 $done = ['status'=>'COMPLETED'] + $auditOnly;
 expect('COMPLETED',signingStatus($done));
 expect($pdf, completedPdf($done,'signed'));

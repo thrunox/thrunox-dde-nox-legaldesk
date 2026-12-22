@@ -459,6 +459,8 @@ function welcome(){
   },welcomeDelay);
 }
 function suggest(){
+  // Keep the download controls accessible while a scan is selected.
+  if(!following && location.pathname.startsWith('/nox/ocr/') && document.querySelector('#source')?.files?.length)return;
   if((!following&&(saved.quiet||host.hasAttribute('popup')||document.activeElement?.matches('input, textarea, select, [contenteditable]')))||!$('panel').hidden||document.hidden||document.activeElement?.matches('input[type=password]'))return;
   if(!$('bubble').hidden)return;
   if(following)return promptStep();

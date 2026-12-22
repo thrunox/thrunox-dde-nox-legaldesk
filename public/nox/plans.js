@@ -135,16 +135,12 @@ if(enabled){
     <div id="account-details">${accountSummary()}</div>
     <p>Demo usage applies to this tab. NOX drafts stay in this browser.</p>
     <div class="actions"><button id="launch">${plan?'Manage demo plan':'Demo login · Compare plans'}</button><a href="/nox/templates/">Open templates</a><a href="${stampDraftsPath}">eStamp drafts</a></div>
-  </section>`:`<button id="launch">${plan?'NOX '+plan.name+' · Demo':'Demo login · Compare plans'}</button>`}<dialog><main></main></dialog>`;
+  </section>`:''}<dialog><main></main></dialog>`;
   modal=root.querySelector('dialog');
-  const launch=root.querySelector('#launch');
-  launch.onclick=()=>openPlans();
   const accountLinks=document.querySelectorAll('#noxMobileAccount,.nox-desktop-account,.exec-bar a[href="'+stampDraftsPath+'"]');
   for(const link of accountLinks)link.setAttribute('href',accountPanel?'#account':accountPath);
-  if(accountPanel)accountPanel.append(host);
-  else if(accountLinks.length){launch.hidden=true;document.body.append(host)}
-  else if(location.pathname!==stampDraftsPath&&location.pathname!==stampDraftsPath+'index.php'){
-    const header=document.querySelector('header');
-    if(location.pathname.startsWith('/nox/templates/'))document.querySelector('main').prepend(host);else if(header)header.after(host);else document.body.prepend(host);
-  }
+  if(accountPanel){
+    root.querySelector('#launch').onclick=()=>openPlans();
+    accountPanel.append(host);
+  }else document.body.append(host);
 }

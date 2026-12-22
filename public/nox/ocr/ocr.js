@@ -1,5 +1,6 @@
 import {loadLocalPdf, checkMagicPdfHeader} from '../pdf-local.js';
 import {PDFDocument, degrees} from '../split-pdf/vendor/pdf-lib-1.17.1.js';
+import {OPS, Util} from '../../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
 
 const $ = selector => document.querySelector(selector);
 const searchable = new URLSearchParams(location.search).get('tool') === 'searchable-pdf';
@@ -10,7 +11,7 @@ $('h1').textContent = title;
 document.title = title + ' · NOX LegalDesk';
 $('nav a:nth-child(' + (searchable ? 2 : 1) + ')').setAttribute('aria-current','page');
 $('#help').textContent = searchable
-  ? 'Add selectable text to scans and download a searchable PDF. Pages with existing text are kept as they are.'
+  ? 'Add selectable English text to scans while preserving the original PDF pages.'
   : 'Extract printed English text from scans. Review and copy the result or download a text file.';
 if (searchable) run.textContent = 'Create searchable PDF';
 source.disabled = false;
@@ -33,13 +34,43 @@ function scaleFor(width,height) {
   return Math.min(3, 3600 / Math.max(width,height), Math.sqrt(7000000 / (width*height)));
 }
 
+// A page number or a short digital heading can sit on top of a full-page scan.
+async function hasScan(page) {
+  const {fnArray} = await page.getOperatorList();
+  return fnArray.some(op => op === OPS.paintImageXObject || op === OPS.paintInlineImageXObject);
+}
+
+// Mask selectable runs only on the temporary OCR canvas, never in the output.
+function maskText(ctx, view, items) {
+  for (const item of items) {
+    if (!item.str?.trim()) continue;
+    const [a,b,,,x,y] = Util.transform(view.transform,item.transform);
+    const h = Math.max(1,item.height * view.scale);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(Math.atan2(b,a));
+    ctx.fillStyle = 'white';
+    ctx.fillRect(-1,-h*1.05,item.width*view.scale+2,h*1.4);
+    ctx.restore();
+  }
+}
+
+async function withTimeout(task,ms,message) {
+  let timer;
+  try {
+    return await Promise.race([task,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error(message)),ms);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+
 async function processFile(file) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d',{alpha:false});
   let pdf, output, worker, bitmap;
   const pages = [];
-  let empty = 0;
+  let empty = 0, progressLabel = '';
   try {
     if (checkMagicPdfHeader(bytes)) {
       pdf = await loadLocalPdf(bytes.slice());
@@ -48,7 +79,7 @@ async function processFile(file) {
     } else {
       if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a PDF, JPG, PNG or WebP file.');
       bitmap = await createImageBitmap(file);
-      const scale = Math.min(1,scaleFor(bitmap.width,bitmap.height));
+      const scale = Math.min(Math.max(1,1800/Math.max(bitmap.width,bitmap.height)),scaleFor(bitmap.width,bitmap.height));
       canvas.width = Math.ceil(bitmap.width*scale);
       canvas.height = Math.ceil(bitmap.height*scale);
       ctx.fillStyle = 'white';
@@ -57,7 +88,7 @@ async function processFile(file) {
       if (searchable) {
         output = await PDFDocument.create();
         const image = await output.embedJpg(canvas.toDataURL('image/jpeg',0.96));
-        const size = image.scale(0.5);
+        const size = {width:bitmap.width/2,height:bitmap.height/2};
         output.addPage([size.width,size.height]).drawImage(image,size);
       }
     }
@@ -66,12 +97,12 @@ async function processFile(file) {
       const message = 'Page '+n+' of '+count;
       status.textContent = message+' · Reading…';
       const page = await pdf?.getPage(n);
-      let view;
+      let view, existing = '';
       try {
         if (page) {
           const {items} = await page.getTextContent();
-          const existing = items.map(i => (i.str || '') + (i.hasEOL ? '\n' : '')).join('').trim();
-          if (existing) {
+          existing = items.map(i => (i.str || '') + (i.hasEOL ? '\n' : '')).join('').trim();
+          if (existing && (existing.length > 200 || !await hasScan(page))) {
             pages.push(existing);
             continue;
           }
@@ -80,19 +111,43 @@ async function processFile(file) {
           canvas.width = Math.ceil(view.width);
           canvas.height = Math.ceil(view.height);
           await page.render({canvasContext:ctx,viewport:view,background:'white'}).promise;
+          if (existing) maskText(ctx,view,items);
         }
         if (!worker) {
           status.textContent = 'Loading English recognition…';
           const base = new URL('./vendor/',import.meta.url).href;
-          worker = await Tesseract.createWorker('eng',1,{
+          let fail;
+          const failure = new Promise((_,reject)=>{fail=reject});
+          const loading = Tesseract.createWorker('eng',1,{
             workerPath:base+'worker.min.js', corePath:base, langPath:base.slice(0,-1),
-            workerBlobURL:false, cacheMethod:'none', errorHandler:()=>{}
+            workerBlobURL:false, cachePath:'nox-english-v1',
+            logger:({status:stage,progress})=>{
+              if (stage==='recognizing text' && progressLabel && Number.isFinite(progress)) {
+                status.textContent = progressLabel+' '+Math.round(progress*100)+'%';
+              }
+            },
+            errorHandler:()=>fail(new Error('Could not load English OCR. Check your connection and try again.'))
           });
+          try {
+            worker = await withTimeout(Promise.race([loading,failure]),90000,'OCR took too long to load. Check your connection and retry.');
+          } catch (error) {
+            loading.then(w=>w.terminate()).catch(()=>{});
+            throw error;
+          }
         }
-        status.textContent = message+' · Recognizing text…';
-        const {data} = await worker.recognize(canvas,{pdfTextOnly:true},{text:true,pdf:searchable});
-        pages.push(data.text.trim());
-        if (!data.text.trim()) { empty++; continue; }
+        status.textContent = progressLabel = message+' · Recognizing text…';
+        const recognize = mode => withTimeout(worker.recognize(canvas,
+          {pdfTextOnly:true,tessedit_pageseg_mode:mode},{text:true,pdf:searchable}),
+          120000,'Recognition timed out. Try splitting the document or using a smaller image.');
+        let {data} = await recognize('3');
+        if (!data.text.trim() || data.confidence < 60) {
+          status.textContent = progressLabel = message+' · Checking small or scattered text…';
+          const alternate = (await recognize('11')).data;
+          if (alternate.text.trim() && (!data.text.trim() || alternate.confidence > data.confidence)) data = alternate;
+        }
+        const detected = data.text.trim();
+        pages.push([detected,existing].filter(Boolean).join('\n'));
+        if (!detected) { if (!existing) empty++; continue; }
         if (searchable) {
           const target = output.getPage(n-1);
           const [layer] = await output.embedPdf(data.pdf);

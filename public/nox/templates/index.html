@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="/shared/tokens.css">
 <link rel="stylesheet" href="/shared/nox-brand.css">
 <link rel="stylesheet" href="studio.css?v=phase1a">
-<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
+<link rel="modulepreload" href="/nox/guide.js?v=quiet-ui1">
+<link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 </head>
 <body>
 <header><div class="bar">
@@ -37,7 +38,7 @@
       <button id="createTemplate" class="primary">Create template</button><button id="brandProfile">Brand profile</button></div>
   </div>
   <div class="row"><h2 id="heading">Featured</h2><span id="count" role="status"></span></div>
-  <div id="cards"></div>
+  <div id="cards" aria-busy="true"><p class="gallery-state" role="status">Loading templates…</p></div>
   <button id="more" hidden>Show more</button>
   <p class="footnote">These editable examples are starting points. Check the wording and local requirements before use. No signing or stamping occurs in the gallery.</p>
 </section>
@@ -60,7 +61,7 @@
   <div id="navigation" class="row"></div>
 </section>
 <p id="message" role="status" hidden></p>
-<noscript>Enable JavaScript to open the gallery.</noscript>
+<noscript><style>#cards[aria-busy="true"]{display:none}</style>Enable JavaScript to open the gallery.</noscript>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle">
  <div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">×</button></div>
@@ -97,7 +98,14 @@
   </div>
   <p class="note">Every row replaces all guided answers. Text entered directly in Edit, including names or notes, repeats in every PDF. Review it before generating.</p>
 </dialog>
-<script type="module" src="studio.js?v=plans1"></script>
-<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
+<script type="module">
+  import('./studio.js?v=ui1').catch(() => {
+    const cards = document.getElementById('cards');
+    if (cards.getAttribute('aria-busy') === 'true') {
+      cards.setAttribute('aria-busy', 'false');
+      cards.firstElementChild.textContent = 'Templates could not load. Reload this page to try again.';
+    }
+  });
+</script>
+<script type="module" async src="/nox/guide.js?v=quiet-ui1"></script>
 </body></html>
-

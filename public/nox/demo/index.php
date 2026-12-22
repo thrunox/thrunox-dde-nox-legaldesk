@@ -28,6 +28,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <link rel="stylesheet" href="<?= $asset('/nox/demo/execute-shell.css') ?>">
   <script type="module" src="<?= $asset('/nox/guide.js') ?>"></script>
   <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/preview-pdf.js'),filemtime(__DIR__.'/output-guide.js'),filemtime(__DIR__.'/draft.js'),filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js')) ?>"></script>
+<link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 </head>
 <body>
 <header class="exec-bar">

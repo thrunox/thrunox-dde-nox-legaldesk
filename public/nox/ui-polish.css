@@ -1,0 +1,100 @@
+/* Shared presentation for the NOX workspace, scoped to its pages. */
+:root {
+  --nox-polish-ink: #152b45;
+  --nox-polish-muted: #50647a;
+  --nox-polish-line: #b9c8d6;
+  --nox-polish-gold: #9a651c;
+}
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #72501d;
+}
+:is(button, a)[aria-current="page"], :is(#tabs, #steps, .mobile-tabs) button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-color: #d1a155;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .28em;
+}
+@media (hover: hover) {
+  :is(.nox-v-tool, .noxm-tool, .kit-tool, .entry-option, #cards article):hover {
+    border-color: var(--nox-polish-gold);
+  }
+}
+:is(.noxm, .nox-desktop, #gallery, #editor) :is(button, a):active {
+  text-decoration-thickness: 2px;
+}
+.noxm .noxm-tool small, .noxm .noxm-service small { font-size: .69rem; }
+.noxm .noxm-service span span { line-height: 1.4; }
+.noxm-tool-group { margin-block-end: 18px; }
+.nox-v-section .nox-v-title { line-height: 1.12; text-wrap: balance; }
+
+#noxMobileFilename {
+  box-sizing: border-box;
+  background: #fff;
+  color: var(--nox-polish-ink);
+  border-color: #788ca1;
+  color-scheme: light;
+  max-width: 100%;
+}
+#noxMobileLimits, #noxInspectorLimits, #noxToolkitLimits {
+  box-sizing: border-box;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  text-align: start;
+  padding: 12px;
+  gap: 8px 14px;
+  font-size: .875rem;
+}
+#noxMobileLimits:not(:empty) { display: block; }
+#noxMobileLimits span, #noxInspectorLimits span, #noxToolkitLimits span {
+  overflow-wrap: normal;
+}
+#noxMobileLimits b, #noxInspectorLimits b, #noxToolkitLimits b { display: inline; font-size: inherit; }
+
+#gallery .filters { gap: 12px; }
+#gallery .filters > input { flex: 1 1 16rem; min-width: 0; }
+#gallery .filters select { flex: 0 1 15rem; }
+#gallery #cards { align-items: stretch; }
+#gallery #cards article { min-width: 0; }
+#gallery .cardOpen p { color: var(--nox-polish-muted); line-height: 1.45; }
+#gallery #cards .gallery-state {
+  grid-column: 1 / -1;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--nox-polish-line);
+  border-radius: 14px;
+  background: #f7f9fb;
+  color: var(--nox-polish-ink);
+}
+#gallery #cards[aria-busy="true"] { min-block-size: 17rem; }
+
+.exec-bar nav a, .mobile-tabs button { min-height: 44px; }
+.noxm-categories button { min-height: 44px; }
+#noxBgAnimToggle[hidden] { display: none; }
+#editor .workspace-heading { gap: 12px; }
+#editor .workspace-heading h1 { line-height: 1.16; overflow-wrap: anywhere; }
+#editor .workspace-heading p { line-height: 1.5; }
+#editor .panel-heading { gap: 8px; flex-wrap: wrap; }
+#editor .panel-heading b { font-size: 1rem; }
+#editor .panel-heading span { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  #gallery .filters select { flex: 1 1 100%; }
+  #gallery #tabs { gap: 6px; }
+  #gallery #tabs button, #studio #steps button { min-height: 44px; }
+}
+
+/* Override the older illustration motion while retaining its artwork. */
+.nox-v-hero[data-motion-ready] .nox-hero-home :is(.nox-hero-art, .nox-hero-annexure, .nox-hero-stamp, .nox-hero-pen, .nox-hero-file, .nox-hero-ink),
+.nox-v-hero[data-motion-ready] :is(.nox-hero-trail, .nox-hero-grid, .nox-hero-dust),
+.nox-v-hero[data-motion-ready] .nox-hero-stage::before,
+.nox-v-hero[data-motion-ready] .nox-hero-ecosystem::before { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .nox-desktop .nox-v-hero[data-motion-ready] .nox-hero-light {
+    animation: noxAmbientLight 20s ease-in-out infinite alternate;
+    animation-play-state: var(--hero-play, paused);
+  }
+}
+
+@keyframes noxAmbientLight {
+  from { opacity: .65; transform: translateX(-4px); }
+  to { opacity: .9; transform: translateX(4px); }
+}

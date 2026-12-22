@@ -25,7 +25,8 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/nox/legaldesk.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/toolkit.css') ?>">
   <link rel="stylesheet" href="<?= $v('/nox/mobile-home.css') ?>" media="(max-width: 1023px)">
-<link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
+<link rel="modulepreload" href="/nox/guide.js?v=quiet-ui1">
+<link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 </head>
 <body class="thx-app-body nox-page">
 <?php require __DIR__ . '/workspace.php'; ?>
@@ -122,6 +123,6 @@ $routeKey = 'nox';
   <script type="module" src="<?= $v('/nox/workspace.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/hero-showcase.js') ?>"></script>
   <script type="module" src="<?= $v('/nox/tool-info.js') ?>"></script>
-<script type="module" async src="/nox/guide.js?v=welcome-1"></script>
+<script type="module" async src="/nox/guide.js?v=quiet-ui1"></script>
 </body>
 </html>

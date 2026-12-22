@@ -6,7 +6,7 @@ const catalog=allTemplates.filter(t=>!t.custom);
 
 const host=document.createElement('nox-guide');
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<link rel="stylesheet" href="/nox/guide.css?v=product-header-1">
+root.innerHTML=`<link rel="stylesheet" href="/nox/guide.css?v=quiet-ui1">
 <button id="launch" draggable="false" title="NOX Guide · Drag to move" aria-label="NOX Guide for help. Use arrow keys to move or Home to reset." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home" aria-controls="panel" aria-expanded="false">${character('desk')}<span>NOX Guide</span></button>
 <div id="bubble" hidden><button id="offer"><span id="greeting">Hi! Need help?</span><small>Tap for steps · Drag NOX to move</small></button><button id="dismiss" aria-label="Dismiss tip">×</button></div>
 <article id="panel" role="dialog" aria-label="NOX guide" hidden>
@@ -47,7 +47,7 @@ if(following){
 }
 let screen,previous=[],lastTarget,stepNumber=1;
 let welcomeTimer, pendingWelcome=false, lastPage='', recentInput=0;
-const welcomeDelay=850, idleDelay=18000;
+const welcomeDelay=2400, idleDelay=26000;
 let ignored='',saved={},storage=true,mode='',tools=[],pointed,timer,tipTimer,last='';
 try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{};if(typeof saved!=='object')saved={}}catch{storage=false}
 function persist(){
@@ -446,7 +446,7 @@ function stopPrompts(){
 }
 function welcome(){
   stopPrompts();
-  if(saved.quiet||following||!$('panel').hidden)return;
+  if(saved.quiet||following||host.hasAttribute('popup')||!$('panel').hidden)return;
   pendingWelcome=true;
   welcomeTimer=setTimeout(()=>{
     if(document.hidden)return;
@@ -459,7 +459,7 @@ function welcome(){
   },welcomeDelay);
 }
 function suggest(){
-  if((saved.quiet&&!following)||!$('panel').hidden||document.hidden||document.activeElement?.matches('input[type=password]'))return;
+  if((!following&&(saved.quiet||host.hasAttribute('popup')||document.activeElement?.matches('input, textarea, select, [contenteditable]')))||!$('panel').hidden||document.hidden||document.activeElement?.matches('input[type=password]'))return;
   if(!$('bubble').hidden)return;
   if(following)return promptStep();
   $('dismiss').setAttribute('aria-label','Dismiss tip');

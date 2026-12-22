@@ -105,12 +105,18 @@ function gallery(){
   for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===tab));
   $('heading').textContent=cat||({Thrunox:'Thrunox · Phase 1A',Featured:'Featured templates',All:'All templates',Recent:'Recently opened',Saved:'Saved templates','My templates':'My templates'})[tab];
   $('count').textContent=matches.length+' template'+(matches.length===1?'':'s');
+  $('cards').setAttribute('aria-busy','false');
   $('cards').replaceChildren(...matches.slice(0,limit).map(card));
   if(!matches.length&&tab==='My templates'&&!customTemplates.length){
-    const start=node('div',undefined,'empty');start.append(node('p','Create your first template or import Word or text.'),button('Create template',()=>uploadTemplate(),'primary'));$('cards').append(start);
+    const start=node('div',undefined,'empty gallery-state');start.append(node('p','Create your first template or import Word or text.'),button('Create template',()=>uploadTemplate(),'primary'));$('cards').append(start);
   }else if(!matches.length){
-    const box=node('div',undefined,'empty');
-    box.append(node('p',tab==='Saved'&&!liked.length?'Tap a star to save a template here.':tab==='Recent'&&!recent.length?'Templates you use will appear here.':'No matching templates.'),button('Browse all',()=>$('tabs').children[1].click()));
+    const box=node('div',undefined,'empty gallery-state');
+    box.append(node('p',tab==='Saved'&&!liked.length?'Tap a star to save a template here.':tab==='Recent'&&!recent.length?'Templates you use will appear here.':'No matching templates.'),button('Clear filters',()=>{
+      $('query').value='';$('category').value='';
+      if(tab==='Saved'||tab==='Recent')$('tabs').children[1].click();
+      else filter();
+      $('query').focus();
+    }));
     $('cards').append(box);
   }
   $('more').hidden=matches.length<=limit&&tab!=='Featured';
@@ -664,7 +670,11 @@ async function review(panel){
     actions(panel,blob,name+'.pdf');
   }catch(e){status.textContent='Unable to prepare the PDF. '+e.message}
 }
-await refreshTemplates();
+const initialControls=[$('cards'),$('createTemplate'),$('brandProfile'),$('myDrafts')];
+initialControls.forEach(control=>{control.inert=true});
+gallery();
+$('count').textContent+=' · Loading local drafts…';
+try{await refreshTemplates()}finally{initialControls.forEach(control=>{control.inert=false})}
 const copyId=location.hash.match(/^#copy=([a-f0-9-]{36})$/)?.[1];
 if(copyId){
   history.replaceState(null,'',location.pathname);

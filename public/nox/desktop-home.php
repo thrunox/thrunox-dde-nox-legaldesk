@@ -166,7 +166,7 @@ $noxUseCases = [
               <span class="nox-v-status is-preview">Sandbox</span>
             </div>
             <p>Send or resume a single-signer request in the Leegality sandbox.</p>
-            <a class="thx-btn thx-btn--secondary" href="/nox/demo/?mode=upload&amp;flow=sign">Open eSign &rarr;</a>
+            <a class="thx-btn thx-btn--secondary" href="/nox/demo/?mode=upload&amp;flow=sign">Open eSign sandbox &rarr;</a>
           </div>
         </article>
 
@@ -231,7 +231,7 @@ $noxUseCases = [
           <button type="button" role="tab" class="nox-v-wf-step" data-wf-btn="2" aria-selected="false">
             <div class="nox-v-wf-top"><span>03</span><span class="nox-v-status is-upcoming">Upcoming</span></div>
             <strong>Sign</strong>
-            <small>Counterparty signing roadmap</small>
+            <small>Production signing roadmap</small>
             <span class="nox-v-wf-connector" aria-hidden="true"></span>
           </button>
           <button type="button" role="tab" class="nox-v-wf-step" data-wf-btn="3" aria-selected="false">
@@ -327,7 +327,7 @@ $noxUseCases = [
       </div>
 
       <p class="nox-v-vision-note">
-        Platform vision: Choose available preparation tools independently today. E-Sign and Contract Management are upcoming roadmap capabilities, not live operational features.
+        Platform vision: Choose available preparation tools independently today. Use the eSign sandbox for test documents. Production signing and Contract Management are roadmap features.
       </p>
     </div>
   </section>

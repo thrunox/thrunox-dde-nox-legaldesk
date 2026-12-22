@@ -179,8 +179,7 @@ function signingStatus(array $data): string
             if (filter_var($people[0][$flag] ?? false, FILTER_VALIDATE_BOOLEAN)) return $state;
         }
         // A signed invitee alone does not establish document completion.
-        if ($status === '' && !filter_var($people[0]['signed'] ?? false, FILTER_VALIDATE_BOOLEAN)
-            && filter_var($people[0]['active'] ?? false, FILTER_VALIDATE_BOOLEAN)) return 'PENDING';
+        if ($status === '' && pendingInvitationLink($people[0]) !== null) return 'PENDING';
     }
     return $status === 'PENDING' ? 'PENDING' : 'UNKNOWN';
 }
@@ -198,7 +197,11 @@ function signingLink(array $data): ?string
     if (signingStatus($data) !== 'PENDING') return null;
     $people = $data['requests'] ?? $data['invitees'] ?? $data['invitations'] ?? [];
     if (!is_array($people) || count($people) !== 1 || !is_array($people[0] ?? null)) return null;
-    $person = $people[0];
+    return pendingInvitationLink($people[0]);
+}
+
+function pendingInvitationLink(array $person): ?string
+{
     foreach (['signed','rejected','expired','declined','cancelled'] as $flag) {
         if (filter_var($person[$flag] ?? false, FILTER_VALIDATE_BOOLEAN)) return null;
     }

@@ -45,9 +45,13 @@ foreach ([['invalid', $pdf], ['test@example.com', 'invalid']] as [$email,$bytes]
     } catch (\InvalidArgumentException) {}
 }
 $pending = ['files'=>[base64_encode($pdf)]];
-expect('PENDING',signingStatus($pending));
+expect('UNKNOWN',signingStatus($pending));
+expect('PENDING',signingStatus(['status'=>'PENDING'] + $pending));
 if (completedPdf($pending,'signed') !== null) throw new \RuntimeException('Premature download');
-$done = $pending + ['auditTrail'=>base64_encode($pdf)];
+$auditOnly = $pending + ['auditTrail'=>base64_encode($pdf)];
+expect('UNKNOWN',signingStatus($auditOnly));
+expect(null, completedPdf($auditOnly,'audit'));
+$done = ['status'=>'COMPLETED'] + $auditOnly;
 expect('COMPLETED',signingStatus($done));
 expect($pdf, completedPdf($done,'signed'));
 expect($pdf, completedPdf($done,'audit'));

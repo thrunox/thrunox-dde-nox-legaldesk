@@ -159,7 +159,13 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         </a>
       </div>
 
-      <div class="flex items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Audit Trail Page Link -->
+        <a href="audit.php" title="Open Repository Audit Trail & Security Change Log" class="px-3 py-1.5 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/90 border border-cyan-500/40 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span class="hidden sm:inline">Audit Trail</span>
+        </a>
+
         <!-- 10-Minute Health Status Indicator -->
         <div id="healthBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -489,6 +495,35 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             </div>
           </div>
 
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- SECTION 5: REPOSITORY AUDIT TRAIL & CYBERSECURITY REPORTS      -->
+      <!-- ============================================================== -->
+      <section class="bg-[#0D1424] p-5 sm:p-6 rounded-2xl border border-cyan-500/30 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="p-3 rounded-xl bg-cyan-950/70 border border-cyan-500/40 text-cyan-300 shrink-0">
+            <i data-lucide="file-check-2" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400">Compliance &amp; Client Reporting</span>
+            <h3 class="text-base font-extrabold text-white mt-0.5">Repository Audit Trail &amp; Security Change Log</h3>
+            <p class="text-xs text-slate-400 mt-1 max-w-2xl">
+              Inspect every repository commit from project start (date-wise across all branches), plain-English explanations, changed files, screenshot evidence (original repo + live captures), honest IP tracking disclosures, and live IP-tracked admin access logs.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a href="../api/admin_api.php?action=export_audit_csv" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-cyan-400/50 text-xs font-bold text-slate-100 inline-flex items-center gap-1.5 transition-all">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i> Export CSV
+          </a>
+          <a href="../api/admin_api.php?action=export_audit_json" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-cyan-400/50 text-xs font-bold text-slate-100 inline-flex items-center gap-1.5 transition-all">
+            <i data-lucide="braces" class="w-3.5 h-3.5 text-cyan-400"></i> Export JSON
+          </a>
+          <a href="audit.php" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-xs font-bold text-white inline-flex items-center gap-1.5 shadow-lg shadow-cyan-900/40 transition-all">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Open Audit Trail
+          </a>
         </div>
       </section>
 

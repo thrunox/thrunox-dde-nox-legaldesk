@@ -1,6 +1,7 @@
 import {loadLocalPdf, checkMagicPdfHeader} from '../pdf-local.js';
 import {PDFDocument, degrees} from '../split-pdf/vendor/pdf-lib-1.17.1.js';
 import {OPS, Util} from '../../e-stamp/vendor/pdfjs-6.5.438/pdf.min.js';
+import {makeWord} from '../convert/word.js';
 
 const $ = selector => document.querySelector(selector);
 const source = $('#source'), run = $('#run'), clear = $('#clear'), download = $('.download');
@@ -14,7 +15,7 @@ function syncModeUI(updateUrl = false) {
   for (const input of modeInputs) {
     input.checked = (input.value === 'searchable-pdf') === searchable;
   }
-  run.textContent = searchable ? 'Create searchable PDF' : 'Extract text';
+  run.textContent = searchable ? 'Create searchable PDF' : 'Extract to Word (.docx)';
   if (updateUrl) {
     const url = new URL(location.href);
     url.searchParams.set('tool', searchable ? 'searchable-pdf' : 'ocr');
@@ -184,14 +185,14 @@ async function processFile(file, makeSearchable) {
     const text = pages.join('\n\n');
     const blob = makeSearchable
       ? new Blob([await output.save()], {type: 'application/pdf'})
-      : new Blob([text], {type: 'text/plain;charset=utf-8'});
+      : makeWord(pages);
     if (!makeSearchable) {
       $('textarea').value = text;
       $('#preview').hidden = false;
     }
     download.href = URL.createObjectURL(blob);
-    download.download = file.name.replace(/\.[^.]+$/, '') + (makeSearchable ? '-searchable.pdf' : '-ocr.txt');
-    download.textContent = makeSearchable ? 'Download PDF' : 'Download TXT';
+    download.download = file.name.replace(/\.[^.]+$/, '') + (makeSearchable ? '-searchable.pdf' : '-ocr.docx');
+    download.textContent = makeSearchable ? 'Download PDF' : 'Download DOCX';
     download.hidden = false;
     status.textContent = 'Text found on ' + (count - empty) + ' of ' + count + ' pages.';
   } finally {

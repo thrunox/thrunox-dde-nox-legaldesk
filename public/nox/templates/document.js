@@ -4,7 +4,7 @@ import {makeWord} from '../convert/word.js';
 
 export function createDraft(template) {
   return {template:template.id, kind:template.type, title:template.id==='NOX-T000'?'[Document title]':template.title,
-    ...(template.source?{source:template.source,footer:''}:{}), heading:'', style:['Record','Letter'].includes(template.type)&&template.id!=='experience'?'Modern':'Classic', size:12,
+    ...(template.source?{source:template.source,footer:''}:{}), heading:template.header||'', style:['Record','Letter'].includes(template.type)&&template.id!=='experience'?'Modern':'Classic', size:12,
     sections:template.blocks.map(text=>({text,bold:!!template.source&&/^(?:\d+\. [^.\[]+$|Signatures$|Statement and purpose$|Supporting records$|Authentication$|Schedule A —)/.test(text),align:'left'})),
     signature:template.signing, values:{}, notes:'', id:null};
 }

@@ -1,7 +1,7 @@
 import {role,scope,plan,allowed,consume,openPlans} from '../plans.js';
 if(plan&&plan.batch)document.getElementById('batchIntro').textContent='Make up to '+plan.batch+' documents on this device. No files are uploaded, stamped or signed.';
-import {catalog,categories,featured} from './catalog.js?v=phase1a';
-import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=word1';
+import {catalog,categories,featured} from './catalog.js?v=corporate1';
+import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=corporate1';
 import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';
 
@@ -335,7 +335,8 @@ function sourceNote(t){
 }
 function insertProvision(text,marker=''){
   if(draft.sections.length>=50){tell('Use up to 50 sections.');return false}
-  const before=draft.sections.findIndex(s=>/^(?:Signatures$|Authentication$|Party A:|Customer: \[Customer signature|Discloser: \[Discloser signature|\[Signature blocks|\[Optional schedules|\d+\. Execution\b)/i.test(s.text.trim()));
+  const corporateStart=/^(?:Schedule A\b|Execution$|For \[|Declared by$|Signed by the Chairperson|The meeting concluded|Yours faithfully|Signature:)/i;
+  const before=template.group==='Corporate'?draft.sections.findIndex(s=>corporateStart.test(s.text.trim())):draft.sections.findIndex(s=>/^(?:Signatures$|Authentication$|Party A:|Customer: \[Customer signature|Discloser: \[Discloser signature|\[Signature blocks|\[Optional schedules|\d+\. Execution\b)/i.test(s.text.trim()));
   const starter=draft.template==='NOX-T000'?draft.sections.findIndex(s=>s.text==='[Start writing here. Insert clauses from the approved library or AI suggestions.]'&&!draft.values[s.text.slice(1,-1)]?.trim()):-1;
   const index=starter>=0?starter:before<0?draft.sections.length:before;
   undo.push(structuredClone(draft.sections));
@@ -485,7 +486,7 @@ function edit(panel){
   for(const n of [10,11,12,13,14])size.add(new Option(n+' pt',n,false,n===draft.size));
   style.onchange=()=>{draft.style=style.value;changed()};
   size.onchange=()=>{draft.size=Number(size.value);changed()};
-  panel.append(row(style,size),input('Letterhead (optional)',draft.heading,v=>draft.heading=v,{max:150}),
+  panel.append(row(style,size),input('Letterhead (optional)',draft.heading,v=>draft.heading=v,{max:1000,multi:!!template.header}),
     input('Document title',draft.title,v=>draft.title=v,{max:140}),history);
   draft.sections.forEach((section,i)=>{
     const div=node('div',undefined,'block');
@@ -657,7 +658,7 @@ async function review(panel){
     const pages=layout(draft);
     const blob=await exportPdf(pages);
     if(revision!==rev)return;
-    const name=template.source?.replace(/\.docx$/i,'')||draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
+    const name=template.source?.replace(/\.docx?$/i,'')||draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
     pdfUrl=URL.createObjectURL(blob);
     const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';
     status.textContent='Your PDF is ready. Check all pages before using it.';
@@ -719,7 +720,7 @@ function actions(panel,blob,name){
   const select=node('select');select.setAttribute('aria-label','Stamping and signing options');
   for(const [key,label] of [['stamp','eStamp preview'],['sign','eSign sandbox'],['both','eStamp + eSign preview']])select.add(new Option(label,key));
   const consent=node('label',undefined,'consent'),box=node('input');box.type='checkbox';
-  consent.append(box,/^NOX-T\d{3}/.test(name)
+  consent.append(box,draft.source||/^NOX-T\d{3}/.test(name)
     ?'I reviewed this PDF, resolved the alternatives and confirmed applicable stamp duty, signing eligibility, formalities and legal approval.'
     :'I reviewed this PDF.');
   const next=button('Continue in a new tab ↗',()=>sendPdf(blob,name,select.value),'primary');

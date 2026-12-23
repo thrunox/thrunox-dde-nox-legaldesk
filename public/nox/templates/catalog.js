@@ -1,3 +1,4 @@
+import {corporate} from './corporate.js';
 import {phaseOne,openInstructions} from './phase-one.js';
 // Bracketed labels become guided fields. Repeated labels share a value.
 export const catalog = [];
@@ -175,6 +176,12 @@ for(const t of phaseOne){
   const fields=[...new Set([...t.blocks.join(' ').matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]))];
   if(t.id==='NOX-T000')fields.unshift('Document title');
   catalog.push({...t,fields,type,summary,signing:'',notice:open?openInstructions:t.notice});
+}
+for(const t of corporate){
+  const text=[t.header,...t.blocks].join(' ');
+  const fields=[...new Set([...text.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]))];
+  catalog.push({...t,group:'Corporate',fields,signing:'',options:[],
+    notice:'Use Letterhead & logo for branding. Set your optional header and footer in Customize. Review all wording before execution.'});
 }
 export const categories = [...new Set(catalog.map(t=>t.group))];
 export const featured = ['rent','nda','offer','invoice','freelance','experience','resignation','name'];

@@ -24,7 +24,8 @@ $mobileGroups = [
         ['PDF to DOC', 'pdf', '/nox/convert/?tool=pdf-to-doc', 'word docx'],
     ]],
     'OCR & Search' => ['OCR & Search', [
-        ['OCR & Searchable PDF', 'scan', '/nox/ocr/?tool=searchable-pdf', 'ocr recognition scanned extract text searchable'],
+        ['OCR', 'scan', '/nox/ocr/?tool=ocr', 'recognition scanned extract text word docx'],
+        ['Searchable PDF', 'search', '/nox/ocr/?tool=searchable-pdf', 'ocr recognition scanned text'],
     ]],
     'Security' => ['Protect & Unlock PDF', [
         ['Protect PDF', 'lock', '/nox/security/?tool=protect', 'password encrypt lock secure permission'],

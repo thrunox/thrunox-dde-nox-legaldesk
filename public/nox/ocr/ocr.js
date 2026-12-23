@@ -6,22 +6,15 @@ import {makeWord} from '../convert/word.js';
 const $ = selector => document.querySelector(selector);
 const source = $('#source'), run = $('#run'), clear = $('#clear'), download = $('.download');
 const status = $('#status');
-const modeInputs = [...document.querySelectorAll('input[name="output"]')];
-
-const initialParam = new URLSearchParams(location.search).get('tool');
-let searchable = initialParam !== 'ocr';
-
-function syncModeUI(updateUrl = false) {
-  for (const input of modeInputs) {
-    input.checked = (input.value === 'searchable-pdf') === searchable;
-  }
-  run.textContent = searchable ? 'Create searchable PDF' : 'Extract to Word (.docx)';
-  if (updateUrl) {
-    const url = new URL(location.href);
-    url.searchParams.set('tool', searchable ? 'searchable-pdf' : 'ocr');
-    history.replaceState(null, '', url.search);
-  }
-}
+const searchable = new URLSearchParams(location.search).get('tool') === 'searchable-pdf';
+const title = searchable ? 'Searchable PDF' : 'OCR';
+$('h1').textContent = title;
+document.title = title + ' · NOX LegalDesk';
+$('nav a:nth-child(' + (searchable ? 2 : 1) + ')').setAttribute('aria-current', 'page');
+$('#help').textContent = searchable
+  ? 'Add selectable text to scans and download a searchable PDF. Pages with existing text are kept as they are.'
+  : 'Extract printed English text from scans. Review and copy the result or download an editable Word file (.docx).';
+run.textContent = searchable ? 'Create searchable PDF' : 'Extract to Word (.docx)';
 
 function reset() {
   if (download.href) URL.revokeObjectURL(download.href);
@@ -35,17 +28,8 @@ function reset() {
   if (file && run.disabled) $('#error').textContent = 'Choose a nonempty file up to 25 MB.';
 }
 
-for (const input of modeInputs) {
-  input.addEventListener('change', () => {
-    searchable = input.value === 'searchable-pdf';
-    syncModeUI(true);
-    reset();
-  });
-}
-
 source.onchange = reset;
 clear.onclick = () => { source.value = ''; reset(); };
-syncModeUI(false);
 source.disabled = false;
 
 function scaleFor(width, height) {
@@ -205,19 +189,16 @@ async function processFile(file, makeSearchable) {
 
 run.onclick = async () => {
   reset();
-  const makeSearchable = searchable;
-  for (const input of modeInputs) input.disabled = true;
   source.disabled = run.disabled = clear.disabled = true;
   status.textContent = 'Opening file…';
   try {
-    await processFile(source.files[0], makeSearchable);
+    await processFile(source.files[0], searchable);
   } catch (error) {
     status.textContent = '';
     $('#error').textContent = error.name === 'PasswordException'
       ? 'Unlock this PDF first.'
       : error.message || 'Recognition failed. Try a smaller scan.';
   } finally {
-    for (const input of modeInputs) input.disabled = false;
     source.disabled = run.disabled = clear.disabled = false;
   }
 };

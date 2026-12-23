@@ -39,8 +39,9 @@ $noxToolkitItems = array_map($withToolDescription, [
     ['PDF to Image', 'image', 'Save pages as PNG or JPEG images.', 'available', 'convert', false, 'link', '/nox/convert/?tool=pdf-to-image', 'Open PDF to Image'],
     ['DOC to PDF', 'pdf', 'Create a reflowed PDF from Word document text.', 'available', 'convert', false, 'link', '/nox/convert/?tool=doc-to-pdf', 'Open DOC to PDF'],
     ['PDF to DOC', 'pdf', 'Export editable text or page images to Word (.docx).', 'available', 'convert', false, 'link', '/nox/convert/?tool=pdf-to-doc', 'Open PDF to DOC'],
-    ['OCR', 'scan', 'Recognise text in scanned documents.', 'available', 'ocr', false, 'link', '/nox/ocr/?tool=ocr', 'Open OCR'],
-    ['Searchable PDF', 'search', 'Embed selectable text over scans.', 'available', 'ocr', false, 'link', '/nox/ocr/?tool=searchable-pdf', 'Open Searchable PDF'],
+    ['OCR & Searchable PDF', 'scan', 'Make scans searchable or extract text.', 'available', 'ocr', false, 'link', '/nox/ocr/?tool=searchable-pdf', 'Open OCR & Searchable PDF'],
+    ['Protect PDF', 'lock', 'Lock a PDF with an AES-256 password.', 'available', 'security', false, 'link', '/nox/security/?tool=protect', 'Open Protect PDF'],
+    ['Unlock PDF', 'unlock', 'Remove a known password from a PDF.', 'available', 'security', false, 'link', '/nox/security/?tool=unlock', 'Open Unlock PDF'],
     ['Compress PDF', 'layers', 'Reduce file size and compare the result.', 'available', 'edit', false, 'link', '/nox/optimize/?tool=compress', 'Open Compress PDF'],
     ['Verify File Hash', 'hash', 'Check a SHA-256 checksum or compare two files.', 'available', 'review', false, 'link', '/nox/review/?tool=hash', 'Open Verify File Hash'],
     ['Watermark', 'stamp', 'Add text or a logo to selected pages.', 'available', 'edit', false, 'link', '/nox/optimize/?tool=watermark', 'Open Watermark'],
@@ -346,6 +347,7 @@ $noxUseCases = [
           <button type="button" role="tab" data-tk-cat="legal" aria-selected="false">Legal Prep</button>
           <button type="button" role="tab" data-tk-cat="convert" aria-selected="false">Convert</button>
           <button type="button" role="tab" data-tk-cat="ocr" aria-selected="false">OCR &amp; Search</button>
+          <button type="button" role="tab" data-tk-cat="security" aria-selected="false">Security</button>
           <button type="button" role="tab" data-tk-cat="edit" aria-selected="false">Edit &amp; Optimize</button>
           <button type="button" role="tab" data-tk-cat="review" aria-selected="false">Review &amp; Verify</button>
           <button type="button" role="tab" data-tk-cat="all" aria-selected="false">All (<?= count($noxToolkitItems) ?>)</button>

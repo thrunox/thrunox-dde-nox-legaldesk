@@ -25,6 +25,8 @@ $mobileIcons = [
     'download' => '<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
     'upload' => '<path d="M12 15V3M8 7l4-4 4 4M4 15v5h16v-5"/>',
     'hash' => '<path d="m10 3-4 18m12-18-4 18M4 9h17M3 15h17"/>',
+    'lock' => '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    'unlock' => '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>',
     'numbered' => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 11h8m-6 5 2-1v4m-2 0h4"/>',
     'photo-stack' => '<rect x="6" y="3" width="15" height="15" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12M6 15l5-5 3 3 3-3 4 4"/><circle cx="16" cy="7" r="1"/>',
     'photo-page' => '<path d="M5 2h10l4 4v16H5zM14 2v6h5M8 15l3-3 5 5H8z"/>',
@@ -64,8 +66,9 @@ $toolSummaries = [
     'PDF to Image' => 'Save pages as PNG or JPEG files.',
     'DOC to PDF' => 'Create a PDF from Word text.',
     'PDF to DOC' => 'Save text or page images as DOCX.',
-    'OCR' => 'Extract text from scanned pages.',
-    'Searchable PDF' => 'Make text in scans searchable.',
+    'OCR & Searchable PDF' => 'Make scans searchable or extract text.',
+    'Protect PDF' => 'Lock a PDF with an AES-256 password.',
+    'Unlock PDF' => 'Remove a known password from a PDF.',
     'Compress PDF' => 'Reduce the file size for sharing.',
     'Watermark' => 'Mark pages as draft or confidential.',
     'Compare PDF' => 'Find changes between two versions.',
@@ -76,7 +79,7 @@ $mobileToolCard = static function (array $tool, ?string $label = null, bool $cat
     if (!$catalog) {
         $icon = ['Pagination'=>'numbered', 'Image to PDF'=>'photo-stack', 'PDF to Image'=>'photo-page'][$name] ?? $icon;
     }
-    $directTool = str_starts_with($action, '/nox/ocr/?tool=') || str_starts_with($action, '/nox/review/?tool=') || str_starts_with($action, '/nox/optimize/?tool=') || str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
+    $directTool = str_starts_with($action, '/nox/ocr/?tool=') || str_starts_with($action, '/nox/security/?tool=') || str_starts_with($action, '/nox/review/?tool=') || str_starts_with($action, '/nox/optimize/?tool=') || str_starts_with($action, '/nox/convert/?tool=') || str_starts_with($action, '/nox/organize/?mode=') || str_starts_with($action, '/nox/prepare/?tool=');
     $status = $directTool ? 'Available' : match ($action) {
         'merge' => '',
         '/nox/split-pdf/' => 'Available',

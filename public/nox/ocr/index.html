@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>OCR &amp; Search · NOX LegalDesk</title>
+<title>OCR &amp; Searchable PDF · NOX LegalDesk</title>
 <link rel="icon" href="/logo.png">
 <link rel="stylesheet" href="/shared/fonts.css">
 <link rel="stylesheet" href="/shared/tokens.css">
@@ -13,31 +13,30 @@
 body{margin:0;background:var(--thx-bg-subtle);color:var(--thx-ink);font:16px/1.55 var(--thx-font-sans)}
 main,header div{width:min(760px,92%);margin:auto}
 header{background:var(--thx-brand-header);color:white;padding:calc(8px + env(safe-area-inset-top)) 0 8px}
-header div,li,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header div,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header a{margin-left:auto;color:white;padding:10px 12px;background:#ffffff10;border:1px solid #ffffff30;border-radius:12px;text-decoration:none;font-size:14px}
 header strong span{color:var(--thx-brand-ink)}
 main{padding:36px 0}
-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:8px}
-nav a,button,.download{display:inline-block;text-align:center;border-radius:8px;padding:10px 12px;background:white;color:inherit;border:1px solid #bccbd6;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
-nav [aria-current]{background:var(--thx-brand-ink);color:var(--thx-gold-ink);border-color:var(--thx-gold)}
+button,.download{display:inline-block;text-align:center;border-radius:8px;padding:10px 14px;background:white;color:inherit;border:1px solid #bccbd6;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
 .primary{color:white;background:var(--thx-navy);border-color:var(--thx-navy)}
 h1{font-size:clamp(24px,4vw,32px);line-height:1.2;margin:0;border-left:4px solid var(--thx-gold);padding-left:12px}
 section{padding:clamp(16px,4vw,32px);margin:20px 0;background:white;border:1px solid #d4dfe6;border-radius:14px}
 p{color:var(--thx-muted)}
-.pick{position:relative;display:block;padding:24px 16px;background:var(--thx-gold-soft);border:1px dashed var(--thx-gold-deep);cursor:pointer;border-radius:10px;text-align:center;font-weight:600}
+.modes{border:0;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.modes legend{font-weight:700;font-size:14px;color:var(--thx-ink);margin-bottom:8px}
+.mode{position:relative;display:flex;align-items:flex-start;gap:10px;padding:14px;border:1.5px solid #cfdbe4;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.mode:has(input:checked){border-color:var(--thx-gold);background:var(--thx-gold-soft)}
+.mode:has(input:focus-visible){outline:3px solid var(--thx-focus);outline-offset:2px}
+.mode input{margin:4px 0 0;accent-color:var(--thx-navy);flex:0 0 auto}
+.mode strong{display:block;font-size:15px;color:var(--thx-ink);line-height:1.3}
+.mode small{display:block;margin-top:3px;font-size:13px;color:var(--thx-muted);line-height:1.4}
+.pick{position:relative;display:block;margin-top:18px;padding:24px 16px;background:var(--thx-gold-soft);border:1px dashed var(--thx-gold-deep);cursor:pointer;border-radius:10px;text-align:center;font-weight:600}
 .pick svg{display:block;margin:0 auto 8px;color:var(--thx-gold-deep)}
 .pick:focus-within{outline:3px solid var(--thx-focus);outline-offset:3px}
 .pick:active{background:var(--thx-brand-ink)}
 .pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #limits{margin-top:6px;font-size:13px;color:var(--thx-muted)}
-input,select{display:block;margin:10px auto;max-width:100%;font:inherit}
-select,input::file-selector-button{padding:9px;border-radius:6px;background:white;color:inherit;border:1px solid #a4b7c6;cursor:pointer}
-select{margin-left:0}
 small{display:block;font-weight:400}
-ol{padding:0;list-style:none}
-li{border-bottom:1px solid #dde6eb;padding:8px 0;gap:6px}
-li span{flex:1;overflow-wrap:anywhere;min-width:70px}
-li button{padding:5px 10px}
 .actions{margin-top:22px}
 .download{background:var(--thx-brand-ink);color:var(--thx-gold-ink);border-color:var(--thx-gold);overflow-wrap:anywhere;max-width:100%}
 button:disabled{cursor:default;opacity:.48}
@@ -45,20 +44,19 @@ button:disabled{cursor:default;opacity:.48}
 #status{margin-bottom:0;overflow-wrap:anywhere}
 #preview textarea{color-scheme:light;background:#fff;color:#11253a;-webkit-text-fill-color:currentColor;opacity:1;caret-color:currentColor}
 #error{color:#9a321f}
-a,button,select,input::file-selector-button{min-height:44px;touch-action:manipulation}
-li button{min-width:44px}
+#preview{display:block;margin-top:16px;font-weight:600}
+#preview textarea{margin-top:6px;border:1px solid #bccbd6;border-radius:8px;resize:vertical}
+a,button{min-height:44px;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--thx-focus);outline-offset:2px}
 @media(max-width:720px){
  main{padding:16px 0 calc(28px + env(safe-area-inset-bottom))}
- nav{grid-template-columns:repeat(2,minmax(0,1fr))}
- nav a,button,.download{padding:12px 5px;font-size:14px;border-radius:13px;box-shadow:0 2px 0 #0f172a12}
- nav a:active,button:enabled:active,.download:active{box-shadow:inset 0 2px 6px #0f172a30}
+ .modes{grid-template-columns:1fr}
+ button,.download{padding:12px 10px;font-size:14px;border-radius:13px;box-shadow:0 2px 0 #0f172a12}
+ button:enabled:active,.download:active{box-shadow:inset 0 2px 6px #0f172a30}
  section{margin:16px 0;border-radius:18px}
  .actions>*{flex:1}
  .actions .download{flex-basis:100%}
  .pick{padding:18px 10px}
- select{width:100%}
- li span{flex-basis:100%}
 }
 </style>
 <link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
@@ -66,12 +64,26 @@ li button{min-width:44px}
 <body>
 <header><div><strong>NOX <span>LegalDesk</span></strong><a href="/nox/#nox-tools">← PDF Tools</a></div></header>
 <main>
-<nav aria-label="OCR and search">
-<a href="?tool=ocr">OCR</a><a href="?tool=searchable-pdf">Searchable PDF</a>
-</nav>
 <section>
-<h1>OCR</h1>
-<p id="help"></p>
+<h1>OCR &amp; Searchable PDF</h1>
+<p id="help">Turn scanned PDFs or images into searchable, selectable documents or extract their printed English text—all on your device.</p>
+<fieldset class="modes" id="outputMode">
+  <legend>What would you like to create?</legend>
+  <label class="mode">
+    <input type="radio" name="output" value="searchable-pdf" checked>
+    <span>
+      <strong>Searchable PDF (.pdf)</strong>
+      <small>Keeps scanned pages looking the same and adds selectable, searchable text. Existing text pages stay untouched.</small>
+    </span>
+  </label>
+  <label class="mode">
+    <input type="radio" name="output" value="ocr">
+    <span>
+      <strong>Extract plain text (.txt)</strong>
+      <small>Pulls out printed English text so you can review, copy, or save it as a text file.</small>
+    </span>
+  </label>
+</fieldset>
 <label class="pick">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 16V3m-6 6 6-6 6 6"/></svg>
 Choose a scanned PDF or image
@@ -79,7 +91,7 @@ Choose a scanned PDF or image
 <small id="limits">English · PDF, JPG, PNG or WebP · Up to 25 MB and 50 pages</small></label>
 <p id="filename" style="overflow-wrap:anywhere"></p>
 <div class="actions">
-<button id="run" class="primary" disabled>Extract text</button>
+<button id="run" class="primary" disabled>Create searchable PDF</button>
 <button id="clear" disabled>Clear</button>
 <a class="download" hidden></a>
 </div>

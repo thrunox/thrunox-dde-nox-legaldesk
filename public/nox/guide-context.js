@@ -5,6 +5,8 @@ const groups={
   Organize:['Want to rearrange your PDF?','Organize pages','Merge, split, rotate or remove pages'],
   Legal:['Getting a document ready to file?','Prepare a document','Number pages, add bookmarks or build an index'],
   Convert:['Want to change a file format?','Convert files','Move between PDF, Word and images'],
+  'OCR & Search':['Working with a scanned document?','OCR & searchable PDF','Make scans searchable or extract text'],
+  Security:['Want to lock or unlock a PDF?','Protect & unlock','Add or remove a PDF password locally'],
   'Edit & Optimize':['Want to edit your PDF?','Edit & optimize','Compress a PDF or add a watermark'],
   'Review & Verify':['Want to check a file?','Review & verify','Compare versions or check a file hash']
 };

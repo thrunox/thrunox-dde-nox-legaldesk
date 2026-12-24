@@ -38,6 +38,8 @@ $methods = [
   <script type="module" src="<?= $asset('split.js') ?>&amp;preview=<?= filemtime(__DIR__ . '/view.js') ?>"></script>
 <link rel="modulepreload" href="/nox/guide.js?v=quiet-ui1">
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
+<link rel="stylesheet" href="/shared/theme.css?v=1">
+<script src="/shared/theme.js?v=1"></script>
 </head>
 <body class="sp-body">
   <a class="sp-skip" href="#sp-main">Skip to Split PDF</a>
@@ -45,7 +47,7 @@ $methods = [
   <main class="sp-main" id="sp-main" data-state="empty">
     <nav class="sp-crumbs" aria-label="Breadcrumb">
       <a href="/nox/">NOX LegalDesk</a><span aria-hidden="true">/</span>
-      <a href="/nox/#nox-tools">PDF Tools</a><span aria-hidden="true">/</span>
+      <a href="/nox/tools/">PDF Tools</a><span aria-hidden="true">/</span>
       <span aria-current="page">Split PDF</span>
     </nav>
     <p id="sp-error" class="sp-message sp-error" role="alert" tabindex="-1"></p>
@@ -93,7 +95,7 @@ $methods = [
           <details><summary>What page numbers does the splitter use?</summary><p>Page numbering starts at the first physical page. Numbering printed on a page or shown in a document’s bookmarks may differ.</p></details>
           <details><summary>Can I recover skipped pages from the original?</summary><p>Yes. The splitter creates new files and leaves your source PDF unchanged. Extracting pages is not a redaction or sanitization method.</p></details>
         </section>
-        <section aria-labelledby="sp-related"><h2 id="sp-related">Related NOX tools</h2><p><a href="/nox/#tool-merge">Merge PDFs on your device</a> · <a href="/nox/#nox-tools">Explore the PDF Toolkit</a></p></section>
+        <section aria-labelledby="sp-related"><h2 id="sp-related">Related NOX tools</h2><p><a href="/nox/#tool-merge">Merge PDFs on your device</a> · <a href="/nox/tools/">Explore the PDF Toolkit</a></p></section>
       </div>
     </section>
 
@@ -222,7 +224,7 @@ $methods = [
         <p id="sp-zip-status" role="status"></p>
       </div>
       <ol id="sp-output-list" role="list" class="sp-output-list"></ol>
-      <p><a href="/nox/#tool-merge">Merge PDF</a> · <a href="/nox/#nox-tools">Explore PDF tools</a></p>
+      <p><a href="/nox/#tool-merge">Merge PDF</a> · <a href="/nox/tools/">Explore PDF tools</a></p>
     </section>
 
     <input id="sp-file" type="file" accept=".pdf,application/pdf" hidden>

@@ -16,9 +16,11 @@ $version = max(filemtime(__DIR__.'/court.js'), filemtime(__DIR__.'/rebuild.js'),
 <link rel="stylesheet" href="editor.css?v=<?= $version ?>">
 <script type="module" src="editor.js?v=<?= $version ?>"></script>
 <link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
+<link rel="stylesheet" href="/shared/theme.css?v=1">
+<script src="/shared/theme.js?v=1"></script>
 </head>
 <body>
-<header><a href="/nox/">NOX <strong>LegalDesk</strong></a><a href="/nox/#nox-tools">← PDF tools</a></header>
+<header><a href="/nox/">NOX <strong>LegalDesk</strong></a><a href="/nox/tools/">← PDF tools</a></header>
 <main>
 <div class="top">
   <div><h1>Legal document preparation</h1><p id="filename">Number pages, link sections and organize supporting PDFs.</p></div>

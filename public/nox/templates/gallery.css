@@ -1,0 +1,1861 @@
+/* NOX LegalDesk · Stacked Albums Gallery (v6)
+   Full-page dark obsidian canvas inspired by the classic iPad "Albums" stacked-sheet gallery.
+   Real white-bordered A4 document stacks sit directly on pure black with dramatic hover fan-out. */
+
+body:has(#gallery:not([hidden])) {
+  position: relative;
+  background: #030406;
+  color: #f1f5f9;
+}
+
+/* Dark obsidian legal drafting-desk backdrop (13 KB WebP) + whisper vignette */
+body:has(#gallery:not([hidden]))::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 18%, rgba(242, 202, 129, 0.065), transparent 64%),
+    radial-gradient(ellipse 100% 90% at 50% 50%, rgba(5, 8, 12, 0.14) 38%, rgba(2, 4, 7, 0.62) 100%),
+    url('albums-desk-bg.webp?v=v9') center / cover no-repeat,
+    #05070b;
+}
+
+/* Faint architectural blueprint drafting watermark gently breathing over the leather desk */
+body:has(#gallery:not([hidden]))::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('gallery-drafting-pattern.svg?v=v3') 24px 16px / 520px 520px repeat;
+  filter: invert(1) brightness(1.4);
+  opacity: 0.075;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#gallery:not([hidden]))::after {
+    animation: deskBreath 14s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes deskBreath {
+  from { opacity: 0.055; }
+  to { opacity: 0.11; }
+}
+
+/* Clean active pill — remove redundant underline from ui-polish.css */
+header nav a[aria-current="page"],
+#gallery #tabs button[aria-pressed="true"] {
+  text-decoration: none;
+}
+
+/* Sleek dark-chrome header matching the iPad top bar */
+@media (min-width: 821px) {
+  body:has(#gallery:not([hidden])) header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: linear-gradient(180deg, rgba(28, 32, 38, 0.96) 0%, rgba(11, 13, 17, 0.96) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+@media (max-width: 820px) {
+  body:has(#gallery:not([hidden])) header {
+    background: linear-gradient(180deg, #1b1f25 0%, #090b0f 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+}
+
+body:has(#gallery:not([hidden])) main,
+body:has(#gallery:not([hidden])) .bar {
+  width: min(1240px, 94%);
+}
+
+body:has(#gallery:not([hidden])) main {
+  padding-top: 16px;
+}
+
+#gallery {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --sans: 'Manrope', var(--thx-font-sans, system-ui), -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --gold: #c89641;
+  --gold-soft: #f2ca81;
+  --chrome-line: rgba(255, 255, 255, 0.16);
+  --chrome-bg: linear-gradient(180deg, #272b32 0%, #15181d 100%);
+  --chrome-active: linear-gradient(180deg, #4b525c 0%, #2a2e35 100%);
+  font-family: var(--sans);
+  color: #e8edf2;
+}
+
+/* ── Classic Dark-Chrome Top Toolbar (no bulky hero!) ─── */
+#gallery .albums-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 14px;
+  margin-bottom: 28px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(32, 36, 43, 0.92) 0%, rgba(14, 17, 21, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.albums-bar-top {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) auto minmax(200px, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+/* Subtle inline search box on left */
+#gallery .albums-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  max-width: 280px;
+  min-width: 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#gallery .albums-search:focus-within {
+  border-color: rgba(242, 202, 129, 0.65);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(242, 202, 129, 0.22);
+}
+
+#gallery .albums-search svg {
+  width: 15px;
+  height: 15px;
+  color: #9aa3ae;
+  flex: none;
+}
+
+#gallery .albums-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+#gallery .albums-search input::placeholder {
+  color: #7d8793;
+}
+
+#gallery .albums-search input:focus {
+  outline: none;
+}
+
+.search-clear {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.search-kbd {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: #8c96a3;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  padding: 1px 5px;
+  pointer-events: none;
+}
+
+/* Centered iconic segmented control (Photos | Albums | Faces | Places vibe!) */
+#gallery #tabs {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#gallery #tabs button {
+  position: relative;
+  min-height: 36px;
+  padding: 6px 15px;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  background: var(--chrome-bg);
+  color: #cfd6de;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+  transition: background 0.18s, color 0.18s;
+}
+
+#gallery #tabs button:last-child {
+  border-right: 0;
+}
+
+#gallery #tabs button:hover:not([aria-pressed="true"]) {
+  background: linear-gradient(180deg, #323740 0%, #1c2026 100%);
+  color: #ffffff;
+}
+
+#gallery #tabs button[aria-pressed="true"] {
+  background: var(--chrome-active);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Preserve exact textContent for tests while showing crisp subtle count pill */
+#gallery #tabs button[data-count]::after {
+  content: attr(data-count);
+  margin-left: 5px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+#gallery #tabs button[aria-pressed="true"][data-count]::after {
+  color: var(--gold-soft);
+}
+
+/* Right dark-chrome action buttons */
+#gallery .galleryActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+#gallery .galleryActions button,
+#gallery .galleryActions select,
+#gallery #sortBy {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--chrome-bg);
+  color: #eef2f6;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+#gallery .galleryActions button:hover,
+#gallery .galleryActions select:hover,
+#gallery #sortBy:hover {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: linear-gradient(180deg, #323740 0%, #1d2128 100%);
+}
+
+#gallery #createTemplate {
+  background: linear-gradient(180deg, #d7a650 0%, #a57422 100%);
+  border-color: rgba(242, 202, 129, 0.65);
+  color: #161006;
+  text-shadow: none;
+}
+
+#gallery #createTemplate:hover {
+  background: linear-gradient(180deg, #e5b865 0%, #b88329 100%);
+}
+
+/* Compact secondary sub-bar inside toolbar */
+.albums-bar-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.albums-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+#albumsBack {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(242, 202, 129, 0.4);
+  background: rgba(242, 202, 129, 0.1);
+  color: var(--gold-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#albumsBack:hover {
+  background: rgba(242, 202, 129, 0.2);
+}
+
+#gallery .albums-bar-sub h1 {
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.albums-stats {
+  font-size: 12px;
+  color: #8f99a6;
+  font-weight: 500;
+}
+
+.albums-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#gallery #category {
+  max-width: 210px;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+  background-color: #16191e;
+  color: #e8edf2;
+  color-scheme: dark;
+}
+
+#gallery #category option {
+  background: #16191e;
+  color: #f1f5f9;
+}
+
+#gallery #sortBy {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color-scheme: dark;
+}
+
+#gallery #sortBy option {
+  background: #16191e;
+  color: #f1f5f9;
+}
+
+.view-toggle {
+  display: inline-flex;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+#gallery .view-toggle button {
+  min-height: 30px;
+  min-width: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #9ba5b1;
+  display: grid;
+  place-items: center;
+}
+
+#gallery .view-toggle button svg { width: 15px; height: 15px; }
+#gallery .view-toggle button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* ── SIGNATURE: Stacked White-Bordered Category Albums! ─ */
+.albums-section {
+  margin: 0 0 42px;
+}
+
+.albums-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 38px 28px;
+  padding: 12px 6px 8px;
+}
+
+.album-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+#gallery .album-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 4px 6px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #e5e9ee;
+  cursor: pointer;
+  text-align: center;
+}
+
+#gallery .album-btn:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 6px;
+}
+
+/* Sibling focus dimming when inspecting an album stack */
+.albums-grid:has(.album-btn:hover) .album-tile:not(:has(.album-btn:hover)) {
+  opacity: 0.66;
+  transition: opacity 0.28s var(--ease-out);
+}
+.albums-tile, .album-tile {
+  transition: opacity 0.28s var(--ease-out);
+}
+
+/* The 3-sheet Polaroid/A4 stack sitting straight on the dark legal desk! */
+.album-stack {
+  position: relative;
+  width: min(192px, 86%);
+  aspect-ratio: 0.84;
+  margin-bottom: 18px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  perspective: 900px;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+
+/* Warm museum overhead spotlight halo behind hovered stack */
+.album-stack::before {
+  content: '';
+  position: absolute;
+  inset: -18px -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 202, 129, 0.32) 0%, rgba(200, 150, 65, 0.1) 42%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.38s var(--ease-out), transform 0.48s var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#gallery .album-btn:hover .album-stack::before,
+#gallery .album-btn:focus-visible .album-stack::before {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.stack-sheet {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 0.72;
+  background: #ffffff;
+  border: 5px solid #ffffff;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.78),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: transform 0.46s var(--ease-spring), box-shadow 0.36s var(--ease-out), filter 0.3s;
+  transform-origin: center 72%;
+  will-change: transform;
+}
+
+.stack-sheet .mini {
+  width: 100%;
+  display: block;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* Glossy diagonal light sheen sweep across top white A4 sheet on hover */
+.stack-sheet[data-layer="0"]::before {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  z-index: 4;
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.72) 48%, rgba(242, 202, 129, 0.28) 52%, transparent 64%);
+  transform: translateX(-110%) skewX(-16deg);
+  pointer-events: none;
+}
+
+/* Iconic messy-yet-neat 3-sheet fan matching the iPad Albums screenshot! */
+.stack-sheet[data-layer="2"] {
+  z-index: 1;
+  transform: translate(-11px, 4px) rotate(-8.5deg) scale(0.95);
+  filter: brightness(0.84);
+  background: #e9edf2;
+}
+.stack-sheet[data-layer="1"] {
+  z-index: 2;
+  transform: translate(11px, 2px) rotate(6.8deg) scale(0.97);
+  filter: brightness(0.92);
+  background: #f2f5f8;
+}
+.stack-sheet[data-layer="0"] {
+  z-index: 3;
+  transform: translate(0, 0) rotate(0deg) scale(1);
+}
+
+/* Subtle dark inner border shimmer so top white frame pops like glossy print paper */
+.stack-sheet[data-layer="0"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  pointer-events: none;
+}
+
+/* Dramatic hover / focus fan-out + 3D cursor tilt + glossy sheen sweep! */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #gallery .album-btn:hover .stack-sheet[data-layer="2"],
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="2"] {
+    transform: translate(-42px, 0px) rotate(-19deg) scale(0.98) rotateX(var(--rx)) rotateY(var(--ry));
+    filter: brightness(0.98);
+    box-shadow: 0 22px 42px rgba(0, 0, 0, 0.85);
+  }
+  #gallery .album-btn:hover .stack-sheet[data-layer="1"],
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="1"] {
+    transform: translate(42px, -2px) rotate(16.5deg) scale(0.99) rotateX(var(--rx)) rotateY(var(--ry));
+    filter: brightness(1);
+    box-shadow: 0 22px 42px rgba(0, 0, 0, 0.85);
+  }
+  #gallery .album-btn:hover .stack-sheet[data-layer="0"],
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="0"] {
+    transform: translate(0, -14px) scale(1.08) rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow:
+      0 30px 56px rgba(0, 0, 0, 0.92),
+      0 0 0 1.5px rgba(242, 202, 129, 0.8),
+      0 0 28px rgba(242, 202, 129, 0.25);
+  }
+  #gallery .album-btn:hover .stack-sheet[data-layer="0"]::before {
+    animation: sheenSweep 0.78s var(--ease-out) forwards;
+  }
+}
+
+/* Classic centered label with animated expanding gold underline! */
+.album-title {
+  position: relative;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #f1f5f9;
+  line-height: 1.3;
+  padding-bottom: 3px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  transition: color 0.22s, transform 0.26s var(--ease-out);
+}
+
+.album-title::after {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 1.5px;
+  margin: 4px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold-soft), transparent);
+  transform: scaleX(0);
+  transition: transform 0.3s var(--ease-out);
+}
+
+#gallery .album-btn:hover .album-title {
+  color: var(--gold-soft);
+  transform: translateY(-2px);
+}
+
+#gallery .album-btn:hover .album-title::after {
+  transform: scaleX(1);
+}
+
+.album-count {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #9aa4b2;
+  transition: color 0.22s, transform 0.26s var(--ease-out);
+}
+
+#gallery .album-btn:hover .album-count {
+  color: #e5d2aa;
+  transform: translateY(-1px);
+}
+
+@keyframes sheenSweep {
+  from { transform: translateX(-115%) skewX(-16deg); }
+  to { transform: translateX(120%) skewX(-16deg); }
+}
+
+/* ── Results Heading Divider (subtle on pure black) ───── */
+#gallery .results-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 14px;
+  margin: 0 0 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.results-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#gallery #heading {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #f8fafc;
+  margin: 0;
+}
+
+#gallery #count {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #8f9aa8;
+  font-weight: 600;
+}
+
+/* ── Individual Template Prints Floating on Pure Black ── */
+#gallery #cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 34px 26px;
+  margin: 0 0 28px;
+  padding: 4px 6px;
+}
+
+/* NO bulky white card container — crisp print floating straight on obsidian! */
+#gallery #cards article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+  transition: transform 0.25s var(--ease-out);
+}
+
+#gallery #cards article .cardOpen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+  color: #e8edf2;
+  cursor: pointer;
+}
+
+/* White-framed glossy print thumbnail */
+#gallery .thumb {
+  position: relative;
+  isolation: isolate;
+  width: min(192px, 86%);
+  aspect-ratio: 0.74;
+  height: auto;
+  margin: 0 auto 14px;
+  padding: 0;
+  border-radius: 2px;
+  border: 6px solid #ffffff;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.78),
+    0 2px 6px rgba(0, 0, 0, 0.52);
+  transition: transform 0.34s var(--ease-spring), box-shadow 0.3s var(--ease-out);
+}
+
+#gallery .thumb::before,
+#gallery .thumb::after {
+  display: none;
+}
+
+#gallery .thumb .mini {
+  position: relative;
+  inset: auto;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Individual print spotlight, sibling dimming, 3D tilt & sheen sweep on hover */
+#gallery #cards[data-view="grid"]:has(article:hover) article:not(:hover) {
+  opacity: 0.72;
+}
+#gallery #cards article {
+  transition: transform 0.28s var(--ease-out), opacity 0.28s var(--ease-out);
+}
+#gallery .thumb::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -20% -60%;
+  z-index: 2;
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.72) 48%, rgba(242, 202, 129, 0.24) 52%, transparent 64%);
+  transform: translateX(-115%) skewX(-16deg);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #gallery #cards[data-view="grid"] article:hover .thumb {
+    transform: perspective(900px) translateY(-10px) scale(1.06) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    box-shadow:
+      0 28px 54px rgba(0, 0, 0, 0.92),
+      0 0 0 1.5px rgba(242, 202, 129, 0.8),
+      0 0 28px rgba(242, 202, 129, 0.24);
+  }
+  #gallery #cards[data-view="grid"] article:hover .thumb::after {
+    animation: sheenSweep 0.78s var(--ease-out) forwards;
+  }
+  #gallery #cards[data-view="grid"] article:hover .cardOpen h3 {
+    color: var(--gold-soft);
+  }
+}
+
+/* Clean micro badges on the print */
+#gallery .thumb > span.thumb-type {
+  position: absolute;
+  top: auto;
+  right: auto;
+  left: 5px;
+  bottom: 5px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: rgba(10, 14, 20, 0.88);
+  color: #f8fafc;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  height: auto;
+  width: auto;
+}
+
+#gallery .thumb > span.thumb-code {
+  position: absolute;
+  bottom: auto;
+  right: auto;
+  left: 5px;
+  top: 5px;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #141c24;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  height: auto;
+  width: auto;
+}
+
+#gallery .thumb > span.thumb-peek {
+  display: none;
+}
+
+/* Star button cleanly positioned at top-right of the print frame */
+#gallery #cards article .star {
+  position: absolute;
+  z-index: 4;
+  top: 6px;
+  right: max(calc((100% - min(192px, 86%)) / 2 + 6px), 6px);
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 14, 20, 0.76);
+  color: #cbd5e1;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(6px);
+  transition: transform 0.2s var(--ease-out), background 0.2s, color 0.2s, opacity 0.2s;
+}
+#gallery #cards article .star::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+#gallery #cards article .star[aria-pressed="true"] {
+  background: #231907;
+  border-color: var(--gold-soft);
+  color: var(--gold-soft);
+}
+#gallery #cards article .star.pop {
+  animation: starPop 0.34s var(--ease-out);
+}
+
+/* Minimal centered captions underneath each print (matching screenshot!) */
+#gallery .cardOpen small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8f9aa8;
+  margin-bottom: 3px;
+}
+
+#gallery .cardOpen h3 {
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: #f1f5f9;
+  margin: 0 0 3px;
+  max-width: 220px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+
+#gallery .cardOpen p {
+  display: none;
+}
+
+#gallery #cards article > span.card-meta {
+  font-size: 11px;
+  color: #6d7785;
+  margin-top: 0;
+  padding: 0 0 8px;
+}
+
+.meta-pill {
+  display: none;
+}
+
+/* Subtle dark-chrome action pills directly beneath each print */
+#gallery #cards article .row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 196px;
+  margin-top: auto;
+  opacity: 0.72;
+  transition: opacity 0.2s;
+}
+
+#gallery #cards article:hover .row,
+#gallery #cards article:focus-within .row {
+  opacity: 1;
+}
+
+#gallery #cards article .row button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  flex: 1 1 42%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+#gallery #cards article .row button:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+#gallery #cards article .row button.primary {
+  background: rgba(242, 202, 129, 0.16);
+  border-color: rgba(242, 202, 129, 0.42);
+  color: var(--gold-soft);
+}
+
+#gallery #cards article .row button.primary:hover {
+  background: var(--gold-soft);
+  border-color: var(--gold-soft);
+  color: #161006;
+}
+
+/* ── Compact List View Mode on Obsidian ───────────────── */
+#gallery #cards[data-view="list"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+#gallery #cards[data-view="list"] article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-rows: auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#gallery #cards[data-view="list"] article:hover {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(242, 202, 129, 0.35);
+}
+
+#gallery #cards[data-view="list"] .cardOpen {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  text-align: left;
+}
+
+#gallery #cards[data-view="list"] .thumb {
+  grid-row: 1 / 4;
+  width: 48px;
+  margin: 0;
+  border-width: 3px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+#gallery #cards[data-view="list"] .thumb > span {
+  display: none;
+}
+
+#gallery #cards[data-view="list"] .cardOpen h3 {
+  max-width: none;
+  min-height: 0;
+  -webkit-line-clamp: 1;
+  margin: 0;
+}
+
+#gallery #cards[data-view="list"] .cardOpen small {
+  margin: 0 0 2px;
+}
+
+#gallery #cards[data-view="list"] article > span.card-meta {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0;
+  white-space: nowrap;
+}
+
+#gallery #cards[data-view="list"] article .star {
+  position: static;
+  grid-column: 3;
+  grid-row: 1;
+}
+
+#gallery #cards[data-view="list"] article .row {
+  grid-column: 4;
+  grid-row: 1;
+  width: auto;
+  max-width: none;
+  opacity: 1;
+  flex-wrap: nowrap;
+}
+#gallery #cards[data-view="list"] article .row button {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+
+/* ── More, Empty & Footnote ───────────────────────────── */
+#gallery #more {
+  display: block;
+  margin: 18px auto 12px;
+  min-height: 42px;
+  padding: 9px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: var(--chrome-bg);
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+#gallery #more:hover {
+  border-color: var(--gold-soft);
+  color: var(--gold-soft);
+}
+
+#gallery #cards .empty {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  text-align: center;
+}
+
+#gallery .footnote {
+  margin: 18px auto 0;
+  padding: 10px 16px;
+  max-width: 680px;
+  text-align: center;
+  font-size: 12px;
+  color: #6d7785;
+}
+
+/* ── Motion Choreography ──────────────────────────────── */
+@keyframes stackRiseIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes starPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28) rotate(-8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .album-tile {
+    animation: stackRiseIn 0.42s var(--ease-out) both;
+    animation-delay: calc(min(var(--i, 0), 11) * 28ms);
+  }
+  #gallery #cards article.anim-in {
+    animation: stackRiseIn 0.38s var(--ease-out) both;
+    animation-delay: calc(min(var(--i, 0), 11) * 26ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(#gallery:not([hidden]))::after {
+    animation: none !important;
+  }
+  #gallery :not(.flip-leaf):not(.flip-book):not(.book-under):not(.leaf-face) {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Responsive Breakpoints (matching iPad 3-col / phone 2-col!) ── */
+@media (max-width: 1080px) {
+  .albums-bar-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #gallery #tabs {
+    grid-column: 1 / -1;
+    justify-self: center;
+    order: -1;
+  }
+  .albums-grid,
+  #gallery #cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
+}
+
+@media (max-width: 820px) {
+  #gallery .albums-toolbar {
+    padding: 10px 12px;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .albums-bar-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  #gallery .albums-search {
+    max-width: none;
+    width: 100%;
+  }
+  #gallery #tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    order: -1;
+  }
+  #gallery #tabs button {
+    min-height: 40px;
+    padding: 5px 4px;
+    font-size: 11.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: center;
+  }
+  #gallery #tabs button:nth-child(3n) {
+    border-right: 0;
+  }
+  #gallery #tabs button:nth-child(n+4) {
+    border-bottom: 0;
+  }
+  #gallery .galleryActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  #gallery .galleryActions button {
+    min-height: 40px;
+  }
+  .albums-bar-right {
+    width: 100%;
+  }
+  #gallery #category {
+    flex: 1 1 100%;
+    max-width: none;
+    font-size: 14px;
+    min-height: 38px;
+  }
+  #gallery #sortBy {
+    flex: 1;
+    min-height: 36px;
+  }
+  .albums-grid,
+  #gallery #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 14px;
+  }
+  .album-stack {
+    width: min(156px, 88%);
+    margin-bottom: 12px;
+  }
+  .stack-sheet {
+    border-width: 4px;
+  }
+  #gallery .thumb {
+    width: min(156px, 88%);
+    border-width: 4px;
+  }
+  #gallery #cards article .star {
+    right: max(calc((100% - min(156px, 88%)) / 2 + 4px), 4px);
+    opacity: 1;
+  }
+  #gallery #cards article .row {
+    opacity: 1;
+  }
+  #gallery #cards[data-view="list"] article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  #gallery #cards[data-view="list"] .cardOpen,
+  #gallery #cards[data-view="list"] article > span.card-meta,
+  #gallery #cards[data-view="list"] article .row {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  #gallery #cards[data-view="list"] article .row {
+    width: 100%;
+  }
+  #gallery #cards[data-view="list"] article .star {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+  .search-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .album-stack {
+    width: 90%;
+  }
+  .stack-sheet[data-layer="2"] { transform: translate(-7px, 3px) rotate(-7deg) scale(0.95); }
+  .stack-sheet[data-layer="1"] { transform: translate(7px, 2px) rotate(6deg) scale(0.97); }
+  #gallery #cards article .row {
+    flex-direction: column;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   v10: Dark / Light Theme Toggle + Left-Side Scroll Motion
+   ══════════════════════════════════════════════════════ */
+
+/* Theme toggle button icons */
+#gallery .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#gallery .theme-toggle svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+#gallery[data-theme="dark"] .theme-toggle .icon-moon,
+#gallery:not([data-theme]) .theme-toggle .icon-moon { display: none; }
+#gallery[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+
+/* ── Live Scrolling Document Reel + Tiny Scrollbar Rail ── */
+.doc-scroll-reel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  will-change: transform;
+}
+.doc-scroll-reel .mini {
+  width: 100%;
+  display: block;
+  flex: none;
+}
+.doc-scroll-reel .mini-next {
+  margin-top: 6px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.16);
+  padding-top: 4px;
+}
+
+.scroll-rail,
+#gallery .thumb > span.scroll-rail,
+#gallery .stack-sheet > span.scroll-rail {
+  position: absolute;
+  top: 6px;
+  right: 3px;
+  left: auto;
+  bottom: 6px;
+  width: 3px;
+  height: auto;
+  padding: 0;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.14);
+  opacity: 0;
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-out);
+  overflow: hidden;
+}
+.scroll-thumb {
+  display: block;
+  width: 100%;
+  height: 30%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #c89641, #875810);
+  transform: translateY(0);
+}
+
+/* Override left-sheet hover so it slides upright on the LEFT side and visibly scrolls! */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #gallery .album-btn:hover .stack-sheet[data-layer="2"],
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="2"] {
+    z-index: 5;
+    filter: brightness(1);
+    transform: translate(-64px, -6px) rotate(-2.5deg) scale(1.03) rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow:
+      0 26px 52px rgba(0, 0, 0, 0.85),
+      0 0 0 1.5px rgba(242, 202, 129, 0.82),
+      0 0 24px rgba(242, 202, 129, 0.22);
+  }
+  #gallery .album-btn:hover .stack-sheet[data-layer="0"],
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="0"] {
+    z-index: 4;
+    transform: translate(26px, -10px) rotate(1.8deg) scale(1.01) rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78);
+  }
+  #gallery .album-btn:hover .stack-sheet[data-layer="1"],
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="1"] {
+    z-index: 2;
+    transform: translate(52px, 6px) rotate(11deg) scale(0.92);
+    filter: brightness(0.86);
+  }
+
+  /* Trigger smooth document scrolling inside the LEFT peeking sheet */
+  #gallery .album-btn:hover .stack-sheet[data-layer="2"] .scroll-rail,
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="2"] .scroll-rail,
+  #gallery #cards[data-view="grid"] article:hover .thumb .scroll-rail {
+    opacity: 1;
+  }
+
+  #gallery .album-btn:hover .doc-scroll-reel[data-scroll-mode="multi"],
+  #gallery .album-btn:focus-visible .doc-scroll-reel[data-scroll-mode="multi"],
+  #gallery #cards[data-view="grid"] article:hover .thumb .doc-scroll-reel[data-scroll-mode="multi"] {
+    animation: docScrollMulti 5.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.12s infinite;
+  }
+  #gallery .album-btn:hover .doc-scroll-reel[data-scroll-mode="single"],
+  #gallery .album-btn:focus-visible .doc-scroll-reel[data-scroll-mode="single"],
+  #gallery #cards[data-view="grid"] article:hover .thumb .doc-scroll-reel[data-scroll-mode="single"] {
+    animation: docScrollSingle 3.8s ease-in-out 0.1s infinite;
+  }
+  /* Default fallback before lazy load finishes */
+  #gallery .album-btn:hover .doc-scroll-reel:not([data-scroll-mode]),
+  #gallery #cards[data-view="grid"] article:hover .thumb .doc-scroll-reel:not([data-scroll-mode]) {
+    animation: docScrollSingle 3.8s ease-in-out 0.1s infinite;
+  }
+
+  #gallery .album-btn:hover .stack-sheet[data-layer="2"] .scroll-thumb,
+  #gallery .album-btn:focus-visible .stack-sheet[data-layer="2"] .scroll-thumb,
+  #gallery #cards[data-view="grid"] article:hover .thumb .scroll-thumb {
+    animation: scrollThumbMove 5.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.12s infinite;
+  }
+}
+
+@keyframes docScrollMulti {
+  0%, 10%   { transform: translateY(0%); }
+  46%, 58%  { transform: translateY(-54%); }
+  92%, 100% { transform: translateY(0%); }
+}
+@keyframes docScrollSingle {
+  0%, 12%   { transform: translateY(0%) scale(1.06); }
+  48%, 60%  { transform: translateY(-18%) scale(1.1); }
+  90%, 100% { transform: translateY(0%) scale(1.06); }
+}
+@keyframes scrollThumbMove {
+  0%, 10%   { transform: translateY(0%); }
+  46%, 58%  { transform: translateY(230%); }
+  92%, 100% { transform: translateY(0%); }
+}
+
+/* Smooth theme transition */
+body:has(#gallery:not([hidden])),
+body:has(#gallery:not([hidden])) header,
+#gallery .albums-toolbar,
+#gallery .album-title,
+#gallery .album-count {
+  transition: background-color 0.32s ease, color 0.28s ease, border-color 0.28s ease;
+}
+
+/* ── LIGHT THEME: Airy High-Key Legal Stationery Desk ─── */
+body:has(#gallery[data-theme="light"]:not([hidden])) {
+  background-color: #e9edf2;
+  color: #0f172a;
+}
+
+body:has(#gallery[data-theme="light"]:not([hidden]))::before {
+  background:
+    radial-gradient(ellipse 68% 70% at 50% 42%, rgba(255, 255, 255, 0.25), rgba(226, 232, 240, 0.1) 70%),
+    url('gallery-bg.webp?v=v3') center / cover no-repeat,
+    #e9edf2;
+}
+
+body:has(#gallery[data-theme="light"]:not([hidden]))::after {
+  filter: none;
+  opacity: 0.58;
+}
+
+body:has(#gallery[data-theme="light"]:not([hidden])) header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(244, 247, 251, 0.94));
+  border-bottom: 1px solid #d5dfe8;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+body:has(#gallery[data-theme="light"]:not([hidden])) header .brand {
+  color: #0f172a;
+}
+body:has(#gallery[data-theme="light"]:not([hidden])) header .brand small {
+  color: #526378;
+}
+body:has(#gallery[data-theme="light"]:not([hidden])) header .brand span {
+  color: #8f6015;
+}
+body:has(#gallery[data-theme="light"]:not([hidden])) header nav a:not([aria-current]),
+body:has(#gallery[data-theme="light"]:not([hidden])) header #myDrafts {
+  color: #1e293b;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: #cfd8e3;
+}
+body:has(#gallery[data-theme="light"]:not([hidden])) header nav a:not([aria-current]):hover,
+body:has(#gallery[data-theme="light"]:not([hidden])) header #myDrafts:hover {
+  background: #ffffff;
+  border-color: #9aaaba;
+}
+
+#gallery[data-theme="light"] {
+  color: #0f172a;
+}
+
+#gallery[data-theme="light"] .albums-toolbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 249, 252, 0.96));
+  border: 1px solid #d4dee7;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff;
+}
+
+#gallery[data-theme="light"] .albums-search {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+#gallery[data-theme="light"] .albums-search input {
+  color: #0f172a;
+}
+#gallery[data-theme="light"] .albums-search input::placeholder {
+  color: #64748b;
+}
+#gallery[data-theme="light"] .albums-search svg,
+#gallery[data-theme="light"] .search-kbd {
+  color: #475569;
+}
+#gallery[data-theme="light"] .search-kbd {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+#gallery[data-theme="light"] #tabs {
+  background: #e9eff5;
+  border-color: #cbd6e2;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+#gallery[data-theme="light"] #tabs button {
+  background: transparent;
+  color: #334155;
+  border-right-color: #d4dee8;
+  text-shadow: none;
+}
+#gallery[data-theme="light"] #tabs button:hover:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+}
+#gallery[data-theme="light"] #tabs button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #162235, #0f172a);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+}
+#gallery[data-theme="light"] #tabs button[data-count]::after {
+  color: #64748b;
+}
+#gallery[data-theme="light"] #tabs button[aria-pressed="true"][data-count]::after {
+  color: #f2ca81;
+}
+
+#gallery[data-theme="light"] .galleryActions button:not(.primary),
+#gallery[data-theme="light"] .galleryActions select,
+#gallery[data-theme="light"] #category,
+#gallery[data-theme="light"] #sortBy {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd6e2;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  color-scheme: light;
+}
+#gallery[data-theme="light"] #category option,
+#gallery[data-theme="light"] #sortBy option {
+  background: #ffffff;
+  color: #0f172a;
+}
+#gallery[data-theme="light"] .galleryActions button:not(.primary):hover {
+  background: #f8fafc;
+  border-color: #9aaaba;
+}
+#gallery[data-theme="light"] .albums-bar-sub {
+  border-top-color: #e2e8f0;
+}
+#gallery[data-theme="light"] .albums-bar-sub h1,
+#gallery[data-theme="light"] #heading {
+  color: #0f172a;
+}
+#gallery[data-theme="light"] .albums-stats,
+#gallery[data-theme="light"] #count,
+#gallery[data-theme="light"] .album-count,
+#gallery[data-theme="light"] .cardOpen small,
+#gallery[data-theme="light"] #cards article > span.card-meta {
+  color: #475569;
+}
+#gallery[data-theme="light"] #albumsBack {
+  background: #fff6e5;
+  border-color: #d6a44b;
+  color: #7d5210;
+}
+#gallery[data-theme="light"] .view-toggle {
+  background: #e9eff5;
+  border-color: #cbd6e2;
+}
+#gallery[data-theme="light"] .view-toggle button {
+  color: #475569;
+}
+#gallery[data-theme="light"] .view-toggle button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+#gallery[data-theme="light"] .results-bar {
+  border-bottom-color: #cfd9e3;
+}
+
+#gallery[data-theme="light"] .stack-sheet,
+#gallery[data-theme="light"] .thumb {
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+  border-color: #ffffff;
+}
+#gallery[data-theme="light"] .stack-sheet[data-layer="2"] {
+  filter: brightness(0.96);
+}
+#gallery[data-theme="light"] .stack-sheet[data-layer="1"] {
+  filter: brightness(0.98);
+}
+
+#gallery[data-theme="light"] .album-stack::before {
+  background: radial-gradient(circle, rgba(200, 150, 65, 0.24) 0%, rgba(15, 23, 42, 0.06) 45%, transparent 72%);
+}
+
+#gallery[data-theme="light"] .album-title,
+#gallery[data-theme="light"] .cardOpen h3 {
+  color: #0f172a;
+}
+#gallery[data-theme="light"] .album-btn:hover .album-title,
+#gallery[data-theme="light"] #cards[data-view="grid"] article:hover .cardOpen h3 {
+  color: #875810;
+}
+#gallery[data-theme="light"] .album-btn:hover .album-count {
+  color: #7d5210;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #gallery[data-theme="light"] .album-btn:hover .stack-sheet[data-layer="2"] {
+    box-shadow: 0 22px 38px rgba(15, 23, 42, 0.24), 0 0 0 1.5px #c89641;
+  }
+  #gallery[data-theme="light"] .album-btn:hover .stack-sheet[data-layer="0"] {
+    box-shadow: 0 18px 32px rgba(15, 23, 42, 0.2);
+  }
+  #gallery[data-theme="light"] #cards[data-view="grid"] article:hover .thumb {
+    box-shadow: 0 22px 42px rgba(15, 23, 42, 0.24), 0 0 0 1.5px #c89641;
+  }
+}
+
+#gallery[data-theme="light"] #cards article .row button {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+#gallery[data-theme="light"] #cards article .row button:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+#gallery[data-theme="light"] #cards article .row button.primary {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+#gallery[data-theme="light"] #cards article .row button.primary:hover {
+  background: #1e293b;
+  border-color: #c89641;
+}
+
+#gallery[data-theme="light"] #cards[data-view="list"] article {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #d5dfe8;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+#gallery[data-theme="light"] #cards[data-view="list"] article:hover {
+  background: #ffffff;
+  border-color: #c89641;
+}
+#gallery[data-theme="light"] #more {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #0f172a;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+#gallery[data-theme="light"] #more:hover {
+  background: #0f172a;
+  color: #f2ca81;
+}
+#gallery[data-theme="light"] .empty {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: #cbd5e1;
+  color: #334155;
+}
+#gallery[data-theme="light"] .footnote {
+  color: #475569;
+}
+
+/* Keep mobile bottom nav crisp dark or clean light in Light Theme */
+@media (max-width: 820px) {
+  body:has(#gallery[data-theme="light"]:not([hidden])) header nav {
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #d5dfe8;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+  body:has(#gallery[data-theme="light"]:not([hidden])) header nav a:not([aria-current]) {
+    color: #334155;
+    background: transparent;
+    border: 0;
+  }
+  #gallery[data-theme="light"] #tabs button {
+    border-bottom-color: #d4dee8;
+  }
+  #gallery[data-theme="light"] .galleryActions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #gallery .galleryActions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #gallery .galleryActions button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   v12: Physical 3D Book / File Page-Flipping to LEFT
+   ("page palat rha hai" — pages turn smoothly over the left spine!)
+   ══════════════════════════════════════════════════════ */
+
+.album-tile {
+  position: relative;
+  z-index: 1;
+}
+.album-tile:hover,
+.album-tile:focus-within {
+  z-index: 30;
+}
+
+.album-stack {
+  perspective: 1100px;
+  overflow: visible;
+}
+
+/* Under-sheets for the classic tilted stack look while idle */
+.book-under {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 0.72;
+  background: #e9edf2;
+  border: 5px solid #ffffff;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.72);
+  transition: transform 0.45s var(--ease-out), opacity 0.35s var(--ease-out);
+  pointer-events: none;
+}
+.book-under.back-left {
+  z-index: 1;
+  transform: translate(-11px, 4px) rotate(-8.5deg) scale(0.95);
+  filter: brightness(0.84);
+}
+.book-under.back-right {
+  z-index: 2;
+  transform: translate(11px, 2px) rotate(6.8deg) scale(0.97);
+  filter: brightness(0.92);
+}
+
+/* 3D Flip Book Container */
+.flip-book {
+  position: relative;
+  z-index: 4;
+  width: 78%;
+  aspect-ratio: 0.72;
+  transform-style: preserve-3d;
+  transition: transform 0.46s var(--ease-out);
+  pointer-events: none;
+}
+
+/* Resting bottom page inside the open folder */
+.flip-base {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  border: 5px solid #ffffff;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.78),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  transform: translateZ(-2px);
+}
+.flip-base .mini { width: 100%; display: block; }
+
+/* Physical flipping leaf hinged on the LEFT spine edge! */
+.flip-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.4s var(--ease-out);
+  pointer-events: none;
+}
+.flip-leaf[data-leaf="0"] { z-index: 10; }
+.flip-leaf[data-leaf="1"] { z-index: 9; }
+.flip-leaf[data-leaf="2"] { z-index: 8; }
+.flip-leaf[data-leaf="3"] { z-index: 7; }
+
+.leaf-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 5px solid #ffffff;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+.leaf-face .mini {
+  width: 100%;
+  display: block;
+}
+
+/* Realistic spine crease shadow on front face as page bends through 90° */
+.leaf-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.04) 14%, transparent 38%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+/* Realistic paper back face (visible once page flips over to the LEFT!) */
+.leaf-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px 10px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 9px,
+      rgba(15, 23, 42, 0.05) 9px 10.5px
+    ),
+    linear-gradient(270deg, rgba(15, 23, 42, 0.16) 0%, rgba(248, 246, 240, 1) 18%, #f2eee6 100%);
+  border-color: #faf8f4;
+  box-shadow: -8px 14px 28px rgba(0, 0, 0, 0.42);
+}
+.leaf-back-tag {
+  align-self: flex-start;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #6b5324;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 2px 5px;
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+}
+
+/* Light theme soft paper shadows for the flip book */
+#gallery[data-theme="light"] .book-under,
+#gallery[data-theme="light"] .flip-base {
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+#gallery[data-theme="light"] .leaf-face {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+}
+#gallery[data-theme="light"] .leaf-back {
+  box-shadow: -8px 12px 24px rgba(15, 23, 42, 0.2);
+}
+
+/* Disable old static layer hover transforms since v12 flips real leaves */
+#gallery .album-btn:hover .stack-sheet[data-layer],
+#gallery .album-btn:focus-visible .stack-sheet[data-layer] {
+  transform: none;
+}
+
+/* Active hover: straighten book slightly right so flipped pages spread gloriously to the LEFT! */
+#gallery .album-btn:hover .book-under.back-left,
+#gallery .album-btn:focus-visible .book-under.back-left {
+  opacity: 0;
+  transform: translate(-18px, 6px) rotate(-14deg) scale(0.9);
+}
+#gallery .album-btn:hover .book-under.back-right,
+#gallery .album-btn:focus-visible .book-under.back-right {
+  opacity: 0.85;
+  transform: translate(34px, 4px) rotate(3deg) scale(0.97);
+}
+#gallery .album-btn:hover .flip-book,
+#gallery .album-btn:focus-visible .flip-book {
+  transform: translateX(30px) translateY(-10px) scale(1.04) rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) * 0.5));
+}
+#gallery .album-btn:hover .flip-base,
+#gallery .album-btn:focus-visible .flip-base {
+  box-shadow:
+    0 28px 52px rgba(0, 0, 0, 0.86),
+    0 0 0 1.5px rgba(242, 202, 129, 0.72);
+}
+#gallery[data-theme="light"] .album-btn:hover .flip-base,
+#gallery[data-theme="light"] .album-btn:focus-visible .flip-base {
+  box-shadow:
+    0 22px 42px rgba(15, 23, 42, 0.24),
+    0 0 0 1.5px #c89641;
+}
+
+/* Run the 4-leaf continuous left-flip loop ("page palat rha hai") on hover — starts immediately! */
+#gallery .album-btn:hover .flip-leaf[data-leaf="0"],
+#gallery .album-btn:focus-visible .flip-leaf[data-leaf="0"] {
+  animation: pageFlipLeft0 3.4s cubic-bezier(0.4, 0.08, 0.25, 1) 0s infinite !important;
+}
+#gallery .album-btn:hover .flip-leaf[data-leaf="1"],
+#gallery .album-btn:focus-visible .flip-leaf[data-leaf="1"] {
+  animation: pageFlipLeft1 3.4s cubic-bezier(0.4, 0.08, 0.25, 1) 0s infinite !important;
+}
+#gallery .album-btn:hover .flip-leaf[data-leaf="2"],
+#gallery .album-btn:focus-visible .flip-leaf[data-leaf="2"] {
+  animation: pageFlipLeft2 3.4s cubic-bezier(0.4, 0.08, 0.25, 1) 0s infinite !important;
+}
+#gallery .album-btn:hover .flip-leaf[data-leaf="3"],
+#gallery .album-btn:focus-visible .flip-leaf[data-leaf="3"] {
+  animation: pageFlipLeft3 3.4s cubic-bezier(0.4, 0.08, 0.25, 1) 0s infinite !important;
+}
+#gallery .album-btn:hover .leaf-front::after,
+#gallery .album-btn:focus-visible .leaf-front::after {
+  opacity: 1;
+}
+
+/* Staggered realistic book-page turn keyframes (starts turning immediately at 0%!) */
+@keyframes pageFlipLeft0 {
+  0%       { transform: rotateY(0deg) translateZ(4px); z-index: 10; }
+  20%      { transform: rotateY(-168deg) translateZ(4px); z-index: 10; }
+  76%      { transform: rotateY(-168deg) translateZ(1px); z-index: 6; }
+  94%, 100%{ transform: rotateY(0deg) translateZ(4px); z-index: 10; }
+}
+@keyframes pageFlipLeft1 {
+  0%, 14%  { transform: rotateY(0deg) translateZ(3px); z-index: 9; }
+  34%      { transform: rotateY(-161deg) translateZ(3px); z-index: 9; }
+  74%      { transform: rotateY(-161deg) translateZ(2px); z-index: 7; }
+  90%, 100%{ transform: rotateY(0deg) translateZ(3px); z-index: 9; }
+}
+@keyframes pageFlipLeft2 {
+  0%, 28%  { transform: rotateY(0deg) translateZ(2px); z-index: 8; }
+  48%      { transform: rotateY(-154deg) translateZ(2px); z-index: 8; }
+  72%      { transform: rotateY(-154deg) translateZ(3px); z-index: 8; }
+  86%, 100%{ transform: rotateY(0deg) translateZ(2px); z-index: 8; }
+}
+@keyframes pageFlipLeft3 {
+  0%, 42%  { transform: rotateY(0deg) translateZ(1px); z-index: 7; }
+  62%      { transform: rotateY(-147deg) translateZ(1px); z-index: 7; }
+  70%      { transform: rotateY(-147deg) translateZ(4px); z-index: 9; }
+  82%, 100%{ transform: rotateY(0deg) translateZ(1px); z-index: 7; }
+}

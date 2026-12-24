@@ -33,6 +33,8 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
   <link rel="stylesheet" href="organizer.css?v=<?= filemtime(__DIR__ . '/organizer.css') ?>">
   <script type="module" src="organizer.js?v=<?= $version ?>"></script>
 <link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
+<link rel="stylesheet" href="/shared/theme.css?v=1">
+<script src="/shared/theme.js?v=1"></script>
 </head>
 <body class="sp-body org-body">
   <a class="sp-skip" href="#org-main">Skip to organizer</a>
@@ -40,7 +42,7 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
   <main class="sp-main" id="org-main" data-mode="<?= $mode ?>">
     <nav class="sp-crumbs" aria-label="Breadcrumb">
       <a href="/nox/">NOX LegalDesk</a><span aria-hidden="true">/</span>
-      <a href="/nox/#nox-tools">PDF Tools</a><span aria-hidden="true">/</span>
+      <a href="/nox/tools/">PDF Tools</a><span aria-hidden="true">/</span>
       <span aria-current="page" id="org-crumb"><?= htmlspecialchars($modes[$mode][2]) ?></span>
     </nav>
     <p id="org-error" class="sp-message sp-error" role="alert" tabindex="-1"></p>

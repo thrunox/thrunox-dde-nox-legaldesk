@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-default-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PDF Tools · NOX LegalDesk</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/nox-brand.css">
+<link rel="stylesheet" href="../templates/studio.css?v=phase1a">
+<link rel="stylesheet" href="/shared/theme.css?v=1">
+<link rel="stylesheet" href="tools.css?v=t4">
+<script src="/shared/theme.js?v=1"></script>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="/nox/"><small>Thrunox Systems</small>NOX <span>LegalDesk</span></a>
+  <nav aria-label="NOX navigation">
+    <a href="/nox/hero/"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg>Home</a>
+    <a href="./" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3Z"/></svg>PDF Tools</a>
+    <a href="/nox/templates/"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M10 10v11"/></svg>Templates</a>
+    <a href="/nox/demo/?mode=upload"><svg viewBox="0 0 24 24"><path d="M9 4H3v17h17v-7M9 15l1-5L19 1l4 4-9 9Z"/></svg>Execute</a>
+    <a href="/nox/#manage"><svg viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM9 11h6M9 15h6"/></svg>My Docs</a>
+  </nav>
+  <div class="header-right">
+    <button id="themeToggle" type="button" class="nox-theme-icon-btn" data-nox-theme-toggle="1" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+    </button>
+    <a class="header-link-btn" href="/nox/templates/">Templates</a>
+  </div>
+</div></header>
+<main>
+<section id="toolsApp" data-theme="dark">
+  <div class="tools-toolbar">
+    <div class="tools-bar-top">
+      <label class="tools-search">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="toolQuery" placeholder="Search PDF tools…" aria-label="Search PDF tools" autocomplete="off">
+        <button type="button" id="clearToolQuery" class="search-clear" aria-label="Clear search" hidden>×</button>
+        <kbd class="search-kbd">/</kbd>
+      </label>
+      <div id="toolTabs" role="group" aria-label="PDF tool categories"></div>
+      <div class="tools-actions">
+        <a class="tools-templates-btn" href="/nox/templates/">Open Templates</a>
+      </div>
+    </div>
+    <div class="tools-bar-sub">
+      <div class="tools-meta-left">
+        <h1 id="toolsHeading">PDF Tools</h1>
+        <span class="tools-stats" id="toolsCount" role="status">24 tools · processed on your device</span>
+      </div>
+      <span class="tools-hint">Hover any icon to preview · tap to open</span>
+    </div>
+  </div>
+  <div id="toolsGrid" class="tools-grid" aria-label="PDF tools app icons"></div>
+  <p id="toolsEmpty" class="tools-empty" hidden>No matching PDF tools. <button type="button" id="resetToolSearch">Clear search</button></p>
+  <p class="tools-footnote">All core tools run privately on your device inside NOX LegalDesk.</p>
+</section>
+</main>
+<script type="module" src="tools.js?v=t4"></script>
+</body></html>

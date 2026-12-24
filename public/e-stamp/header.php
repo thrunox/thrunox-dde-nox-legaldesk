@@ -5,7 +5,7 @@
       <span>Thrunox Systems LLP<small>Digital Document Execution</small></span>
     </a>
     <div class="nav-links">
-      <a href="/nox/#nox-tools">PDF Tools</a>
+      <a href="/nox/tools/">PDF Tools</a>
       <a href="/support/">Support</a>
       <a href="/nox/#services">All services</a>
     </div>

@@ -1,0 +1,221 @@
+/* NOX LegalDesk & Thrunox — Site-wide Navbar Dark/Light Theme Icon & Shared Shell Dark Mode */
+
+header .nox-theme-icon-btn,
+.nox-theme-icon-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
+}
+.nox-theme-icon-btn:hover {
+  transform: translateY(-1px) rotate(12deg);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(242, 202, 129, 0.58);
+  color: #f2ca81;
+  box-shadow: 0 0 0 3px rgba(242, 202, 129, 0.14);
+}
+.nox-theme-icon-btn:active {
+  transform: scale(0.94);
+}
+.nox-theme-icon-btn:focus-visible {
+  outline: 2px solid #f2ca81;
+  outline-offset: 2px;
+}
+.nox-theme-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
+/* On light-chrome headers (.thx-header, #mainHeader, or light theme on Templates/Tools/Hero) */
+.thx-header .nox-theme-icon-btn,
+#mainHeader .nox-theme-icon-btn,
+html[data-theme="light"] .nox-theme-icon-btn {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.thx-header .nox-theme-icon-btn:hover,
+#mainHeader .nox-theme-icon-btn:hover,
+html[data-theme="light"] .nox-theme-icon-btn:hover {
+  background: rgba(15, 23, 42, 0.09);
+  border-color: rgba(15, 23, 42, 0.32);
+  color: #1e293b;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* Sun shown in dark mode (click for light); Moon shown in light mode (click for dark) */
+html[data-theme="dark"] .nox-theme-icon-btn .icon-moon,
+html:not([data-theme="light"]) .nox-theme-icon-btn .icon-moon {
+  display: none;
+}
+html[data-theme="light"] .nox-theme-icon-btn .icon-sun {
+  display: none;
+}
+html[data-theme="light"] .nox-theme-icon-btn .icon-moon {
+  display: block;
+}
+
+/* Dark theme styling for light-header buttons when site is switched to dark */
+html[data-theme="dark"] .thx-header .nox-theme-icon-btn,
+html[data-theme="dark"] #mainHeader .nox-theme-icon-btn {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+html[data-theme="dark"] .thx-header .nox-theme-icon-btn:hover,
+html[data-theme="dark"] #mainHeader .nox-theme-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(242, 202, 129, 0.6);
+  color: #f2ca81;
+}
+
+/* Helper wrapper for dark-chrome headers in Templates & PDF Tools */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Compact placement on tool subpage headers (convert/ocr/optimize/review/security/prepare) */
+header .nox-header-slot-auto {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+header .nox-header-slot-auto a {
+  margin-left: 0 !important;
+}
+
+/* ── Site-wide Dark Theme Tokens for shared-shell & tool subpages ─────────── */
+/* Excludes /nox/hero/, /nox/templates/, and /nox/tools/ which manage their own rich themes */
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) {
+  --thx-bg: #070b12;
+  --thx-bg-subtle: #0b111c;
+  --thx-surface: #111926;
+  --thx-ink: #f1f5f9;
+  --thx-body: #dce4ee;
+  --thx-muted: #9aa7b8;
+  --thx-border: rgba(255, 255, 255, 0.12);
+  --thx-border-strong: rgba(255, 255, 255, 0.24);
+  --thx-gold-soft: rgba(200, 150, 65, 0.14);
+  --thx-gold-deep: #f2ca81;
+  --thx-brand-canvas: linear-gradient(180deg, #070b12, #0b111c);
+  color-scheme: dark;
+  background-color: #070b12;
+  color: #e6edf5;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-header,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) #mainHeader {
+  background: rgba(8, 12, 20, 0.94) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-product-name,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-nav-link,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-nav-trigger,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-parent-link,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-signin-link,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-menu-btn,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) #mainHeader a,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) #mainHeader span {
+  color: #e6edf5;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-dropdown,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-drawer {
+  background: #0f1724;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main section,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main article:not(.is-dark),
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main details.opts {
+  background-color: #111926;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e6edf5;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main nav a:not([aria-current]),
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main button:not(.primary):not(.thx-btn--primary):not([aria-pressed="true"]):not(.nox-theme-icon-btn),
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main select,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) main textarea {
+  background-color: #0d1420;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-btn--secondary {
+  background: #141e2e;
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .thx-btn--navy,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .primary {
+  background: #f2ca81;
+  color: #151008;
+  border-color: #f2ca81;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) h1,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) h2,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) h3,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) label {
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) p {
+  color: #9aa7b8;
+}
+
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .execution-header,
+html[data-theme="dark"]:not([data-nox-page="hero"]) body:not(:has(#gallery)):not(:has(#toolsApp)) .exec-bar {
+  background: rgba(8, 12, 20, 0.96);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Keep light-header pages clean in default light mode */
+html[data-theme="dark"] .thx-header .thx-brand img,
+html[data-theme="dark"] #mainHeader .header-logo {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 640px) {
+  .nox-theme-icon-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .nox-theme-icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+}

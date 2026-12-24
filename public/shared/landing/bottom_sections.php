@@ -246,7 +246,7 @@ $freeToolsHref = $isNoxPage ? '#nox-tools' : '/nox/';
         <div>
           <h3>NOX LegalDesk</h3>
           <ul>
-            <li><a href="<?= $isNoxPage ? '#nox-tools' : '/nox/' ?>">All Free PDF Tools</a></li>
+            <li><a href="/nox/tools/">All Free PDF Tools</a></li>
             <li><a href="<?= $isNoxPage ? '#tool-merge' : '/nox/#tool-merge' ?>">Merge PDF</a></li>
             <li><a href="/nox/split-pdf/">Split PDF</a></li>
             <li><a href="/nox/prepare/?tool=pagination">Pagination</a></li>

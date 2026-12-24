@@ -71,6 +71,8 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
       .sup-grid, .sup-field-row { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
+<link rel="stylesheet" href="/shared/theme.css?v=1">
+<script src="/shared/theme.js?v=1"></script>
 </head>
 <body class="thx-app-body">
 
@@ -120,7 +122,7 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
     <div id="thxDrawer" class="thx-drawer">
       <nav class="thx-drawer-links" aria-label="Mobile navigation">
         <a href="/nox/">NOX LegalDesk Home</a>
-        <a href="/nox/#nox-tools">Free PDF Tools</a>
+        <a href="/nox/tools/">Free PDF Tools</a>
         <a href="/e-stamp/">E-Stamp Staging Preview</a>
         <a href="/e-stamp/drafts/">Track Order / Sign In</a>
         <a href="/roadmap/">Release Roadmap</a>
@@ -249,7 +251,7 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
           <h3>Platform</h3>
           <ul>
             <li><a href="/nox/">NOX LegalDesk Home</a></li>
-            <li><a href="/nox/#nox-tools">Free PDF Tools</a></li>
+            <li><a href="/nox/tools/">Free PDF Tools</a></li>
             <li><a href="/e-stamp/">E-Stamp Staging Preview</a></li>
           </ul>
         </div>

@@ -12,7 +12,7 @@ $productSub = $isNoxPage ? 'Free PDF &amp; DDE Suite' : 'Legal Document Suite';
 <?php endif; ?>
       <p class="dde-announce-msg">
         Privacy-first PDF preparation with NOX LegalDesk &mdash; now connected to Digital Execution.
-        <a class="dde-announce-link" href="<?= $freeToolsHref ?>">Try Free PDF Tools &rarr;</a>
+        <a class="dde-announce-link" href="/nox/tools/">Try Free PDF Tools &rarr;</a>
       </p>
       <button type="button" id="ddeAnnounceClose" class="dde-announce-close<?= $isNoxPage ? ' dde-announce-close--container' : '' ?>" aria-label="Dismiss announcement">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>

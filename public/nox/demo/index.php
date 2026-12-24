@@ -29,6 +29,8 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <script type="module" src="<?= $asset('/nox/guide.js') ?>"></script>
   <script type="module" src="<?= $asset('/nox/demo/workspace.js') ?>&amp;signing=<?= max(filemtime(__DIR__.'/preview-pdf.js'),filemtime(__DIR__.'/output-guide.js'),filemtime(__DIR__.'/draft.js'),filemtime(__DIR__.'/sandbox.js'),filemtime(__DIR__.'/stamp.js'),filemtime(__DIR__.'/signing.js'),filemtime(__DIR__.'/routing.js'),filemtime(__DIR__.'/reader.js'),filemtime(__DIR__.'/placement.js'),filemtime(__DIR__.'/fields.js'),filemtime(__DIR__.'/journey.js')) ?>"></script>
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
+<link rel="stylesheet" href="/shared/theme.css?v=1">
+<script src="/shared/theme.js?v=1"></script>
 </head>
 <body>
 <header class="exec-bar">
@@ -36,7 +38,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
   <a class="exec-brand" href="/nox/#home"><span><img src="/1000081988-removebg-preview.png" alt="">Thrunox Systems</span><strong>NOX <b>LegalDesk</b><small>By Thrunox</small></strong></a>
   <nav aria-label="NOX navigation">
     <a href="/nox/#home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Home</a>
-    <a href="/nox/#nox-tools"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3z"/></svg>PDF Tools</a>
+    <a href="/nox/tools/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3z"/></svg>PDF Tools</a>
     <a href="/nox/templates/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Templates</a>
     <a href="/nox/demo/?mode=upload" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h16v-6M8 15l1-4L18 2l4 4-9 9-5 1z"/></svg>Execute</a>
     <a href="/nox/#manage"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>My Docs</a>

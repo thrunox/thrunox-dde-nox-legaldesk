@@ -46,6 +46,8 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
     .rm-item span { font-size: 0.84rem; color: var(--thx-muted); }
     @media (max-width: 960px) { .rm-grid { grid-template-columns: minmax(0, 1fr); } }
   </style>
+<link rel="stylesheet" href="/shared/theme.css?v=1">
+<script src="/shared/theme.js?v=1"></script>
 </head>
 <body class="thx-app-body">
 

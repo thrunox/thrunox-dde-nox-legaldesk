@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOX — Draft. Edit. Sign. Stamp.</title>
-  <link rel="stylesheet" href="/shared/theme.css?v=1" />
+  <title>NOX LegalDesk — Thrunox Systems</title>
+  <link rel="stylesheet" href="/shared/fonts.css" />
+  <link rel="stylesheet" href="/shared/tokens.css" />
+  <link rel="stylesheet" href="/shared/nox-brand.css" />
+  <link rel="stylesheet" href="/shared/theme.css?v=2" />
   <script src="/shared/theme.js?v=1"></script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305070D'/%3E%3Cpath d='M8 23V9l16 14V9' fill='none' stroke='%233B82F6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='9' r='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-
-  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/logo.png" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,12 +19,12 @@
       theme: {
         extend: {
           fontFamily: {
-            display: ['"Space Grotesk"', 'sans-serif'],
-            sans: ['"Inter"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            display: ['"Manrope"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            sans: ['"Manrope"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
           },
           colors: {
-            obsidian: '#05070D',
+            obsidian: '#040810',
           }
         }
       }
@@ -38,16 +36,16 @@
        DESIGN TOKENS & STAGE / MOOD THEME VARIABLES
        ========================================================================== */
     :root {
-      --bg-obsidian: #05070D;
-      --glass-bg: rgba(11, 15, 26, 0.64);
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --glass-border-strong: rgba(255, 255, 255, 0.16);
+      --bg-obsidian: #040810;
+      --glass-bg: rgba(16, 27, 36, 0.78);
+      --glass-border: rgba(203, 213, 225, 0.14);
+      --glass-border-strong: rgba(243, 207, 142, 0.34);
 
-      /* Dynamic Stage Accent (updated via JS) */
-      --accent: #3B82F6;
-      --accent-rgb: 59, 130, 246;
-      --accent-2: #60A5FA;
-      --accent-2-rgb: 96, 165, 250;
+      /* Dynamic Stage Accent — aligned to Thrunox Gold / Teal brand */
+      --accent: #c89641;
+      --accent-rgb: 200, 150, 65;
+      --accent-2: #f3cf8e;
+      --accent-2-rgb: 243, 207, 142;
     }
 
     * { box-sizing: border-box; }
@@ -57,7 +55,7 @@
       padding: 0;
       background-color: var(--bg-obsidian);
       color: #F8FAFC;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -145,15 +143,15 @@
       width: 148px;
       height: 196px;
       border-radius: 14px;
-      background: linear-gradient(155deg, rgba(22, 28, 46, 0.92), rgba(10, 13, 24, 0.96));
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(155deg, rgba(25, 41, 56, 0.94), rgba(10, 17, 26, 0.97));
+      border: 1px solid rgba(203, 213, 225, 0.14);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, border-color 0.45s ease, box-shadow 0.45s ease;
       pointer-events: none;
     }
 
     .tpl-card.selected {
-      background: linear-gradient(155deg, rgba(18, 25, 44, 0.99), rgba(9, 12, 22, 0.99));
+      background: linear-gradient(155deg, rgba(22, 35, 47, 0.99), rgba(10, 17, 26, 0.99));
       border-color: rgba(var(--accent-rgb), 0.75);
       box-shadow: 0 0 36px rgba(var(--accent-rgb), 0.32), 0 20px 45px rgba(0, 0, 0, 0.65);
     }
@@ -165,7 +163,7 @@
       position: relative;
       width: 100%;
       max-width: 340px;
-      background: linear-gradient(165deg, rgba(19, 24, 40, 0.96) 0%, rgba(9, 12, 21, 0.98) 100%);
+      background: linear-gradient(165deg, rgba(22, 35, 47, 0.97) 0%, rgba(10, 17, 26, 0.99) 100%);
       border: 1px solid rgba(255, 255, 255, 0.11);
       border-radius: 14px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -237,10 +235,11 @@
       padding: 1px 3px;
       transition: background 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
     }
+    /* Trust Teal Clause Highlight */
     .clause-highlight.lit {
-      background: rgba(139, 92, 246, 0.26);
-      color: #EDE9FE;
-      box-shadow: 0 0 14px rgba(139, 92, 246, 0.3);
+      background: rgba(13, 122, 114, 0.34);
+      color: #99f6e4;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.25);
     }
 
     /* Editable Clause Block with Resize Handles */
@@ -251,15 +250,15 @@
       position: relative;
     }
     .editable-block.snapped {
-      border-color: rgba(139, 92, 246, 0.7);
-      background: rgba(139, 92, 246, 0.08);
+      border-color: rgba(45, 212, 191, 0.72);
+      background: rgba(13, 122, 114, 0.14);
     }
     .resize-handle {
       position: absolute;
       width: 6px;
       height: 6px;
       border-radius: 2px;
-      background: #A78BFA;
+      background: #2dd4bf;
       opacity: 0;
       transition: opacity 0.3s ease;
     }
@@ -276,7 +275,7 @@
       display: inline-block;
       width: 1.5px;
       height: 11px;
-      background: #A78BFA;
+      background: #f3cf8e;
       vertical-align: middle;
       margin-left: 1px;
       animation: blinkCaret 0.75s infinite;
@@ -421,7 +420,7 @@
        ========================================================================== */
     html[data-theme="light"],
     html[data-theme="light"] body {
-      background-color: #eef2f7;
+      background: linear-gradient(180deg, #eaedf1 0%, #dfe3e8 50%, #e2e6eb 100%);
       color: #0f172a;
     }
     html[data-theme="light"] .ambient-orb {
@@ -445,13 +444,17 @@
       color: #0f172a !important;
     }
     html[data-theme="light"] main h1 span.bg-clip-text {
-      background-image: linear-gradient(95deg, #0f172a 0%, var(--accent) 55%, var(--accent-2) 100%) !important;
+      background-image: linear-gradient(95deg, #0f172a 0%, #875810 50%, #c89641 100%) !important;
       color: transparent !important;
     }
+    html[data-theme="light"] header .nox-nav-drop > a:hover,
+    html[data-theme="light"] header .nox-nav-drop > button:hover,
     html[data-theme="light"] header nav a:hover,
     html[data-theme="light"] header nav button:hover {
-      color: #0f172a !important;
+      color: #875810 !important;
     }
+    html[data-theme="light"] #tpl-service span { color: #875810 !important; background: #fff6e5; border-color: rgba(200, 150, 65, 0.45); }
+    html[data-theme="light"] #tpl-service svg { color: #875810 !important; }
     html[data-theme="light"] .text-slate-300 { color: #334155 !important; }
     html[data-theme="light"] .text-slate-400 { color: #475569 !important; }
     html[data-theme="light"] .text-slate-500 { color: #64748b !important; }
@@ -503,13 +506,13 @@
     }
     html[data-theme="light"] .a4-doc .text-white { color: #0f172a !important; }
     html[data-theme="light"] .a4-doc #doc-status-pill {
-      color: #1d4ed8 !important;
-      background: rgba(59, 130, 246, 0.12);
-      border-color: rgba(59, 130, 246, 0.35);
+      color: #875810 !important;
+      background: #fff6e5;
+      border-color: rgba(200, 150, 65, 0.45);
     }
     html[data-theme="light"] .clause-highlight.lit {
-      background: rgba(139, 92, 246, 0.18);
-      color: #4c1d95 !important;
+      background: rgba(13, 122, 114, 0.16);
+      color: #0f4f4a !important;
     }
     html[data-theme="light"] .tool-btn { color: #475569; }
     html[data-theme="light"] .tool-btn.active {
@@ -562,25 +565,80 @@
   <!-- ========================================================================
        SLIM TRANSLUCENT TOP NAVBAR
        ======================================================================== -->
-  <header class="relative z-30 w-full px-4 sm:px-8 pt-4">
-    <nav class="max-w-7xl mx-auto glass-pill rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between">
-      <!-- NOX Geometric Emblem + Wordmark -->
-      <a href="#home" class="flex items-center gap-2.5 focus:outline-none">
-        <div class="w-7 h-7 rounded-lg flex items-center justify-center border border-white/15 bg-white/[0.04]">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-            <path d="M5 18V6L19 18V6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"/>
-            <circle cx="19" cy="6" r="2" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <span class="font-display font-bold tracking-[0.2em] text-sm sm:text-base text-white">NOX</span>
+  <header class="relative z-40 w-full px-4 sm:px-8 pt-4">
+    <nav class="max-w-7xl mx-auto glass-pill rounded-full px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
+      <!-- Real Thrunox Systems Logo + NOX LegalDesk Lockup -->
+      <a href="/nox/" class="nox-brand-lockup focus:outline-none" aria-label="Thrunox Systems — NOX LegalDesk Home">
+        <span class="nox-logo-pill"><img src="/1000081988-removebg-preview.png" alt="Thrunox Systems" /></span>
+        <span class="nox-brand-sep" aria-hidden="true"></span>
+        <span class="nox-brand-text"><small>Legal Suite</small><strong>NOX <span>LegalDesk</span></strong></span>
       </a>
 
-      <!-- Minimal Nav Links -->
-      <div class="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-slate-400">
-        <a href="/nox/templates/" class="hover:text-white transition-colors">Templates</a>
-        <a href="/nox/tools/" class="hover:text-white transition-colors">PDF Tools</a>
-        <button onclick="jumpToStage(2)" class="hover:text-white transition-colors">eSign</button>
-        <button onclick="jumpToStage(3)" class="hover:text-white transition-colors">eStamp</button>
+      <!-- Minimal Nav Links with Hover Dropdown Lists -->
+      <div class="hidden md:flex items-center gap-6 text-[13px] font-semibold tracking-wide text-slate-300">
+        <div class="nox-nav-drop">
+          <a href="/nox/templates/" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
+            Templates
+            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </a>
+          <div class="nox-nav-menu" role="menu" aria-label="Templates menu">
+            <div class="nox-nav-menu-title">Template Albums</div>
+            <a href="/nox/templates/?category=Corporate" role="menuitem">Corporate <em>53</em></a>
+            <a href="/nox/templates/?category=Declarations" role="menuitem">Declarations <em>15</em></a>
+            <a href="/nox/templates/?category=Specialised%20Business%20%26%20Legal%20Documents" role="menuitem">Specialised Legal <em>15</em></a>
+            <a href="/nox/templates/?category=HR" role="menuitem">HR &amp; Employment <em>10</em></a>
+            <a href="/nox/templates/?category=Finance" role="menuitem">Finance &amp; Banking <em>10</em></a>
+            <a href="/nox/templates/?category=Healthcare" role="menuitem">Healthcare <em>10</em></a>
+            <a href="/nox/templates/?category=NDA" role="menuitem">NDA Agreements <em>8</em></a>
+            <a class="nox-nav-all" href="/nox/templates/" role="menuitem">Browse All 189 Templates →</a>
+          </div>
+        </div>
+
+        <div class="nox-nav-drop">
+          <a href="/nox/tools/" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
+            PDF Tools
+            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </a>
+          <div class="nox-nav-menu" role="menu" aria-label="PDF Tools menu">
+            <div class="nox-nav-menu-title">3D PDF Toolkit</div>
+            <a href="/nox/tools/?group=Organize" role="menuitem">Organize &amp; Split <em>6</em></a>
+            <a href="/nox/tools/?group=Legal" role="menuitem">Legal Filing <em>6</em></a>
+            <a href="/nox/tools/?group=Convert" role="menuitem">Convert PDF / DOC <em>4</em></a>
+            <a href="/nox/tools/?group=OCR%20%26%20Search" role="menuitem">OCR &amp; Search <em>2</em></a>
+            <a href="/nox/tools/?group=Security" role="menuitem">Protect &amp; Unlock <em>2</em></a>
+            <a href="/nox/tools/?group=Optimize" role="menuitem">Compress &amp; Watermark <em>2</em></a>
+            <a href="/nox/tools/?group=Review" role="menuitem">Compare &amp; Hash <em>2</em></a>
+            <a class="nox-nav-all" href="/nox/tools/" role="menuitem">All 24 PDF Tools →</a>
+          </div>
+        </div>
+
+        <div class="nox-nav-drop">
+          <button onclick="jumpToStage(2)" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
+            eSign
+            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nox-nav-menu" role="menu" aria-label="eSign menu">
+            <div class="nox-nav-menu-title">Digital Signing</div>
+            <a href="/nox/demo/?mode=upload&amp;flow=sign" role="menuitem">Try eSign Sandbox <em>Preview</em></a>
+            <a href="/nox/demo/?mode=create" role="menuitem">Draft &amp; Sign Agreement</a>
+            <a href="/nox/#services" role="menuitem">Aadhaar &amp; DSC Overview</a>
+          </div>
+        </div>
+
+        <div class="nox-nav-drop">
+          <button onclick="jumpToStage(3)" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
+            eStamp
+            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nox-nav-menu" role="menu" aria-label="eStamp menu">
+            <div class="nox-nav-menu-title">Digital e-Stamping</div>
+            <a href="/e-stamp/" role="menuitem">Open E-Stamp Portal <em>Live</em></a>
+            <a href="/nox/demo/?mode=upload&amp;flow=stamp" role="menuitem">Try eStamp Preview</a>
+            <a href="/e-stamp/drafts/" role="menuitem">Track Order &amp; Drafts</a>
+          </div>
+        </div>
+
+        <a href="/" class="py-2 hover:text-[#f3cf8e] transition-colors">Thrunox Home</a>
       </div>
 
       <!-- Right Actions: Theme Icon Toggle + Glowing Start Free Pill -->
@@ -718,13 +776,13 @@
               <!-- Card Center: Service Contract (Selected) -->
               <div id="tpl-service" class="tpl-card selected p-3.5 flex flex-col justify-between z-10" style="transform: translateY(0px) scale(1.04); opacity: 0;">
                 <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">POPULAR</span>
-                  <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#c89641]/20 text-[#f3cf8e] border border-[#c89641]/40">POPULAR</span>
+                  <svg class="w-4 h-4 text-[#f3cf8e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
                 </div>
                 <div class="space-y-1.5 my-2">
-                  <div class="h-1.5 w-4/5 rounded bg-blue-400/50"></div>
+                  <div class="h-1.5 w-4/5 rounded bg-[#c89641]/60"></div>
                   <div class="h-1 w-full rounded bg-white/15"></div>
                   <div class="h-1 w-5/6 rounded bg-white/15"></div>
                   <div class="h-1 w-2/3 rounded bg-white/10"></div>
@@ -946,12 +1004,12 @@
 
         <!-- 3 Visual Mood Presets -->
         <div class="hidden min-[360px]:flex items-center gap-1 sm:gap-1.5 pr-0.5 sm:pr-1">
-          <button onclick="setMood('multi')" data-mood="multi" title="Obsidian Multi-Hue"
-                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-blue-500 via-violet-500 to-emerald-400 ring-2 ring-offset-1 sm:ring-offset-2 ring-offset-[#090C16] ring-white/80 transition-transform hover:scale-110"></button>
-          <button onclick="setMood('gold')" data-mood="gold" title="Royal Gold"
-                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 ring-0 ring-offset-1 sm:ring-offset-2 ring-offset-[#090C16] ring-amber-400 opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
-          <button onclick="setMood('cyber')" data-mood="cyber" title="Electric Cyber"
-                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-500 ring-0 ring-offset-1 sm:ring-offset-2 ring-offset-[#090C16] ring-cyan-400 opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
+          <button onclick="setMood('multi')" data-mood="multi" title="Thrunox Brand"
+                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-[#c89641] via-[#0d7a72] to-[#2dd4bf] ring-2 ring-offset-1 sm:ring-offset-2 ring-offset-[#040810] ring-white/80 transition-transform hover:scale-110"></button>
+          <button onclick="setMood('gold')" data-mood="gold" title="Crown Gold"
+                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-[#b8860b] to-[#f3cf8e] ring-0 ring-offset-1 sm:ring-offset-2 ring-offset-[#040810] ring-[#f3cf8e] opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
+          <button onclick="setMood('cyber')" data-mood="cyber" title="Trust Teal"
+                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-[#0d7a72] to-[#2dd4bf] ring-0 ring-offset-1 sm:ring-offset-2 ring-offset-[#040810] ring-[#2dd4bf] opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
         </div>
       </div>
 
@@ -971,33 +1029,33 @@
       {
         telemetry: '01 • SMART TEMPLATES',
         chip: 'Template Selected • Ready to Edit',
-        color: '#3B82F6', rgb: '59, 130, 246',
-        color2: '#60A5FA', rgb2: '96, 165, 250'
+        color: '#c89641', rgb: '200, 150, 65',
+        color2: '#f3cf8e', rgb2: '243, 207, 142'
       },
       {
         telemetry: '02 • LIVE PDF EDITOR',
         chip: 'Live PDF Edit • Zero Formatting Loss',
-        color: '#8B5CF6', rgb: '139, 92, 246',
-        color2: '#A78BFA', rgb2: '167, 139, 250'
+        color: '#0d7a72', rgb: '13, 122, 114',
+        color2: '#2dd4bf', rgb2: '45, 212, 191'
       },
       {
         telemetry: '03 • INSTANT eSIGN',
         chip: 'Aadhaar / DSC eSign Applied',
-        color: '#06B6D4', rgb: '6, 182, 212',
-        color2: '#22D3EE', rgb2: '34, 211, 238'
+        color: '#0284c7', rgb: '2, 132, 199',
+        color2: '#38bdf8', rgb2: '56, 189, 248'
       },
       {
         telemetry: '04 • OFFICIAL eSTAMP',
         chip: 'Instant eStamp • Ready to Download',
-        color: '#10B981', rgb: '16, 185, 129',
-        color2: '#F59E0B', rgb2: '245, 158, 11'
+        color: '#059669', rgb: '5, 150, 105',
+        color2: '#d4af37', rgb2: '212, 175, 55'
       }
     ];
 
     const MOOD_OVERRIDES = {
-      multi: null, // Uses dynamic per-stage colors
-      gold:  { color: '#F59E0B', rgb: '245, 158, 11', color2: '#FBBF24', rgb2: '251, 191, 36' },
-      cyber: { color: '#06B6D4', rgb: '6, 182, 212',  color2: '#3B82F6', rgb2: '59, 130, 246' }
+      multi: null, // Uses dynamic Thrunox Gold / Teal / Emerald stage colors
+      gold:  { color: '#c89641', rgb: '200, 150, 65', color2: '#f3cf8e', rgb2: '243, 207, 142' },
+      cyber: { color: '#0d7a72', rgb: '13, 122, 114', color2: '#2dd4bf', rgb2: '45, 212, 191' }
     };
 
     let currentMood = 'multi';

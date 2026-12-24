@@ -133,5 +133,7 @@ window.addEventListener('keydown', e => {
   }
 });
 
+const initialGroup = new URLSearchParams(location.search).get('group');
+if (initialGroup && GROUPS.includes(initialGroup)) activeGroup = initialGroup;
 buildTabs();
 render();

@@ -232,6 +232,17 @@ body.thx-app-body {
   z-index: 60;
 }
 
+.thx-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 14px;
+}
+
+.thx-nav-item:hover .thx-dropdown,
+.thx-nav-item:focus-within .thx-dropdown,
 .thx-dropdown.is-open {
   display: grid;
   gap: 4px;

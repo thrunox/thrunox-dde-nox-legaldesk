@@ -921,6 +921,8 @@ async function review(panel){
 }
 const initialControls=[$('cards'),$('createTemplate'),$('brandProfile'),$('myDrafts')];
 initialControls.forEach(control=>{control.inert=true});
+const initialCat=new URLSearchParams(location.search).get('category');
+if(initialCat&&categories.includes(initialCat)){$('category').value=initialCat;tab='All';limit=24;}
 gallery();
 $('count').textContent+=' · Loading local drafts…';
 try{await refreshTemplates()}finally{initialControls.forEach(control=>{control.inert=false})}

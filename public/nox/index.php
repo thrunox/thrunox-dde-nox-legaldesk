@@ -1,4 +1,5 @@
 <?php
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $rel) ?: '20261204');
 $routeKey = 'nox';
 ?>
@@ -6,6 +7,16 @@ $routeKey = 'nox';
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    (function () {
+      var h = location.hash;
+      var q = location.search;
+      if ((!h || h === '#home') && q.indexOf('workspace=1') === -1) {
+        document.documentElement.style.visibility = 'hidden';
+        location.replace('/nox/hero/');
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>NOX LegalDesk &amp; Thrunox DDE &mdash; Action-First Digital Execution &amp; Free PDF Workspace</title>
   <meta name="description" content="Prepare, stamp, sign and manage your documents in one unified workspace. Launch NOX LegalDesk browser-local PDF tools (0 bytes uploaded) alongside E-Stamp and upcoming Digital Execution.">
@@ -27,7 +38,7 @@ $routeKey = 'nox';
   <link rel="stylesheet" href="<?= $v('/nox/mobile-home.css') ?>" media="(max-width: 1023px)">
 <link rel="modulepreload" href="/nox/guide.js?v=quiet-ui1">
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
-<link rel="stylesheet" href="/shared/theme.css?v=1">
+<link rel="stylesheet" href="/shared/theme.css?v=2">
 <script src="/shared/theme.js?v=1"></script>
 </head>
 <body class="thx-app-body nox-page">

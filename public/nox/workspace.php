@@ -132,8 +132,8 @@ $mobileServices = [
     <button id="noxMobileHelp" class="noxm-icon-button" type="button" aria-label="Help with PDF tools" data-open-limits hidden><?= $mobileIcon('help') ?></button>
   </div>
   <nav class="noxm-bottom" aria-label="NOX navigation">
-    <a href="#home" data-nox-tab="home" aria-current="page"><?= $mobileIcon('home') ?>Home</a>
-    <a href="#nox-tools" data-nox-tab="toolkit"><?= $mobileIcon('folder') ?>PDF Tools</a>
+    <a href="/nox/hero/" data-nox-tab="home" aria-current="page"><?= $mobileIcon('home') ?>Home</a>
+    <a href="/nox/tools/" data-nox-tab="toolkit"><?= $mobileIcon('folder') ?>PDF Tools</a>
     <a href="/nox/templates/"><?= $mobileIcon('grid') ?>Templates</a>
     <a href="/nox/demo/?mode=upload" data-nox-tab="execute"><?= $mobileIcon('sign') ?>Execute</a>
     <a href="#manage" data-nox-tab="manage"><?= $mobileIcon('track') ?>My Docs</a>
@@ -159,7 +159,7 @@ $mobileServices = [
 
       <div class="noxm-heading-row">
         <h2 class="noxm-section-title">PDF tools</h2>
-        <a href="#nox-tools">View all <?= $mobileIcon('next') ?></a>
+        <a href="/nox/tools/">View all <?= $mobileIcon('next') ?></a>
       </div>
       <div class="noxm-tool-grid noxm-shortcuts">
         <?php foreach (['Merge PDF', 'Split PDF', 'Pagination', 'Auto Index', 'Image to PDF', 'PDF to Image'] as $name) {
@@ -200,7 +200,7 @@ $mobileServices = [
 
     <section data-nox-screen="manage" hidden aria-labelledby="ld-manage">
       <nav class="ld-nav" aria-label="Document workflow">
-        <a href="/nox/#nox-tools">01. Prepare</a>
+        <a href="/nox/tools/">01. Prepare</a>
         <a href="/nox/demo/?mode=upload">02. Execute</a>
         <a href="/nox/#manage" aria-current="step">03. Manage</a>
       </nav>

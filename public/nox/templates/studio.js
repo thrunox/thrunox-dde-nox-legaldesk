@@ -1,6 +1,6 @@
 import {role,scope,plan,allowed,consume,openPlans} from '../plans.js';
 if(plan&&plan.batch)document.getElementById('batchIntro').textContent='Make up to '+plan.batch+' documents on this device. No files are uploaded, stamped or signed.';
-import {catalog,categories,featured} from './catalog.js?v=corporate1';
+import {catalog,categories,featured} from './catalog.js?v=phase2';
 import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=corporate1';
 import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';

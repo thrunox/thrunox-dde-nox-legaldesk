@@ -1,4 +1,4 @@
-// Thrunox originals, 22–23 December 2026. SHAREH~3.DOC uses its internal Word title ID.
+// Thrunox originals, 22–23 December 2026. SHAREH~3.DOC, PAAC2E~1.DOC and PARTNE~1..4.DOC use their internal Word title IDs.
 export const corporate = [
   {
     "id": "NOX-T081-01",
@@ -502,6 +502,150 @@ export const corporate = [
       "A certified true copy of this resolution may be provided to the concerned persons or authorities for giving effect to the decision.",
       "For [Company legal name]",
       "Signature: __________________________________\nName: [Certifier full name]\nDesignation: [Certifier designation]\nDIN / membership no. (as applicable): [Certifier ID]\nDate: [Certification date]     Place: [Certification city]"
+    ]
+  },
+  {
+    "id": "NOX-T082-01",
+    "source": "Partners_Resolution__NOX-T082-01__LLP_Open_Bank_Account.docx",
+    "title": "Certified True Copy of Partners’ Resolution — LLP open bank account",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nLLPIN: [LLPIN]  Limited liability partnership\nRegistered office: [Registered address]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT the LLP shall open a [Account type] account with [Bank name] at [Bank branch].",
+      "RESOLVED FURTHER THAT [Authorised partner name] is authorised to complete KYC and account opening forms and operate the account strictly under the approved mandate: [Signing mandate and transaction limits].",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-02",
+    "source": "Partners_Resolution__NOX-T082-02__LLP_Change_Bank_Signatories.docx",
+    "title": "Certified True Copy of Partners’ Resolution — LLP change bank signatories",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nLLPIN: [LLPIN]  Limited liability partnership\nRegistered office: [Registered address]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT the operating mandate for account [Account number] at [Bank and branch] is revised from [Effective date], removing [Outgoing signatory] and authorising [Incoming signatory].",
+      "RESOLVED FURTHER THAT the account may be operated only under the revised mandate [Signing mandate and transaction limits]. [Responsible partner] shall submit the bank forms and terminate superseded access.",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-03",
+    "source": "PAAC2E~1.DOC",
+    "title": "Certified True Copy of Partners’ Resolution — LLP execute commercial agreement",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nLLPIN: [LLPIN]  Limited liability partnership\nRegistered office: [Registered address]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT the LLP is approved to enter into the [Agreement name] with [Counterparty] for [Contract purpose], from [Start date] to [End date], for a maximum consideration of INR [Maximum amount].",
+      "RESOLVED FURTHER THAT [Authorised partner name] may sign and deliver the approved agreement and make non-material changes only. Material changes require further partner approval and all applicable formalities shall be completed.",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-04",
+    "source": "PARTNE~4.DOC",
+    "title": "Certified True Copy of Partners’ Resolution — LLP authorise GST registration",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nLLPIN: [LLPIN]  Limited liability partnership\nRegistered office: [Registered address]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT the LLP shall apply for GST registration for [Principal business address] in [State or UT].",
+      "RESOLVED FURTHER THAT [Authorised partner name] shall act as authorised signatory for the application and permitted related correspondence. This does not authorise additional financial commitments.",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-05",
+    "source": "PARTNE~3.DOC",
+    "title": "Certified True Copy of Partners’ Resolution — LLP authorise tender participation",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nLLPIN: [LLPIN]  Limited liability partnership\nRegistered office: [Registered address]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT the LLP shall participate in tender [Tender reference] issued by [Tender authority] for [Tender subject].",
+      "RESOLVED FURTHER THAT [Authorised partner name] may submit and sign the bid up to INR [Maximum bid amount] and arrange approved bid security and fees up to INR [Maximum security and fees]. Contract award execution requires applicable approval.",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-06",
+    "source": "PARTNE~2.DOC",
+    "title": "Certified True Copy of Partners’ Resolution — LLP authorise digital signature certificate",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nLLPIN: [LLPIN]  Limited liability partnership\nRegistered office: [Registered address]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT [Authorised partner name] may apply for and renew a Digital Signature Certificate in their own name for [Portal or approved purpose].",
+      "RESOLVED FURTHER THAT the subscriber shall use the certificate only within authorised scope, safeguard credentials and private keys, and arrange revocation upon loss or withdrawal of authority.",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-07",
+    "source": "PARTNE~1.DOC",
+    "title": "Certified True Copy of Partners’ Resolution — LLP authorise administrative representation",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nLLPIN: [LLPIN]  Limited liability partnership\nRegistered office: [Registered address]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT [Authorised representative name] is appointed to represent the LLP before [Authority] in connection with [Specific matter] until [Expiry date].",
+      "RESOLVED FURTHER THAT the representative may submit records, attend meetings and receive communications but may not bind the LLP financially, compromise claims or execute a power of attorney merely by virtue of this resolution.",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-08",
+    "source": "Partners_Resolution_NOX-T082-08_Firm_Bank_Account.docx",
+    "title": "Certified True Copy of Partners’ Resolution — Partnership firm open bank account",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nPrincipal office: [Firm address]   Registration no. (if any): [Firm registration number]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT the firm shall open a [Account type] account in its own name at [Bank name], [Bank branch].",
+      "RESOLVED FURTHER THAT [Authorised partner name] shall submit the account opening and KYC documents and operate the account only as per [Signing mandate and transaction limits].",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
+    ]
+  },
+  {
+    "id": "NOX-T082-09",
+    "source": "Partners_Resolution_NOX-T082-09_Firm_Commercial_Agreement.docx",
+    "title": "Certified True Copy of Partners’ Resolution — Partnership firm execute commercial agreement",
+    "summary": "Partners Resolution",
+    "header": "[Entity legal name]\nPrincipal office: [Firm address]   Registration no. (if any): [Firm registration number]\nPhone: [Telephone]   Email: [Email]\nWebsite: [Website]   Fax: [Fax]",
+    "type": "Record",
+    "blocks": [
+      "Certified true copy of the resolution passed by the partners of [Entity legal name] held on [Meeting date] at [Meeting time] at [Meeting venue].",
+      "RESOLVED THAT the firm shall enter into [Agreement name] with [Counterparty] for [Contract purpose], from [Start date] to [End date], at a maximum value of INR [Maximum amount].",
+      "RESOLVED FURTHER THAT [Authorised partner name] may sign the approved agreement and related documents within the approved scope. Material changes require further partner approval.",
+      "A certified copy may be furnished to the concerned authority for this purpose, subject to its requirements.",
+      "For [Entity legal name]",
+      "Signature: __________________________________\nName: [Certifier name]\nDesignation: [Certifier capacity]\nDate: [Certification date]    Place: [Signing place]"
     ]
   },
   {

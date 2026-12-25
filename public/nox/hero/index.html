@@ -1,1496 +1,218 @@
-<!DOCTYPE html>
-<html lang="en" class="dark" data-nox-page="hero" data-default-theme="dark">
+<!doctype html>
+<html lang="en" data-default-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NOX LegalDesk — Thrunox Systems</title>
-  <link rel="stylesheet" href="/shared/fonts.css" />
-  <link rel="stylesheet" href="/shared/tokens.css" />
-  <link rel="stylesheet" href="/shared/nox-brand.css" />
-  <link rel="stylesheet" href="/shared/theme.css?v=2" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>NOX LegalDesk &mdash; From first draft to signed agreement</title>
+  <meta name="description" content="Prepare with 239 ready templates, AI clause assist and PDF tools, e-stamp and e-sign &mdash; independently or in one seamless workflow.">
+  <link rel="icon" href="/logo.png">
+  <link rel="stylesheet" href="/shared/fonts.css">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/nox-brand.css">
+  <link rel="stylesheet" href="/shared/theme.css?v=2">
+  <link rel="stylesheet" href="/nox/hero/rev5.css?v=11">
   <script src="/shared/theme.js?v=1"></script>
-  <link rel="icon" href="/logo.png" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['"Manrope"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-            sans: ['"Manrope"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-          },
-          colors: {
-            obsidian: '#040810',
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    /* ==========================================================================
-       DESIGN TOKENS & STAGE / MOOD THEME VARIABLES
-       ========================================================================== */
-    :root {
-      --bg-obsidian: #040810;
-      --glass-bg: rgba(16, 27, 36, 0.78);
-      --glass-border: rgba(203, 213, 225, 0.14);
-      --glass-border-strong: rgba(243, 207, 142, 0.34);
-
-      /* Dynamic Stage Accent — aligned to Thrunox Gold / Teal brand */
-      --accent: #c89641;
-      --accent-rgb: 200, 150, 65;
-      --accent-2: #f3cf8e;
-      --accent-2-rgb: 243, 207, 142;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-obsidian);
-      color: #F8FAFC;
-      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ==========================================================================
-       AMBIENT VOLUMETRIC ORBS & GLASS SURFACES
-       ========================================================================== */
-    .ambient-orb {
-      position: fixed;
-      border-radius: 9999px;
-      filter: blur(130px);
-      pointer-events: none;
-      z-index: 0;
-      transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
-    }
-
-    .glass-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--glass-border);
-    }
-
-    .glass-pill {
-      background: rgba(9, 12, 22, 0.78);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--glass-border);
-    }
-
-    /* Primary & Secondary CTAs */
-    .btn-primary-glow {
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.95), rgba(var(--accent-2-rgb), 0.88));
-      color: #05070D;
-      box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.35s ease, filter 0.2s ease, background 0.5s ease;
-    }
-    .btn-primary-glow:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 42px rgba(var(--accent-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-      filter: brightness(1.06);
-    }
-
-    .btn-glass {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      color: #E2E8F0;
-      transition: all 0.25s ease;
-    }
-    .btn-glass:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(var(--accent-rgb), 0.45);
-      color: #FFFFFF;
-    }
-
-    /* ==========================================================================
-       3D STAGE VIEWPORT & A4 DOCUMENT CONTAINER
-       ========================================================================== */
-    .stage-perspective {
-      perspective: 1400px;
-    }
-
-    .stage-viewport {
-      transform-style: preserve-3d;
-      transition: transform 0.16s ease-out, border-color 0.6s ease, box-shadow 0.6s ease;
-      box-shadow:
-        0 32px 90px -20px rgba(0, 0, 0, 0.88),
-        0 0 0 1px rgba(255, 255, 255, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .stage-viewport.stage-stamped {
-      border-color: rgba(16, 185, 129, 0.35);
-      box-shadow:
-        0 32px 90px -20px rgba(0, 0, 0, 0.88),
-        0 0 55px -10px rgba(245, 158, 11, 0.22),
-        inset 0 1px 0 rgba(245, 158, 11, 0.25);
-    }
-
-    /* ==========================================================================
-       STAGE 1: FAN-OUT TEMPLATE CARDS
-       ========================================================================== */
-    .tpl-card {
-      position: absolute;
-      width: 148px;
-      height: 196px;
-      border-radius: 14px;
-      background: linear-gradient(155deg, rgba(25, 41, 56, 0.94), rgba(10, 17, 26, 0.97));
-      border: 1px solid rgba(203, 213, 225, 0.14);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, border-color 0.45s ease, box-shadow 0.45s ease;
-      pointer-events: none;
-    }
-
-    .tpl-card.selected {
-      background: linear-gradient(155deg, rgba(22, 35, 47, 0.99), rgba(10, 17, 26, 0.99));
-      border-color: rgba(var(--accent-rgb), 0.75);
-      box-shadow: 0 0 36px rgba(var(--accent-rgb), 0.32), 0 20px 45px rgba(0, 0, 0, 0.65);
-    }
-
-    /* ==========================================================================
-       A4 LIVING DOCUMENT CARD
-       ========================================================================== */
-    .a4-doc {
-      position: relative;
-      width: 100%;
-      max-width: 340px;
-      background: linear-gradient(165deg, rgba(22, 35, 47, 0.97) 0%, rgba(10, 17, 26, 0.99) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, border-color 0.5s ease, box-shadow 0.5s ease;
-      overflow: visible;
-    }
-
-    .a4-doc.hidden-doc {
-      opacity: 0;
-      transform: scale(0.84) translateY(12px);
-      pointer-events: none;
-    }
-
-    .a4-doc.focus-sign {
-      transform: scale(1.04) translateY(-18px);
-      border-color: rgba(var(--accent-rgb), 0.45);
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75), 0 0 35px rgba(var(--accent-rgb), 0.18);
-    }
-
-    .a4-doc.stamped-edge {
-      border-color: rgba(245, 158, 11, 0.6);
-      box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.78),
-        0 0 40px rgba(16, 185, 129, 0.22),
-        0 0 24px rgba(245, 158, 11, 0.18);
-    }
-
-    /* ==========================================================================
-       STAGE 2: PDF EDITOR TOOLBAR, HIGHLIGHT, LIVE TYPING & CURSOR
-       ========================================================================== */
-    .pdf-toolbar {
-      max-width: 56px;
-      overflow: hidden;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin 0.45s ease, padding 0.45s ease, border-width 0.3s ease;
-    }
-    .pdf-toolbar.hidden-bar {
-      opacity: 0;
-      max-width: 0;
-      margin-right: 0 !important;
-      padding-left: 0;
-      padding-right: 0;
-      border-width: 0;
-      transform: translateX(-12px) scale(0.95);
-      pointer-events: none;
-    }
-
-    .tool-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #94A3B8;
-      border: 1px solid transparent;
-      transition: all 0.3s ease;
-    }
-    .tool-btn.active {
-      color: #FFFFFF;
-      background: rgba(var(--accent-rgb), 0.22);
-      border-color: rgba(var(--accent-rgb), 0.6);
-      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
-    }
-
-    /* Violet Clause Highlight */
-    .clause-highlight {
-      position: relative;
-      border-radius: 4px;
-      padding: 1px 3px;
-      transition: background 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
-    }
-    /* Trust Teal Clause Highlight */
-    .clause-highlight.lit {
-      background: rgba(13, 122, 114, 0.34);
-      color: #99f6e4;
-      box-shadow: 0 0 14px rgba(45, 212, 191, 0.25);
-    }
-
-    /* Editable Clause Block with Resize Handles */
-    .editable-block {
-      border: 1px dashed transparent;
-      border-radius: 6px;
-      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      position: relative;
-    }
-    .editable-block.snapped {
-      border-color: rgba(45, 212, 191, 0.72);
-      background: rgba(13, 122, 114, 0.14);
-    }
-    .resize-handle {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      border-radius: 2px;
-      background: #2dd4bf;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-    .editable-block.snapped .resize-handle {
-      opacity: 1;
-    }
-
-    /* Blinking Caret */
-    @keyframes blinkCaret {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-    .typing-caret {
-      display: inline-block;
-      width: 1.5px;
-      height: 11px;
-      background: #f3cf8e;
-      vertical-align: middle;
-      margin-left: 1px;
-      animation: blinkCaret 0.75s infinite;
-    }
-
-    /* Animated Precision Cursor */
-    .sim-cursor {
-      position: absolute;
-      z-index: 40;
-      pointer-events: none;
-      opacity: 0;
-      transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1), top 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
-    }
-
-    /* ==========================================================================
-       STAGE 3: HOLOGRAPHIC eSIGN & CRYPTOGRAPHIC VERIFICATION
-       ========================================================================== */
-    .sig-pad {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(5, 7, 13, 0.55);
-      transition: border-color 0.5s ease, box-shadow 0.5s ease, background 0.5s ease;
-    }
-    .sig-pad.active {
-      border-color: rgba(6, 182, 212, 0.6);
-      background: rgba(6, 182, 212, 0.06);
-      box-shadow: 0 0 24px rgba(6, 182, 212, 0.2);
-    }
-
-    .sig-path {
-      stroke-dasharray: 280;
-      stroke-dashoffset: 280;
-      transition: stroke-dashoffset 1.55s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .sig-path.drawn {
-      stroke-dashoffset: 0;
-    }
-
-    @keyframes spinFast {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
-    }
-    .spin-ring {
-      animation: spinFast 0.9s linear infinite;
-    }
-
-    /* ==========================================================================
-       STAGE 4: INDIA NON JUDICIAL e-STAMP HEADER & 3D SPRING STAMP
-       ========================================================================== */
-    .estamp-band {
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      border-top-left-radius: 13px;
-      border-top-right-radius: 13px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(245, 158, 11, 0.18) 55%, rgba(16, 185, 129, 0.14) 100%);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
-      transition: max-height 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, padding 0.6s ease;
-      padding-top: 0;
-      padding-bottom: 0;
-    }
-    .estamp-band.unfolded {
-      max-height: 110px;
-      opacity: 1;
-      padding-top: 10px;
-      padding-bottom: 10px;
-    }
-
-    /* 3D Circular eStamp Drop with Realistic Spring Impact */
-    @keyframes stampDropSpring {
-      0%   { opacity: 0; transform: scale(2.3) rotate(-24deg) translateY(-18px); }
-      55%  { opacity: 1; transform: scale(0.92) rotate(-10deg) translateY(2px); }
-      75%  { opacity: 1; transform: scale(1.06) rotate(-13deg) translateY(-1px); }
-      100% { opacity: 1; transform: scale(1) rotate(-12deg) translateY(0); }
-    }
-
-    .stamp-emblem {
-      position: absolute;
-      right: -36px;
-      bottom: -28px;
-      width: 92px;
-      height: 92px;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 30;
-      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(16, 185, 129, 0.35));
-    }
-    @media (max-width: 639px) {
-      .stamp-emblem {
-        right: -8px;
-        bottom: -28px;
-        width: 78px;
-        height: 78px;
-      }
-    }
-    .stamp-emblem.dropped {
-      animation: stampDropSpring 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* ==========================================================================
-       FLOATING STAGE CHIP & BOTTOM DOCK PROGRESS
-       ========================================================================== */
-    .stage-chip {
-      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .dock-step {
-      position: relative;
-      transition: color 0.3s ease, background 0.3s ease;
-    }
-    .dock-bar {
-      position: absolute;
-      bottom: 2px;
-      left: 10px;
-      right: 10px;
-      height: 2px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .dock-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-
-    /* Toast */
-    .toast-box {
-      transform: translateY(-12px);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .toast-box.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    /* ==========================================================================
-       LIGHT THEME: Airy Architectural Legal Paper & Frosted Slate
-       ========================================================================== */
-    html[data-theme="light"],
-    html[data-theme="light"] body {
-      background: linear-gradient(180deg, #eaedf1 0%, #dfe3e8 50%, #e2e6eb 100%);
-      color: #0f172a;
-    }
-    html[data-theme="light"] .ambient-orb {
-      opacity: 0.14;
-    }
-    html[data-theme="light"] .glass-panel {
-      background: rgba(255, 255, 255, 0.86);
-      border-color: rgba(15, 23, 42, 0.11);
-      box-shadow: 0 28px 70px -24px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-    html[data-theme="light"] .glass-pill {
-      background: rgba(255, 255, 255, 0.88);
-      border-color: rgba(15, 23, 42, 0.12);
-      box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    html[data-theme="light"] header .text-white,
-    html[data-theme="light"] main h1,
-    html[data-theme="light"] .font-display.text-white,
-    html[data-theme="light"] .text-slate-200,
-    html[data-theme="light"] .text-white {
-      color: #0f172a !important;
-    }
-    html[data-theme="light"] main h1 span.bg-clip-text {
-      background-image: linear-gradient(95deg, #0f172a 0%, #875810 50%, #c89641 100%) !important;
-      color: transparent !important;
-    }
-    html[data-theme="light"] header .nox-nav-drop > a:hover,
-    html[data-theme="light"] header .nox-nav-drop > button:hover,
-    html[data-theme="light"] header nav a:hover,
-    html[data-theme="light"] header nav button:hover {
-      color: #875810 !important;
-    }
-    html[data-theme="light"] #tpl-service span { color: #875810 !important; background: #fff6e5; border-color: rgba(200, 150, 65, 0.45); }
-    html[data-theme="light"] #tpl-service svg { color: #875810 !important; }
-    html[data-theme="light"] .text-slate-300 { color: #334155 !important; }
-    html[data-theme="light"] .text-slate-400 { color: #475569 !important; }
-    html[data-theme="light"] .text-slate-500 { color: #64748b !important; }
-    html[data-theme="light"] .border-white\/\[0\.07\],
-    html[data-theme="light"] .border-white\/\[0\.06\],
-    html[data-theme="light"] .border-white\/10,
-    html[data-theme="light"] .border-white\/15 {
-      border-color: rgba(15, 23, 42, 0.11) !important;
-    }
-    html[data-theme="light"] .bg-white\/\[0\.04\],
-    html[data-theme="light"] .bg-white\/\[0\.06\],
-    html[data-theme="light"] .bg-white\/\[0\.02\] {
-      background-color: rgba(15, 23, 42, 0.05) !important;
-    }
-    html[data-theme="light"] .bg-white\/15 {
-      background-color: rgba(15, 23, 42, 0.16) !important;
-    }
-    html[data-theme="light"] .bg-white\/10 {
-      background-color: rgba(15, 23, 42, 0.1) !important;
-    }
-    html[data-theme="light"] .btn-primary-glow {
-      color: #ffffff !important;
-    }
-    html[data-theme="light"] .btn-glass {
-      background: rgba(255, 255, 255, 0.85);
-      border-color: rgba(15, 23, 42, 0.16);
-      color: #0f172a;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-    html[data-theme="light"] .btn-glass:hover {
-      background: #ffffff;
-      border-color: rgba(var(--accent-rgb), 0.55);
-      color: #0f172a;
-    }
-    html[data-theme="light"] .tpl-card {
-      background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
-      border-color: rgba(15, 23, 42, 0.12);
-      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
-    }
-    html[data-theme="light"] .tpl-card.selected {
-      background: linear-gradient(155deg, #ffffff 0%, #eff6ff 100%);
-      border-color: rgba(var(--accent-rgb), 0.7);
-      box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.25), 0 20px 40px rgba(15, 23, 42, 0.16);
-    }
-    html[data-theme="light"] .a4-doc {
-      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
-      border-color: rgba(15, 23, 42, 0.13);
-      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
-    }
-    html[data-theme="light"] .a4-doc .text-white { color: #0f172a !important; }
-    html[data-theme="light"] .a4-doc #doc-status-pill {
-      color: #875810 !important;
-      background: #fff6e5;
-      border-color: rgba(200, 150, 65, 0.45);
-    }
-    html[data-theme="light"] .clause-highlight.lit {
-      background: rgba(13, 122, 114, 0.16);
-      color: #0f4f4a !important;
-    }
-    html[data-theme="light"] .tool-btn { color: #475569; }
-    html[data-theme="light"] .tool-btn.active {
-      color: #0f172a;
-      background: rgba(var(--accent-rgb), 0.18);
-      border-color: rgba(var(--accent-rgb), 0.55);
-    }
-    html[data-theme="light"] .sig-pad {
-      background: rgba(241, 245, 249, 0.85);
-      border-color: rgba(15, 23, 42, 0.1);
-    }
-    html[data-theme="light"] .sig-pad .text-cyan-300 { color: #0e7490 !important; }
-    html[data-theme="light"] .estamp-band .text-amber-300 { color: #92400e !important; }
-    html[data-theme="light"] .estamp-band .text-emerald-300 { color: #065f46 !important; }
-    html[data-theme="light"] .stamp-emblem svg circle:first-of-type { fill: rgba(255, 255, 255, 0.94); }
-    html[data-theme="light"] .stamp-emblem svg text:nth-of-type(1) { fill: #92400e; }
-    html[data-theme="light"] .stamp-emblem svg text:nth-of-type(2) { fill: #065f46; }
-    html[data-theme="light"] .stamp-emblem svg text:nth-of-type(3) { fill: #334155; }
-    html[data-theme="light"] footer .dock-bar { background: rgba(15, 23, 42, 0.1); }
-    html[data-theme="light"] #play-pause-btn {
-      background: rgba(15, 23, 42, 0.06);
-      border-color: rgba(15, 23, 42, 0.14);
-      color: #0f172a;
-    }
-    html[data-theme="light"] #play-pause-btn:hover { background: rgba(15, 23, 42, 0.12); }
-    html[data-theme="light"] footer [data-mood] {
-      --tw-ring-offset-color: #ffffff;
-    }
-    html[data-theme="light"] header .w-7 svg circle { fill: #0f172a; }
-  </style>
 </head>
-<body class="min-h-screen w-full flex flex-col justify-between relative selection:bg-blue-500/30 selection:text-white">
-
-  <!-- ========================================================================
-       BACKGROUND LAYER: Interactive Canvas Dot-Grid + Dynamic Gradient Orbs
-       ======================================================================== -->
-  <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-
-  <div id="orb-primary" class="ambient-orb w-[560px] h-[560px] -top-48 right-[8%] opacity-20"
-       style="background: radial-gradient(circle, var(--accent) 0%, transparent 70%);"></div>
-  <div id="orb-secondary" class="ambient-orb w-[440px] h-[440px] bottom-[-140px] left-[-100px] opacity-15"
-       style="background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);"></div>
-
-  <!-- Subtle Floating Toast -->
-  <div id="toast" class="toast-box fixed top-20 right-4 sm:right-8 z-50 glass-pill rounded-xl px-4 py-2.5 flex items-center gap-2.5 shadow-2xl">
-    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
-    <span id="toast-msg" class="text-xs text-slate-200 font-medium"></span>
-  </div>
-
-  <!-- ========================================================================
-       SLIM TRANSLUCENT TOP NAVBAR
-       ======================================================================== -->
-  <header class="relative z-40 w-full px-4 sm:px-8 pt-4">
-    <nav class="max-w-7xl mx-auto glass-pill rounded-full px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
-      <!-- Real Thrunox Systems Logo + NOX LegalDesk Lockup -->
-      <a href="/nox/hero/" class="nox-brand-lockup focus:outline-none" aria-label="Thrunox Systems — NOX LegalDesk Home">
-        <span class="nox-logo-pill"><img src="/1000081988-removebg-preview.png" alt="Thrunox Systems" /></span>
-        <span class="nox-brand-sep" aria-hidden="true"></span>
-        <span class="nox-brand-text"><small>Legal Suite</small><strong>NOX <span>LegalDesk</span></strong></span>
+<body>
+  <header class="rev5-header">
+    <div class="rev5-head">
+      <a class="rev5-brand" href="/nox/hero/" aria-label="Thrunox Systems &mdash; NOX LegalDesk Home">
+        <span class="rev5-logo-pill">
+          <img src="/1000081988-removebg-preview.png" alt="Thrunox Systems">
+        </span>
+        <span class="rev5-brandword">
+          NOX <b>LegalDesk</b>
+          <small>BY THRUNOX</small>
+        </span>
       </a>
 
-      <!-- Minimal Nav Links with Hover Dropdown Lists -->
-      <div class="hidden md:flex items-center gap-6 text-[13px] font-semibold tracking-wide text-slate-300">
-        <div class="nox-nav-drop">
-          <a href="/nox/templates/" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
-            Templates
-            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </a>
-          <div class="nox-nav-menu" role="menu" aria-label="Templates menu">
-            <div class="nox-nav-menu-title">Template Albums</div>
-            <a href="/nox/templates/?category=Corporate" role="menuitem">Corporate <em>53</em></a>
-            <a href="/nox/templates/?category=Declarations" role="menuitem">Declarations <em>15</em></a>
-            <a href="/nox/templates/?category=Specialised%20Business%20%26%20Legal%20Documents" role="menuitem">Specialised Legal <em>15</em></a>
-            <a href="/nox/templates/?category=HR" role="menuitem">HR &amp; Employment <em>10</em></a>
-            <a href="/nox/templates/?category=Finance" role="menuitem">Finance &amp; Banking <em>10</em></a>
-            <a href="/nox/templates/?category=Healthcare" role="menuitem">Healthcare <em>10</em></a>
-            <a href="/nox/templates/?category=NDA" role="menuitem">NDA Agreements <em>8</em></a>
-            <a href="/nox/templates/?category=Legal" role="menuitem">Legal <em>10</em></a>
-            <a href="/nox/templates/?category=Litigation" role="menuitem">Litigation <em>10</em></a>
-            <a href="/nox/templates/?category=Property" role="menuitem">Property <em>10</em></a>
-            <a href="/nox/templates/?category=Business%20%26%20Venture%20Agreements" role="menuitem">Business &amp; Venture <em>10</em></a>
-            <a href="/nox/templates/?category=Technology%20%26%20Intellectual%20Property%20Agreements" role="menuitem">Tech &amp; IP <em>10</em></a>
-            <a class="nox-nav-all" href="/nox/templates/" role="menuitem">Browse All 239 Templates →</a>
-          </div>
-        </div>
-
-        <div class="nox-nav-drop">
-          <a href="/nox/tools/" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
-            PDF Tools
-            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </a>
-          <div class="nox-nav-menu" role="menu" aria-label="PDF Tools menu">
-            <div class="nox-nav-menu-title">3D PDF Toolkit</div>
-            <a href="/nox/tools/?group=Organize" role="menuitem">Organize &amp; Split <em>6</em></a>
-            <a href="/nox/tools/?group=Legal" role="menuitem">Legal Filing <em>6</em></a>
-            <a href="/nox/tools/?group=Convert" role="menuitem">Convert PDF / DOC <em>4</em></a>
-            <a href="/nox/tools/?group=OCR%20%26%20Search" role="menuitem">OCR &amp; Search <em>2</em></a>
-            <a href="/nox/tools/?group=Security" role="menuitem">Protect &amp; Unlock <em>2</em></a>
-            <a href="/nox/tools/?group=Optimize" role="menuitem">Compress &amp; Watermark <em>2</em></a>
-            <a href="/nox/tools/?group=Review" role="menuitem">Compare &amp; Hash <em>2</em></a>
-            <a class="nox-nav-all" href="/nox/tools/" role="menuitem">All 24 PDF Tools →</a>
-          </div>
-        </div>
-
-        <div class="nox-nav-drop">
-          <button onclick="jumpToStage(2)" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
-            eSign
-            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="nox-nav-menu" role="menu" aria-label="eSign menu">
-            <div class="nox-nav-menu-title">Digital Signing</div>
-            <a href="/nox/demo/?mode=upload&amp;flow=sign" role="menuitem">Try eSign Sandbox <em>Preview</em></a>
-            <a href="/nox/demo/?mode=create" role="menuitem">Draft &amp; Sign Agreement</a>
-            <a href="/nox/#services" role="menuitem">Aadhaar &amp; DSC Overview</a>
-          </div>
-        </div>
-
-        <div class="nox-nav-drop">
-          <button onclick="jumpToStage(3)" class="inline-flex items-center gap-1 py-2 hover:text-[#f3cf8e] transition-colors">
-            eStamp
-            <svg class="nox-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="nox-nav-menu" role="menu" aria-label="eStamp menu">
-            <div class="nox-nav-menu-title">Digital e-Stamping</div>
-            <a href="/e-stamp/" role="menuitem">Open E-Stamp Portal <em>Live</em></a>
-            <a href="/nox/demo/?mode=upload&amp;flow=stamp" role="menuitem">Try eStamp Preview</a>
-            <a href="/e-stamp/drafts/" role="menuitem">Track Order &amp; Drafts</a>
-          </div>
-        </div>
-
-        <a href="/" class="py-2 hover:text-[#f3cf8e] transition-colors">Thrunox Home</a>
-      </div>
-
-      <!-- Right Actions: Theme Icon Toggle + Glowing Start Free Pill -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="themeToggle" type="button" class="nox-theme-icon-btn" data-nox-theme-toggle="1" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+      <div class="rev5-head-actions">
+        <button id="themeToggle" type="button" class="nox-theme-icon-btn rev5-theme-mob" data-nox-theme-toggle="1" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
         </button>
-        <a href="/nox/templates/"
-           class="btn-primary-glow px-4 py-1.5 rounded-full font-display text-xs font-semibold tracking-wide">
-          Start Free
-        </a>
+        <button type="button" class="rev5-menu" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="rev5Nav">&#9776;</button>
       </div>
-    </nav>
+
+      <nav class="rev5-nav" id="rev5Nav" aria-label="NOX LegalDesk navigation">
+        <a class="active" href="/nox/hero/" aria-current="page">Home</a>
+        <a href="#execute">Execute</a>
+        <a href="/nox/templates/">Templates</a>
+        <a href="/nox/tools/">PDF Tools</a>
+        <a href="#roadmap" id="legalNav">Legal Services</a>
+        <a href="/e-stamp/drafts/">Track</a>
+        <a href="/nox/#account" id="accountNav">Account</a>
+        <button type="button" class="nox-theme-icon-btn rev5-theme-desk" data-nox-theme-toggle="1" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+        </button>
+      </nav>
+    </div>
   </header>
 
-  <!-- ========================================================================
-       ASYMMETRIC SPLIT-SCREEN HERO (42% Left Copy / 58% Right 3D Stage)
-       ======================================================================== -->
-  <main class="relative z-20 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-28 lg:pb-24 flex items-center">
-    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
-
-      <!-- LEFT COLUMN (42% -> 5 of 12 cols on desktop) -->
-      <section class="lg:col-span-5 flex flex-col items-start text-left">
-        <!-- Subtle Glowing Badge -->
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-pill mb-4 sm:mb-5">
-          <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
-          <span class="font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.18em] text-slate-300 uppercase">
-            Template to eStamp • One Platform
-          </span>
+  <main id="home">
+    <section class="rev5-hero" id="heroSection">
+      <canvas id="heroBgCanvas" class="rev5-bg-canvas" aria-hidden="true"></canvas>
+      <div class="rev5-ambient-orb" id="heroOrb" aria-hidden="true"></div>
+      <div class="rev5-ambient-orb rev5-ambient-orb--sec" id="heroOrbSecondary" aria-hidden="true"></div>
+      <div class="rev5-hero-split">
+        <div class="rev5-hero-copy">
+          <p class="rev5-eyebrow">SIMPLIFYING DOCUMENTATION. EMPOWERING EXECUTION.</p>
+          <h1>From first draft <em>to signed agreement.</em></h1>
+          <p class="rev5-sub">Prepare, e-stamp and e-sign &mdash; independently or in one seamless workflow.</p>
+          <div class="rev5-actions">
+            <a class="rev5-btn rev5-primary" href="#execute">Explore NOX LegalDesk</a>
+            <button type="button" class="rev5-btn" id="demoOpen">See how it works</button>
+          </div>
+          <div class="rev5-feature-strip" aria-label="Core capabilities">
+            <span>Ready Templates</span>
+            <span>AI Assist &amp; PDF Studio</span>
+            <span>Digital Execution</span>
+          </div>
         </div>
 
-        <!-- Bold Headline -->
-        <h1 class="font-display text-4xl sm:text-5xl xl:text-[56px] font-bold tracking-[-0.03em] leading-[1.06] text-white mb-4">
-          Draft. Edit.<br />
-          <span class="bg-clip-text text-transparent transition-all duration-700"
-                style="background-image: linear-gradient(95deg, #FFFFFF 0%, var(--accent) 55%, var(--accent-2) 100%);">
-            Sign. Stamp.
-          </span>
-        </h1>
+        <div class="rev5-studio-wrap" id="studioWrap">
+        <div class="rev5-studio" id="studioCard" aria-label="Interactive NOX Studio demonstration">
+          <div class="rev5-studio-header">
+            <span class="rev5-studio-brand"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i> NOX STUDIO</span>
+            <span id="studioLabel" class="rev5-studio-label">PREPARE &middot; TEMPLATES</span>
+            <button type="button" class="rev5-studio-options" id="studioChoiceBtn" data-studio-choice aria-pressed="false" aria-label="Show independent or end-to-end service options" title="Show execution options">Your choice</button>
+          </div>
+          <div class="rev5-studio-scene-wrap">
+            <div class="rev5-studio-scene" id="studioScene" aria-live="polite"></div>
+            <div id="simCursor" class="rev5-sim-cursor" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 3L19 12L12 13.5L9 20L5 3Z" fill="#FFFFFF" stroke="#0b1320" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span class="rev5-cursor-ripple" id="cursorRipple"></span>
+            </div>
+            <div class="rev5-subdots" id="prepareDots" role="group" aria-label="Prepare preview screens">
+              <button type="button" data-frame="0" aria-label="Prepare: Templates" aria-pressed="true" title="Templates">Templates</button>
+              <button type="button" data-frame="1" aria-label="Prepare: AI Clause Assist" aria-pressed="false" title="AI Clause Assist">AI Assist</button>
+              <button type="button" data-frame="2" aria-label="Prepare: PDF Editor" aria-pressed="false" title="PDF Editor">PDF Editor</button>
+            </div>
+          </div>
+          <div class="rev5-studio-bottom">
+            <div class="rev5-studio-tabs" role="group" aria-label="Preview workflow">
+              <button type="button" data-studio="0" aria-pressed="true">
+                <span>Prepare</span>
+                <small>Templates &middot; AI &middot; PDF</small>
+              </button>
+              <button type="button" data-studio="1" aria-pressed="false">E-Stamp</button>
+              <button type="button" data-studio="2" aria-pressed="false">E-Sign</button>
+              <button type="button" data-studio="3" aria-pressed="false">Track &amp; Manage</button>
+            </div>
+            <button type="button" id="studioPlay" class="rev5-studio-play" aria-label="Pause animations" title="Pause animations">&#8545;</button>
+          </div>
+        </div>
+        </div>
+      </div>
 
-        <!-- Short 1-line Subtitle -->
-        <p class="text-sm sm:text-[15px] text-slate-400 leading-relaxed max-w-md mb-7">
-          Ready templates, live PDF editing, legal eSign, and instant eStamp in one seamless flow.
-        </p>
+      <div class="rev5-workflow-full">
+        <div class="rev5-flow" aria-label="Document execution workflow">
+          <div class="rev5-flow-link" id="flowLink" aria-hidden="true">
+            <span class="rev5-flow-curve"></span>
+            <span class="rev5-flow-curve"></span>
+            <span class="rev5-flow-curve"></span>
+            <i class="rev5-flow-junction j0"></i>
+            <i class="rev5-flow-junction j1"></i>
+            <i class="rev5-flow-junction j2"></i>
+            <i class="rev5-flow-junction j3"></i>
+            <i class="rev5-flow-tracer"></i>
+          </div>
 
-        <!-- Dual CTAs -->
-        <div class="flex flex-wrap items-center gap-3 mb-9">
-          <button onclick="restartLiveFlow()"
-                  class="btn-primary-glow px-6 py-3 rounded-full font-display text-xs sm:text-sm font-semibold tracking-wide flex items-center gap-2">
-            <span>Try Live Flow</span>
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M13 5l7 7-7 7"/>
-            </svg>
+          <button type="button" data-demo="0">
+            <img class="rev5-art" src="/nox/hero/assets/stage-prepare.webp" width="176" height="160" alt="Agreement document illustration">
+            <strong>Prepare</strong>
+            <small>Templates &middot; AI &middot; PDF</small>
           </button>
-
-          <a href="/nox/templates/"
-             class="btn-glass px-6 py-3 rounded-full font-display text-xs sm:text-sm font-medium tracking-wide">
-            Explore Templates
-          </a>
+          <button type="button" data-demo="1">
+            <img class="rev5-art" src="/nox/hero/assets/stage-estamp.webp" width="176" height="160" alt="Digital e-stamp illustration">
+            <strong>E-Stamp</strong>
+          </button>
+          <button type="button" data-demo="2">
+            <img class="rev5-art" src="/nox/hero/assets/stage-esign.webp" width="176" height="160" alt="Signed agreement illustration">
+            <strong>E-Sign</strong>
+          </button>
+          <button type="button" data-demo="3">
+            <img class="rev5-art" src="/nox/hero/assets/stage-track.webp" width="176" height="160" alt="Document archive illustration">
+            <strong>Track &amp; Manage</strong>
+          </button>
         </div>
+      </div>
+    </section>
 
-        <!-- Subtle 4-Item Trust Micro-Strip -->
-        <div class="w-full pt-5 border-t border-white/[0.07] flex flex-wrap items-center gap-x-5 gap-y-2.5">
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-400 whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-400/80 shrink-0"></span>
-            <span>239 Templates</span>
+    <section id="execute" class="rev5-divider">
+      <div class="rev5-section">
+        <div class="rev5-section-title">
+          <h2>Choose your service</h2>
+        </div>
+        <div class="rev5-service-strip" id="serviceStrip" role="group" aria-label="Choose an independent service"></div>
+        <div class="rev5-service-detail" id="serviceDetail"></div>
+
+        <div class="rev5-utility" id="utilities">
+          <div>
+            <h3>Document Preparation &amp; PDF Utilities</h3>
+            <p>OCR, compare, pagination, merge, split, compression, indexing and more. Local processing applies to supported PDF utilities only.</p>
           </div>
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-400 whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-violet-400/80 shrink-0"></span>
-            <span>Live PDF Studio</span>
+          <a class="rev5-btn" href="/nox/tools/">Explore PDF Tools</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rev5-section rev5-library">
+      <details class="rev5-roadmap" id="roadmap">
+        <summary>Legal Services &amp; future capabilities <span>Roadmap preview &middot; not yet available</span></summary>
+        <div class="rev5-road-grid">
+          <div class="rev5-road">
+            <small>Phase 2A</small>
+            <h3>Legal Intelligence &amp; Digital Trust</h3>
+            <ul>
+              <li>LitigationCheck, CorporateCheck, PropertyCheck</li>
+              <li>Digital legal notice dispatch</li>
+              <li>Document integrity &amp; evidence tools</li>
+            </ul>
           </div>
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-400 whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/80 shrink-0"></span>
-            <span>Aadhaar &amp; DSC eSign</span>
+          <div class="rev5-road">
+            <small>Phase 2B</small>
+            <h3>Legal Practice &amp; Contract Intelligence</h3>
+            <ul>
+              <li>Case diary, hearing alerts &amp; billing</li>
+              <li>Intelligent clause library, drafting and research</li>
+              <li>Contract analysis and legal translation</li>
+            </ul>
           </div>
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-400 whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80 shrink-0"></span>
-            <span>Govt. eStamp</span>
+          <div class="rev5-road">
+            <small>Phase 3</small>
+            <h3>NOX AI Legal Workspace</h3>
+            <ul>
+              <li>Multilingual voice and AI assistant</li>
+              <li>Evidence and legal knowledge intelligence</li>
+              <li>Contract simulation and governed automation</li>
+            </ul>
           </div>
         </div>
-      </section>
-
-      <!-- RIGHT COLUMN (58% -> 7 of 12 cols on desktop): 3D Interactive Glass Stage -->
-      <section id="stage-wrapper" class="lg:col-span-7 stage-perspective w-full">
-        <div id="stage-viewport" class="stage-viewport glass-panel relative w-full rounded-2xl sm:rounded-3xl p-4 sm:p-6 min-h-[450px] sm:min-h-[500px] flex flex-col justify-between overflow-hidden">
-
-          <!-- Top Telemetry Chrome -->
-          <div class="relative z-30 flex items-center justify-between border-b border-white/[0.06] pb-3 mb-4">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-white/15"></span>
-              <span class="w-2 h-2 rounded-full bg-white/15"></span>
-              <span class="w-2 h-2 rounded-full bg-white/15"></span>
-              <span class="ml-1.5 font-mono text-[10px] sm:text-[11px] text-slate-400 tracking-wider">NOX STUDIO // LIVE ENGINE</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="stage-dot" class="w-1.5 h-1.5 rounded-full" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
-              <span id="stage-telemetry" class="font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-slate-200">01 • SMART TEMPLATES</span>
-            </div>
-          </div>
-
-          <!-- Center Interactive Canvas Area -->
-          <div id="stage-arena" class="relative flex-1 flex items-center justify-center py-5 sm:py-6">
-
-            <!-- STAGE 1: Fan-Out Template Cards Layer -->
-            <div id="template-fan" class="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-              <!-- Card Left: NDA Agreement -->
-              <div id="tpl-nda" class="tpl-card p-3.5 flex flex-col justify-between" style="transform: translateX(-115px) translateY(10px) rotate(-11deg); opacity: 0;">
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-400">LEGAL</span>
-                  <div class="w-4 h-4 rounded-full bg-blue-500/20 border border-blue-400/30"></div>
-                </div>
-                <div class="space-y-1.5 my-2">
-                  <div class="h-1.5 w-3/4 rounded bg-white/15"></div>
-                  <div class="h-1 w-full rounded bg-white/10"></div>
-                  <div class="h-1 w-5/6 rounded bg-white/10"></div>
-                </div>
-                <div class="font-display text-xs font-semibold text-slate-200">NDA Agreement</div>
-              </div>
-
-              <!-- Card Right: Lease Deed -->
-              <div id="tpl-lease" class="tpl-card p-3.5 flex flex-col justify-between" style="transform: translateX(115px) translateY(10px) rotate(11deg); opacity: 0;">
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-400">PROPERTY</span>
-                  <div class="w-4 h-4 rounded-full bg-emerald-500/20 border border-emerald-400/30"></div>
-                </div>
-                <div class="space-y-1.5 my-2">
-                  <div class="h-1.5 w-2/3 rounded bg-white/15"></div>
-                  <div class="h-1 w-full rounded bg-white/10"></div>
-                  <div class="h-1 w-4/5 rounded bg-white/10"></div>
-                </div>
-                <div class="font-display text-xs font-semibold text-slate-200">Lease Deed</div>
-              </div>
-
-              <!-- Card Center: Service Contract (Selected) -->
-              <div id="tpl-service" class="tpl-card selected p-3.5 flex flex-col justify-between z-10" style="transform: translateY(0px) scale(1.04); opacity: 0;">
-                <div class="flex items-center justify-between">
-                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#c89641]/20 text-[#f3cf8e] border border-[#c89641]/40">POPULAR</span>
-                  <svg class="w-4 h-4 text-[#f3cf8e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                </div>
-                <div class="space-y-1.5 my-2">
-                  <div class="h-1.5 w-4/5 rounded bg-[#c89641]/60"></div>
-                  <div class="h-1 w-full rounded bg-white/15"></div>
-                  <div class="h-1 w-5/6 rounded bg-white/15"></div>
-                  <div class="h-1 w-2/3 rounded bg-white/10"></div>
-                </div>
-                <div class="font-display text-xs font-semibold text-white">Service Contract</div>
-              </div>
-            </div>
-
-            <!-- STAGE 2: Floating Vertical PDF Editor Toolbar -->
-            <div id="pdf-toolbar" class="pdf-toolbar hidden-bar glass-pill rounded-xl p-1.5 flex flex-col gap-1.5 mr-3 sm:mr-4 z-30 shrink-0">
-              <div id="tool-text" class="tool-btn" title="Edit Text">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-              </div>
-              <div id="tool-highlight" class="tool-btn" title="Highlight Clause">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              </div>
-              <div id="tool-field" class="tool-btn" title="Smart Field">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="12" x2="13" y2="12"/></svg>
-              </div>
-              <div id="tool-redact" class="tool-btn" title="Redact">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </div>
-              <div id="tool-export" class="tool-btn" title="Export PDF">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </div>
-            </div>
-
-            <!-- LIVING A4 DIGITAL DOCUMENT CARD -->
-            <div id="a4-doc" class="a4-doc hidden-doc">
-
-              <!-- STAGE 4: INDIA NON JUDICIAL e-STAMP CERTIFICATE HEADER BAND -->
-              <div id="estamp-band" class="estamp-band px-4 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <!-- Guilloche Geometric Crest SVG -->
-                  <div class="w-9 h-9 rounded-full border border-amber-400/50 bg-amber-500/10 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                      <circle cx="12" cy="12" r="9" stroke-dasharray="2 2"/>
-                      <polygon points="12 5 14 9.5 19 10 15.2 13.2 16.3 18 12 15.5 7.7 18 8.8 13.2 5 10 10 9.5 12 5" fill="rgba(245,158,11,0.25)"/>
-                    </svg>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="font-display text-[10px] font-bold tracking-[0.14em] text-amber-300 uppercase truncate">
-                      India Non Judicial • e-Stamp
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                      <span class="font-mono text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 font-semibold">₹500</span>
-                      <span class="font-mono text-[9px] text-slate-300 truncate">IN-DL849201X</span>
-                    </div>
-                  </div>
-                </div>
-                <!-- Crisp Mini SVG QR Code -->
-                <svg class="w-9 h-9 shrink-0 rounded bg-white/95 p-0.5" viewBox="0 0 24 24" fill="#05070D">
-                  <rect x="2" y="2" width="6" height="6"/><rect x="3.5" y="3.5" width="3" height="3" fill="#FFF"/>
-                  <rect x="16" y="2" width="6" height="6"/><rect x="17.5" y="3.5" width="3" height="3" fill="#FFF"/>
-                  <rect x="2" y="16" width="6" height="6"/><rect x="3.5" y="17.5" width="3" height="3" fill="#FFF"/>
-                  <rect x="10" y="2" width="2" height="2"/><rect x="10" y="6" width="4" height="2"/>
-                  <rect x="10" y="10" width="4" height="4"/><rect x="16" y="10" width="2" height="4"/>
-                  <rect x="20" y="12" width="2" height="4"/><rect x="10" y="16" width="2" height="6"/>
-                  <rect x="14" y="16" width="4" height="2"/><rect x="16" y="20" width="6" height="2"/>
-                </svg>
-              </div>
-
-              <!-- Document Body -->
-              <div class="p-4 sm:p-5 relative">
-                <!-- Document Header -->
-                <div class="flex items-center justify-between border-b border-white/[0.07] pb-2.5 mb-3">
-                  <div>
-                    <div class="font-display text-xs sm:text-[13px] font-semibold text-white">Master Service Contract</div>
-                    <div class="font-mono text-[9px] text-slate-400">REF: NOX-2026-8841 • A4 PDF</div>
-                  </div>
-                  <span id="doc-status-pill" class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/30 transition-all">
-                    TEMPLATE
-                  </span>
-                </div>
-
-                <!-- Editable Clause & Live-Typed Token Fields -->
-                <div class="space-y-2.5 mb-3.5 text-[10.5px] leading-relaxed text-slate-300">
-                  <p>
-                    This agreement governs deliverable scope and
-                    <span id="clause-highlight" class="clause-highlight font-medium text-slate-200">
-                      confidential IP ownership
-                    </span>
-                    between the executing parties.
-                  </p>
-
-                  <!-- Editable Clause Block with Resize Handles -->
-                  <div id="editable-block" class="editable-block p-2 bg-white/[0.02]">
-                    <span class="resize-handle -top-1 -left-1"></span>
-                    <span class="resize-handle -top-1 -right-1"></span>
-                    <span class="resize-handle -bottom-1 -left-1"></span>
-                    <span class="resize-handle -bottom-1 -right-1"></span>
-
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <div class="font-mono text-[8px] uppercase tracking-wider text-slate-500">Contract Value</div>
-                        <div class="font-mono text-[11px] font-semibold text-white mt-0.5">
-                          <span id="token-amount">₹1,80,000</span><span id="caret-amount" class="typing-caret hidden"></span>
-                        </div>
-                      </div>
-                      <div>
-                        <div class="font-mono text-[8px] uppercase tracking-wider text-slate-500">Effective Date</div>
-                        <div class="font-mono text-[11px] font-semibold text-white mt-0.5">
-                          <span id="token-date">01 Jan 2026</span><span id="caret-date" class="typing-caret hidden"></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- STAGE 3: Holographic Signature Pad & Verification Pill -->
-                <div id="sig-pad" class="sig-pad rounded-xl p-2.5 flex items-center justify-between gap-2 relative">
-                  <div class="flex flex-col">
-                    <span class="font-mono text-[8px] uppercase tracking-widest text-slate-500 mb-0.5">Authorized eSign</span>
-                    <svg class="w-32 h-9 overflow-visible" viewBox="0 0 150 40" fill="none">
-                      <path id="sig-path" class="sig-path"
-                            d="M8 29 C 18 7, 29 7, 25 27 C 23 35, 36 11, 49 23 C 58 30, 67 9, 79 21 C 88 28, 97 15, 111 22 C 122 27, 132 17, 142 19"
-                            stroke="#22D3EE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </div>
-
-                  <!-- Cryptographic Verification Pill -->
-                  <div id="esign-verify-pill" class="opacity-0 scale-90 transition-all duration-400 px-2.5 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-400/35 flex items-center gap-1.5 shrink-0">
-                    <!-- Spinner / Check container -->
-                    <div class="w-3.5 h-3.5 flex items-center justify-center relative">
-                      <svg id="esign-spinner" class="w-3.5 h-3.5 text-cyan-400 spin-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                      </svg>
-                      <svg id="esign-check" class="w-3.5 h-3.5 text-emerald-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="20 6 9 17 4 12"/>
-                      </svg>
-                    </div>
-                    <div class="flex flex-col leading-none">
-                      <span class="font-display text-[9px] font-semibold text-white">eSign Verified</span>
-                      <span class="font-mono text-[7.5px] text-cyan-300 mt-0.5">SHA-256</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- STAGE 4: 3D Circular Digital eStamp Emblem -->
-                <div id="stamp-emblem" class="stamp-emblem">
-                  <svg viewBox="0 0 120 120" class="w-full h-full">
-                    <defs>
-                      <linearGradient id="stampGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#34D399"/>
-                        <stop offset="100%" stop-color="#F59E0B"/>
-                      </linearGradient>
-                    </defs>
-                    <circle cx="60" cy="60" r="54" fill="rgba(5, 7, 13, 0.72)" stroke="url(#stampGrad)" stroke-width="2.5"/>
-                    <circle cx="60" cy="60" r="46" fill="none" stroke="url(#stampGrad)" stroke-width="1" stroke-dasharray="3 3"/>
-                    <text x="60" y="45" text-anchor="middle" fill="#FDE68A" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.4">e-STAMPED</text>
-                    <line x1="28" y1="56" x2="92" y2="56" stroke="url(#stampGrad)" stroke-width="1" opacity="0.7"/>
-                    <text x="60" y="70" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono, monospace" font-weight="600" font-size="8.2" letter-spacing="0.8">LEGALLY VALID</text>
-                    <text x="60" y="83" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, monospace" font-size="6.8">GOVT. VERIFIED</text>
-                  </svg>
-                </div>
-
-                <!-- Animated Precision Cursor (used in Stage 2 & Stage 3) -->
-                <div id="sim-cursor" class="sim-cursor" style="left: 50%; top: 50%;">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                    <path d="M5 3L19 12L12 13.5L9 20L5 3Z" fill="#FFFFFF" stroke="#05070D" stroke-width="1.5" stroke-linejoin="round"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom Floating Glass Stage Chip -->
-          <div class="relative z-30 flex items-center justify-center pt-3">
-            <div id="stage-chip" class="stage-chip glass-pill rounded-full px-4 py-1.5 flex items-center gap-2 border border-white/10">
-              <span id="chip-dot" class="w-2 h-2 rounded-full" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
-              <span id="chip-text" class="font-mono text-[10px] sm:text-[11px] text-slate-200 tracking-wide">
-                Template Selected • Ready to Edit
-              </span>
-            </div>
-          </div>
-
-        </div>
-      </section>
-    </div>
+      </details>
+    </section>
   </main>
 
-  <!-- ========================================================================
-       BOTTOM FLOATING GLASS DOCK: 4-Stage Stepper + Play/Pause + Mood Presets
-       ======================================================================== -->
-  <footer class="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[96%] max-w-2xl">
-    <div class="glass-pill rounded-full px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2 shadow-2xl">
-
-      <!-- 4 Interactive Stage Indicators -->
-      <div class="flex items-center gap-0.5 sm:gap-1.5 min-w-0">
-        <button onclick="jumpToStage(0)" data-step="0" class="dock-step px-1.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-display font-medium text-white whitespace-nowrap">
-          <span class="hidden sm:inline opacity-50 mr-1">01</span>Templates
-          <div class="dock-bar"><div class="dock-fill" data-fill="0"></div></div>
-        </button>
-
-        <button onclick="jumpToStage(1)" data-step="1" class="dock-step px-1.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-display font-medium text-slate-400 hover:text-white whitespace-nowrap">
-          <span class="hidden sm:inline opacity-50 mr-1">02</span>PDF Editor
-          <div class="dock-bar"><div class="dock-fill" data-fill="1"></div></div>
-        </button>
-
-        <button onclick="jumpToStage(2)" data-step="2" class="dock-step px-1.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-display font-medium text-slate-400 hover:text-white whitespace-nowrap">
-          <span class="hidden sm:inline opacity-50 mr-1">03</span>eSign
-          <div class="dock-bar"><div class="dock-fill" data-fill="2"></div></div>
-        </button>
-
-        <button onclick="jumpToStage(3)" data-step="3" class="dock-step px-1.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-display font-medium text-slate-400 hover:text-white whitespace-nowrap">
-          <span class="hidden sm:inline opacity-50 mr-1">04</span>eStamp
-          <div class="dock-bar"><div class="dock-fill" data-fill="3"></div></div>
-        </button>
-      </div>
-
-      <!-- Right Controls: Play/Pause + 3 Mood Presets -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 pl-1.5 sm:pl-2 border-l border-white/10">
-        <!-- Play / Pause Button -->
-        <button id="play-pause-btn" onclick="togglePlayPause()" title="Play / Pause Flow"
-                class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-slate-200 transition-colors">
-          <svg id="icon-pause" class="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-          <svg id="icon-play" class="w-2.5 h-2.5 sm:w-3 sm:h-3 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-
-        <!-- 3 Visual Mood Presets -->
-        <div class="hidden min-[360px]:flex items-center gap-1 sm:gap-1.5 pr-0.5 sm:pr-1">
-          <button onclick="setMood('multi')" data-mood="multi" title="Thrunox Brand"
-                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-[#c89641] via-[#0d7a72] to-[#2dd4bf] ring-2 ring-offset-1 sm:ring-offset-2 ring-offset-[#040810] ring-white/80 transition-transform hover:scale-110"></button>
-          <button onclick="setMood('gold')" data-mood="gold" title="Crown Gold"
-                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-[#b8860b] to-[#f3cf8e] ring-0 ring-offset-1 sm:ring-offset-2 ring-offset-[#040810] ring-[#f3cf8e] opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
-          <button onclick="setMood('cyber')" data-mood="cyber" title="Trust Teal"
-                  class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-gradient-to-tr from-[#0d7a72] to-[#2dd4bf] ring-0 ring-offset-1 sm:ring-offset-2 ring-offset-[#040810] ring-[#2dd4bf] opacity-70 hover:opacity-100 transition-transform hover:scale-110"></button>
-        </div>
-      </div>
-
-    </div>
+  <footer class="rev5-footer">
+    Thrunox Systems LLP &middot; NOX LegalDesk &middot; Simplifying Documentation. Empowering Execution.
   </footer>
 
-  <!-- ========================================================================
-       VANILLA JS ENGINE: Interactive Canvas, 3D Tilt & 4-Stage Orchestrator
-       ======================================================================== -->
-  <script>
-    /* ------------------------------------------------------------------------
-       1. STAGE PALETTES & MOOD PRESETS
-       ------------------------------------------------------------------------ */
-    const STAGE_DURATION = 4200; // 4.2s per stage
+  <div class="rev5-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="rev5-dialog">
+      <div class="rev5-modal-head">
+        <div>
+          <h2 id="modalTitle">See how it works</h2>
+          <p id="modalSub">Interactive workflow preview &middot; sample data only</p>
+        </div>
+        <button type="button" class="rev5-close" aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
 
-    const STAGE_META = [
-      {
-        telemetry: '01 • SMART TEMPLATES',
-        chip: 'Template Selected • Ready to Edit',
-        color: '#c89641', rgb: '200, 150, 65',
-        color2: '#f3cf8e', rgb2: '243, 207, 142'
-      },
-      {
-        telemetry: '02 • LIVE PDF EDITOR',
-        chip: 'Live PDF Edit • Zero Formatting Loss',
-        color: '#0d7a72', rgb: '13, 122, 114',
-        color2: '#2dd4bf', rgb2: '45, 212, 191'
-      },
-      {
-        telemetry: '03 • INSTANT eSIGN',
-        chip: 'Aadhaar / DSC eSign Applied',
-        color: '#0284c7', rgb: '2, 132, 199',
-        color2: '#38bdf8', rgb2: '56, 189, 248'
-      },
-      {
-        telemetry: '04 • OFFICIAL eSTAMP',
-        chip: 'Instant eStamp • Ready to Download',
-        color: '#059669', rgb: '5, 150, 105',
-        color2: '#d4af37', rgb2: '212, 175, 55'
-      }
-    ];
-
-    const MOOD_OVERRIDES = {
-      multi: null, // Uses dynamic Thrunox Gold / Teal / Emerald stage colors
-      gold:  { color: '#c89641', rgb: '200, 150, 65', color2: '#f3cf8e', rgb2: '243, 207, 142' },
-      cyber: { color: '#0d7a72', rgb: '13, 122, 114', color2: '#2dd4bf', rgb2: '45, 212, 191' }
-    };
-
-    let currentMood = 'multi';
-    let currentStage = 0;
-    let isPlaying = true;
-    let stageElapsed = 0;
-    let lastFrameTime = performance.now();
-    let stageTimeouts = [];
-
-    function getActivePalette(stageIdx) {
-      return MOOD_OVERRIDES[currentMood] || STAGE_META[stageIdx];
-    }
-
-    function applyPalette(stageIdx) {
-      const p = getActivePalette(stageIdx);
-      const root = document.documentElement.style;
-      root.setProperty('--accent', p.color);
-      root.setProperty('--accent-rgb', p.rgb);
-      root.setProperty('--accent-2', p.color2);
-      root.setProperty('--accent-2-rgb', p.rgb2);
-    }
-
-    function setMood(mood) {
-      currentMood = mood;
-      document.querySelectorAll('[data-mood]').forEach(btn => {
-        const active = btn.getAttribute('data-mood') === mood;
-        btn.classList.toggle('ring-2', active);
-        btn.classList.toggle('ring-0', !active);
-        btn.classList.toggle('opacity-100', active);
-        btn.classList.toggle('opacity-70', !active);
-      });
-      applyPalette(currentStage);
-    }
-
-    /* Toast Helper */
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-    }
-
-    /* ------------------------------------------------------------------------
-       2. INTERACTIVE HTML5 CANVAS DOT-GRID + RADIAL SHOCKWAVES
-       ------------------------------------------------------------------------ */
-    const bgCanvas = document.getElementById('bg-canvas');
-    const bgCtx = bgCanvas.getContext('2d');
-    let bgW = 0, bgH = 0;
-    const mouse = { x: -9999, y: -9999 };
-    const shockwaves = [];
-
-    function resizeBg() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      bgW = window.innerWidth;
-      bgH = window.innerHeight;
-      bgCanvas.width = bgW * dpr;
-      bgCanvas.height = bgH * dpr;
-      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function emitShockwave() {
-      const vp = document.getElementById('stage-viewport').getBoundingClientRect();
-      shockwaves.push({
-        x: vp.left + vp.width * 0.6,
-        y: vp.top + vp.height * 0.55,
-        radius: 25,
-        maxRadius: Math.max(bgW, bgH) * 0.85,
-        alpha: 0.55
-      });
-    }
-
-    function renderBg() {
-      bgCtx.clearRect(0, 0, bgW, bgH);
-      const spacing = bgW < 640 ? 34 : 42;
-      const rgb = getActivePalette(currentStage).rgb;
-
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.radius += 11;
-        sw.alpha *= 0.965;
-        if (sw.alpha < 0.01 || sw.radius > sw.maxRadius) shockwaves.splice(i, 1);
-      }
-
-      for (let x = spacing / 2; x < bgW; x += spacing) {
-        for (let y = spacing / 2; y < bgH; y += spacing) {
-          const dist = Math.hypot(mouse.x - x, mouse.y - y);
-          let alpha = 0.08;
-          let r = 1;
-          let accent = false;
-
-          if (dist < 165) {
-            const f = 1 - dist / 165;
-            alpha = 0.08 + f * 0.45;
-            r = 1 + f * 1.4;
-            accent = true;
-          }
-
-          for (const sw of shockwaves) {
-            const d = Math.abs(Math.hypot(x - sw.x, y - sw.y) - sw.radius);
-            if (d < 52) {
-              const sf = (1 - d / 52) * sw.alpha;
-              alpha = Math.max(alpha, sf * 1.15);
-              r = Math.max(r, 1 + sf * 2.4);
-              accent = true;
-            }
-          }
-
-          const isLight = document.documentElement.dataset.theme === 'light';
-          bgCtx.beginPath();
-          bgCtx.arc(x, y, r, 0, Math.PI * 2);
-          bgCtx.fillStyle = accent ? `rgba(${rgb}, ${alpha})` : isLight ? `rgba(15, 23, 42, ${alpha * 1.15})` : `rgba(255, 255, 255, ${alpha})`;
-          bgCtx.fill();
-        }
-      }
-    }
-
-    /* ------------------------------------------------------------------------
-       3. 3D MOUSE-TILT FOR THE STAGE VIEWPORT
-       ------------------------------------------------------------------------ */
-    const stageWrapper = document.getElementById('stage-wrapper');
-    const stageViewport = document.getElementById('stage-viewport');
-
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      if (window.innerWidth >= 1024) {
-        const rect = stageWrapper.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const rx = ((e.clientY - cy) / (rect.height / 2)) * -4;
-        const ry = ((e.clientX - cx) / (rect.width / 2)) * 4;
-        stageViewport.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      }
-    });
-
-    window.addEventListener('mouseleave', () => {
-      mouse.x = -9999;
-      mouse.y = -9999;
-      stageViewport.style.transform = 'rotateX(0deg) rotateY(0deg)';
-    });
-
-    /* ------------------------------------------------------------------------
-       4. 4-STAGE PIPELINE ORCHESTRATION
-       ------------------------------------------------------------------------ */
-    const DOM = {
-      telemetry: document.getElementById('stage-telemetry'),
-      chipText: document.getElementById('chip-text'),
-      tplNda: document.getElementById('tpl-nda'),
-      tplLease: document.getElementById('tpl-lease'),
-      tplService: document.getElementById('tpl-service'),
-      a4Doc: document.getElementById('a4-doc'),
-      docStatus: document.getElementById('doc-status-pill'),
-      toolbar: document.getElementById('pdf-toolbar'),
-      toolHighlight: document.getElementById('tool-highlight'),
-      toolField: document.getElementById('tool-field'),
-      toolText: document.getElementById('tool-text'),
-      clauseHighlight: document.getElementById('clause-highlight'),
-      editableBlock: document.getElementById('editable-block'),
-      tokenAmount: document.getElementById('token-amount'),
-      tokenDate: document.getElementById('token-date'),
-      caretAmount: document.getElementById('caret-amount'),
-      caretDate: document.getElementById('caret-date'),
-      simCursor: document.getElementById('sim-cursor'),
-      sigPad: document.getElementById('sig-pad'),
-      sigPath: document.getElementById('sig-path'),
-      esignPill: document.getElementById('esign-verify-pill'),
-      esignSpinner: document.getElementById('esign-spinner'),
-      esignCheck: document.getElementById('esign-check'),
-      estampBand: document.getElementById('estamp-band'),
-      stampEmblem: document.getElementById('stamp-emblem')
-    };
-
-    function clearStageTimers() {
-      stageTimeouts.forEach(t => clearTimeout(t));
-      stageTimeouts = [];
-    }
-
-    function schedule(fn, delay) {
-      stageTimeouts.push(setTimeout(fn, delay));
-    }
-
-    function typeText(el, caretEl, targetText, startDelay) {
-      schedule(() => {
-        caretEl.classList.remove('hidden');
-        el.textContent = '';
-        let i = 0;
-        const step = () => {
-          if (i <= targetText.length) {
-            el.textContent = targetText.slice(0, i);
-            i++;
-            schedule(step, 55);
-          } else {
-            schedule(() => caretEl.classList.add('hidden'), 400);
-          }
-        };
-        step();
-      }, startDelay);
-    }
-
-    function resetAllVisuals() {
-      stageViewport.classList.remove('stage-stamped');
-      DOM.a4Doc.classList.remove('hidden-doc', 'focus-sign', 'stamped-edge');
-      DOM.toolbar.classList.add('hidden-bar');
-      [DOM.toolText, DOM.toolHighlight, DOM.toolField].forEach(t => t.classList.remove('active'));
-      DOM.clauseHighlight.classList.remove('lit');
-      DOM.editableBlock.classList.remove('snapped');
-      DOM.caretAmount.classList.add('hidden');
-      DOM.caretDate.classList.add('hidden');
-      DOM.simCursor.style.opacity = '0';
-      DOM.sigPad.classList.remove('active');
-      DOM.sigPath.classList.remove('drawn');
-      DOM.esignPill.classList.add('opacity-0', 'scale-90');
-      DOM.esignSpinner.classList.remove('hidden');
-      DOM.esignCheck.classList.add('hidden');
-      DOM.estampBand.classList.remove('unfolded');
-      DOM.stampEmblem.classList.remove('dropped');
-
-      // Hide template fan by default
-      [DOM.tplNda, DOM.tplLease, DOM.tplService].forEach(c => {
-        c.style.opacity = '0';
-      });
-    }
-
-    function enterStage(idx) {
-      clearStageTimers();
-      currentStage = idx;
-      stageElapsed = 0;
-      applyPalette(idx);
-
-      const meta = STAGE_META[idx];
-      DOM.telemetry.textContent = meta.telemetry;
-      DOM.chipText.textContent = meta.chip;
-
-      // Update dock step highlights
-      document.querySelectorAll('[data-step]').forEach((btn, i) => {
-        btn.classList.toggle('text-white', i === idx);
-        btn.classList.toggle('text-slate-400', i !== idx);
-        const fill = btn.querySelector('.dock-fill');
-        if (i < idx) fill.style.width = '100%';
-        if (i > idx) fill.style.width = '0%';
-      });
-
-      resetAllVisuals();
-
-      if (idx === 0) {
-        /* --------------------------------------------------------------------
-           STAGE 1: SMART TEMPLATES
-           -------------------------------------------------------------------- */
-        DOM.a4Doc.classList.add('hidden-doc');
-        DOM.docStatus.textContent = 'TEMPLATE';
-        DOM.tokenAmount.textContent = '₹1,80,000';
-        DOM.tokenDate.textContent = '01 Jan 2026';
-
-        // Fan out the 3 template cards
-        DOM.tplNda.style.transform = 'translateX(-115px) translateY(10px) rotate(-11deg)';
-        DOM.tplLease.style.transform = 'translateX(115px) translateY(10px) rotate(11deg)';
-        DOM.tplService.style.transform = 'translateY(0px) scale(1.06)';
-
-        schedule(() => {
-          DOM.tplNda.style.opacity = '0.85';
-          DOM.tplLease.style.opacity = '0.85';
-          DOM.tplService.style.opacity = '1';
-        }, 60);
-
-        // Glide Service Contract to center & expand into full A4 document
-        schedule(() => {
-          DOM.tplNda.style.opacity = '0';
-          DOM.tplLease.style.opacity = '0';
-          DOM.tplService.style.transform = 'translateY(0px) scale(1.45)';
-          DOM.tplService.style.opacity = '0';
-          DOM.a4Doc.classList.remove('hidden-doc');
-        }, 1650);
-
-      } else if (idx === 1) {
-        /* --------------------------------------------------------------------
-           STAGE 2: LIVE PDF EDITOR
-           -------------------------------------------------------------------- */
-        DOM.docStatus.textContent = 'EDITING PDF';
-        DOM.tokenAmount.textContent = '₹1,80,000';
-        DOM.tokenDate.textContent = '01 Jan 2026';
-        DOM.toolbar.classList.remove('hidden-bar');
-
-        // 1. Highlight tool activates + cursor highlights clause
-        DOM.toolHighlight.classList.add('active');
-        DOM.simCursor.style.left = '68%';
-        DOM.simCursor.style.top = '34%';
-        DOM.simCursor.style.opacity = '1';
-
-        schedule(() => {
-          DOM.clauseHighlight.classList.add('lit');
-        }, 550);
-
-        // 2. Field tool activates + cursor moves to editable block & live-types
-        schedule(() => {
-          DOM.toolHighlight.classList.remove('active');
-          DOM.toolField.classList.add('active');
-          DOM.simCursor.style.left = '32%';
-          DOM.simCursor.style.top = '56%';
-          DOM.editableBlock.classList.add('snapped');
-        }, 1250);
-
-        typeText(DOM.tokenAmount, DOM.caretAmount, '₹2,50,000', 1550);
-        typeText(DOM.tokenDate, DOM.caretDate, '24 Dec 2026', 2350);
-
-        schedule(() => {
-          DOM.simCursor.style.opacity = '0';
-        }, 3500);
-
-      } else if (idx === 2) {
-        /* --------------------------------------------------------------------
-           STAGE 3: INSTANT eSIGN
-           -------------------------------------------------------------------- */
-        DOM.docStatus.textContent = 'eSIGNING';
-        DOM.tokenAmount.textContent = '₹2,50,000';
-        DOM.tokenDate.textContent = '24 Dec 2026';
-        DOM.clauseHighlight.classList.add('lit');
-
-        // Gently zoom/focus toward signature block
-        schedule(() => {
-          DOM.a4Doc.classList.add('focus-sign');
-          DOM.sigPad.classList.add('active');
-        }, 150);
-
-        // Draw SVG calligraphy signature + move glowing cursor
-        schedule(() => {
-          DOM.sigPath.classList.add('drawn');
-          DOM.simCursor.style.left = '14%';
-          DOM.simCursor.style.top = '82%';
-          DOM.simCursor.style.opacity = '1';
-        }, 450);
-
-        schedule(() => {
-          DOM.simCursor.style.left = '48%';
-          DOM.simCursor.style.top = '79%';
-        }, 1150);
-
-        // Show cryptographic verification pill: spinner -> verified check
-        schedule(() => {
-          DOM.simCursor.style.opacity = '0';
-          DOM.esignPill.classList.remove('opacity-0', 'scale-90');
-        }, 2000);
-
-        schedule(() => {
-          DOM.esignSpinner.classList.add('hidden');
-          DOM.esignCheck.classList.remove('hidden');
-          DOM.docStatus.textContent = 'SIGNED';
-        }, 2750);
-
-      } else if (idx === 3) {
-        /* --------------------------------------------------------------------
-           STAGE 4: OFFICIAL eSTAMP
-           -------------------------------------------------------------------- */
-        DOM.docStatus.textContent = 'eSTAMPED';
-        DOM.tokenAmount.textContent = '₹2,50,000';
-        DOM.tokenDate.textContent = '24 Dec 2026';
-        DOM.sigPath.classList.add('drawn');
-        DOM.esignPill.classList.remove('opacity-0', 'scale-90');
-        DOM.esignSpinner.classList.add('hidden');
-        DOM.esignCheck.classList.remove('hidden');
-
-        // Unfold India Non Judicial e-Stamp Header Band
-        schedule(() => {
-          DOM.estampBand.classList.add('unfolded');
-        }, 220);
-
-        // Drop tactile 3D circular eStamp emblem with spring physics + shockwave
-        schedule(() => {
-          DOM.stampEmblem.classList.add('dropped');
-          DOM.a4Doc.classList.add('stamped-edge');
-          stageViewport.classList.add('stage-stamped');
-          emitShockwave();
-        }, 1150);
-      }
-    }
-
-    function jumpToStage(idx) {
-      enterStage(idx);
-    }
-
-    function restartLiveFlow() {
-      isPlaying = true;
-      updatePlayIcon();
-      enterStage(0);
-      showToast('Replaying full Template → eStamp flow');
-    }
-
-    function togglePlayPause() {
-      isPlaying = !isPlaying;
-      updatePlayIcon();
-    }
-
-    function updatePlayIcon() {
-      document.getElementById('icon-pause').classList.toggle('hidden', !isPlaying);
-      document.getElementById('icon-play').classList.toggle('hidden', isPlaying);
-    }
-
-    /* ------------------------------------------------------------------------
-       5. 60FPS MAIN LOOP
-       ------------------------------------------------------------------------ */
-    function loop(now) {
-      const dt = now - lastFrameTime;
-      lastFrameTime = now;
-
-      if (isPlaying) {
-        stageElapsed += dt;
-        const pct = Math.min((stageElapsed / STAGE_DURATION) * 100, 100);
-        const fill = document.querySelector(`[data-fill="${currentStage}"]`);
-        if (fill) fill.style.width = `${pct}%`;
-
-        if (stageElapsed >= STAGE_DURATION) {
-          enterStage((currentStage + 1) % 4);
-        }
-      }
-
-      renderBg();
-      requestAnimationFrame(loop);
-    }
-
-    /* ------------------------------------------------------------------------
-       6. INITIALIZATION
-       ------------------------------------------------------------------------ */
-    window.addEventListener('resize', resizeBg);
-    window.onload = () => {
-      resizeBg();
-      enterStage(0);
-      lastFrameTime = performance.now();
-      requestAnimationFrame(loop);
-    };
-  </script>
+  <script src="/nox/hero/rev5.js?v=11" defer></script>
 </body>
 </html>

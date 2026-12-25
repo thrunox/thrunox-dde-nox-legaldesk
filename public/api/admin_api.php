@@ -75,11 +75,77 @@ function clearRateLimit($ip) {
 }
 
 // -------------------------------------------------------------
+// Live IP-Tracked Admin Audit Event Logger (JSONL, Apache-denied)
+// -------------------------------------------------------------
+function getClientIpInfo(): array {
+    $remote = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $xff = trim((string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+    // Keep only sanitized header value; never trust XFF blindly for auth/rate-limit
+    $xff_clean = $xff !== '' ? substr(preg_replace('/[^0-9a-fA-F:., ]/', '', $xff), 0, 120) : '';
+    return ['remote_addr' => $remote, 'x_forwarded_for' => $xff_clean];
+}
+
+function logAuditEvent(string $event, string $status, string $detail = ''): void {
+    $log_file = __DIR__ . '/admin_audit_events.log';
+    $ip_info = getClientIpInfo();
+    $tz_ist = new DateTimeZone('Asia/Kolkata');
+    $now_utc = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $now_ist = $now_utc->setTimezone($tz_ist);
+    $sid = session_id();
+    $entry = [
+        'timestamp_ist' => $now_ist->format('Y-m-d H:i:s +05:30'),
+        'timestamp_utc' => $now_utc->format('Y-m-d H:i:s \U\T\C'),
+        'event' => $event,
+        'status' => $status,
+        'client_ip' => $ip_info['remote_addr'],
+        'x_forwarded_for' => $ip_info['x_forwarded_for'],
+        'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
+        'user_agent' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 220),
+        'session_ref' => $sid !== '' ? substr(hash('sha256', $sid), 0, 12) : 'none',
+        'detail' => substr($detail, 0, 240)
+    ];
+    @file_put_contents($log_file, json_encode($entry, JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+function readAuditEvents(int $limit = 500): array {
+    $log_file = __DIR__ . '/admin_audit_events.log';
+    if (!file_exists($log_file) || !is_readable($log_file)) {
+        return [];
+    }
+    $lines = @file($log_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (!is_array($lines)) return [];
+    $lines = array_slice($lines, -$limit);
+    $events = [];
+    foreach (array_reverse($lines) as $line) {
+        $row = json_decode($line, true);
+        if (is_array($row)) $events[] = $row;
+    }
+    return $events;
+}
+
+function loadProtectedAuditDataset(): array {
+    $data_file = dirname(__DIR__) . '/admin/audit_data.php';
+    if (!file_exists($data_file)) {
+        return ['error' => 'Audit dataset not found.', 'dataset' => [], 'sha256' => ''];
+    }
+    if (!defined('THRUNOX_AUDIT_ACCESS')) {
+        define('THRUNOX_AUDIT_ACCESS', true);
+    }
+    require_once $data_file;
+    return [
+        'dataset' => thrunox_get_audit_dataset(),
+        'sha256' => thrunox_get_audit_sha256(),
+        'raw_json' => thrunox_get_audit_json()
+    ];
+}
+
+// -------------------------------------------------------------
 // Action: Login
 // -------------------------------------------------------------
 if ($action === 'login') {
     $client_ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
     if (!checkRateLimit($client_ip)) {
+        logAuditEvent('login_rate_limited', 'RATE_LIMITED', 'Exceeded 5 failed attempts in 15m window');
         http_response_code(429);
         echo json_encode([
             'success' => false, 
@@ -91,11 +157,14 @@ if ($action === 'login') {
     $submitted_pin = trim($_POST['pin'] ?? '');
     if (MASTER_PIN !== '' && hash_equals(MASTER_PIN, $submitted_pin)) {
         clearRateLimit($client_ip);
+        session_regenerate_id(true);
         $_SESSION['thrunox_admin_auth'] = true;
         $_SESSION['thrunox_admin_time'] = time();
+        logAuditEvent('login_success', 'OK', 'Admin PIN authentication succeeded');
         echo json_encode(['success' => true, 'message' => 'Authentication successful']);
     } else {
         recordFailedAttempt($client_ip);
+        logAuditEvent('login_failed', 'DENIED', 'Invalid admin PIN submitted');
         http_response_code(401);
         echo json_encode(['success' => false, 'error' => 'Invalid PIN. Access denied.']);
     }
@@ -106,6 +175,7 @@ if ($action === 'login') {
 // Action: Logout
 // -------------------------------------------------------------
 if ($action === 'logout') {
+    logAuditEvent('logout', 'OK', 'Admin session terminated');
     $_SESSION = [];
     if (ini_get("session.use_cookies")) {
         $params = session_get_cookie_params();
@@ -147,6 +217,7 @@ if (!$is_authenticated) {
 // Action: Export Inquiries CSV
 // -------------------------------------------------------------
 if ($action === 'export_csv') {
+    logAuditEvent('export_inquiries_csv', 'OK', 'Exported inquiries CSV');
     $inq_file = __DIR__ . '/inquiries_log.csv';
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="thrunox_inquiries_' . date('Ymd_His') . '.csv"');
@@ -316,6 +387,181 @@ if ($action === 'get_dashboard_data') {
             'devices' => $devices
         ]
     ]);
+    exit;
+}
+
+// -------------------------------------------------------------
+// Action: Get Audit Trail Dataset (+ Integrity Hash + Live Events)
+// -------------------------------------------------------------
+if ($action === 'get_audit_data') {
+    $loaded = loadProtectedAuditDataset();
+    if (!empty($loaded['error'])) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => $loaded['error']]);
+        exit;
+    }
+    logAuditEvent('audit_view', 'OK', 'Loaded repository audit trail dataset');
+    $events = readAuditEvents(300);
+    echo json_encode([
+        'success' => true,
+        'integrity_sha256' => $loaded['sha256'],
+        'audit' => $loaded['dataset'],
+        'live_events' => $events,
+        'live_events_count' => count($events)
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// -------------------------------------------------------------
+// Action: Get Live IP-Tracked Access Events
+// -------------------------------------------------------------
+if ($action === 'get_audit_events') {
+    $events = readAuditEvents(500);
+    echo json_encode([
+        'success' => true,
+        'count' => count($events),
+        'events' => $events
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// -------------------------------------------------------------
+// Action: Export Repository Audit Trail CSV (RFC-4180, Excel-ready)
+// -------------------------------------------------------------
+if ($action === 'export_audit_csv') {
+    $loaded = loadProtectedAuditDataset();
+    if (!empty($loaded['error'])) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => $loaded['error']]);
+        exit;
+    }
+    $dataset = $loaded['dataset'];
+    logAuditEvent('audit_export_csv', 'OK', 'Downloaded audit trail CSV report');
+
+    $filename = 'thrunox_repository_audit_trail_' . date('Ymd_His') . '.csv';
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('X-Audit-SHA256: ' . $loaded['sha256']);
+
+    $out = fopen('php://output', 'w');
+    $csvSafe = static function ($value): string {
+        $s = (string)$value;
+        if ($s !== '' && in_array($s[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $s;
+        }
+        return $s;
+    };
+    // UTF-8 BOM for clean Excel opening
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, [
+        'Seq', 'Date (IST)', 'Time (IST)', 'Timestamp (UTC)', 'Type', 'Commit Hash', 'Short Hash',
+        'Branch Scope', 'In HEAD (staging)', 'Author', 'Author Email', 'IP Address Status',
+        'Category', 'Risk Level', 'Risk Justification', 'Subject', 'Audit Explanation',
+        'Files Count', 'Insertions', 'Deletions', 'Evidence Status', 'Evidence Files', 'Changed Files'
+    ]);
+    foreach (($dataset['entries'] ?? []) as $entry) {
+        $ev_files = [];
+        foreach (($entry['screenshots'] ?? []) as $shot) {
+            $ev_files[] = ($shot['provenance_label'] ?? '') . ': ' . ($shot['name'] ?? '');
+        }
+        $ch_files = [];
+        foreach (($entry['files'] ?? []) as $f) {
+            $ch_files[] = ($f['status'] ?? '') . ' ' . ($f['path'] ?? '');
+        }
+        fputcsv($out, array_map($csvSafe, [
+            $entry['seq'] ?? '',
+            $entry['date'] ?? '',
+            $entry['time_ist'] ?? '',
+            $entry['timestamp_utc'] ?? '',
+            $entry['type'] ?? '',
+            $entry['hash'] ?? '',
+            $entry['short_hash'] ?? '',
+            $entry['branch'] ?? '',
+            !empty($entry['in_head']) ? 'Yes' : 'No',
+            $entry['author'] ?? '',
+            $entry['email'] ?? '',
+            $entry['ip_address'] ?? 'Not recorded in Git history',
+            $entry['category'] ?? '',
+            $entry['risk'] ?? '',
+            $entry['risk_reason'] ?? '',
+            $entry['subject'] ?? '',
+            $entry['explanation'] ?? '',
+            $entry['files_count'] ?? 0,
+            $entry['insertions'] ?? 0,
+            $entry['deletions'] ?? 0,
+            $entry['screenshot_status'] ?? 'not_archived',
+            implode(' | ', $ev_files),
+            implode(' | ', $ch_files)
+        ]));
+    }
+    fclose($out);
+    exit;
+}
+
+// -------------------------------------------------------------
+// Action: Export Repository Audit Trail JSON (SIEM / GRC ready)
+// -------------------------------------------------------------
+if ($action === 'export_audit_json') {
+    $loaded = loadProtectedAuditDataset();
+    if (!empty($loaded['error'])) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => $loaded['error']]);
+        exit;
+    }
+    logAuditEvent('audit_export_json', 'OK', 'Downloaded audit trail JSON report');
+
+    $filename = 'thrunox_repository_audit_trail_' . date('Ymd_His') . '.json';
+    $events = readAuditEvents(500);
+    $report = [
+        'report_type' => 'Thrunox Repository Audit Trail & Cybersecurity Evidence Export',
+        'exported_at_utc' => gmdate('Y-m-d H:i:s \U\T\C'),
+        'dataset_sha256' => $loaded['sha256'],
+        'exported_by_ip' => getClientIpInfo(),
+        'metadata' => $loaded['dataset']['metadata'] ?? [],
+        'summary' => $loaded['dataset']['summary'] ?? [],
+        'entries' => $loaded['dataset']['entries'] ?? [],
+        'evidence_gallery' => $loaded['dataset']['gallery'] ?? [],
+        'live_admin_access_events' => $events
+    ];
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('X-Audit-SHA256: ' . $loaded['sha256']);
+    echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// -------------------------------------------------------------
+// Action: Stream Protected Audit Screenshot (allowlist verified)
+// -------------------------------------------------------------
+if ($action === 'audit_screenshot') {
+    $file_key = trim((string)($_GET['file'] ?? ''));
+    $loaded = loadProtectedAuditDataset();
+    $allowed = $loaded['dataset']['allowed_screenshots'] ?? [];
+    if ($file_key === '' || !isset($allowed[$file_key])) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'error' => 'Screenshot evidence not found.']);
+        exit;
+    }
+    $public_root = realpath(dirname(__DIR__));
+    $target = realpath(dirname(__DIR__) . '/' . $allowed[$file_key]);
+    if ($public_root === false || $target === false || strpos($target, $public_root) !== 0 || !is_file($target)) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'error' => 'Evidence file unavailable.']);
+        exit;
+    }
+    $ext = strtolower(pathinfo($target, PATHINFO_EXTENSION));
+    $mime_map = [
+        'webp' => 'image/webp',
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg'
+    ];
+    $mime = $mime_map[$ext] ?? 'application/octet-stream';
+    header('Content-Type: ' . $mime);
+    header('Content-Length: ' . filesize($target));
+    header('Cache-Control: private, max-age=3600');
+    header('X-Content-Type-Options: nosniff');
+    readfile($target);
     exit;
 }
 

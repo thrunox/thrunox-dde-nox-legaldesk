@@ -1,13 +1,13 @@
 <?php
 /**
- * Thrunox Systems — Master Admin Dashboard & Analytics Portal
- * 
+ * Thrunox Systems — Admin Dashboard & Analytics Portal
+ *
+ * Protected behind PIN session authentication (api/admin_api.php).
  * Features:
- * - Secure PIN Authentication
- * - Live Inquiries Management & CSV Export
- * - Visitor & Section Exposure 3D Pie Chart (Highcharts 3D)
- * - Inquiries Breakdown 3D Donut Chart (Highcharts 3D)
- * - 10-Minute Automated Live Health & Security Monitoring Console
+ * - Client enquiries management, search, filter, detail modal & CSV export
+ * - Section attention & service breakdown 3D charts (Highcharts 3D)
+ * - Automatic 10-minute website health & error checks
+ * - Direct link to Repository Audit Trail & reports
  */
 
 ini_set('session.cookie_httponly', 1);
@@ -28,306 +28,244 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
 }
 ?>
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-[#070B14]">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thrunox Systems — Executive Admin & Analytics Portal</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Thrunox Systems — Admin Dashboard</title>
   <link rel="icon" href="../logo.png">
-  
-  <!-- Fonts & Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Manrope', 'sans-serif'],
-            display: ['Space Grotesk', 'sans-serif']
-          },
-          colors: {
-            thrunox: {
-              gold: '#D4AF37',
-              navy: '#0A0F1D',
-              dark: '#070B14',
-              card: '#0D1424',
-              border: 'rgba(0, 210, 255, 0.15)'
-            }
-          }
-        }
-      }
-    }
+    (function () {
+      try {
+        var saved = localStorage.getItem('thx-admin-theme');
+        document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+      } catch (e) {}
+    })();
   </script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../shared/fonts.css">
+  <link rel="stylesheet" href="admin-theme.css?v=3">
 
-  <!-- Highcharts & Highcharts 3D (Local High Performance Assets) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="js/highcharts.js"></script>
   <script src="js/highcharts-3d.js"></script>
-
-  <style>
-    body {
-      font-family: 'Manrope', sans-serif;
-    }
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: #070B14;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #1E293B;
-      border-radius: 4px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #0EA5E9;
-    }
-    .chart-container {
-      height: 360px;
-    }
-  </style>
 </head>
-<body class="h-full text-slate-100 flex flex-col bg-[#070B14] custom-scrollbar selection:bg-cyan-500/30 selection:text-cyan-200">
+<body>
 
   <!-- ============================================================== -->
-  <!-- 1. LOGIN SCREEN (Visible when unauthenticated)                 -->
+  <!-- 1. SIGN-IN SCREEN                                              -->
   <!-- ============================================================== -->
-  <div id="loginOverlay" class="<?= $is_authenticated ? 'hidden' : 'flex' ?> fixed inset-0 z-50 bg-[#070B14]/95 backdrop-blur-md items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#0D1424] border border-cyan-500/30 rounded-2xl p-8 shadow-2xl shadow-cyan-950/80 text-center relative overflow-hidden">
-      <!-- Accent Top Bar -->
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-cyan-400 to-amber-500"></div>
-
-      <div class="flex items-center justify-center gap-3 mb-6">
-        <img src="../logo.png" alt="Thrunox Systems" class="h-10 w-auto object-contain">
-        <div class="text-left">
-          <h2 class="text-base font-extrabold text-white leading-tight">Thrunox Systems</h2>
-          <span class="text-[10px] font-mono text-cyan-400 tracking-wider uppercase font-semibold">Admin Console</span>
+  <div id="loginOverlay" class="adm-login-overlay <?= $is_authenticated ? 'adm-hidden' : '' ?>">
+    <div class="adm-login-card">
+      <div class="adm-login-brand">
+        <div class="adm-login-logo-box">
+          <img src="../logo.png" alt="Thrunox Systems">
+        </div>
+        <div>
+          <div class="adm-login-brand-name">Thrunox Systems</div>
+          <div class="adm-login-brand-sub">Admin Portal</div>
         </div>
       </div>
 
-      <h3 class="text-lg font-bold text-white mb-2">Portal Authentication</h3>
-      <p class="text-xs text-slate-400 mb-6">Enter your administrator access PIN to proceed.</p>
+      <h1 class="adm-login-title">Sign in to Admin</h1>
+      <p class="adm-login-desc">Enter your administrator PIN to manage client enquiries, check website health, and review the audit trail.</p>
 
-      <div id="loginError" class="hidden mb-4 p-3 bg-red-950/80 border border-red-500/50 rounded-xl text-xs text-red-200 text-left flex items-center gap-2">
-        <i data-lucide="alert-circle" class="w-4 h-4 text-red-400 shrink-0"></i>
+      <div id="loginError" class="adm-login-error adm-hidden" role="alert">
+        <i data-lucide="alert-circle" style="width:16px;height:16px;flex-shrink:0;"></i>
         <span id="loginErrorText">Invalid PIN. Please try again.</span>
       </div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label for="adminPin" class="block text-xs font-mono font-medium text-slate-300 text-left mb-1.5 uppercase">Security PIN</label>
-          <input type="password" id="adminPin" autofocus placeholder="•••••" required 
-                 class="w-full text-center tracking-widest text-lg font-mono px-4 py-3 bg-[#070B14] border border-slate-700 rounded-xl text-cyan-300 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all placeholder-slate-600">
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div style="margin-bottom:16px;">
+          <label for="adminPin" class="adm-field-label">Administrator PIN</label>
+          <div class="adm-pin-wrap">
+            <input type="password" id="adminPin" class="adm-pin-input" autofocus placeholder="Enter PIN" required autocomplete="current-password">
+            <button type="button" class="adm-pin-toggle" onclick="togglePinVisibility()" aria-label="Show or hide PIN" title="Show or hide PIN">
+              <i data-lucide="eye" id="pinEyeIcon" style="width:17px;height:17px;"></i>
+            </button>
+          </div>
         </div>
-        <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-cyan-900/40 transition-all flex items-center justify-center gap-2">
-          <i data-lucide="lock" class="w-4 h-4"></i> Authenticate &amp; Access
+        <button type="submit" id="loginBtn" class="adm-btn adm-btn-primary adm-btn-lg">
+          <i data-lucide="lock"></i> Sign in
         </button>
       </form>
 
-      <div class="mt-6 pt-4 border-t border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
-        <span>Protected Area • Hostinger Edge</span>
-        <span>TLS 1.3 Active</span>
+      <div class="adm-login-footer">
+        <span>Protected session &middot; 30 min timeout</span>
+        <a href="../">Back to website</a>
       </div>
     </div>
   </div>
 
-
   <!-- ============================================================== -->
-  <!-- 2. AUTHENTICATED DASHBOARD PORTAL                              -->
+  <!-- 2. AUTHENTICATED ADMIN DASHBOARD                               -->
   <!-- ============================================================== -->
-  <div id="dashboardApp" class="<?= $is_authenticated ? 'flex' : 'hidden' ?> flex-col min-h-screen">
+  <div id="dashboardApp" class="adm-app <?= $is_authenticated ? '' : 'adm-hidden' ?>">
 
-    <!-- Top Header Bar -->
-    <header class="bg-[#0A0F1D] border-b border-cyan-500/20 sticky top-0 z-40 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xl">
-      <div class="flex items-center gap-4">
-        <a href="../" target="_blank" title="Open Live Website" class="flex items-center gap-2 group">
-          <img src="../logo.png" alt="Thrunox Systems" class="h-8 w-auto object-contain">
+    <!-- Shared Sticky Header -->
+    <header class="adm-header">
+      <div class="adm-header-inner">
+        <a href="index.php" class="adm-brand">
+          <div class="adm-brand-logo">
+            <img src="../logo.png" alt="Thrunox Systems">
+          </div>
           <div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-white tracking-wide">THRUNOX SYSTEMS</span>
-              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-cyan-950/80 text-cyan-300 border border-cyan-500/40">ADMIN</span>
-            </div>
-            <span class="text-[10px] text-slate-400 hidden sm:block">Executive Management &amp; Diagnostics</span>
+            <div class="adm-brand-title">Thrunox Systems</div>
+            <div class="adm-brand-sub"><span class="adm-brand-dot"></span> Admin Portal</div>
           </div>
         </a>
+
+        <nav class="adm-nav" aria-label="Admin navigation">
+          <a href="index.php" class="adm-nav-link active" aria-current="page">
+            <i data-lucide="layout-dashboard"></i> Dashboard
+          </a>
+          <a href="audit.php" class="adm-nav-link">
+            <i data-lucide="history"></i> Audit Trail
+          </a>
+          <a href="../" target="_blank" rel="noopener" class="adm-nav-link">
+            <i data-lucide="external-link"></i> View Website
+          </a>
+        </nav>
+
+        <div class="adm-header-actions">
+          <button type="button" class="adm-btn adm-btn-icon" onclick="toggleTheme()" aria-label="Toggle light or dark theme" title="Switch light / dark theme">
+            <i data-lucide="moon" id="themeIcon"></i>
+          </button>
+          <button type="button" class="adm-btn adm-btn-danger-ghost" onclick="handleLogout()">
+            <i data-lucide="log-out"></i> <span class="adm-hide-sm">Sign out</span>
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-3 sm:gap-4">
-        <!-- 10-Minute Health Status Indicator -->
-        <div id="healthBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="healthStatusText">SYSTEM HEALTHY</span>
-        </div>
-
-        <!-- 10-Minute Timer Badge -->
-        <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>Auto-Scan in: <span id="countdownTimer" class="font-bold text-cyan-300">10:00</span></span>
-        </div>
-
-        <!-- Manual Diagnostic Button -->
-        <button onclick="runDiagnosticCheck(true)" title="Run instant health scan" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-cyan-400/50 text-xs font-bold transition-all flex items-center gap-1.5">
-          <i data-lucide="refresh-cw" id="diagIcon" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span class="hidden sm:inline">Diagnostic</span>
-        </button>
-
-        <!-- Logout Button -->
-        <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-700/50 text-red-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span>Logout</span>
-        </button>
-      </div>
+      <!-- Mobile Navigation Strip -->
+      <nav class="adm-mobile-nav" aria-label="Mobile admin navigation">
+        <a href="index.php" class="adm-nav-link active">Dashboard</a>
+        <a href="audit.php" class="adm-nav-link">Audit Trail</a>
+        <a href="../" target="_blank" rel="noopener" class="adm-nav-link">View Website</a>
+      </nav>
     </header>
 
+    <main class="adm-main">
 
-    <!-- Main Dashboard Body -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
-
-      <!-- ============================================================== -->
-      <!-- SECTION 1: KEY METRIC KPI CARDS                                -->
-      <!-- ============================================================== -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        <!-- Total Inquiries -->
-        <div class="bg-[#0D1424] p-5 rounded-2xl border border-cyan-500/20 shadow-lg relative overflow-hidden group hover:border-cyan-400/40 transition-all">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-mono uppercase text-slate-400 tracking-wider">Total Enquiries</span>
-            <div class="p-2 rounded-xl bg-cyan-950/60 border border-cyan-500/30 text-cyan-400">
-              <i data-lucide="inbox" class="w-4 h-4"></i>
-            </div>
+      <!-- Page Heading & Live Status -->
+      <section class="adm-page-head">
+        <div>
+          <div class="adm-eyebrow">
+            <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+            <span>Overview</span>
           </div>
-          <div class="text-3xl font-extrabold text-white tracking-tight" id="kpiTotalInquiries">0</div>
-          <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1">
-            <span class="text-emerald-400 font-bold flex items-center"><i data-lucide="arrow-up-right" class="w-3 h-3"></i> Live</span>
-            <span>Recorded in canonical storage</span>
-          </p>
+          <h1 class="adm-page-title">Admin Dashboard</h1>
+          <p class="adm-page-desc">See client enquiries, where visitors spend their time, and whether the website is running smoothly.</p>
         </div>
 
-        <!-- Unique Visitors -->
-        <div class="bg-[#0D1424] p-5 rounded-2xl border border-cyan-500/20 shadow-lg relative overflow-hidden group hover:border-cyan-400/40 transition-all">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-mono uppercase text-slate-400 tracking-wider">Unique Visitors</span>
-            <div class="p-2 rounded-xl bg-purple-950/60 border border-purple-500/30 text-purple-400">
-              <i data-lucide="users" class="w-4 h-4"></i>
-            </div>
+        <div class="adm-head-actions">
+          <div id="healthBadge" class="adm-badge adm-badge-ok" style="padding:7px 13px;font-size:12.5px;">
+            <span class="adm-status-dot adm-pulse"></span>
+            <span id="healthStatusText">All systems healthy</span>
           </div>
-          <div class="text-3xl font-extrabold text-white tracking-tight" id="kpiUniqueVisitors">1</div>
-          <p class="text-[11px] text-slate-400 mt-2">Deduplicated daily telemetry sessions</p>
-        </div>
-
-        <!-- Top Visited Section -->
-        <div class="bg-[#0D1424] p-5 rounded-2xl border border-cyan-500/20 shadow-lg relative overflow-hidden group hover:border-cyan-400/40 transition-all">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-mono uppercase text-slate-400 tracking-wider">Top Section</span>
-            <div class="p-2 rounded-xl bg-amber-950/60 border border-amber-500/30 text-amber-400">
-              <i data-lucide="eye" class="w-4 h-4"></i>
-            </div>
+          <div class="adm-integrity-chip adm-hide-sm">
+            <i data-lucide="clock" style="width:14px;height:14px;"></i>
+            <span>Next check: <strong id="countdownTimer" class="adm-tabular adm-text-ink">10:00</strong></span>
           </div>
-          <div class="text-xl font-bold text-white tracking-tight truncate" id="kpiTopSection">Services</div>
-          <p class="text-[11px] text-slate-400 mt-2">Highest client dwell time</p>
+          <button type="button" onclick="runDiagnosticCheck(true)" class="adm-btn">
+            <i data-lucide="refresh-cw" id="diagIcon"></i> Run check
+          </button>
         </div>
-
-        <!-- Server Latency & Health Score -->
-        <div class="bg-[#0D1424] p-5 rounded-2xl border border-cyan-500/20 shadow-lg relative overflow-hidden group hover:border-cyan-400/40 transition-all">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-mono uppercase text-slate-400 tracking-wider">Health Score</span>
-            <div class="p-2 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-400">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <div class="text-3xl font-extrabold text-emerald-400 tracking-tight" id="kpiHealthScore">100%</div>
-          <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1">
-            <span>Server Response:</span>
-            <span class="text-cyan-300 font-mono font-bold" id="kpiLatency">24 ms</span>
-          </p>
-        </div>
-
       </section>
 
-
-      <!-- ============================================================== -->
-      <!-- SECTION 2: 3D PIE CHART ANALYTICS (Highcharts 3D)              -->
-      <!-- ============================================================== -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- 3D Pie Chart: Section Exposure (Which sections seen by clients) -->
-        <div class="bg-[#0D1424] p-5 sm:p-6 rounded-2xl border border-cyan-500/20 shadow-xl flex flex-col">
-          <div class="flex items-start justify-between mb-4">
-            <div>
-              <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400 block mb-1">Visual Telemetry</span>
-              <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i data-lucide="pie-chart" class="w-4 h-4 text-cyan-400"></i> Client Section Exposure (3D Pie)
-              </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Time spent by visitors across website sections</p>
-            </div>
-            <span class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 font-mono">3D Interactive</span>
+      <!-- Key Metrics -->
+      <section class="adm-kpi-grid-4" aria-label="Key metrics">
+        <div class="adm-kpi">
+          <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Client Enquiries</span>
+            <div class="adm-kpi-icon adm-icon-teal"><i data-lucide="inbox"></i></div>
           </div>
-
-          <div id="chartSectionExposure" style="min-height: 360px; height: 360px;" class="w-full"></div>
-
-          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Click or drag to rotate 3D view</span>
-            <span class="text-cyan-400 font-mono">Dwell time weighted</span>
-          </div>
+          <div class="adm-kpi-value" id="kpiTotalInquiries">0</div>
+          <div class="adm-kpi-foot">Saved from website forms</div>
         </div>
 
-        <!-- 3D Donut/Pie Chart: Inquiries by Practice Area -->
-        <div class="bg-[#0D1424] p-5 sm:p-6 rounded-2xl border border-cyan-500/20 shadow-xl flex flex-col">
-          <div class="flex items-start justify-between mb-4">
-            <div>
-              <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 block mb-1">Demand Breakdown</span>
-              <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i> Enquiries by Service Vertical (3D)
-              </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Distribution of client requirements submitted</p>
-            </div>
-            <span class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-amber-950/80 border border-amber-500/30 text-amber-300 font-mono">Lead Share</span>
+        <div class="adm-kpi">
+          <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Unique Visitors</span>
+            <div class="adm-kpi-icon adm-icon-info"><i data-lucide="users"></i></div>
           </div>
-
-          <div id="chartInquiryBreakdown" style="min-height: 360px; height: 360px;" class="w-full"></div>
-
-          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Hover to inspect slice volumes</span>
-            <span class="text-amber-400 font-mono">Real-time sync</span>
-          </div>
+          <div class="adm-kpi-value" id="kpiUniqueVisitors">1</div>
+          <div class="adm-kpi-foot">Unique daily visitor sessions</div>
         </div>
 
+        <div class="adm-kpi">
+          <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Most Viewed Section</span>
+            <div class="adm-kpi-icon adm-icon-gold"><i data-lucide="eye"></i></div>
+          </div>
+          <div class="adm-kpi-value adm-kpi-value-sm adm-truncate" id="kpiTopSection">Services</div>
+          <div class="adm-kpi-foot">Longest average reading time</div>
+        </div>
+
+        <div class="adm-kpi">
+          <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Website Health</span>
+            <div class="adm-kpi-icon adm-icon-ok"><i data-lucide="shield-check"></i></div>
+          </div>
+          <div class="adm-kpi-value adm-text-ok" id="kpiHealthScore">100%</div>
+          <div class="adm-kpi-foot">Response time: <strong id="kpiLatency" class="adm-text-ink adm-tabular">-- ms</strong></div>
+        </div>
       </section>
 
+      <!-- Charts -->
+      <section class="adm-grid-2">
+        <div class="adm-card adm-card-pad">
+          <div class="adm-card-head">
+            <div>
+              <h2 class="adm-card-title">Where visitors spend time</h2>
+              <p class="adm-card-sub">Share of attention across website sections</p>
+            </div>
+            <span class="adm-badge adm-badge-teal">3D View</span>
+          </div>
+          <div id="chartSectionExposure" class="adm-chart-box" style="min-height:330px;height:330px;"></div>
+          <div style="margin-top:10px;padding-top:12px;border-top:1px solid var(--adm-border);display:flex;justify-content:space-between;font-size:12px;color:var(--adm-muted);">
+            <span>Hover a slice to see exact seconds</span>
+            <span>Weighted by time on page</span>
+          </div>
+        </div>
 
-      <!-- ============================================================== -->
-      <!-- SECTION 3: LIVE ENQUIRY MANAGEMENT TABLE                       -->
-      <!-- ============================================================== -->
-      <section class="bg-[#0D1424] rounded-2xl border border-cyan-500/20 shadow-xl overflow-hidden">
-        
-        <!-- Table Control Header -->
-        <div class="p-5 sm:p-6 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="adm-card adm-card-pad">
+          <div class="adm-card-head">
+            <div>
+              <h2 class="adm-card-title">Enquiries by service</h2>
+              <p class="adm-card-sub">Which services clients ask about most</p>
+            </div>
+            <span class="adm-badge adm-badge-gold">Lead Share</span>
+          </div>
+          <div id="chartInquiryBreakdown" class="adm-chart-box" style="min-height:330px;height:330px;"></div>
+          <div style="margin-top:10px;padding-top:12px;border-top:1px solid var(--adm-border);display:flex;justify-content:space-between;font-size:12px;color:var(--adm-muted);">
+            <span>Hover a slice to inspect enquiry count</span>
+            <span>Updates with latest submissions</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Client Enquiries Table -->
+      <section class="adm-card" style="overflow:hidden;">
+        <div class="adm-card-head-border">
           <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-base font-extrabold text-white">Live Client Enquiries</h3>
-              <span id="tableCountBadge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-cyan-950 border border-cyan-500/40 text-cyan-300">0 Leads</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h2 class="adm-card-title">Client Enquiries</h2>
+              <span id="tableCountBadge" class="adm-badge adm-badge-teal">0 enquiries</span>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Submissions from Quick Inquiry modal, Contact form, and WhatsApp fast flows</p>
+            <p class="adm-card-sub">Messages sent through the Quick Inquiry popup, Contact form, and WhatsApp links</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <!-- Search Box -->
-            <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="inqSearchInput" oninput="filterInquiries()" placeholder="Search client, email, keyword..." 
-                     class="pl-9 pr-3 py-2 bg-[#070B14] border border-slate-700 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-52 sm:w-64">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <div class="adm-search-wrap" style="width:230px;">
+              <i data-lucide="search"></i>
+              <input type="text" id="inqSearchInput" class="adm-input" oninput="filterInquiries()" placeholder="Search name, email, topic...">
             </div>
 
-            <!-- Category Filter Dropdown -->
-            <select id="inqCategoryFilter" onchange="filterInquiries()" class="px-3 py-2 bg-[#070B14] border border-slate-700 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-cyan-400">
-              <option value="ALL">All Categories</option>
+            <select id="inqCategoryFilter" class="adm-select" onchange="filterInquiries()" aria-label="Filter by service">
+              <option value="ALL">All services</option>
               <option value="Project Management">Project Management &amp; Ops</option>
               <option value="Compliance">Compliance &amp; Cyber Security</option>
               <option value="ESG">ESG Advisory</option>
@@ -335,32 +273,28 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
               <option value="General">General Inquiries</option>
             </select>
 
-            <!-- Export to CSV Button -->
-            <a href="../api/admin_api.php?action=export_csv" target="_blank" 
-               class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-cyan-400 text-xs font-bold text-white transition-all inline-flex items-center gap-1.5 shadow-md">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> Export CSV
+            <a href="../api/admin_api.php?action=export_csv" target="_blank" class="adm-btn">
+              <i data-lucide="download"></i> Export CSV
             </a>
           </div>
         </div>
 
-        <!-- Inquiries Table -->
-        <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-[#070B14] text-slate-400 font-mono uppercase text-[10px] tracking-wider border-b border-slate-800">
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
               <tr>
-                <th class="py-3.5 px-4">Date &amp; Time</th>
-                <th class="py-3.5 px-4">Client / Organisation</th>
-                <th class="py-3.5 px-4">Area of Interest</th>
-                <th class="py-3.5 px-4">Contact Info</th>
-                <th class="py-3.5 px-4">Channel / Pref</th>
-                <th class="py-3.5 px-4 text-right">Actions</th>
+                <th>Date &amp; Time</th>
+                <th>Client / Company</th>
+                <th>Service</th>
+                <th>Contact</th>
+                <th>Preferred</th>
+                <th style="text-align:right;">Actions</th>
               </tr>
             </thead>
-            <tbody id="inquiriesTableBody" class="divide-y divide-slate-800/60 text-slate-300">
-              <!-- Dynamically populated via JavaScript -->
+            <tbody id="inquiriesTableBody">
               <tr>
-                <td colspan="6" class="text-center py-10 text-slate-500">
-                  <i data-lucide="loader" class="w-6 h-6 animate-spin mx-auto mb-2 text-cyan-400"></i>
+                <td colspan="6" style="text-align:center;padding:40px;color:var(--adm-muted);">
+                  <i data-lucide="loader" class="adm-spin" style="width:20px;height:20px;margin:0 auto 8px;display:block;color:var(--adm-teal);"></i>
                   Loading enquiries...
                 </td>
               </tr>
@@ -368,215 +302,234 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
           </table>
         </div>
 
-        <div class="p-4 bg-[#0A0F1D] border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
-          <span id="filteredShowingText">Showing 0 of 0 submissions</span>
-          <span class="flex items-center gap-1.5">
-            <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i> Encrypted with server-side access controls
+        <div class="adm-table-foot">
+          <span id="filteredShowingText">Showing 0 of 0 enquiries</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <i data-lucide="lock" style="width:13px;height:13px;color:var(--adm-ok-text);"></i> Protected by administrator sign-in
           </span>
         </div>
       </section>
 
-
-      <!-- ============================================================== -->
-      <!-- SECTION 4: 10-MINUTE LIVE HEALTH & SECURITY MONITOR           -->
-      <!-- ============================================================== -->
-      <section class="bg-[#0D1424] p-5 sm:p-6 rounded-2xl border border-cyan-500/20 shadow-xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
+      <!-- Website Health Checks -->
+      <section class="adm-card adm-card-pad">
+        <div class="adm-card-head" style="padding-bottom:16px;border-bottom:1px solid var(--adm-border);">
           <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400">Security &amp; Uptime Center</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            </div>
-            <h3 class="text-base font-extrabold text-white mt-0.5">10-Minute Live Health &amp; Crash Audit</h3>
-            <p class="text-xs text-slate-400">Continuous background checks verifying site uptime, write integrity, and crash immunity</p>
+            <h2 class="adm-card-title">Website Health Checks</h2>
+            <p class="adm-card-sub">Automatic checks run every 10 minutes to make sure pages, storage, and security settings work properly.</p>
           </div>
 
-          <div class="flex items-center gap-3">
-            <div class="text-right">
-              <span class="text-[10px] text-slate-400 block font-mono">Next Automatic Scan</span>
-              <span id="countdownProgressText" class="text-xs font-mono font-bold text-cyan-300">in 09m 45s</span>
-            </div>
-            <button onclick="runDiagnosticCheck(true)" class="px-3.5 py-2 rounded-xl bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition-all flex items-center gap-2">
-              <i data-lucide="play" class="w-3.5 h-3.5 text-cyan-400"></i> Check Now
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;color:var(--adm-muted);">Next automatic check <strong id="countdownProgressText" class="adm-text-ink adm-tabular">in 10m 00s</strong></span>
+            <button type="button" onclick="runDiagnosticCheck(true)" class="adm-btn adm-btn-sm">
+              <i data-lucide="play"></i> Check now
             </button>
           </div>
         </div>
 
-        <!-- 6 Security & Diagnostic Checks Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="healthChecksGrid">
-          
-          <!-- 1. Web Server HTTP/2 -->
-          <div class="p-4 rounded-xl bg-[#070B14] border border-slate-800 flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <i data-lucide="globe" class="w-4 h-4"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-white">Web Server (HTTP/2)</h4>
-                <span class="text-[10px] font-bold text-emerald-400 font-mono">PASS</span>
+        <div class="adm-grid-3" id="healthChecksGrid">
+          <div class="adm-check-tile">
+            <div class="adm-check-icon"><i data-lucide="globe"></i></div>
+            <div style="flex:1;min-width:0;">
+              <div class="adm-check-head">
+                <h3 class="adm-check-title">Website Response</h3>
+                <span class="adm-badge adm-badge-ok" id="diagServerBadge">OK</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1" id="diagServerDetail">200 OK — LiteSpeed Edge CDN</p>
+              <p class="adm-check-detail" id="diagServerDetail">Checking server status...</p>
             </div>
           </div>
 
-          <!-- 2. SSL/TLS Encryption -->
-          <div class="p-4 rounded-xl bg-[#070B14] border border-slate-800 flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-white">SSL / TLS 1.3 Encryption</h4>
-                <span class="text-[10px] font-bold text-emerald-400 font-mono">PASS</span>
+          <div class="adm-check-tile">
+            <div class="adm-check-icon"><i data-lucide="shield-check"></i></div>
+            <div style="flex:1;min-width:0;">
+              <div class="adm-check-head">
+                <h3 class="adm-check-title">Secure Connection (HTTPS)</h3>
+                <span class="adm-badge adm-badge-ok" id="diagSslBadge">OK</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1" id="diagSslDetail">Active &amp; Verified</p>
+              <p class="adm-check-detail" id="diagSslDetail">Checking connection...</p>
             </div>
           </div>
 
-          <!-- 3. Lead & Telemetry Storage -->
-          <div class="p-4 rounded-xl bg-[#070B14] border border-slate-800 flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <i data-lucide="hard-drive" class="w-4 h-4"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-white">File Storage Integrity</h4>
-                <span class="text-[10px] font-bold text-emerald-400 font-mono">PASS</span>
+          <div class="adm-check-tile">
+            <div class="adm-check-icon"><i data-lucide="hard-drive"></i></div>
+            <div style="flex:1;min-width:0;">
+              <div class="adm-check-head">
+                <h3 class="adm-check-title">Data Storage</h3>
+                <span class="adm-badge adm-badge-ok" id="diagStorageBadge">OK</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1" id="diagStorageDetail">Write permissions verified on /api</p>
+              <p class="adm-check-detail" id="diagStorageDetail">Checking folder permissions...</p>
             </div>
           </div>
 
-          <!-- 4. PHP Runtime Health -->
-          <div class="p-4 rounded-xl bg-[#070B14] border border-slate-800 flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <i data-lucide="cpu" class="w-4 h-4"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-white">PHP Engine Health</h4>
-                <span class="text-[10px] font-bold text-emerald-400 font-mono">PASS</span>
+          <div class="adm-check-tile">
+            <div class="adm-check-icon"><i data-lucide="cpu"></i></div>
+            <div style="flex:1;min-width:0;">
+              <div class="adm-check-head">
+                <h3 class="adm-check-title">Server Engine (PHP)</h3>
+                <span class="adm-badge adm-badge-ok" id="diagPhpBadge">OK</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1" id="diagPhpDetail">PHP 8.3 — Memory within limits</p>
+              <p class="adm-check-detail" id="diagPhpDetail">Checking PHP runtime...</p>
             </div>
           </div>
 
-          <!-- 5. Access Control & Headers -->
-          <div class="p-4 rounded-xl bg-[#070B14] border border-slate-800 flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <i data-lucide="lock" class="w-4 h-4"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-white">Access Control &amp; Headers</h4>
-                <span class="text-[10px] font-bold text-emerald-400 font-mono">PASS</span>
+          <div class="adm-check-tile">
+            <div class="adm-check-icon"><i data-lucide="lock"></i></div>
+            <div style="flex:1;min-width:0;">
+              <div class="adm-check-head">
+                <h3 class="adm-check-title">File Protection</h3>
+                <span class="adm-badge adm-badge-ok" id="diagHeadersBadge">OK</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1" id="diagHeadersDetail">CSV access blocked (403)</p>
+              <p class="adm-check-detail" id="diagHeadersDetail">Checking access rules...</p>
             </div>
           </div>
 
-          <!-- 6. Crash & Fatal Error Audit -->
-          <div class="p-4 rounded-xl bg-[#070B14] border border-slate-800 flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-white">Crash &amp; Fatal Error Log</h4>
-                <span class="text-[10px] font-bold text-emerald-400 font-mono">PASS</span>
+          <div class="adm-check-tile">
+            <div class="adm-check-icon"><i data-lucide="alert-triangle"></i></div>
+            <div style="flex:1;min-width:0;">
+              <div class="adm-check-head">
+                <h3 class="adm-check-title">Error Log</h3>
+                <span class="adm-badge adm-badge-ok" id="diagCrashBadge">OK</span>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1" id="diagCrashDetail">0 uncaught errors in last 24h</p>
+              <p class="adm-check-detail" id="diagCrashDetail">Checking recent errors...</p>
             </div>
           </div>
+        </div>
+      </section>
 
+      <!-- Audit Trail Callout -->
+      <section class="adm-callout">
+        <div style="display:flex;align-items:flex-start;gap:14px;max-width:660px;">
+          <div class="adm-kpi-icon adm-icon-gold" style="width:44px;height:44px;border-radius:12px;">
+            <i data-lucide="history" style="width:22px;height:22px;"></i>
+          </div>
+          <div>
+            <h2 class="adm-card-title" style="font-size:18px;">Change History &amp; Audit Trail</h2>
+            <p class="adm-card-sub" style="font-size:13.5px;margin-top:4px;">Browse every website update by date, read plain-English summaries, inspect screenshots and changed files, view admin login history, and export reports.</p>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="../api/admin_api.php?action=export_audit_csv" target="_blank" class="adm-btn">
+            <i data-lucide="file-spreadsheet"></i> CSV
+          </a>
+          <a href="../api/admin_api.php?action=export_audit_json" target="_blank" class="adm-btn">
+            <i data-lucide="braces"></i> JSON
+          </a>
+          <a href="audit.php" class="adm-btn adm-btn-gold">
+            Open Audit Trail <i data-lucide="arrow-right"></i>
+          </a>
         </div>
       </section>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-[#0A0F1D] border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div>Thrunox Systems LLP — Internal Management Console</div>
-      <div class="flex items-center gap-4 text-[11px]">
-        <span>Hostinger Edge CDN</span>
-        <span>•</span>
-        <span>LiteSpeed / PHP 8.3</span>
+    <footer class="adm-footer">
+      <div class="adm-footer-inner">
+        <span>Thrunox Systems LLP &middot; Internal Admin Portal</span>
+        <span>Protected access &middot; PHP 8.3</span>
       </div>
     </footer>
-
   </div>
 
-
   <!-- ============================================================== -->
-  <!-- MODAL: INQUIRY DETAIL VIEW                                     -->
+  <!-- MODAL: ENQUIRY DETAILS                                         -->
   <!-- ============================================================== -->
-  <div id="inquiryDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs items-center justify-center p-4">
-    <div class="bg-[#0D1424] border border-cyan-500/30 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative text-left">
-      <div class="flex items-start justify-between pb-4 border-b border-slate-800">
-        <div>
-          <span class="text-[10px] font-mono text-cyan-400 font-bold uppercase" id="modalChannel">Website Inquiry</span>
-          <h3 class="text-base font-bold text-white mt-0.5" id="modalClientName">Client Name</h3>
-          <p class="text-xs text-slate-400" id="modalOrg">Organisation</p>
+  <div id="inquiryDetailModal" class="adm-modal-backdrop adm-hidden" role="dialog" aria-modal="true" aria-labelledby="modalClientName" onclick="if(event.target===this) closeDetailModal()">
+    <div class="adm-modal">
+      <div class="adm-modal-head">
+        <div style="min-width:0;">
+          <span class="adm-badge adm-badge-teal" id="modalChannel" style="margin-bottom:6px;">Website Inquiry</span>
+          <h3 id="modalClientName" style="margin:0;font-size:18px;font-weight:800;color:var(--adm-ink);">Client Name</h3>
+          <p id="modalOrg" style="margin:2px 0 0;font-size:13px;color:var(--adm-muted);">Organisation</p>
         </div>
-        <button onclick="closeDetailModal()" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" class="adm-btn adm-btn-icon adm-btn-sm" onclick="closeDetailModal()" aria-label="Close modal">
+          <i data-lucide="x"></i>
         </button>
       </div>
 
-      <div class="py-4 space-y-3 text-xs">
+      <div class="adm-modal-body" style="display:flex;flex-direction:column;gap:14px;">
         <div>
-          <span class="text-slate-500 block text-[10px] font-mono uppercase">Area of Interest</span>
-          <span class="font-bold text-amber-300" id="modalInterest">-</span>
+          <div style="font-size:11.5px;font-weight:700;color:var(--adm-muted);margin-bottom:3px;">Service Requested</div>
+          <div id="modalInterest" style="font-weight:700;color:var(--adm-ink);">-</div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="adm-grid-2" style="gap:12px;">
           <div>
-            <span class="text-slate-500 block text-[10px] font-mono uppercase">Email</span>
-            <span class="text-slate-200" id="modalEmail">-</span>
+            <div style="font-size:11.5px;font-weight:700;color:var(--adm-muted);margin-bottom:3px;">Email</div>
+            <div id="modalEmail" style="color:var(--adm-ink);overflow-wrap:anywhere;">-</div>
           </div>
           <div>
-            <span class="text-slate-500 block text-[10px] font-mono uppercase">Phone / WhatsApp</span>
-            <span class="text-slate-200" id="modalPhone">-</span>
+            <div style="font-size:11.5px;font-weight:700;color:var(--adm-muted);margin-bottom:3px;">Phone / WhatsApp</div>
+            <div id="modalPhone" class="adm-tabular" style="color:var(--adm-ink);">-</div>
           </div>
         </div>
         <div>
-          <span class="text-slate-500 block text-[10px] font-mono uppercase">Requirement Details</span>
-          <div class="mt-1 p-3 rounded-xl bg-[#070B14] border border-slate-800 text-slate-300 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto" id="modalMessage">
-            -
-          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--adm-muted);margin-bottom:6px;">Message</div>
+          <div id="modalMessage" style="padding:12px 14px;border-radius:10px;background:var(--adm-surface-subtle);border:1px solid var(--adm-border);color:var(--adm-body);white-space:pre-wrap;line-height:1.55;max-height:200px;overflow-y:auto;">-</div>
         </div>
-        <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-800 flex items-center justify-between">
-          <span>Submitted: <span id="modalTimestamp" class="text-slate-400 font-mono">-</span></span>
-          <span>Pref: <span id="modalPref" class="text-cyan-400 font-bold">-</span></span>
+        <div style="padding-top:10px;border-top:1px solid var(--adm-border);display:flex;justify-content:space-between;font-size:12px;color:var(--adm-muted);">
+          <span>Submitted: <strong id="modalTimestamp" class="adm-text-ink adm-tabular">-</strong></span>
+          <span>Preferred: <strong id="modalPref" class="adm-text-ink">-</strong></span>
         </div>
       </div>
 
-      <div class="pt-4 border-t border-slate-800 flex items-center justify-end gap-3">
-        <a id="modalEmailBtn" href="#" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center gap-1.5">
-          <i data-lucide="mail" class="w-3.5 h-3.5 text-cyan-400"></i> Reply Email
+      <div class="adm-modal-foot">
+        <a id="modalEmailBtn" href="#" class="adm-btn adm-btn-primary">
+          <i data-lucide="mail"></i> Reply by Email
         </a>
-        <a id="modalWaBtn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5">
-          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+        <a id="modalWaBtn" href="#" target="_blank" rel="noopener" class="adm-btn adm-btn-wa">
+          <i data-lucide="message-circle"></i> WhatsApp
         </a>
       </div>
     </div>
   </div>
 
-
-  <!-- ============================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                   -->
-  <!-- ============================================================== -->
   <script>
     lucide.createIcons();
 
     let allInquiries = [];
-    let sectionExposureChart = null;
-    let inquiryBreakdownChart = null;
-    let countdownSeconds = 600; // 10 minutes (600s)
+    let filteredInquiries = [];
+    let lastCharts = null;
+    let sectionChart = null;
+    let inquiryChart = null;
+    let countdownSeconds = 600;
     let countdownInterval = null;
 
-    // -------------------------------------------------------------
-    // Authentication Handling
-    // -------------------------------------------------------------
+    function applyThemeIcon() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+    applyThemeIcon();
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('thx-admin-theme', next); } catch (e) {}
+      applyThemeIcon();
+      if (lastCharts) {
+        render3DSectionChart(lastCharts.sections_3d);
+        render3DInquiryChart(lastCharts.inquiries_3d);
+      }
+    }
+
+    function togglePinVisibility() {
+      const input = document.getElementById('adminPin');
+      const icon = document.getElementById('pinEyeIcon');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      if (icon) {
+        icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+        lucide.createIcons();
+      }
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
       const pin = document.getElementById('adminPin').value.trim();
@@ -585,47 +538,40 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       const errText = document.getElementById('loginErrorText');
 
       btn.disabled = true;
-      btn.innerHTML = 'Verifying PIN...';
-      errBox.classList.add('hidden');
+      btn.textContent = 'Signing in...';
+      errBox.classList.add('adm-hidden');
 
       try {
         const res = await fetch('../api/admin_api.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'login', pin: pin })
+          body: JSON.stringify({ action: 'login', pin })
         });
         const data = await res.json();
 
         if (res.ok && data.success) {
-          document.getElementById('loginOverlay').classList.remove('flex');
-          document.getElementById('loginOverlay').classList.add('hidden');
-          document.getElementById('dashboardApp').classList.remove('hidden');
-          document.getElementById('dashboardApp').classList.add('flex');
+          document.getElementById('loginOverlay').classList.add('adm-hidden');
+          document.getElementById('dashboardApp').classList.remove('adm-hidden');
           initDashboard();
         } else {
-          errText.textContent = data.error || 'Invalid PIN. Access denied.';
-          errBox.classList.remove('hidden');
+          errText.textContent = data.error || 'Invalid PIN. Please try again.';
+          errBox.classList.remove('adm-hidden');
         }
       } catch (err) {
-        errText.textContent = 'Connection error. Please try again.';
-        errBox.classList.remove('hidden');
+        errText.textContent = 'Could not reach the server. Please try again.';
+        errBox.classList.remove('adm-hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="lock" class="w-4 h-4"></i> Authenticate &amp; Access';
+        btn.innerHTML = '<i data-lucide="lock"></i> Sign in';
         lucide.createIcons();
       }
     }
 
     async function handleLogout() {
-      try {
-        await fetch('../api/admin_api.php?action=logout');
-      } catch (e) {}
+      try { await fetch('../api/admin_api.php?action=logout'); } catch (e) {}
       window.location.reload();
     }
 
-    // -------------------------------------------------------------
-    // Dashboard Initialization & Data Load
-    // -------------------------------------------------------------
     async function initDashboard() {
       await loadDashboardData();
       await runDiagnosticCheck(false);
@@ -636,189 +582,189 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       try {
         const res = await fetch('../api/admin_api.php?action=get_dashboard_data');
         if (!res.ok) {
-          if (res.status === 401) {
-            window.location.reload();
-            return;
-          }
-          throw new Error('Failed to load data');
+          if (res.status === 401) { window.location.reload(); return; }
+          throw new Error('Failed to load dashboard data');
         }
         const data = await res.json();
 
-        // Update KPIs
         document.getElementById('kpiTotalInquiries').textContent = data.summary.total_inquiries;
         document.getElementById('kpiUniqueVisitors').textContent = data.summary.unique_visitors;
         document.getElementById('kpiTopSection').textContent = data.summary.top_section;
         document.getElementById('kpiHealthScore').textContent = data.summary.health_score + '%';
 
-        // Update Inquiries Table
         allInquiries = data.inquiries || [];
-        renderInquiriesTable(allInquiries);
+        filteredInquiries = allInquiries.slice();
+        renderInquiriesTable(filteredInquiries);
 
-        // Render 3D Pie Charts
+        lastCharts = data.charts;
         render3DSectionChart(data.charts.sections_3d);
         render3DInquiryChart(data.charts.inquiries_3d);
-
       } catch (err) {
         console.error('Data load error:', err);
       }
     }
 
-    // -------------------------------------------------------------
-    // Highcharts 3D Pie Charts
-    // -------------------------------------------------------------
     function render3DSectionChart(chartData) {
-      sectionExposureChart = Highcharts.chart('chartSectionExposure', {
+      const labelColor = cssVar('--adm-chart-text') || '#334155';
+      const tipBg = cssVar('--adm-chart-tip-bg') || '#14212b';
+      const tipText = cssVar('--adm-chart-tip-text') || '#f8fafc';
+
+      sectionChart = Highcharts.chart('chartSectionExposure', {
         chart: {
           type: 'pie',
           backgroundColor: 'transparent',
-          height: 360,
-          options3d: {
-            enabled: true,
-            alpha: 45,
-            beta: 0
-          }
+          height: 330,
+          options3d: { enabled: true, alpha: 40, beta: 0 }
         },
         title: { text: null },
         accessibility: { enabled: false },
+        legend: {
+          enabled: true,
+          align: 'center',
+          verticalAlign: 'bottom',
+          itemStyle: { color: labelColor, fontSize: '12px', fontWeight: '600', fontFamily: 'Manrope, sans-serif' },
+          itemHoverStyle: { color: cssVar('--adm-ink') || '#13202c' },
+          itemMarginBottom: 4
+        },
         tooltip: {
-          pointFormat: '<b>{point.name}</b>: <b>{point.y:.1f}%</b> of total attention ({point.seconds}s)'
+          backgroundColor: tipBg,
+          borderWidth: 0,
+          style: { color: tipText, fontSize: '12px', fontFamily: 'Manrope, sans-serif' },
+          pointFormat: '<b>{point.name}</b><br/>{point.y:.1f}% of time ({point.seconds}s)'
         },
         plotOptions: {
           pie: {
             animation: false,
             allowPointSelect: true,
             cursor: 'pointer',
-            depth: 35,
-            size: '75%',
+            showInLegend: true,
+            depth: 30,
+            size: '78%',
             dataLabels: {
               enabled: true,
-              format: '{point.name}: {point.y:.1f}%',
-              style: {
-                color: '#E2E8F0',
-                fontSize: '11px',
-                fontFamily: 'Manrope, sans-serif',
-                textOutline: 'none'
-              }
+              distance: -28,
+              format: '{point.y:.0f}%',
+              filter: { property: 'percentage', operator: '>', value: 7 },
+              style: { color: '#ffffff', fontSize: '11.5px', fontWeight: '700', fontFamily: 'Manrope, sans-serif', textOutline: '1px rgba(0,0,0,0.35)' }
             },
-            colors: ['#06B6D4', '#3B82F6', '#8B5CF6', '#F59E0B', '#10B981']
+            colors: ['#1e3a5f', '#0d7a72', '#c89641', '#4c6a85', '#2d8a68']
           }
         },
         credits: { enabled: false },
-        series: [{
-          type: 'pie',
-          name: 'Section Attention',
-          data: chartData
-        }]
+        series: [{ type: 'pie', name: 'Section Attention', data: chartData }]
       });
     }
 
     function render3DInquiryChart(chartData) {
-      inquiryBreakdownChart = Highcharts.chart('chartInquiryBreakdown', {
+      const labelColor = cssVar('--adm-chart-text') || '#334155';
+      const tipBg = cssVar('--adm-chart-tip-bg') || '#14212b';
+      const tipText = cssVar('--adm-chart-tip-text') || '#f8fafc';
+
+      inquiryChart = Highcharts.chart('chartInquiryBreakdown', {
         chart: {
           type: 'pie',
           backgroundColor: 'transparent',
-          height: 360,
-          options3d: {
-            enabled: true,
-            alpha: 45,
-            beta: 0
-          }
+          height: 330,
+          options3d: { enabled: true, alpha: 40, beta: 0 }
         },
         title: { text: null },
         accessibility: { enabled: false },
+        legend: {
+          enabled: true,
+          align: 'center',
+          verticalAlign: 'bottom',
+          itemStyle: { color: labelColor, fontSize: '12px', fontWeight: '600', fontFamily: 'Manrope, sans-serif' },
+          itemHoverStyle: { color: cssVar('--adm-ink') || '#13202c' },
+          itemMarginBottom: 4
+        },
         tooltip: {
-          pointFormat: '<b>{point.name}</b>: <b>{point.y:.1f}%</b> ({point.count} inquiries)'
+          backgroundColor: tipBg,
+          borderWidth: 0,
+          style: { color: tipText, fontSize: '12px', fontFamily: 'Manrope, sans-serif' },
+          pointFormat: '<b>{point.name}</b><br/>{point.y:.1f}% ({point.count} enquiries)'
         },
         plotOptions: {
           pie: {
             animation: false,
-            innerSize: 100, // 3D Donut style
-            depth: 40,
-            size: '75%',
+            innerSize: '48%',
+            depth: 32,
+            size: '78%',
             allowPointSelect: true,
             cursor: 'pointer',
+            showInLegend: true,
             dataLabels: {
               enabled: true,
-              format: '{point.name}: {point.y:.1f}%',
-              style: {
-                color: '#E2E8F0',
-                fontSize: '10px',
-                fontFamily: 'Manrope, sans-serif',
-                textOutline: 'none'
-              }
+              distance: -22,
+              format: '{point.y:.0f}%',
+              filter: { property: 'percentage', operator: '>', value: 7 },
+              style: { color: '#ffffff', fontSize: '11.5px', fontWeight: '700', fontFamily: 'Manrope, sans-serif', textOutline: '1px rgba(0,0,0,0.35)' }
             },
-            colors: ['#F59E0B', '#06B6D4', '#10B981', '#EC4899', '#6366F1']
+            colors: ['#c89641', '#1e3a5f', '#0d7a72', '#64748b', '#2d8a68']
           }
         },
         credits: { enabled: false },
-        series: [{
-          name: 'Inquiries',
-          data: chartData
-        }]
+        series: [{ name: 'Enquiries', data: chartData }]
       });
     }
 
-    // -------------------------------------------------------------
-    // Live Inquiries Table & Filtering
-    // -------------------------------------------------------------
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (sectionChart) sectionChart.reflow();
+        if (inquiryChart) inquiryChart.reflow();
+      }, 120);
+    });
+
     function renderInquiriesTable(list) {
+      filteredInquiries = list;
       const tbody = document.getElementById('inquiriesTableBody');
       const badge = document.getElementById('tableCountBadge');
       const showing = document.getElementById('filteredShowingText');
 
-      badge.textContent = `${list.length} Leads`;
-      showing.textContent = `Showing ${list.length} of ${allInquiries.length} submissions`;
+      badge.textContent = `${list.length} ${list.length === 1 ? 'enquiry' : 'enquiries'}`;
+      showing.textContent = `Showing ${list.length} of ${allInquiries.length} enquiries`;
 
       if (list.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="text-center py-12 text-slate-500">
-              <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
-              No client enquiries found matching your search.
+            <td colspan="6" style="text-align:center;padding:44px 20px;color:var(--adm-muted);">
+              <i data-lucide="inbox" style="width:28px;height:28px;margin:0 auto 8px;display:block;opacity:0.55;"></i>
+              No client enquiries match your search yet.
             </td>
-          </tr>
-        `;
+          </tr>`;
         lucide.createIcons();
         return;
       }
 
       tbody.innerHTML = list.map((item, idx) => `
-        <tr class="hover:bg-white/[0.02] transition-colors">
-          <td class="py-3 px-4 text-slate-400 font-mono text-[11px] whitespace-nowrap">${escapeHtml(item.timestamp || 'Recent')}</td>
-          <td class="py-3 px-4">
-            <span class="font-bold text-white block">${escapeHtml(item.name || 'Anonymous')}</span>
-            <span class="text-slate-400 text-[11px]">${escapeHtml(item.organization || 'Individual')}</span>
+        <tr>
+          <td class="adm-tabular adm-text-muted" style="white-space:nowrap;font-size:12.5px;">${escapeHtml(item.timestamp || 'Recent')}</td>
+          <td>
+            <div style="font-weight:700;color:var(--adm-ink);">${escapeHtml(item.name || 'Anonymous')}</div>
+            <div style="font-size:12px;color:var(--adm-muted);">${escapeHtml(item.organization || 'Individual')}</div>
           </td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-md bg-amber-950/60 border border-amber-500/30 text-amber-300 text-[10px] font-semibold">
-              ${escapeHtml(item.interest || 'General')}
-            </span>
+          <td><span class="adm-badge adm-badge-gold">${escapeHtml(item.interest || 'General')}</span></td>
+          <td>
+            <div style="color:var(--adm-ink);font-size:12.5px;">${escapeHtml(item.email || '-')}</div>
+            <div class="adm-tabular adm-text-muted" style="font-size:12px;">${escapeHtml(item.phone || '-')}</div>
           </td>
-          <td class="py-3 px-4">
-            <span class="text-slate-300 block text-[11px]">${escapeHtml(item.email || '-')}</span>
-            <span class="text-slate-400 text-[10px] font-mono">${escapeHtml(item.phone || '-')}</span>
-          </td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-mono">
-              ${escapeHtml(item.preferred_method || 'Email')}
-            </span>
-          </td>
-          <td class="py-3 px-4 text-right whitespace-nowrap">
-            <button onclick="viewInquiryDetail(${idx})" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-cyan-300 transition-colors" title="View Message Details">
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          <td><span class="adm-badge adm-badge-neutral">${escapeHtml(item.preferred_method || 'Email')}</span></td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button type="button" class="adm-btn adm-btn-sm" onclick="viewInquiryDetail(${idx})" title="View enquiry details">
+              <i data-lucide="eye"></i> View
             </button>
-            <a href="mailto:${encodeURIComponent(item.email || '')}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-amber-300 inline-block transition-colors ml-1" title="Reply Email">
-              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <a href="mailto:${encodeURIComponent(item.email || '')}" class="adm-btn adm-btn-sm adm-btn-icon" style="margin-left:4px;vertical-align:middle;" title="Reply by email" aria-label="Reply by email">
+              <i data-lucide="mail"></i>
             </a>
           </td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
 
       lucide.createIcons();
     }
 
     function filterInquiries() {
-      const query = document.getElementById('inqSearchInput').value.toLowerCase();
+      const query = document.getElementById('inqSearchInput').value.trim().toLowerCase();
       const cat = document.getElementById('inqCategoryFilter').value;
 
       const filtered = allInquiries.filter(item => {
@@ -827,66 +773,82 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         const matchesCat = (cat === 'ALL') || (item.interest && item.interest.toLowerCase().includes(cat.toLowerCase()));
         return matchesQuery && matchesCat;
       });
-
       renderInquiriesTable(filtered);
     }
 
     function viewInquiryDetail(idx) {
-      const item = allInquiries[idx];
+      const item = filteredInquiries[idx];
       if (!item) return;
 
       document.getElementById('modalChannel').textContent = item.channel || 'Website Inquiry';
       document.getElementById('modalClientName').textContent = item.name || 'Anonymous Client';
       document.getElementById('modalOrg').textContent = item.organization || 'Individual / Unspecified';
-      document.getElementById('modalInterest').textContent = item.interest || 'General Corporate Inquiry';
+      document.getElementById('modalInterest').textContent = item.interest || 'General Inquiry';
       document.getElementById('modalEmail').textContent = item.email || 'Not provided';
       document.getElementById('modalPhone').textContent = item.phone || 'Not provided';
-      document.getElementById('modalMessage').textContent = item.message || 'No description provided.';
+      document.getElementById('modalMessage').textContent = item.message || 'No message provided.';
       document.getElementById('modalTimestamp').textContent = item.timestamp || '-';
       document.getElementById('modalPref').textContent = item.preferred_method || 'Email';
 
       document.getElementById('modalEmailBtn').href = `mailto:${encodeURIComponent(item.email || '')}?subject=Re:%20Thrunox%20Systems%20Inquiry%20-%20${encodeURIComponent(item.interest || '')}`;
-      
       const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
-      document.getElementById('modalWaBtn').href = cleanPhone ? `https://wa.me/${cleanPhone}` : `https://wa.me/919980182009`;
+      document.getElementById('modalWaBtn').href = cleanPhone ? `https://wa.me/${cleanPhone}` : 'https://wa.me/919980182009';
 
-      document.getElementById('inquiryDetailModal').classList.remove('hidden');
-      document.getElementById('inquiryDetailModal').classList.add('flex');
+      document.getElementById('inquiryDetailModal').classList.remove('adm-hidden');
+      lucide.createIcons();
     }
 
     function closeDetailModal() {
-      document.getElementById('inquiryDetailModal').classList.remove('flex');
-      document.getElementById('inquiryDetailModal').classList.add('hidden');
+      document.getElementById('inquiryDetailModal').classList.add('adm-hidden');
     }
 
-    // -------------------------------------------------------------
-    // 10-Minute Health, Crash & Security Diagnostic
-    // -------------------------------------------------------------
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetailModal(); });
+
+    function setCheckBadge(id, status) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const tile = el.closest('.adm-check-tile');
+      const iconBox = tile ? tile.querySelector('.adm-check-icon') : null;
+      const st = String(status || 'PASS').toUpperCase();
+      if (st === 'PASS' || st === 'OK' || st === 'HEALTHY') {
+        el.className = 'adm-badge adm-badge-ok';
+        el.textContent = 'OK';
+        if (iconBox) iconBox.className = 'adm-check-icon';
+      } else if (st === 'WARN' || st === 'WARNING') {
+        el.className = 'adm-badge adm-badge-warn';
+        el.textContent = 'Warn';
+        if (iconBox) iconBox.className = 'adm-check-icon is-warn';
+      } else {
+        el.className = 'adm-badge adm-badge-bad';
+        el.textContent = 'Issue';
+        if (iconBox) iconBox.className = 'adm-check-icon is-bad';
+      }
+    }
+
     async function runDiagnosticCheck(isManual) {
       const diagIcon = document.getElementById('diagIcon');
-      if (diagIcon) diagIcon.classList.add('animate-spin');
+      if (diagIcon) diagIcon.classList.add('adm-spin');
 
       try {
         const res = await fetch('../api/health.php');
         const data = await res.json();
 
-        // Update health status pill
         const statusPill = document.getElementById('healthBadge');
         const statusText = document.getElementById('healthStatusText');
-        const latencyText = document.getElementById('kpiLatency');
-
         if (data.status === 'HEALTHY') {
-          statusPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-semibold';
-          statusText.textContent = 'SYSTEM HEALTHY';
+          statusPill.className = 'adm-badge adm-badge-ok';
+          statusText.textContent = 'All systems healthy';
         } else if (data.status === 'WARNING') {
-          statusPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-semibold';
-          statusText.textContent = 'CHECK WARNINGS';
+          statusPill.className = 'adm-badge adm-badge-warn';
+          statusText.textContent = 'Needs attention';
         } else {
-          statusPill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-xs font-semibold';
-          statusText.textContent = 'INCIDENT FLAGGED';
+          statusPill.className = 'adm-badge adm-badge-bad';
+          statusText.textContent = 'Issue detected';
         }
+        statusPill.style.padding = '7px 13px';
+        statusPill.style.fontSize = '12.5px';
 
-        latencyText.textContent = `${data.latency_ms} ms`;
+        document.getElementById('kpiLatency').textContent = `${data.latency_ms} ms`;
         document.getElementById('diagServerDetail').textContent = `200 OK — ${data.server_software}`;
         document.getElementById('diagSslDetail').textContent = data.checks.ssl_security.detail;
         document.getElementById('diagStorageDetail').textContent = data.checks.storage_integrity.detail;
@@ -894,15 +856,18 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         document.getElementById('diagHeadersDetail').textContent = data.checks.security_headers.detail;
         document.getElementById('diagCrashDetail').textContent = data.checks.crash_error_audit.detail;
 
-        if (isManual) {
-          // Reset 10-minute timer on manual trigger
-          countdownSeconds = 600;
-        }
+        setCheckBadge('diagServerBadge', 'OK');
+        setCheckBadge('diagSslBadge', data.checks.ssl_security.status);
+        setCheckBadge('diagStorageBadge', data.checks.storage_integrity.status);
+        setCheckBadge('diagPhpBadge', data.checks.php_runtime.status);
+        setCheckBadge('diagHeadersBadge', data.checks.security_headers.status);
+        setCheckBadge('diagCrashBadge', data.checks.crash_error_audit.status);
 
+        if (isManual) countdownSeconds = 600;
       } catch (err) {
         console.warn('Diagnostic check issue:', err);
       } finally {
-        if (diagIcon) diagIcon.classList.remove('animate-spin');
+        if (diagIcon) diagIcon.classList.remove('adm-spin');
       }
     }
 
@@ -923,15 +888,14 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
     function updateTimerDisplay() {
       const mins = Math.floor(countdownSeconds / 60);
       const secs = countdownSeconds % 60;
-      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       const elem1 = document.getElementById('countdownTimer');
       const elem2 = document.getElementById('countdownProgressText');
-      if (elem1) elem1.textContent = formatted;
+      if (elem1) elem1.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       if (elem2) elem2.textContent = `in ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
     }
 
     function escapeHtml(str) {
-      if (!str) return '';
+      if (str === null || str === undefined) return '';
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -940,11 +904,8 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         .replace(/'/g, '&#039;');
     }
 
-    // Auto-init on load if session active
     <?php if ($is_authenticated): ?>
-      document.addEventListener('DOMContentLoaded', () => {
-        initDashboard();
-      });
+      document.addEventListener('DOMContentLoaded', () => { initDashboard(); });
     <?php endif; ?>
   </script>
 </body>

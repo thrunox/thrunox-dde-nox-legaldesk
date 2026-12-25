@@ -24,7 +24,7 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
    const {readWord}=await import('../convert/word.js');
    const open=catalog.filter(t=>t.group==='General Open Templates');
    if(open.length!==7||open.some(t=>!t.notice.includes('Obtain legal approval before use.')))throw Error('Missing reviewer notice');
-   if(catalog.filter(t=>t.source).length!==139)throw Error('Missing Thrunox template');
+   if(catalog.filter(t=>t.source).length!==189)throw Error('Missing Thrunox template');
    for(const t of catalog){
     const d=createDraft(t);
     if(!check(d))throw Error('Expected missing fields for '+t.id);
@@ -41,13 +41,13 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
    if(layout(long).length<2)throw Error('Page break missing');
    return [new Set(catalog.map(t=>t.id)).size,categories.length];
   });
-  assert.equal(templates,189);assert.equal(groups,20);
+  assert.equal(templates,239);assert.equal(groups,25);
   await page.setViewportSize({width:390,height:844});
   await page.selectOption('#category','Corporate');
   assert.equal(await page.innerText('#count'),'53 templates');
   while(await page.isVisible('#more'))await page.click('#more');
   assert.equal(await page.locator('#cards article').count(),53);
-  for(const [cat,expected] of [['NDA',8],['HR',10],['Healthcare',10],['Finance',10],['Specialised Business & Legal Documents',15]]){
+  for(const [cat,expected] of [['NDA',8],['HR',10],['Healthcare',10],['Finance',10],['Specialised Business & Legal Documents',15],['Legal',10],['Litigation',10],['Property',10],['Business & Venture Agreements',10],['Technology & Intellectual Property Agreements',10]]){
    await page.selectOption('#category',cat);
    assert.equal(await page.innerText('#count'),expected+' templates');
   }
@@ -104,7 +104,7 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
    }
    return catalog.length;
   });
-  assert.equal(checked,189);
+  assert.equal(checked,239);
   await page.tap('#bulkOpen');
   await page.waitForSelector('#csv');
   const header=await page.evaluate(async()=>{

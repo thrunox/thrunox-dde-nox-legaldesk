@@ -1,6 +1,7 @@
 import {corporate} from './corporate.js';
 import {phaseOne,openInstructions} from './phase-one.js';
 import {phaseTwo} from './phase-two.js';
+import {phaseThree} from './phase-three.js';
 // Bracketed labels become guided fields. Repeated labels share a value.
 export const catalog = [];
 let group;
@@ -191,6 +192,11 @@ for(const t of phaseTwo){
   const summary=t.options.length?t.blocks[5].split('[')[1].split(']')[0]+'.':t.blocks[7].split(': ')[1].replace(/\]\.?$/,'');
   const fields=[...new Set([...t.blocks.join(' ').matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]))];
   catalog.push({...t,fields,type,summary,signing:''});
+}
+for(const t of phaseThree){
+  const summary=t.summary||(t.options.length?t.blocks[5].split('[')[1].split(']')[0]+'.':t.blocks[7].split(': ')[1].replace(/\]\.?$/,''));
+  const fields=[...new Set([...t.blocks.join(' ').matchAll(/\[([^\[\]\n]+)\]/g)].map(m=>m[1]))];
+  catalog.push({...t,fields,summary,signing:''});
 }
 export const categories = [...new Set(catalog.map(t=>t.group))];
 export const featured = ['rent','nda','offer','invoice','freelance','experience','resignation','name'];

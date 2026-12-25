@@ -1,6 +1,6 @@
 import {role,scope,plan,allowed,consume,openPlans} from '../plans.js';
 if(plan&&plan.batch)document.getElementById('batchIntro').textContent='Make up to '+plan.batch+' documents on this device. No files are uploaded, stamped or signed.';
-import {catalog,categories,featured} from './catalog.js?v=phase2';
+import {catalog,categories,featured} from './catalog.js?v=phase3';
 import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=corporate1';
 import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';
@@ -93,6 +93,11 @@ const DOMAIN_META={
   'General Open Templates':{icon:'open',accent:'#2b5b84',tint:'#e5f0fa'},
   'Declarations':{icon:'declarations',accent:'#3f4c7d',tint:'#e8ebf6'},
   'Specialised Business & Legal Documents':{icon:'specialised',accent:'#6a3e7f',tint:'#f2eaf8'},
+  'Legal':{icon:'court',accent:'#1e3a5f',tint:'#e6edf6'},
+  'Litigation':{icon:'court',accent:'#7c2d12',tint:'#f9ece7'},
+  'Property':{icon:'property',accent:'#875810',tint:'#faf0de'},
+  'Business & Venture Agreements':{icon:'commercial',accent:'#155e75',tint:'#e3f3f7'},
+  'Technology & Intellectual Property Agreements':{icon:'specialised',accent:'#4338ca',tint:'#ecebfe'},
   'Property & rental':{icon:'property',accent:'#875810',tint:'#faf0de'},
   'Business':{icon:'commercial',accent:'#1e3a5f',tint:'#e8eef6'},
   'Personal':{icon:'personal',accent:'#5c4d7d',tint:'#efeaf6'},
@@ -117,6 +122,8 @@ function shortCat(group){
   if(group==='Contract Life Cycle Management (CLM)')return 'CLM';
   if(group==='Specialised Business & Legal Documents')return 'Specialised Legal';
   if(group==='General Open Templates')return 'Open Templates';
+  if(group==='Business & Venture Agreements')return 'Business & Venture';
+  if(group==='Technology & Intellectual Property Agreements')return 'Tech & IP';
   return group;
 }
 

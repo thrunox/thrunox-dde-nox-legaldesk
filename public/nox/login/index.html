@@ -7,7 +7,19 @@
 <link rel="icon" href="/logo.png">
 <link rel="stylesheet" href="/shared/fonts.css">
 <link rel="stylesheet" href="account.css">
-<script type="module" src="account.js"></script>
+<script type="module">
+  const loading=document.getElementById('loading');
+  function retry(){
+    loading.hidden=false;
+    loading.textContent='Could not load your account. ';
+    const button=document.createElement('button');
+    button.textContent='Retry';
+    button.onclick=()=>location.reload();
+    loading.append(button);
+  }
+  const timer=setTimeout(retry,20000);
+  import('./account.js?v=wallet2').catch(retry).finally(()=>clearTimeout(timer));
+</script>
 </head>
 <body>
 <header><nav><a class="brand" href="/nox/"><b>NOX</b> LegalDesk</a><a href="/nox/">← Back to NOX</a></nav></header>
@@ -33,7 +45,7 @@
 <p>Available test credits</p>
 <strong id="balance"></strong>
 <button class="primary" id="buy">Buy credits</button>
-<a class="studio" href="/nox/templates/">Open templates →</a>
+<a class="studio" href="/nox/templates/?v=wallet2">Open templates →</a>
 <details><summary>Recent transactions</summary><div id="history"></div></details>
 <details id="desk" hidden><summary>Agent job ledger</summary>
 <form id="job"><select aria-label="Service"><option>Document preparation</option><option>PDF editing</option><option>Bulk generation</option></select><input type="number" placeholder="Fee ₹" min="1" max="99999" required aria-label="Sample fee"><button>Add job</button></form>

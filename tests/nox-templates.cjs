@@ -6,7 +6,7 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
  const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined});
  try{
   const page=await browser.newPage({isMobile:true,hasTouch:true});
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(30000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(r.method()!=='GET'&&r.url()!==base+'/api/nox-wallet.php')errors.push(r.method())});
@@ -91,6 +91,7 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
   await page.click('#save');
   await page.getByText('Saved locally. Automatic saving is on.').waitFor();
   await page.reload();
+  await page.waitForSelector('#cards article');
   await page.tap('#myDrafts');
   await page.getByText('Open',{exact:true}).tap();
   await page.locator('#steps button').nth(2).tap();

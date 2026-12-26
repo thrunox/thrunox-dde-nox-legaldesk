@@ -1,5 +1,5 @@
-import {state,plan,role,request,basic} from '../plans.js';
-import {catalog} from '../templates/catalog.js?v=corporate1';
+import {state,plan,role,request,basic} from '../plans.js?v=wallet2';
+import {catalog} from '../templates/catalog.js?v=phase3';
 const $=id=>document.getElementById(id);
 const icons={
   normal:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 6 0 0 1 16 0v2',
@@ -7,7 +7,7 @@ const icons={
   agent:'M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3'
 };
 if(!state){
-  $('loading').textContent='Test accounts are available on the NOX staging server. If you are already there, reload to reconnect.';
+  throw Error('Wallet unavailable');
 }else init();
 function init(){
   const {plans,rates,packs}=state;

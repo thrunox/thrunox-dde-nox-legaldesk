@@ -1,7 +1,7 @@
 export const enabled=['thrunox-website-staging.onrender.com','localhost','127.0.0.1'].includes(location.hostname);
 export async function request(action,fields={}){
   const response=await fetch('/api/nox-wallet.php',{
-    method:'POST',headers:{'Content-Type':'application/json','X-Nox':'wallet'},
+    method:'POST',signal:action==='state'?AbortSignal.timeout(15000):undefined,headers:{'Content-Type':'application/json','X-Nox':'wallet'},
     body:JSON.stringify({action,...fields})
   });
   const result=await response.json();
@@ -14,7 +14,7 @@ export const plan=state?.plans[role];
 export const scope=role?'-demo-'+role:'';
 export const basic='rent rent-receipt nda offer invoice freelance experience resignation name residence loss noc complaint quote leave'.split(' ');
 export const allowed=id=>role!=='normal'||basic.includes(id);
-const path='/nox/login/';
+const path='/nox/login/?v=wallet2';
 function refresh(){
   for(const a of document.querySelectorAll('[data-wallet-link]'))
     a.textContent=plan?plan.name+' · '+state.account.balance+' credits':'Log in';

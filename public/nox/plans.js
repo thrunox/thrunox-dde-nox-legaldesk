@@ -11,18 +11,18 @@ export async function request(action,fields={}){
 export const state=enabled?await request('state').catch(()=>null):null;
 export const role=state?.role||'';
 export const plan=state?.plans[role];
-export const scope=role?'-demo-'+role:'';
+export const scope=role?(state.user==='demo'?'-demo-normal':'-profile-'+state.user):'';
 export const basic='rent rent-receipt nda offer invoice freelance experience resignation name residence loss noc complaint quote leave'.split(' ');
 export const allowed=id=>role!=='normal'||basic.includes(id);
-const path='/nox/login/?v=wallet2';
+const path='/nox/login/?v=desk3';
 function refresh(){
   for(const a of document.querySelectorAll('[data-wallet-link]'))
-    a.textContent=plan?plan.name+' · '+state.account.balance+' credits':'Log in';
+    a.textContent=plan?state.user+' · '+plan.name+' · '+state.account.balance+' credits':'Log in';
 }
 export function openPlans(message){
   const box=document.createElement('dialog');
   box.style.cssText='width:min(410px,90vw);padding:24px;border:none;border-radius:16px;color:#14213a;background:white;font:15px/1.6 Manrope,sans-serif';
-  box.innerHTML=`<strong>NOX · Test wallet</strong><p></p><a style="color:#774d05;font-weight:bold" href="${path}" target="_blank" rel="noopener">${plan?'Open wallet':'Log in & compare accounts'} ↗</a> <button style="float:right">Close</button>`;
+  box.innerHTML=`<strong>NOX · Test wallet</strong><p></p><a style="color:#774d05;font-weight:bold" href="${path}" target="_blank" rel="noopener">${plan?'Dashboard & upgrades':'Log in'} ↗</a> <button style="float:right">Close</button>`;
   box.querySelector('p').textContent=message;
   box.querySelector('button').onclick=()=>box.close();
   box.onclose=()=>box.remove();
@@ -33,7 +33,7 @@ export async function consume(feature,count=1){
   if(!enabled)return true;
   if(!plan){openPlans('Log in to start a template. Return here and refresh after signing in.');return false}
   try{
-    const result=await request('use',{feature,count,role,version:state.account.version});
+    const result=await request('use',{feature,count,role,user:state.user,version:state.account.version});
     state.account=result.account;
     refresh();
     return true;
@@ -45,7 +45,7 @@ export async function consume(feature,count=1){
 if(enabled){
   for(const link of document.querySelectorAll('#noxMobileAccount,.nox-desktop-account,.exec-bar a[href="/e-stamp/drafts/"]')){
     link.href=path;
-    if(link.classList.contains('nox-desktop-account'))link.lastChild.textContent=plan?'Wallet':'Log in';
+    if(link.classList.contains('nox-desktop-account'))link.lastChild.textContent=plan?'Dashboard':'Log in';
   }
   const panel=document.querySelector('#nox-account-panel');
   if(panel)panel.innerHTML=`<a data-wallet-link href="${path}"></a> · <a href="/e-stamp/drafts/">E-Stamp drafts</a>`;
@@ -59,7 +59,7 @@ if(enabled){
   refresh();
   window.addEventListener('focus',async()=>{
     const latest=await request('state').catch(()=>null);
-    if(latest&&latest.role===role&&plan&&latest.account.version>state.account.version){
+    if(latest&&latest.role===role&&latest.user===state.user&&plan&&latest.account.version>state.account.version){
       state.account=latest.account;
       refresh();
     }

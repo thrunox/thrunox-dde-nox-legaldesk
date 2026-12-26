@@ -397,26 +397,8 @@ function inspect(t){
 }
 
 // Drafts are stored on this browser only after the user explicitly saves.
-function records(method,value){
-  return new Promise((resolve,reject)=>{
-    const open=indexedDB.open('nox-template-drafts'+scope,2);
-    open.onupgradeneeded=()=>{
-      const db=open.result;
-      for(const name of ['drafts','templates','clauses','brand'])
-        if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});
-    };
-    open.onerror=open.onblocked=()=>reject(Error('Storage unavailable'));
-    open.onsuccess=()=>{
-      const db=open.result;
-      const store=typeof value==='object'&&value?.store?value.store:'drafts';
-      const payload=store==='drafts'?value:value?.value;
-      const tx=db.transaction(store,method==='getAll'?'readonly':'readwrite');
-      const request=tx.objectStore(store)[method](...(payload===undefined?[]:[payload]));
-      tx.oncomplete=()=>{db.close();resolve(request.result)};
-      tx.onabort=()=>{db.close();reject(tx.error)};
-    };
-  });
-}
+import {profileRecords} from './records.js';
+const records=(method,value)=>profileRecords(scope,method,value);
 function storeRecord(method,value,store){return records(method,{store,value})}
 async function refreshTemplates(){
   try{
@@ -950,6 +932,13 @@ if(copyId){
   try{await openCopy(await copies('get',copyId))}catch{tell('Copy unavailable. Check My Documents.')}
 }
 if(location.hash==='#drafts')listDrafts();
+if(location.hash==='#branding'&&plan?.batch)brandDialog();
+const resumeId=location.hash.match(/^#draft=([a-f0-9-]{36})$/)?.[1];
+if(resumeId){
+  const saved=await records('get',resumeId).catch(()=>null);
+  if(saved)begin(find(saved.template),saved);
+  else tell('This draft is unavailable on this device.');
+}
 function guidedTemplate(){
   if(draft)return;
   const id=location.hash.match(/^#template=([a-z0-9-]+)$/i)?.[1];

@@ -1,5 +1,5 @@
 <?php
-// Staging simulator. Each browser session owns three independent sample wallets.
+// Session-only simulator. No payment provider or real credentials.
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 function failWallet(string $message, int $code = 400): never {
@@ -11,9 +11,9 @@ if (!in_array($host, ['localhost','127.0.0.1','thrunox-website-staging.onrender.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_NOX'] ?? '') !== 'wallet') failWallet('Invalid request.',403);
 $data = json_decode(file_get_contents('php://input'), true);
 $plans = [
-    'normal'=>['name'=>'Normal','drafts'=>5,'custom'=>0,'batch'=>0],
-    'premium'=>['name'=>'Premium','drafts'=>100,'custom'=>10,'batch'=>50],
-    'agent'=>['name'=>'Agent','drafts'=>1000,'custom'=>100,'batch'=>500],
+    'normal'=>['name'=>'Normal','drafts'=>5,'custom'=>0,'batch'=>0,'price'=>0,'included'=>0,'bonus'=>0],
+    'premium'=>['name'=>'Premium','drafts'=>100,'custom'=>10,'batch'=>50,'price'=>299,'included'=>150,'bonus'=>15],
+    'agent'=>['name'=>'Agent','drafts'=>1000,'custom'=>100,'batch'=>500,'price'=>999,'included'=>600,'bonus'=>30],
 ];
 $packs = [25=>49,100=>179,500=>799];
 $rates = ['docs'=>1,'ai'=>2,'batch'=>1];
@@ -22,37 +22,63 @@ session_set_cookie_params(['httponly'=>true,'secure'=>$host==='thrunox-website-s
 if (!session_start()) failWallet('Session unavailable.',503);
 $action = $data['action'] ?? '';
 if ($action === 'login') {
-    $id = $data['role'] ?? '';
-    if (!is_string($id) || !isset($plans[$id]) || ($data['pin'] ?? '') !== '1234') failWallet('Use the sample PIN 1234.');
+    $name = $data['user'] ?? '';
+    if (!is_string($name) || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]{2,23}$/D',$name)) failWallet('Enter a demo name of 3–24 letters, digits, underscores or hyphens, starting with a letter.');
+    if (($data['pin'] ?? '') !== '1234') failWallet('Use the demo PIN 1234.');
+    $name = strtolower($name);
     session_regenerate_id(true);
-    $_SESSION['role'] = $id;
-    $_SESSION['wallets'][$id] ??= ['balance'=>0,'history'=>[],'version'=>0];
+    unset($_SESSION['order']);
+    $_SESSION['user'] = $name;
+    // Preserve the original Normal demo wallet for the default login.
+    $prior = $name==='demo' ? ($_SESSION['wallets']['normal'] ?? []) : [];
+    $_SESSION['profiles'][$name] ??= $prior + ['role'=>'normal','balance'=>0,'history'=>[],'version'=>0,'spent'=>0];
 } elseif ($action === 'logout') {
-    unset($_SESSION['role']);
-} elseif (!in_array($action,['state','buy','use'],true)) failWallet('Unknown action.');
-$role = $_SESSION['role'] ?? '';
-if ($action==='buy' || $action==='use') {
-    if (!$role || $role!==($data['role'] ?? null)) failWallet('Account changed. Refresh before continuing.',409);
-    $wallet = &$_SESSION['wallets'][$role];
-    if (($data['version'] ?? null) !== $wallet['version']) failWallet('Balance changed. Check your wallet before retrying.',409);
-    $count = $data['count'] ?? 1;
-    if (!is_int($count) || $count<1) failWallet('Invalid quantity.');
-    if ($action==='buy') {
-        if (!isset($packs[$count])) failWallet('Choose a credit pack.');
-        $delta = $count;
-        $label = 'Test purchase · ₹'.$packs[$count];
+    unset($_SESSION['user'],$_SESSION['order']);
+} elseif (!in_array($action,['state','order','payment','buy','use'],true)) failWallet('Unknown action.');
+$user = $_SESSION['user'] ?? '';
+$role = $_SESSION['profiles'][$user]['role'] ?? '';
+$order = null;
+if (in_array($action,['order','payment','buy','use'],true)) {
+    if (!$role || $user!==($data['user'] ?? null) || $role!==($data['role'] ?? null)) failWallet('Account changed. Refresh before continuing.',409);
+    $wallet = &$_SESSION['profiles'][$user];
+    if (($data['version'] ?? null) !== $wallet['version']) failWallet('Balance changed. Refresh before retrying.',409);
+    if ($action==='order') {
+        $target = $data['target'] ?? '';
+        if (!is_string($target) || !isset($plans[$target]) || $plans[$target]['price'] <= $plans[$role]['price']) failWallet('Choose a higher membership.');
+        $order = $_SESSION['order'] = ['id'=>bin2hex(random_bytes(16)), 'target'=>$target,'price'=>$plans[$target]['price'],'version'=>$wallet['version'],'expires'=>time()+600];
+    } elseif ($action==='payment') {
+        // Only a matching, unused mock checkout can change membership.
+        $pending = $_SESSION['order'] ?? null;
+        if (!$pending || $pending['id']!==($data['id']??null) || $pending['expires']<time() || $pending['version']!==$wallet['version']) failWallet('Checkout expired. Start a new upgrade.',409);
+        unset($_SESSION['order']);
+        if (($data['outcome']??'')==='success') {
+            $role = $wallet['role'] = $pending['target'];
+            $delta = $plans[$role]['included'];
+            $label = $plans[$role]['name'].' membership · ₹'.$pending['price'];
+        } elseif (($data['outcome']??'')!=='cancel') failWallet('Test payment failed. Your plan and credits are unchanged.',402);
     } else {
-        $feature = $data['feature'] ?? '';
-        if (!is_string($feature) || !isset($rates[$feature]) || $count > ($feature==='batch' ? $plans[$role]['batch'] : 1)) failWallet('Unavailable for this account.');
-        $delta = -$rates[$feature]*$count;
-        $label = ['docs'=>'Template start','ai'=>'AI suggestion','batch'=>'Bulk PDFs × '.$count][$feature];
-        if ($wallet['balance'] + $delta < 0) failWallet('Insufficient credits. Top up your test wallet to continue.',402);
+        $count = $data['count'] ?? 1;
+        if (!is_int($count) || $count<1) failWallet('Invalid quantity.');
+        if ($action==='buy') {
+            if (!isset($packs[$count])) failWallet('Choose a credit pack.');
+            $delta = $count + intdiv($count*$plans[$role]['bonus'],100);
+            $label = 'Test purchase · ₹'.$packs[$count];
+        } else {
+            $feature = $data['feature'] ?? '';
+            if (!is_string($feature) || !isset($rates[$feature]) || $count > ($feature==='batch' ? $plans[$role]['batch'] : 1)) failWallet('Unavailable for this account.');
+            $delta = -$rates[$feature]*$count;
+            $label = ['docs'=>'Template start','ai'=>'AI suggestion','batch'=>'Bulk PDFs × '.$count][$feature];
+            if ($wallet['balance'] + $delta < 0) failWallet('Insufficient credits. Top up your test wallet to continue.',402);
+            $wallet['spent'] -= $delta;
+        }
     }
-    $wallet['balance'] += $delta;
-    $wallet['version']++;
-    array_unshift($wallet['history'],compact('delta','label')+['time'=>time()]);
-    $wallet['history'] = array_slice($wallet['history'],0,20);
+    if (isset($delta)) {
+        $wallet['balance'] += $delta;
+        $wallet['version']++;
+        array_unshift($wallet['history'],compact('delta','label')+['time'=>time()]);
+        $wallet['history'] = array_slice($wallet['history'],0,50);
+    }
 }
-$account = $role ? $_SESSION['wallets'][$role] : null;
+$account = $role ? $_SESSION['profiles'][$user] : null;
 session_write_close();
-echo json_encode(compact('plans','packs','rates','role','account'));
+echo json_encode(compact('plans','packs','rates','role','user','account','order'));

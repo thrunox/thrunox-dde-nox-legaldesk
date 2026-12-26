@@ -1,7 +1,10 @@
 // Copies are deliberately separate from editable template drafts.
-export function copies(method,key){
+export async function copies(method,key){
+  // Keep finished PDFs with the same demo profile as the editable drafts.
+  const scope=['localhost','127.0.0.1','thrunox-website-staging.onrender.com'].includes(location.hostname)
+    ? (await import('./plans.js?v=desk3')).scope : '';
   return new Promise((resolve,reject)=>{
-    const req=indexedDB.open('nox-finished-copies',1);
+    const req=indexedDB.open('nox-finished-copies'+scope,1);
     req.onupgradeneeded=()=>req.result.createObjectStore('copies',{keyPath:'id'});
     req.onerror=req.onblocked=()=>reject(Error('Browser storage unavailable.'));
     req.onsuccess=()=>{

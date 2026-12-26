@@ -11,9 +11,10 @@
 <link rel="stylesheet" href="studio.css?v=phase1a">
 <script type="importmap">
 {"imports":{
-  "/nox/plans.js":"/nox/plans.js?v=wallet2",
-  "/nox/templates/batch.js?v=plans1":"/nox/templates/batch.js?v=wallet2",
-  "/nox/templates/spreadsheet.js?v=plans1":"/nox/templates/spreadsheet.js?v=wallet2"
+  "/nox/copies.js":"/nox/copies.js?v=desk3",
+  "/nox/plans.js":"/nox/plans.js?v=desk3",
+  "/nox/templates/batch.js?v=plans1":"/nox/templates/batch.js?v=desk3",
+  "/nox/templates/spreadsheet.js?v=plans1":"/nox/templates/spreadsheet.js?v=desk3"
 }}
 </script>
 <link rel="modulepreload" href="/nox/guide.js?v=quiet-ui1">
@@ -188,7 +189,7 @@
   <p class="note">Every row replaces all guided answers. Text entered directly in Edit, including names or notes, repeats in every PDF. Review it before generating.</p>
 </dialog>
 <script type="module">
-  import('./studio.js?v=wallet2').catch(() => {
+  import('./studio.js?v=desk3').catch(() => {
     const cards = document.getElementById('cards');
     if (cards.getAttribute('aria-busy') === 'true') {
       cards.setAttribute('aria-busy', 'false');

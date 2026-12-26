@@ -301,7 +301,7 @@ function card(t,idx=0){
   const fieldCount=fields(createDraft(t)).length;
   const info=node('span',undefined,'card-meta');
   info.append(node('span',fieldCount+' fields · English'));
-  const actions=[button('Preview',()=>inspect(t)),button(allowed(t.id)?'Use':'Pro · Plans',()=>begin(t),'primary')];
+  const actions=[button('Preview',()=>inspect(t)),button(allowed(t.id)?'Use':'Compare',()=>begin(t),'primary')];
   if(t.custom)actions.push(button('Edit template',()=>uploadTemplate(t)),button('Delete',async()=>{
     try{
       const saved=await records('getAll'),linked=saved.filter(d=>d.template===t.id);
@@ -393,7 +393,7 @@ function inspect(t){
   const sample=node('div',undefined,'sample');
   try{sample.append(...layout(d).map((lines,i)=>paper(lines,i)))}catch(e){sample.append(node('p',e.message))}
   dialog(t.title,...(t.source?[sourceNote(t)]:[]),node('p',t.summary),node('p','Bracketed text marks details you can fill in. '+warning,'note'),sample,
-    button(allowed(t.id)?'Use this template':'Pro · View plans',()=>begin(t),'primary wide'));
+    button(allowed(t.id)?'Use this template':'Compare accounts',()=>begin(t),'primary wide'));
 }
 
 // Drafts are stored on this browser only after the user explicitly saves.
@@ -524,7 +524,7 @@ async function persist(auto=false){
 $('save').onclick=()=>persist();
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 $('bulkOpen').onclick=async()=>{
-  if(role==='normal')return openPlans('Bulk generation is available with Pro and Partner.');
+  if(role==='normal')return openPlans('Bulk generation is available with Premium and Agent.');
   const current=draft;
   try{
     const {openBatch}=await import('./batch.js?v=plans1');
@@ -536,11 +536,16 @@ function release(){
   if(pdfUrl)URL.revokeObjectURL(pdfUrl);
   pdfUrl='';
 }
-function begin(t,saved){
+let starting=false;
+async function begin(t,saved){
+  if(starting)return;
   if(!t&&saved)t={title:saved.title,id:saved.template,options:[]};
   if(!t)return;
-  if(!allowed(t.id))return openPlans('Choose Pro or Partner to use this template.');
-  if(!saved?.id&&!consume('docs'))return;
+  if(!allowed(t.id))return openPlans('Choose Premium or Agent to use this template.');
+  if(!saved?.id){
+    starting=true;
+    try{if(!await consume('docs'))return}finally{starting=false}
+  }
   clearTimeout(saveTimer);
   release();$('modal').close();
   template=t;draft=saved||{...createDraft(t),brand:defaultBrand};draft.kind??=t.type;dirty=Boolean(saved&&!saved.id);
@@ -622,7 +627,7 @@ function provisions(){
     try{await navigator.clipboard.writeText(promptText());status.textContent='Prompt copied. Review it before using an AI tool, then paste the wording below.'}
     catch{const manual=textField('Copy this prompt',promptText(),true);copy.replaceWith(manual.wrap);manual.control.select()}
   });
-  const generate=button('Draft with AI',async()=>{
+  const generate=button(plan?'Draft with AI · 2 credits':'Draft with AI',async()=>{
     if(!topic.control.value.trim())return status.textContent='Describe the provision first.';
     if(content.control.value.trim()&&!confirm('Replace the proposed wording with a new draft?'))return;
     let session;
@@ -630,10 +635,12 @@ function provisions(){
     status.textContent='Preparing a suggestion on this device…';
     try{
       if(!globalThis.LanguageModel||await LanguageModel.availability()!=='available')throw Error();
-      if(!consume('ai'))return;
+
       session=await LanguageModel.create();
       const answer=(await session.prompt(promptText())).trim();
       if(!answer||answer.length>4000)throw Error();
+      if(!generate.isConnected)return;
+      if(!await consume('ai')){status.textContent='Check your wallet before retrying.';return}
       content.control.value=answer;
       status.textContent='AI suggestion only. Check the terms, placeholders and compatibility with the agreement before adding.';
     }catch{status.textContent='On-device drafting is unavailable. Copy the prompt for your AI tool or write the wording below.'}
@@ -854,7 +861,7 @@ async function clausesDialog(insert=false){
   }catch{tell('Could not open the clause library.')}
 }
 async function brandDialog(){
-  if(role==='normal')return openPlans('Company branding is available with Pro and Partner.');
+  if(role==='normal')return openPlans('Company branding is available with Premium and Agent.');
   let brand={id:'profile',name:'',contact:'',logo:''};
   try{brand={...brand,...((await storeRecord('getAll',undefined,'brand')).find(x=>x.id==='profile')||{})}}catch{}
   const name=textField('Company or organization name',brand.name,false,150),contact=textField('Address, phone, email or website',brand.contact,true,500);

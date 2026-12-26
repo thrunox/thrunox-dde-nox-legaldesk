@@ -1,0 +1,84 @@
+*{box-sizing:border-box}
+:root{font:14px/1.5 Manrope,system-ui,sans-serif;color:#13213a;background:#f2f5fa}
+body,h1,h2,p{margin:0}
+header{background:#fff;border-bottom:1px solid #dfe5ed}
+main,nav{width:min(1100px,92%);margin:auto}
+nav,.rates,#rates,#packs label{display:flex;align-items:center;justify-content:space-between}
+nav{height:74px}
+a{color:inherit;text-decoration:none;font-weight:700}
+a:hover{text-decoration:underline}
+.brand{font-size:18px;letter-spacing:-.6px}
+.brand b{display:inline-block;background:#101f39;color:#ffcf76;padding:4px 10px;border-radius:8px;letter-spacing:1px;margin-right:5px;font-weight:800}
+main{padding:clamp(24px,5vh,66px) 0}
+.layout{display:grid;grid-template-columns: .85fr 1.15fr;gap:24px}
+.card,dialog{background:white;border:1px solid #dde4ee;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #112c5310}
+.access,dialog{padding:clamp(24px,3vw,40px)}
+.tag{font-size:11px;letter-spacing:1.7px;font-weight:800;color:#875810;display:flex;align-items:center;gap:8px}
+.tag:before{content:'';width:7px;height:7px;border-radius:50%;background:#d59629}
+h1{margin:9px 0 4px;font-size:32px;letter-spacing:-1.25px}
+h2{font-size:23px;letter-spacing:-.7px}
+p,footer,.note{color:#536078}
+button,input,select,.studio{font:inherit;border:1px solid #d3dce7;background:white;color:inherit;border-radius:10px;padding:12px;width:100%}
+button,.studio{font-weight:800;cursor:pointer;text-align:center}
+button:hover,.studio:hover{background:#f4f6fa}
+button:disabled{opacity:.65;cursor:wait}
+#roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:23px 0}
+#roles button{font-size:13px;padding:12px 2px}
+svg{display:block;width:23px;margin:0 auto 6px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+[aria-pressed=true],#packs label:has(:checked){background:#fff6e3;border-color:#c38a2a;box-shadow:inset 0 0 0 1px #c38a2a;color:#805007}
+label{display:block;font-size:13px;font-weight:800;margin:15px 0 6px}
+#user{background:#f5f7fb}
+#hint,footer,.note{font-size:13px;margin-top:10px}
+.primary{background:#122543;color:white;margin-top:20px;border:0;padding:14px}
+.primary:hover{background:#233e67}
+footer{border-top:1px solid #e4e9ef;margin-top:20px;padding-top:16px}
+.banner{background:radial-gradient(ellipse at 85% 80%,#344d74,transparent 55%),#11223f;color:white;position:relative;padding:30px 6%;overflow:hidden}
+.banner p{color:#d7e1f0;margin-top:5px}
+.banner img{position:absolute;right:2%;top:0;height:100%;max-width:42%}
+table{width:92%;margin:15px auto;border-spacing:0;font-size:14px}
+td,th{padding:13px 3px;text-align:center;border-bottom:1px solid #e5eaf1;width:19%;font-weight:700}
+th:first-child{width:43%;text-align:left;padding-left:9px}
+tbody th{font-weight:500;color:#42516a}
+tr:last-child td,tbody tr:last-child th{border:0}
+.active{background:#fff8e9;color:#79500a}
+thead .active{border-radius:10px 10px 0 0}
+.yes{color:#087859;font-weight:800;font-size:16px}
+.no{color:#8794a7}
+.rates{margin-top:24px;padding:24px 3%;gap:3%}
+.rates h2{font-size:19px}
+#rates{flex:1}
+#rates div{padding-left:5%;border-left:1px solid #dbe1eb;color:#536078}
+#rates b{display:block;color:#14233b;font-size:17px}
+.note{text-align:center}
+#logout{float:right;width:auto;padding:6px 10px;font-size:12px}
+#balance{font-size:52px;display:block}
+.studio,details,#cancel{display:block;margin-top:14px}
+[hidden]{display:none!important}
+summary{font-weight:700;cursor:pointer;padding:12px 0}
+dialog{width:min(420px,94vw);color:inherit;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#0a172bab}
+dialog h2,dialog p{margin-top:10px}
+#packs label{padding:15px;border:1px solid #ccd6e1;border-radius:10px;gap:10px;cursor:pointer}
+#packs input{width:auto;accent-color:#875810}
+#packs b{margin-left:auto}
+[role=alert]{color:#a03220}
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+main{max-width:550px}
+.rates{display:block;padding:22px}
+#rates{display:block}
+#rates div{border:0;padding:10px 0 0;display:flex;justify-content:space-between}
+#rates b{font-size:14px}
+input{font-size:16px}
+}
+@media(max-width:520px){
+nav{height:62px;font-size:12px}
+.brand{font-size:15px}
+.access{padding:21px}
+table{font-size:clamp(10px,3.05vw,14px);width:96%}
+th:first-child{padding-left:4px;width:40%}
+.banner{padding:24px 5%}
+.banner h2{font-size:19px}
+.banner p{font-size:12px}
+.banner img{max-width:35%}
+}

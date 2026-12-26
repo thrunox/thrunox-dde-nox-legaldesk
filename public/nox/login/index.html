@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account & credits · NOX LegalDesk</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="account.css">
+<script type="module" src="account.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="/nox/"><b>NOX</b> LegalDesk</a><a href="/nox/">← Back to NOX</a></nav></header>
+<main>
+<div class="layout">
+<section class="card access">
+<div class="tag">TEST WORKSPACE</div>
+<p id="loading" role="status">Loading account…</p>
+<form id="login" hidden>
+<h1>Welcome back</h1>
+<p>Select an account to sign in to NOX.</p>
+<div id="roles" role="group" aria-label="Account type"></div>
+<label for="user">Demo username</label>
+<input id="user" readonly>
+<label for="pin">Demo PIN</label>
+<input id="pin" type="password" inputmode="numeric" required maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off" aria-describedby="hint">
+<p id="hint">Use PIN <b>1234</b> for any of the three accounts.</p>
+<button class="primary" id="enter"></button>
+</form>
+<div id="wallet" hidden>
+<button id="logout">Log out</button>
+<h1 id="title"></h1>
+<p>Available test credits</p>
+<strong id="balance"></strong>
+<button class="primary" id="buy">Buy credits</button>
+<a class="studio" href="/nox/templates/">Open templates →</a>
+<details><summary>Recent transactions</summary><div id="history"></div></details>
+<details id="desk" hidden><summary>Agent job ledger</summary>
+<form id="job"><select aria-label="Service"><option>Document preparation</option><option>PDF editing</option><option>Bulk generation</option></select><input type="number" placeholder="Fee ₹" min="1" max="99999" required aria-label="Sample fee"><button>Add job</button></form>
+<p id="summary"></p><ol></ol><button id="clear">Clear jobs</button></details>
+</div>
+<p id="error" role="alert"></p>
+<footer>Demo only. Credits last for this browser session. No real money is charged.</footer>
+</section>
+<section class="card comparison">
+<div class="banner"><h2>Compare accounts</h2><p>Choose the tools you need.<br>Pay with credits as you go.</p><img src="coins.svg" alt=""></div>
+<table aria-label="Account benefits"></table>
+</section>
+</div>
+<section class="rates card"><h2>Credit usage</h2><div id="rates"></div></section>
+<p class="note">Previewing templates, reopening saved drafts and exporting individual files are free. AI requires a compatible device. Drafts stay in this browser.</p>
+</main>
+<dialog aria-labelledby="checkout"><form id="purchase">
+<div class="tag">TEST CHECKOUT</div><h2 id="checkout">Buy credits</h2>
+<p id="recipient"></p><div id="packs"></div>
+<p id="total"></p><p>No payment details needed. No real charge.</p>
+<p role="alert" id="failure"></p>
+<button class="primary">Confirm test purchase</button>
+<button type="button" id="cancel">Cancel</button>
+</form></dialog>
+</body></html>

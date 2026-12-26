@@ -1,3 +1,4 @@
+import {plan,consume} from '../plans.js';
 import {zipSync} from '../split-pdf/vendor/fflate-0.8.3.js';
 import {check,exportPdf,fields,layout,paper} from './document.js?v=phase1a';
 import {validateHeaders,workbook,csvHeader,importRows} from './spreadsheet.js?v=plans1';
@@ -108,6 +109,7 @@ input.onchange=async()=>{
     entries=imported;
     entries.forEach(({number},i)=>select.add(new Option('Row '+number+' · '+(i+1)+' of '+entries.length,i)));
     make.textContent='Create '+entries.length+(entries.length===1?' PDF':' PDFs');
+    if(plan)make.textContent+=' · '+entries.length+' credits';
     preview();
     status(file.name+' · '+entries.length+(entries.length===1?' document':' documents'));
     $('batchSetup').hidden=true;
@@ -147,6 +149,18 @@ make.onclick=async()=>{
       if(run!==generation)return;
     }
     const archive=new Blob([zipSync(files,{level:0})],{type:'application/zip'});
+    batchStop.hidden=true;
+    batchClose.disabled=true;
+    modal.oncancel=e=>e.preventDefault();
+    try{
+      if(!await consume('batch',entries.length)){
+        status('Check your wallet and try again.',true);
+        return;
+      }
+    }finally{
+      batchClose.disabled=false;
+      modal.oncancel=null;
+    }
     link.href=URL.createObjectURL(archive);
     link.download=model.template+'-documents.zip';
     link.textContent='Download ZIP · '+Math.ceil(archive.size/1024).toLocaleString()+' KB';

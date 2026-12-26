@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 154">
+<defs>
+<linearGradient id="edge"><stop stop-color="#ad6116"/><stop offset=".18" stop-color="#ffda7c"/><stop offset=".39" stop-color="#ca7b19"/><stop offset=".7" stop-color="#ffe598"/><stop offset="1" stop-color="#aa5a17"/></linearGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop stop-color="#fff3be"/><stop offset="1" stop-color="#ec9f2b"/></linearGradient>
+<g id="coin" stroke="#a86516"><path d="M0 0v9a44 13 0 0 0 88 0V0" fill="url(#edge)"/><ellipse cx="44" rx="44" ry="13" fill="url(#face)" stroke="#ffe5a0"/><ellipse cx="44" rx="35" ry="9" fill="none"/></g>
+<path id="spark" fill="#fff1b8" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+</defs>
+<g transform="translate(97 103) rotate(5)"><use href="#coin"/><use href="#coin" y="-13"/><use href="#coin" y="-26"/><use href="#coin" y="-39"/><use href="#coin" y="-52"/></g>
+<g transform="translate(85 87) rotate(-22)"><circle r="43" fill="#b56914" cx="4" cy="3"/><circle r="43" fill="url(#face)" stroke="#ffe7a3" stroke-width="3"/><circle r="34" fill="none" stroke="#c58224" stroke-width="2"/><path d="M-13 15v-30L13 15v-30" fill="none" stroke="#a75e16" stroke-width="8" stroke-linejoin="round"/></g>
+<use href="#spark" x="37" y="41"/><use href="#spark" x="192" y="29"/><use href="#spark" x="202" y="105"/></svg>

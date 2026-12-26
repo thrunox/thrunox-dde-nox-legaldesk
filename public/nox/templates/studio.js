@@ -98,6 +98,8 @@ const DOMAIN_META={
   'Property':{icon:'property',accent:'#875810',tint:'#faf0de'},
   'Business & Venture Agreements':{icon:'commercial',accent:'#155e75',tint:'#e3f3f7'},
   'Technology & Intellectual Property Agreements':{icon:'specialised',accent:'#4338ca',tint:'#ecebfe'},
+  'Supply Chain & Operations Agreements':{icon:'commercial',accent:'#0f766e',tint:'#e2f5f2'},
+  'Personal & Family Legal Documents':{icon:'personal',accent:'#7e22ce',tint:'#f3eafb'},
   'Property & rental':{icon:'property',accent:'#875810',tint:'#faf0de'},
   'Business':{icon:'commercial',accent:'#1e3a5f',tint:'#e8eef6'},
   'Personal':{icon:'personal',accent:'#5c4d7d',tint:'#efeaf6'},
@@ -124,6 +126,8 @@ function shortCat(group){
   if(group==='General Open Templates')return 'Open Templates';
   if(group==='Business & Venture Agreements')return 'Business & Venture';
   if(group==='Technology & Intellectual Property Agreements')return 'Tech & IP';
+  if(group==='Supply Chain & Operations Agreements')return 'Supply Chain';
+  if(group==='Personal & Family Legal Documents')return 'Personal & Family';
   return group;
 }
 

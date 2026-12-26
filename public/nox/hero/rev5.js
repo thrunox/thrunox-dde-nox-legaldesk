@@ -13,7 +13,7 @@
   const services = [
     [
       'Prepare an Agreement',
-      'Choose from 239 ready templates across 25 albums, insert AI-assisted clauses, or create an open document.',
+      'Choose from 259 ready templates across 27 albums, insert AI-assisted clauses, or create an open document.',
       'Browse Templates',
       '/nox/templates/'
     ],
@@ -54,7 +54,7 @@
   const steps = [
     [
       'Prepare your document',
-      'Choose from 239 predefined templates, insert AI-assisted clauses directly into your contract, edit fields, or upload an existing PDF. Start standalone or continue to execution.'
+      'Choose from 259 predefined templates, insert AI-assisted clauses directly into your contract, edit fields, or upload an existing PDF. Start standalone or continue to execution.'
     ],
     [
       'Apply digital stamp',

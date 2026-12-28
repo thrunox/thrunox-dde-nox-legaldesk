@@ -722,7 +722,7 @@ const statements = [
     "Supporting records",
     "The documents relied upon are listed in Annexure A: [description, date and reference].",
     "Authentication",
-    "Signed by [name and capacity] on [date] at [place]. Signature: ____________________",
+    "Signed by [name and capacity] on [signing date] at [place]. Signature: ____________________",
     "[Add prescribed verification, witness, oath, certification or authority endorsement where required.]",
     "Schedule A — editable transaction particulars",
     "[Insert relevant facts, scope, amounts, dates, schedules, evidence and annexures. Remove unused fields.]"

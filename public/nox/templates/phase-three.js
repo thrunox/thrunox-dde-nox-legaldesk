@@ -145,7 +145,7 @@ const statements = [
       "[Insert verified particulars: Identify protected right and offending conduct].",
       "2. Demand cessation",
       "[Insert verified particulars: Demand cessation, removal and preservation of evidence].",
-      "3. Request written confirmation by [date]",
+      "3. Request written confirmation by [confirmation deadline date]",
       "[Insert verified particulars: Request written confirmation by (date)]."
     ]
   },
@@ -188,7 +188,7 @@ const statements = [
     "parts": [
       "1. Identify authorised person",
       "[Insert verified particulars: Identify authorised person and specific acts].",
-      "2. Limit authority to [matter] until [date]",
+      "2. Limit authority to [matter] until [expiry date]",
       "[Insert verified particulars: Limit authority to (matter) until (date)].",
       "3. Exclude delegation",
       "[Insert verified particulars: Exclude delegation and powers requiring separate formal instrument]."

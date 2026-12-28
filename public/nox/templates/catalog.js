@@ -167,7 +167,20 @@ record('vehicle-delivery','Vehicle handover receipt','Confirm possession, keys, 
   'Vehicle: [Make and registration number]|[Person handing over] delivers the vehicle to [Person receiving] at [Location and time].|Odometer reading — [Mileage]|Keys and documents — [Items transferred]|Condition at delivery — [Condition notes]','Delivered by                         Received by');
 
 // Preserve legacy draft IDs, saved links and compact forms as alternate editions.
-const quickVersions={nda:'NOX-T001',mou:'NOX-T036',loss:'NOX-T075',noc:'NOX-T079'};
+const quickVersions={
+  nda:'NOX-T001',mou:'NOX-T036',loss:'NOX-T075',noc:'NOX-T079',
+  appointment:'NOX-T052',proposal:'NOX-T169',complaint:'NOX-T025',
+  leave:'NOX-T171',employment:'NOX-T053',purchase:'NOX-T163',
+  'rent-receipt':'NOX-T166',invoice:'NOX-T184','vehicle-sale':'NOX-T146',
+  bank:'NOX-T178','case-index':'NOX-T182',correction:'NOX-T172',
+  gap:'NOX-T076-02',income:'NOX-T076-01',internship:'NOX-T174',
+  scholarship:'NOX-T175','student-leave':'NOX-T176',
+  'owner-noc':'NOX-T079-01','vehicle-delivery':'NOX-T187',
+  delivery:'NOX-T186',payment:'NOX-T177',repayment:'NOX-T179',
+  scope:'NOX-T004-01',quote:'NOX-T185',repair:'NOX-T168',
+  resignation:'NOX-T170',vacate:'NOX-T167',authority:'NOX-T016',
+  loan:'NOX-T123'
+};
 for(const t of catalog)if(quickVersions[t.id]){
   t.quick=true;
   t.summary+=' Quick version. See '+quickVersions[t.id]+' for the Thrunox edition.';

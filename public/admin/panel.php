@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Product Intelligence Centre · Thrunox</title>
 <link rel="icon" href="/logo.png">
-<link rel="stylesheet" href="/shared/fonts.css"><link rel="stylesheet" href="panel.css?v=4"><link rel="stylesheet" href="daily.css?v=2">
-<script type="module" src="panel.js?v=6"></script></head>
+<link rel="stylesheet" href="/shared/fonts.css"><link rel="stylesheet" href="panel.css?v=4"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="daily.css?v=2">
+<script type="module" src="panel.js?v=7"></script></head>
 <body>
 <header><div class="wrap bar"><strong><img src="/logo.png" alt="">Thrunox <span>Product Intelligence Centre</span></strong>
 <div id="sites" aria-label="Choose a website"><button data-site="LegalDesk" class="on">NOX LegalDesk</button><button data-site="Thrunox">Thrunox Systems</button></div>
@@ -39,7 +39,7 @@
 <aside><h3>Features</h3><small>Events in the last 24 hours</small><div id="features"></div></aside>
 <article><div class="bar tabs"><div><button data-view="events">User activity</button><button data-view="changes">Commits &amp; pushes</button><button data-view="admin">Admin audit</button></div></div>
 <div class="bar filters"><input type="search" id="search" placeholder="Search activity…" aria-label="Search records"><select id="period" aria-label="Time range"><option value="0">All available</option><option value="1">Last hour</option><option value="24">Last 24 hours</option><option value="168">Last 7 days</option></select></div>
-<div id="summary"></div><div id="rows"></div><button id="more" hidden>Show more</button>
+<button id="people">Visitor journeys ↗</button><div id="summary"></div><div id="rows"></div><button id="more" hidden>Show more</button>
 </article></div></main>
 <dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="content"></div></dialog>
 </body></html>

@@ -52,7 +52,7 @@ export async function preview(snapshot,date,modal,back,log){
     for(const r of rows){
       space(95);
       text(date(r.time)+'   /   '+r.feature+'   /   '+(r.actor||r.visitor||''));
-      text(r.action+' · '+r.source);
+      text((r.label||r.action)+' · '+r.source);
       if(opts.ip&&(r.hash||r.ip))text((r.hash?'Admin-supplied IP':'Server peer IP')+' · '+(r.ip||'Not recorded'));
       if(opts.files&&r.paths)for(const path of r.paths) text(path);
       if(opts.images&&r.images)for(const shot of r.images){

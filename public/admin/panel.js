@@ -1,5 +1,6 @@
+import {describe,journeyViewer} from './journey.js';
 import {updateDaily,setPage,reviewReport} from './daily.js?v=2';
-import {preview} from './report.js?v=2';
+import {preview} from './report.js?v=3';
 const $=id=>document.getElementById(id);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const date=t=>new Date(t*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST';
@@ -68,6 +69,7 @@ async function refresh(full=false){
   loading=true;
   try{
     data={...data,...await request(endpoint+(full||!data?'&history=1':'&poll=1'))};
+    await describe(Object.values(data.sites).flatMap(s=>s.events));
     if(full||!changes.length) buildChanges();
     admin=data.admin.map(r=>({time:Date.parse(r.timestamp_utc)/1000,feature:'Admin',result:r.status,action:r.event.replaceAll('_',' ')+' · '+r.status,actor:r.session_ref,ip:r.client_ip,forwarded:r.x_forwarded_for,agent:r.user_agent,source:r.detail}));
     render();
@@ -82,7 +84,7 @@ function records(type){
     if(type==='changes'){
       if(feature?!r.tags.includes(feature):!r.tags.includes('Shared')&&!r.tags.some(t=>data.sites[site].features.includes(t))) return false;
     } else if(type==='events'&&feature&&feature!==r.feature) return false;
-    return !needle||[r.action,r.feature,r.actor,r.visitor,r.ip,r.forwarded,r.source,r.paths,r.notes].join(' ').toLowerCase().includes(needle);
+    return !needle||[r.label,r.city,r.action,r.feature,r.actor,r.visitor,r.ip,r.forwarded,r.source,r.paths,r.notes].join(' ').toLowerCase().includes(needle);
   });
 }
 const sum=a=>a.reduce((x,y)=>x+y,0);
@@ -93,7 +95,9 @@ function render(){
   document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',site===b.dataset.site));
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',view===b.dataset.view));
   updateDaily({data,site,escape,date,select,modal,post,refresh});
-  $('active').onclick=()=>modal('Active browsers',Object.entries(s.active).map(([id,f])=>'<p>'+escape(id)+' · '+escape(f)+'</p>').join('')||'<p>No browsers seen in the last five minutes.</p>');
+  $('active').onclick=()=>people(Object.entries(s.active).map(([visitor,feature])=>({visitor,feature,actor:s.events.find(e=>e.visitor===visitor&&e.time>=data.time-300)?.actor})),true);
+  $('people').hidden=view!=='events';
+  $('people').onclick=()=>people(shown);
   $('traffic').onclick=()=>modal('Page views per minute','<p>Host load average (1, 5, 15 min) · '+(data.load?data.load.map(n=>n.toFixed(2)).join(' / '):'Unavailable on this server')+'</p><p>Page views exclude API traffic.</p>'+s.views.map((n,i)=>'<p>'+date(data.time-(14-i)*60)+' · '+n+' views</p>').join(''));
   const audit=view==='admin', history=view==='changes';
   document.querySelector('.layout').classList.toggle('audit',audit);
@@ -103,7 +107,7 @@ function render(){
     const count=history?'':'<span>'+(f?s.counts[f]||0:total)+'</span>';
     return '<button data-f="'+f+'" class="'+(feature===f?'on':'')+'">'+(f||'All features')+count+'</button>';
   }).join('');
-  $('search').placeholder=history?'Search commits and pushes…':audit?'Search admin audit…':'Search user activity…';
+  $('search').placeholder=history?'Search commits and pushes…':audit?'Search admin audit…':'Search name, city, template or feature…';
   $('period').querySelector('[value="168"]').hidden=view==='events';
   $('period').querySelector('[value="0"]').hidden=view==='events';
   if(view==='events'&&$('period').value==='0') $('period').value='24';
@@ -111,7 +115,7 @@ function render(){
   $('summary').textContent=shown.length+' records · '+(view==='events'?'Latest 500 events in 24h · browser clicks and server actions':view==='changes'?'File-based grouping · shared files appear in both sites · pushes dated by entry':'Both sites · latest 500 admin actions · server peer IP');
   $('rows').innerHTML=shown.slice(0,limit).map((r,i)=>{
     const image=r.images?.[0];
-    return '<button class="record" data-row="'+i+'"><span class="tag">'+escape(r.result||r.feature)+'</span><span>'+escape(r.result?r.action.split(' · ')[0]:r.action)+'<small>'+escape([date(r.time),r.actor||r.visitor,r.hash?r.hash.slice(0,8):r.source,r.ip||(r.hash?'IP unavailable':'')].filter(Boolean).join(' · '))+'</small></span>'+(image?'<img loading="lazy" alt="Change screenshot" src="'+escape(image.url)+'">':r.hash?'<small>No screenshot ›</small>':'›')+'</button>';
+    return '<button class="record" data-row="'+i+'"><span class="tag">'+escape(r.result||r.feature)+'</span><span>'+escape(r.result?r.action.split(' · ')[0]:r.label||r.action)+'<small>'+escape([date(r.time),r.actor||r.visitor,r.city,r.hash?r.hash.slice(0,8):r.source,r.ip||(r.hash?'IP unavailable':'')].filter(Boolean).join(' · '))+'</small></span>'+(image?'<img loading="lazy" alt="Change screenshot" src="'+escape(image.url)+'">':r.hash?'<small>No screenshot ›</small>':r.visitor?'Journey ›':'›')+'</button>';
   }).join('')||'<div class="empty"><strong>No matching records</strong><p>Try another feature or time range.</p></div>';
   $('more').hidden=shown.length<=limit;
 }
@@ -127,17 +131,28 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>select(b.datas
 $('search').oninput=$('period').onchange=()=>{limit=15;render()};
 $('more').onclick=()=>{limit+=25;render()};
 $('refresh').onclick=()=>refresh(true);
+const journey=journeyViewer({modal,request,endpoint,escape});
+function people(rows,active=false){
+  const browsers=[...new Set(rows.map(r=>r.visitor))];
+  modal(active?'Active browsers':'Visitor journeys','<p>'+(active?'Browsers seen in the last five minutes':'One entry per browser in the filtered activity list')+'</p><div id="peopleList">'+browsers.map((id,i)=>{
+    const group=rows.filter(r=>r.visitor===id);
+    const names=[...new Set(group.map(e=>e.actor).filter(Boolean))];
+    return '<button class="record" data-person="'+i+'"><strong>'+escape(names.join(', ')||'Guest or unknown')+'</strong><span>'+escape(group[0].feature)+'<small>'+escape(id)+(active?'':' · '+group.length+' steps')+'</small></span>Journey ›</button>';
+  }).join('')+'</div>'+(rows.length?'':'<p>No browsers found.</p>'),true);
+  $('peopleList').querySelectorAll('button').forEach(b=>b.onclick=()=>journey(browsers[+b.dataset.person]));
+}
 $('rows').onclick=e=>{
   const row=shown[e.target.closest('button')?.dataset.row];
   if(!row) return;
+  if(row.visitor)return journey(row.visitor,row.actor||'');
   modal(row.feature,'<h3>'+escape(row.action)+'</h3><p>'+date(row.time)+(row.actor?' · '+escape(row.actor):'')+'</p><p>'+escape(row.source)+'</p>'+
     (row.forwarded?'<p>Forwarded IP (unverified) · '+escape(row.forwarded)+'</p>':'')+
     (row.agent?'<p>'+escape(row.agent)+'</p>':'')+
-    (row.visitor?'<p>Browser '+escape(row.visitor)+'</p><button id="trace">View browser activity</button>':'')+
+
     (row.ip||row.hash?'<p>'+(row.hash?'Admin-supplied IP':'Server peer IP')+' · '+escape(row.ip||'Not recorded')+'</p>':'')+
     (row.hash?'<p>'+escape(row.notes.join(' / '))+'</p><details><summary>'+row.paths.length+' changed files</summary>'+row.paths.map(p=>'<p>'+escape(p)+'</p>').join('')+'</details>'+
     (row.images.length?row.images.map(img=>'<img src="'+escape(img.url)+'" alt="Change screenshot"><p>'+escape(img.caption)+'</p>').join(''):'<p>No screenshot recorded.</p>')+'<button id="attach">Add evidence or record push</button>':''),!!row.hash);
-  if(row.visitor) $('trace').onclick=()=>{$('modal').close();select('events');$('search').value=row.visitor;render()};
+
   if(row.hash) $('attach').onclick=()=>evidence(row.hash);
 };
 function evidence(hash){

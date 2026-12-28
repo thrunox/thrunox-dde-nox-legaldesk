@@ -52,6 +52,13 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     } else rejectOperation();
     exit('{"success":true}');
 }
+if(isset($_GET['journey'])){
+    $visitor=$_GET['journey'];
+    if (!is_string($visitor)||!preg_match('/^[a-f0-9]{12}$/D',$visitor)) rejectOperation();
+    logAuditEvent('visitor_journey','OK','Viewed browser '.$visitor);
+    session_write_close();
+    exit(json_encode(activitySummary(null,$visitor),JSON_INVALID_UTF8_SUBSTITUTE));
+}
 $result=activitySummary();
 $result['token']=$token;
 $result['admin']=readAuditEvents();

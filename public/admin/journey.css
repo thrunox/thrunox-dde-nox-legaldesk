@@ -1,0 +1,28 @@
+.jHead,.jPeople,.jFacts,.jMap{display:flex;align-items:center;gap:12px}
+.jHead{justify-content:space-between;background:#122c47;color:white;padding:18px;border-radius:12px}
+.jHead strong{font-size:18px}.jHead button{color:#132c47;flex-shrink:0;white-space:nowrap}
+#visitorMap small{display:block;color:#52677b;font-weight:500;margin:4px 0}
+.jHead small{color:#cfe3f6!important}
+.jFacts{padding:16px 0;align-items:stretch}
+.jFacts>div{flex:1;background:#f0f6f7;padding:12px;border-radius:10px;color:#53677a;font-size:12px}
+.jFacts strong{display:block;color:#142c47;font-size:14px;margin-top:4px}
+.jPeople{flex-wrap:wrap;padding-bottom:16px}
+.jMap{align-items:flex-start;gap:24px;border-top:1px solid var(--line);padding-top:18px}
+.jMap>div:first-child{width:30%}.jSteps{flex:1;min-width:0}
+.jMap button{width:100%;text-align:left;position:relative}
+.jMap b{float:right}
+#visitorMap button[aria-pressed=true]{background:#006d62;color:white;border-color:#006d62}
+.jBranches{margin-left:14px;border-left:2px solid #cbdedb;padding-left:16px}
+.jBranches button{margin-top:9px}
+.jBranches button:before{content:"";position:absolute;top:50%;left:-18px;width:17px;border-top:2px solid #cbdedb}
+.jSteps select{max-width:100%;text-overflow:ellipsis}
+.jSteps ol{padding:0;margin:14px 0 0 8px;list-style:none;border-left:2px solid #cbdedb;max-height:43vh;overflow:auto}
+.jSteps li{padding:0 8px 10px 18px;position:relative}
+.jSteps li:before{content:"";position:absolute;top:16px;left:0;width:9px;height:9px;background:#008479;border-radius:50%}
+.jSteps details{margin:0;padding:8px 14px;background:#f5f8fb;border-radius:9px}
+.jSteps summary{list-style:none}.jSteps summary:after{content:'＋';float:right;margin-top:-42px;color:var(--teal)}
+.jSteps details[open] summary:after{content:'−'}
+.jSteps details>div{font-size:12px;line-height:1.6;padding-top:6px;border-top:1px solid var(--line)}
+#visitorMap p{font-size:12px;color:#52677b}
+#people{margin:8px 20px}#peopleList button{margin-bottom:6px}
+@media(max-width:650px){.jMap,.jFacts{display:block}.jMap>div:first-child{width:100%;margin-bottom:16px}.jBranches{display:flex;overflow:auto;gap:6px;padding:0;border:0}.jBranches button{white-space:nowrap;width:auto}.jBranches b{margin-left:6px}.jBranches button:before{display:none}.jFacts>div{padding:7px;margin-bottom:3px}.jSteps ol{max-height:none}#modal.wide{padding:13px}}

@@ -30,14 +30,21 @@ if ($action === 'login') {
     if (($data['pin'] ?? '') !== '1234') failWallet('Use the demo PIN 1234.');
     $name = strtolower($name);
     session_regenerate_id(true);
-    unset($_SESSION['order']);
+    unset($_SESSION['order'],$_SESSION['shared_city']);
     $_SESSION['user'] = $name;
     // Preserve the original Normal demo wallet for the default login.
     $prior = $name==='demo' ? ($_SESSION['wallets']['normal'] ?? []) : [];
     $_SESSION['profiles'][$name] ??= $prior + ['role'=>'normal','balance'=>0,'history'=>[],'version'=>0,'spent'=>0];
 } elseif ($action === 'logout') {
     activityWrite('Login','Demo logout','Server',$_SESSION['user']??'');
-    unset($_SESSION['user'],$_SESSION['order']);
+    unset($_SESSION['user'],$_SESSION['order'],$_SESSION['shared_city']);
+} elseif ($action==='city') {
+    if (empty($_SESSION['user']) || $_SESSION['user']!==($data['user']??null)) failWallet('Sign in again.',409);
+    $value=$data['city']??null;
+    if (!is_string($value) || ($value!=='' && !preg_match("/^[\p{L}][\p{L}\p{M} .'-]{1,59}$/uD",$value)))
+        failWallet('Enter a city name only.');
+    $_SESSION['shared_city']=$value;
+    activityWrite('Login',$value===''?'Stopped sharing city':'Shared city','Server',$_SESSION['user']);
 } elseif (!in_array($action,['state','order','payment','buy','use'],true)) failWallet('Unknown action.');
 $user = $_SESSION['user'] ?? '';
 $role = $_SESSION['profiles'][$user]['role'] ?? '';
@@ -83,9 +90,10 @@ if (in_array($action,['order','payment','buy','use'],true)) {
         $wallet['history'] = array_slice($wallet['history'],0,50);
     }
 }
+$city=$_SESSION['shared_city']??'';
 $account = $role ? $_SESSION['profiles'][$user] : null;
 session_write_close();
 if ($action==='login') activityWrite('Login','Demo login succeeded','Server',$user);
 if (isset($delta) || $order || $action==='payment')
     activityWrite('Membership',($feature??'')==='docs'?'Template credit used':$label??($order?'Test order created':'Test checkout cancelled'),'Server',$user);
-echo json_encode(compact('plans','packs','rates','role','user','account','order'));
+echo json_encode(compact('plans','packs','rates','role','user','account','order','city'));

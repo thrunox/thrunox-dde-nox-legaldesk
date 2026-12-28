@@ -38,7 +38,7 @@
   };
   function send(action,area=feature()) {
     fetch('/api/activity.php',{method:'POST',keepalive:true,headers:{'X-Thrunox':'activity'},
-      body:JSON.stringify({feature:area,action})}).catch(()=>{});
+      body:JSON.stringify({feature:area,action,tool:tool()})}).catch(()=>{});
   }
   let last = feature();
   function view() {

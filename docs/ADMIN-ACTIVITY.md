@@ -2,6 +2,14 @@
 
 Open /admin/ with the configured STAGING_ADMIN_PIN. The two site tabs share the same admin access log. Use Inquiries & health to open the older diagnostics dashboard. The evidence archive preserves the original December snapshot and exports.
 
+## Visitor journeys
+
+In Activity, choose Visitor journeys or open any user activity row. Active now also links to each browser. A journey reads the latest 2,000 recorded steps from the last 24 hours across both sites. Heartbeats are excluded. Select a feature and then a public template or tool. Public template names come from the current catalog. A missing catalog entry retains its recorded ID.
+
+A named row initially shows only events attributed to that demo sign-in on this browser. Whole browser includes guest steps and other sign-ins. Never assume the same person performed every step. The site reads the existing NOX demo session at event time and does not assign earlier guest actions retroactively.
+
+Signed-in visitors can optionally share a city from their account dashboard. Stopping sharing or signing out ends that association for future events. Previous entries remain until the activity logs expire. An optional server GEOIP_CITY value is labeled approximate. Neither source proves a physical address. Opening a journey is recorded in the admin audit.
+
 ## Daily review
 
 Choose NOX LegalDesk or Thrunox Systems. Today compares the rolling last 24 hours with the preceding 24 hours. Counts use browser references, so a customer can appear on more than one device. Only the latest 500 events are visible in the activity list. The full windows supply the overview.
@@ -18,7 +26,7 @@ Choose NOX LegalDesk or Thrunox Systems. Today compares the rolling last 24 hour
 - Set THRUNOX_ACTIVITY_DIR to a private, writable, persistent directory outside public/ before deploying. The default temporary directory is suitable for local testing only. Replacing a container can erase its temporary files. Use one PHP instance or shared storage with working file locks. Include the directory in restricted backups.
 - Run python server/update-history.py from a full checkout before building a release. This refreshes public/admin/recent.php with the commits after the archived baseline through HEAD. It needs the archived commit 9807b5f. The panel groups changes by file paths. Shared files can appear in both tabs. The grouping does not prove a particular feature was modified.
 - Open a commit and select Add evidence or record push. Enter a source reference with the original date and optionally a verified IP and PNG. Use separate records for pushes and commits. Git history alone cannot establish a push, its origin address, or the appearance of the page. The displayed push time is the time the admin saved the entry. Uploaded images are restricted to the admin session. Review evidence for sensitive content before adding or sharing it.
-- The server records the connection peer for server events. This can be a reverse proxy. Admin-supplied evidence is separate. The panel does not infer developer IPs from admin or website traffic.
+- The server records the connection peer for browser and server actions. This can be a reverse proxy. Admin-supplied evidence is separate. The panel does not infer developer IPs from admin or website traffic.
 - Browser activity uses a session cookie and random reference. Visible tabs send a heartbeat each minute. A browser seen in the previous five minutes counts once per site. Browser events are client reports and can be missing or inaccurate. Tracking respects Do Not Track and Global Privacy Control. The pause control applies to both sites and leaves server audit logging enabled.
 - The dashboard counts events over 24 hours, excluding heartbeats. It shows the latest 500 per site and the latest 500 admin records. Filters and reports work within those lists. Browser logging stops once a daily file exceeds 16 MiB. Daily files older than seven UTC calendar days are periodically removed on write. Admin and evidence logs have no automatic expiry. Configure access, retention and storage monitoring before production.
 - Website load shows tracked page views in the last 15 minutes. Open it for one-minute buckets and host load where available. Host load can include other workloads.

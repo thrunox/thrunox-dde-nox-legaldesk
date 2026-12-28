@@ -12,5 +12,7 @@ if (!in_array($feature,array_diff([...DESK,...COMPANY],['Admin']),true) ||
     http_response_code(422);
     exit;
 }
-activityWrite($feature,$action,'Browser');
+$tool=$data['tool']??'';
+if (!in_array($tool,['Merge PDF', 'Split PDF', 'Rearrange', 'Extract Pages', 'Delete Pages', 'Rotate Pages', 'Pagination', 'Auto Index', 'Annexures', 'Bookmarks', 'Rebuild Index', 'Court Formatting', 'Image to PDF', 'PDF to Image', 'DOC to PDF', 'PDF to DOC', 'OCR', 'Searchable PDF', 'Protect PDF', 'Unlock PDF', 'Compress PDF', 'Watermark', 'Compare PDF', 'Verify File Hash'],true)) $tool='';
+activityWrite($feature,$action,'Browser','',$tool);
 http_response_code(204);

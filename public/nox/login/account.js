@@ -73,8 +73,27 @@ function dashboard(){
       <section class="card workspace"><div class="top"><h2>Recent drafts</h2><a href="${studio}#drafts">View all →</a></div><div id="recent"></div></section>
       <section class="card workspace"><h2>Wallet activity</h2><div id="history"></div></section>
     </div>
+    <details class="card workspace" style="margin-top:16px"><summary style="cursor:pointer">City sharing · optional</summary>
+    <p class="note">Share only your city with the service team for this sign-in. It appears with your username on activity across NOX and Thrunox. Stopping sharing affects future activity. Past records may remain for up to a week.</p>
+    <label>City <input id="sharedCity" type="text" maxlength="60" autocomplete="address-level2" placeholder="City only"></label>
+    <button data-traced id="shareCity">Share city</button> <button data-traced id="clearCity">Stop sharing</button>
+    <p id="cityStatus" role="status"></p></details>
     <p class="note">Session-only test wallet · No live billing. Drafts and job records stay on this device. Use sample data only.</p>`;
   $('identity').textContent=user;
+  function showCity(city){
+    $('sharedCity').value=city;
+    $('cityStatus').textContent=city?'Sharing '+city:'City sharing is off';
+    $('clearCity').hidden=!city;
+  }
+  showCity(state.city||'');
+  async function shareCity(city){
+    $('shareCity').disabled=$('clearCity').disabled=true;
+    try{showCity((await request('city',{user,city})).city)}
+    catch(e){$('cityStatus').textContent=e.message}
+    finally{$('shareCity').disabled=$('clearCity').disabled=false}
+  }
+  $('shareCity').onclick=()=>{const city=$('sharedCity').value.trim();if(city)shareCity(city);else $('cityStatus').textContent='Enter a city first.'};
+  $('clearCity').onclick=()=>shareCity('');
   $('dashboard').after($('membership'));
   $('compare').onclick=()=>{
     $('membership').hidden=!$('membership').hidden;

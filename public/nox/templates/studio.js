@@ -100,6 +100,7 @@ const DOMAIN_META={
   'Technology & Intellectual Property Agreements':{icon:'specialised',accent:'#4338ca',tint:'#ecebfe'},
   'Supply Chain & Operations Agreements':{icon:'commercial',accent:'#0f766e',tint:'#e2f5f2'},
   'Personal & Family Legal Documents':{icon:'personal',accent:'#7e22ce',tint:'#f3eafb'},
+  'Education & Student Documents':{icon:'education',accent:'#0369a1',tint:'#e5f2fb'},
   'Property & rental':{icon:'property',accent:'#875810',tint:'#faf0de'},
   'Business':{icon:'commercial',accent:'#1e3a5f',tint:'#e8eef6'},
   'Personal':{icon:'personal',accent:'#5c4d7d',tint:'#efeaf6'},
@@ -128,6 +129,7 @@ function shortCat(group){
   if(group==='Technology & Intellectual Property Agreements')return 'Tech & IP';
   if(group==='Supply Chain & Operations Agreements')return 'Supply Chain';
   if(group==='Personal & Family Legal Documents')return 'Personal & Family';
+  if(group==='Education & Student Documents')return 'Education & Student';
   return group;
 }
 

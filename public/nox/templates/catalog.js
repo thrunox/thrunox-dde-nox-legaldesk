@@ -3,6 +3,7 @@ import {phaseOne,openInstructions} from './phase-one.js';
 import {phaseTwo} from './phase-two.js';
 import {phaseThree} from './phase-three.js';
 import {phaseFour} from './phase-four.js';
+import {phaseFive} from './phase-five.js';
 // Bracketed labels become guided fields. Repeated labels share a value.
 export const catalog = [];
 let group;
@@ -200,6 +201,11 @@ for(const t of phaseThree){
   catalog.push({...t,fields,summary,signing:''});
 }
 for(const t of phaseFour){
+  const summary=t.summary||('Structured '+t.title+' template with guided fields.');
+  const fields=[...new Set([...t.blocks.join(' ').matchAll(/\[([^\[\]\n]+)\]/g)].map(m=>m[1]))];
+  catalog.push({...t,fields,summary,signing:''});
+}
+for(const t of phaseFive){
   const summary=t.summary||('Structured '+t.title+' template with guided fields.');
   const fields=[...new Set([...t.blocks.join(' ').matchAll(/\[([^\[\]\n]+)\]/g)].map(m=>m[1]))];
   catalog.push({...t,fields,summary,signing:''});

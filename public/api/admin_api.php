@@ -18,6 +18,7 @@ if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
     ini_set('session.cookie_secure', 1);
 }
 session_start();
+require_once __DIR__.'/activity-store.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
@@ -86,7 +87,7 @@ function getClientIpInfo(): array {
 }
 
 function logAuditEvent(string $event, string $status, string $detail = ''): void {
-    $log_file = __DIR__ . '/admin_audit_events.log';
+    $log_file = activityRoot() . '/admin_audit_events.log';
     $ip_info = getClientIpInfo();
     $tz_ist = new DateTimeZone('Asia/Kolkata');
     $now_utc = new DateTimeImmutable('now', new DateTimeZone('UTC'));
@@ -108,13 +109,19 @@ function logAuditEvent(string $event, string $status, string $detail = ''): void
 }
 
 function readAuditEvents(int $limit = 500): array {
-    $log_file = __DIR__ . '/admin_audit_events.log';
-    if (!file_exists($log_file) || !is_readable($log_file)) {
-        return [];
+    $log_file = activityRoot() . '/admin_audit_events.log';
+    $lines=[];
+    foreach ([__DIR__.'/admin_audit_events.log',$log_file] as $path) {
+        if (!is_readable($path)) continue;
+        $fp=fopen($path,'r');
+        if (!$fp) continue;
+        while (($line=fgets($fp))!==false) {
+            $lines[]=$line;
+            if (count($lines)>2*$limit) $lines=array_slice($lines,-$limit);
+        }
+        fclose($fp);
     }
-    $lines = @file($log_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if (!is_array($lines)) return [];
-    $lines = array_slice($lines, -$limit);
+    $lines=array_slice($lines,-$limit);
     $events = [];
     foreach (array_reverse($lines) as $line) {
         $row = json_decode($line, true);
@@ -195,7 +202,7 @@ if ($action === 'logout') {
 $is_authenticated = false;
 if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] === true) {
     if (time() - ($_SESSION['thrunox_admin_time'] ?? 0) < SESSION_TIMEOUT_SECONDS) {
-        $_SESSION['thrunox_admin_time'] = time(); // Refresh activity timer
+        if ($action!=='operations'||!isset($_GET['poll'])) $_SESSION['thrunox_admin_time'] = time();
         $is_authenticated = true;
     } else {
         $_SESSION['thrunox_admin_auth'] = false;
@@ -216,6 +223,10 @@ if (!$is_authenticated) {
 // -------------------------------------------------------------
 // Action: Export Inquiries CSV
 // -------------------------------------------------------------
+if ($action==='operations') {
+    require __DIR__.'/operations.php';
+    exit;
+}
 if ($action === 'export_csv') {
     logAuditEvent('export_inquiries_csv', 'OK', 'Exported inquiries CSV');
     $inq_file = __DIR__ . '/inquiries_log.csv';
@@ -332,15 +343,11 @@ if ($action === 'get_dashboard_data') {
                 'views' => $section_impressions[$sec] ?? 0
             ];
         }
-    } else {
-        // Default baseline representation until visitors log telemetry
-        $pie_section_data = [
-            ['name' => 'Services & Capabilities', 'y' => 38, 'seconds' => 380, 'views' => 12],
-            ['name' => 'Innovation & Virtual Sandbox', 'y' => 26, 'seconds' => 260, 'views' => 8],
-            ['name' => 'Industries We Support', 'y' => 18, 'seconds' => 180, 'views' => 6],
-            ['name' => 'About Us / Vision', 'y' => 12, 'seconds' => 120, 'views' => 5],
-            ['name' => 'Contact & Project Inquiry', 'y' => 6, 'seconds' => 60, 'views' => 2]
-        ];
+    }
+    $topSection='No visits yet';
+    if($total_dwell>0){
+        $key=array_search(max($section_dwell_seconds),$section_dwell_seconds,true);
+        $topSection=$section_display_names[$key]??ucfirst($key);
     }
 
     // Format inquiries by category for 3D Pie Chart
@@ -354,13 +361,6 @@ if ($action === 'get_dashboard_data') {
                 'count' => $cnt
             ];
         }
-    } else {
-        $pie_inquiries_data = [
-            ['name' => 'Project Management, Operations & Supply Chain', 'y' => 45, 'count' => 0],
-            ['name' => 'Compliance & Cyber Security', 'y' => 30, 'count' => 0],
-            ['name' => 'ESG Advisory', 'y' => 15, 'count' => 0],
-            ['name' => 'General / Collaborations', 'y' => 10, 'count' => 0]
-        ];
     }
 
     // Execute internal health status check
@@ -375,8 +375,8 @@ if ($action === 'get_dashboard_data') {
         'timestamp' => date('Y-m-d H:i:s T'),
         'summary' => [
             'total_inquiries' => count($inquiries),
-            'unique_visitors' => max(count($unique_visitors), 1),
-            'top_section' => 'Services & Capabilities',
+            'unique_visitors' => count($unique_visitors),
+            'top_section' => $topSection,
             'health_score' => $health_score,
             'health_status' => ($health_score >= 90) ? 'HEALTHY' : 'WARNING'
         ],

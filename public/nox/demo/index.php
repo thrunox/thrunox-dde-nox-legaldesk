@@ -31,6 +31,7 @@ $asset = static fn(string $path): string => $path . '?v=' . filemtime(__DIR__ . 
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 <link rel="stylesheet" href="/shared/theme.css?v=1">
 <script src="/shared/theme.js?v=1"></script>
+<script defer src="/shared/activity.js"></script>
 </head>
 <body>
 <header class="exec-bar">

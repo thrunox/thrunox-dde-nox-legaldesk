@@ -10,7 +10,11 @@ const ids=Object.keys(plans);
 const studio='/nox/templates/?v=desk3';
 const count=id=>id==='normal'?catalog.filter(t=>basic.includes(t.id)).length:catalog.length;
 const context=()=>({user,role,version:state.account.version});
-const reload=()=>location.replace(location.pathname+'?v=desk3');
+const reload=()=>{
+  // The wallet response already records the action that refreshes this screen.
+  try {sessionStorage.setItem('nox-account-refresh',String(Date.now()))} catch {}
+  location.replace(location.pathname+'?v=desk3');
+};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 async function auth(action,button){
   button.disabled=true;

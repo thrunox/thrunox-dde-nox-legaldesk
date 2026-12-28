@@ -2,7 +2,10 @@
 // Session-only simulator. No payment provider or real credentials.
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
+require_once __DIR__.'/activity-store.php';
 function failWallet(string $message, int $code = 400): never {
+    if (in_array($GLOBALS['action']??'', ['login','order','payment','buy','use'],true))
+        activityWrite($GLOBALS['action']==='login'?'Login':'Membership',$GLOBALS['action'].' declined');
     http_response_code($code);
     exit(json_encode(['error'=>$message]));
 }
@@ -33,6 +36,7 @@ if ($action === 'login') {
     $prior = $name==='demo' ? ($_SESSION['wallets']['normal'] ?? []) : [];
     $_SESSION['profiles'][$name] ??= $prior + ['role'=>'normal','balance'=>0,'history'=>[],'version'=>0,'spent'=>0];
 } elseif ($action === 'logout') {
+    activityWrite('Login','Demo logout','Server',$_SESSION['user']??'');
     unset($_SESSION['user'],$_SESSION['order']);
 } elseif (!in_array($action,['state','order','payment','buy','use'],true)) failWallet('Unknown action.');
 $user = $_SESSION['user'] ?? '';
@@ -81,4 +85,7 @@ if (in_array($action,['order','payment','buy','use'],true)) {
 }
 $account = $role ? $_SESSION['profiles'][$user] : null;
 session_write_close();
+if ($action==='login') activityWrite('Login','Demo login succeeded','Server',$user);
+if (isset($delta) || $order || $action==='payment')
+    activityWrite('Membership',($feature??'')==='docs'?'Template credit used':$label??($order?'Test order created':'Test checkout cancelled'),'Server',$user);
 echo json_encode(compact('plans','packs','rates','role','user','account','order'));

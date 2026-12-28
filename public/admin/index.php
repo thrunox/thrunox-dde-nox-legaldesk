@@ -26,6 +26,11 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         $_SESSION['thrunox_admin_auth'] = false;
     }
 }
+header('Cache-Control: no-store');
+if ($is_authenticated && !isset($_GET['insights'])) {
+    require __DIR__.'/panel.php';
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -33,7 +38,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Thrunox Systems — Admin Dashboard</title>
+  <title>Thrunox Systems · <?= $is_authenticated ? "Inquiries &amp; health" : "Admin sign-in" ?></title>
   <link rel="icon" href="../logo.png">
 
   <script>
@@ -48,9 +53,9 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
   <link rel="stylesheet" href="../shared/fonts.css">
   <link rel="stylesheet" href="admin-theme.css?v=3">
 
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <?php if ($is_authenticated): ?><script src="https://unpkg.com/lucide@latest"></script>
   <script src="js/highcharts.js"></script>
-  <script src="js/highcharts-3d.js"></script>
+  <script src="js/highcharts-3d.js"></script><?php endif; ?>
 </head>
 <body>
 
@@ -70,7 +75,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       </div>
 
       <h1 class="adm-login-title">Sign in to Admin</h1>
-      <p class="adm-login-desc">Enter your administrator PIN to manage client enquiries, check website health, and review the audit trail.</p>
+      <p class="adm-login-desc">Enter your PIN to review customer activity and track improvements.</p>
 
       <div id="loginError" class="adm-login-error adm-hidden" role="alert">
         <i data-lucide="alert-circle" style="width:16px;height:16px;flex-shrink:0;"></i>
@@ -83,7 +88,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
           <div class="adm-pin-wrap">
             <input type="password" id="adminPin" class="adm-pin-input" autofocus placeholder="Enter PIN" required autocomplete="current-password">
             <button type="button" class="adm-pin-toggle" onclick="togglePinVisibility()" aria-label="Show or hide PIN" title="Show or hide PIN">
-              <i data-lucide="eye" id="pinEyeIcon" style="width:17px;height:17px;"></i>
+              <span id="pinEyeIcon" style="font-size:11px">Show</span>
             </button>
           </div>
         </div>
@@ -118,11 +123,11 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         </a>
 
         <nav class="adm-nav" aria-label="Admin navigation">
-          <a href="index.php" class="adm-nav-link active" aria-current="page">
+          <a href="index.php" class="adm-nav-link">
             <i data-lucide="layout-dashboard"></i> Dashboard
           </a>
           <a href="audit.php" class="adm-nav-link">
-            <i data-lucide="history"></i> Audit Trail
+            <i data-lucide="history"></i> Evidence archive
           </a>
           <a href="../" target="_blank" rel="noopener" class="adm-nav-link">
             <i data-lucide="external-link"></i> View Website
@@ -141,8 +146,8 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
 
       <!-- Mobile Navigation Strip -->
       <nav class="adm-mobile-nav" aria-label="Mobile admin navigation">
-        <a href="index.php" class="adm-nav-link active">Dashboard</a>
-        <a href="audit.php" class="adm-nav-link">Audit Trail</a>
+        <a href="index.php" class="adm-nav-link">Dashboard</a>
+        <a href="audit.php" class="adm-nav-link">Evidence archive</a>
         <a href="../" target="_blank" rel="noopener" class="adm-nav-link">View Website</a>
       </nav>
     </header>
@@ -156,22 +161,15 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
             <span>Overview</span>
           </div>
-          <h1 class="adm-page-title">Admin Dashboard</h1>
+          <h1 class="adm-page-title">Inquiries &amp; health</h1>
           <p class="adm-page-desc">See client enquiries, where visitors spend their time, and whether the website is running smoothly.</p>
         </div>
 
         <div class="adm-head-actions">
           <div id="healthBadge" class="adm-badge adm-badge-ok" style="padding:7px 13px;font-size:12.5px;">
             <span class="adm-status-dot adm-pulse"></span>
-            <span id="healthStatusText">All systems healthy</span>
+            <span id="healthStatusText">Checking website…</span>
           </div>
-          <div class="adm-integrity-chip adm-hide-sm">
-            <i data-lucide="clock" style="width:14px;height:14px;"></i>
-            <span>Next check: <strong id="countdownTimer" class="adm-tabular adm-text-ink">10:00</strong></span>
-          </div>
-          <button type="button" onclick="runDiagnosticCheck(true)" class="adm-btn">
-            <i data-lucide="refresh-cw" id="diagIcon"></i> Run check
-          </button>
         </div>
       </section>
 
@@ -191,17 +189,17 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             <span class="adm-kpi-label">Unique Visitors</span>
             <div class="adm-kpi-icon adm-icon-info"><i data-lucide="users"></i></div>
           </div>
-          <div class="adm-kpi-value" id="kpiUniqueVisitors">1</div>
+          <div class="adm-kpi-value" id="kpiUniqueVisitors">—</div>
           <div class="adm-kpi-foot">Unique daily visitor sessions</div>
         </div>
 
         <div class="adm-kpi">
           <div class="adm-kpi-top">
-            <span class="adm-kpi-label">Most Viewed Section</span>
+            <span class="adm-kpi-label">Most reading time</span>
             <div class="adm-kpi-icon adm-icon-gold"><i data-lucide="eye"></i></div>
           </div>
-          <div class="adm-kpi-value adm-kpi-value-sm adm-truncate" id="kpiTopSection">Services</div>
-          <div class="adm-kpi-foot">Longest average reading time</div>
+          <div class="adm-kpi-value adm-kpi-value-sm adm-truncate" id="kpiTopSection">—</div>
+          <div class="adm-kpi-foot">Total time across recorded visits</div>
         </div>
 
         <div class="adm-kpi">
@@ -209,7 +207,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             <span class="adm-kpi-label">Website Health</span>
             <div class="adm-kpi-icon adm-icon-ok"><i data-lucide="shield-check"></i></div>
           </div>
-          <div class="adm-kpi-value adm-text-ok" id="kpiHealthScore">100%</div>
+          <div class="adm-kpi-value adm-text-ok" id="kpiHealthScore">—</div>
           <div class="adm-kpi-foot">Response time: <strong id="kpiLatency" class="adm-text-ink adm-tabular">-- ms</strong></div>
         </div>
       </section>
@@ -321,7 +319,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <span style="font-size:12.5px;color:var(--adm-muted);">Next automatic check <strong id="countdownProgressText" class="adm-text-ink adm-tabular">in 10m 00s</strong></span>
             <button type="button" onclick="runDiagnosticCheck(true)" class="adm-btn adm-btn-sm">
-              <i data-lucide="play"></i> Check now
+              <i data-lucide="refresh-cw" id="diagIcon"></i> Check now
             </button>
           </div>
         </div>
@@ -395,31 +393,6 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         </div>
       </section>
 
-      <!-- Audit Trail Callout -->
-      <section class="adm-callout">
-        <div style="display:flex;align-items:flex-start;gap:14px;max-width:660px;">
-          <div class="adm-kpi-icon adm-icon-gold" style="width:44px;height:44px;border-radius:12px;">
-            <i data-lucide="history" style="width:22px;height:22px;"></i>
-          </div>
-          <div>
-            <h2 class="adm-card-title" style="font-size:18px;">Change History &amp; Audit Trail</h2>
-            <p class="adm-card-sub" style="font-size:13.5px;margin-top:4px;">Browse every website update by date, read plain-English summaries, inspect screenshots and changed files, view admin login history, and export reports.</p>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a href="../api/admin_api.php?action=export_audit_csv" target="_blank" class="adm-btn">
-            <i data-lucide="file-spreadsheet"></i> CSV
-          </a>
-          <a href="../api/admin_api.php?action=export_audit_json" target="_blank" class="adm-btn">
-            <i data-lucide="braces"></i> JSON
-          </a>
-          <a href="audit.php" class="adm-btn adm-btn-gold">
-            Open Audit Trail <i data-lucide="arrow-right"></i>
-          </a>
-        </div>
-      </section>
-
     </main>
 
     <footer class="adm-footer">
@@ -483,7 +456,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
   </div>
 
   <script>
-    lucide.createIcons();
+    window.lucide?.createIcons();
 
     let allInquiries = [];
     let filteredInquiries = [];
@@ -498,7 +471,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       const icon = document.getElementById('themeIcon');
       if (icon) {
         icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-        lucide.createIcons();
+        window.lucide?.createIcons();
       }
     }
     applyThemeIcon();
@@ -521,8 +494,8 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
       if (icon) {
-        icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
-        lucide.createIcons();
+        icon.textContent = show ? 'Hide' : 'Show';
+        window.lucide?.createIcons();
       }
     }
 
@@ -550,9 +523,8 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         const data = await res.json();
 
         if (res.ok && data.success) {
-          document.getElementById('loginOverlay').classList.add('adm-hidden');
-          document.getElementById('dashboardApp').classList.remove('adm-hidden');
-          initDashboard();
+          location.reload(); return;
+
         } else {
           errText.textContent = data.error || 'Invalid PIN. Please try again.';
           errBox.classList.remove('adm-hidden');
@@ -563,7 +535,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i data-lucide="lock"></i> Sign in';
-        lucide.createIcons();
+        window.lucide?.createIcons();
       }
     }
 
@@ -590,7 +562,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         document.getElementById('kpiTotalInquiries').textContent = data.summary.total_inquiries;
         document.getElementById('kpiUniqueVisitors').textContent = data.summary.unique_visitors;
         document.getElementById('kpiTopSection').textContent = data.summary.top_section;
-        document.getElementById('kpiHealthScore').textContent = data.summary.health_score + '%';
+
 
         allInquiries = data.inquiries || [];
         filteredInquiries = allInquiries.slice();
@@ -605,6 +577,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
     }
 
     function render3DSectionChart(chartData) {
+      if (!chartData.length) { document.getElementById('chartSectionExposure').textContent='No reading time recorded yet.'; return; }
       const labelColor = cssVar('--adm-chart-text') || '#334155';
       const tipBg = cssVar('--adm-chart-tip-bg') || '#14212b';
       const tipText = cssVar('--adm-chart-tip-text') || '#f8fafc';
@@ -656,6 +629,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
     }
 
     function render3DInquiryChart(chartData) {
+      if (!chartData.length) { document.getElementById('chartInquiryBreakdown').textContent='No inquiries received yet.'; return; }
       const labelColor = cssVar('--adm-chart-text') || '#334155';
       const tipBg = cssVar('--adm-chart-tip-bg') || '#14212b';
       const tipText = cssVar('--adm-chart-tip-text') || '#f8fafc';
@@ -733,7 +707,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
               No client enquiries match your search yet.
             </td>
           </tr>`;
-        lucide.createIcons();
+        window.lucide?.createIcons();
         return;
       }
 
@@ -760,7 +734,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
           </td>
         </tr>`).join('');
 
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     function filterInquiries() {
@@ -795,7 +769,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       document.getElementById('modalWaBtn').href = cleanPhone ? `https://wa.me/${cleanPhone}` : 'https://wa.me/919980182009';
 
       document.getElementById('inquiryDetailModal').classList.remove('adm-hidden');
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     function closeDetailModal() {
@@ -848,6 +822,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         statusPill.style.padding = '7px 13px';
         statusPill.style.fontSize = '12.5px';
 
+        document.getElementById('kpiHealthScore').textContent = data.health_score + '%';
         document.getElementById('kpiLatency').textContent = `${data.latency_ms} ms`;
         document.getElementById('diagServerDetail').textContent = `200 OK — ${data.server_software}`;
         document.getElementById('diagSslDetail').textContent = data.checks.ssl_security.detail;
@@ -865,7 +840,8 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
 
         if (isManual) countdownSeconds = 600;
       } catch (err) {
-        console.warn('Diagnostic check issue:', err);
+        document.getElementById('healthStatusText').textContent = 'Check unavailable';
+        document.getElementById('kpiHealthScore').textContent = '—';
       } finally {
         if (diagIcon) diagIcon.classList.remove('adm-spin');
       }
@@ -888,9 +864,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
     function updateTimerDisplay() {
       const mins = Math.floor(countdownSeconds / 60);
       const secs = countdownSeconds % 60;
-      const elem1 = document.getElementById('countdownTimer');
       const elem2 = document.getElementById('countdownProgressText');
-      if (elem1) elem1.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       if (elem2) elem2.textContent = `in ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
     }
 

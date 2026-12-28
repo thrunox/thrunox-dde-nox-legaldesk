@@ -163,10 +163,11 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             <span id="repoRangeBadge" style="color:var(--adm-muted);font-weight:600;">Loading dates...</span>
           </div>
           <h1 class="adm-page-title">Audit Trail</h1>
-          <p class="adm-page-desc">Every website update grouped by date, with plain-English notes, changed files, screenshots, and admin sign-in logs.</p>
+          <p class="adm-page-desc">Historical repository records through 25 December 2026. Open the development audit for the later work.</p>
         </div>
 
         <div class="adm-head-actions no-print">
+          <a href="development.php" class="adm-btn">Screenshots &amp; audit PDF</a>
           <div class="adm-integrity-chip" title="SHA-256 checksum verifies the audit dataset has not been altered">
             <i data-lucide="fingerprint" style="width:15px;height:15px;color:var(--adm-ok-text);"></i>
             <span class="adm-hide-sm">Checksum:</span>
@@ -181,8 +182,8 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
           <a href="../api/admin_api.php?action=export_audit_json" target="_blank" class="adm-btn">
             <i data-lucide="braces"></i> JSON
           </a>
-          <button type="button" onclick="window.print()" class="adm-btn adm-btn-gold">
-            <i data-lucide="printer"></i> Print / PDF
+          <button type="button" onclick="location.href='index.php?report=changes'"  class="adm-btn adm-btn-gold">
+            <i data-lucide="printer"></i> Create PDF
           </button>
         </div>
       </section>
@@ -240,7 +241,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             <div class="adm-kpi-icon adm-icon-gold"><i data-lucide="activity"></i></div>
           </div>
           <div id="kpiLiveEvents" class="adm-kpi-value">0</div>
-          <div class="adm-kpi-foot">Admin logins &amp; exports</div>
+          <a class="adm-kpi-foot" href="index.php?view=admin">Open admin audit →</a>
         </div>
       </section>
 
@@ -251,7 +252,7 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             <i data-lucide="info" style="width:17px;height:17px;color:var(--adm-gold-text);flex-shrink:0;margin-top:2px;"></i>
             <div>
               <strong style="display:block;color:var(--adm-ink);margin-bottom:2px;">About IP Addresses</strong>
-              <span id="ipDisclosureText">Standard Git commits do not store IP addresses, so older entries show <strong>Not recorded in Git history</strong> instead of guessed values. Every new admin login, audit view, and report download records the real client IP in the <strong>Access Log</strong> tab.</span>
+              <span>Git history does not include author IPs. The admin audit shows the server connection address for sign-ins and exports.</span>
             </div>
           </div>
           <div style="display:flex;gap:10px;align-items:flex-start;">
@@ -277,10 +278,6 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
         <button type="button" onclick="switchTab('gallery')" data-tab="gallery" class="adm-tab-btn" role="tab" aria-selected="false">
           <i data-lucide="images"></i> Screenshots
           <span id="tabCountGallery" class="adm-tab-count">0</span>
-        </button>
-        <button type="button" onclick="switchTab('accesslog')" data-tab="accesslog" class="adm-tab-btn" role="tab" aria-selected="false">
-          <i data-lucide="shield"></i> Access Log
-          <span id="tabCountEvents" class="adm-tab-count">0</span>
         </button>
       </div>
 
@@ -439,43 +436,6 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
             <span id="liveGalleryBadge" class="adm-badge adm-badge-warn">0 images</span>
           </div>
           <div id="liveGalleryGrid" class="adm-gallery-grid"></div>
-        </section>
-      </div>
-
-      <!-- ============================================================== -->
-      <!-- TAB 3: ACCESS LOG                                              -->
-      <!-- ============================================================== -->
-      <div id="tab-accesslog" class="adm-hidden">
-        <section class="adm-card" style="overflow:hidden;">
-          <div class="adm-card-head-border">
-            <div>
-              <h2 class="adm-card-title">Admin Access Log</h2>
-              <p class="adm-card-sub">Live record of sign-ins, blocked attempts, audit views, and report downloads with client IP addresses</p>
-            </div>
-            <button type="button" onclick="refreshLiveEvents()" class="adm-btn adm-btn-sm">
-              <i data-lucide="refresh-cw"></i> Refresh
-            </button>
-          </div>
-          <div class="adm-table-wrap">
-            <table class="adm-table">
-              <thead>
-                <tr>
-                  <th>Date &amp; Time</th>
-                  <th>Action</th>
-                  <th>Result</th>
-                  <th>IP Address</th>
-                  <th>Forwarded IP</th>
-                  <th>Session</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody id="accessLogBody">
-                <tr>
-                  <td colspan="7" style="text-align:center;padding:44px 20px;color:var(--adm-muted);">No access events recorded yet.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </section>
       </div>
 
@@ -656,7 +616,6 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       document.getElementById('printShaLine').textContent = `Dataset SHA-256: ${integritySha256}`;
       document.getElementById('footerMeta').textContent = `Snapshot: ${meta.generated_at_ist || ''} · Branch: ${meta.current_branch || ''} (${meta.head_short || ''})`;
 
-      if (meta.ip_disclosure) document.getElementById('ipDisclosureText').textContent = meta.ip_disclosure;
       if (meta.screenshot_disclosure) document.getElementById('screenshotDisclosureText').textContent = meta.screenshot_disclosure;
 
       document.getElementById('kpiTotalCommits').textContent = sum.total_commits ?? 0;
@@ -674,7 +633,6 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       document.getElementById('tabCountBeforeAfter').textContent = (auditData.highlights || []).length;
       document.getElementById('tabCountTimeline').textContent = (auditData.entries || []).length;
       document.getElementById('tabCountGallery').textContent = (auditData.gallery || []).length;
-      document.getElementById('tabCountEvents').textContent = liveEvents.length;
 
       const authorSel = document.getElementById('authorFilter');
       authorSel.innerHTML = '<option value="ALL">All authors</option>' +
@@ -692,7 +650,6 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       renderDailyChart(sum.daily_activity || []);
       applyFilters();
       renderGallery(auditData.gallery || []);
-      renderAccessLog(liveEvents);
       lucide.createIcons();
     }
 
@@ -1109,49 +1066,8 @@ if (!empty($_SESSION['thrunox_admin_auth']) && $_SESSION['thrunox_admin_auth'] =
       document.getElementById('liveGalleryGrid').innerHTML = liveItems.map(renderCard).join('') || '<p style="color:var(--adm-muted);font-size:13px;">No live captures found.</p>';
     }
 
-    function renderAccessLog(events) {
-      const tbody = document.getElementById('accessLogBody');
-      if (!events || !events.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:44px 20px;color:var(--adm-muted);">No access events recorded yet.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = events.map(e => {
-        const stCls = e.status === 'OK' ? 'adm-badge-ok' : e.status === 'DENIED' ? 'adm-badge-bad' : 'adm-badge-warn';
-        const stLabel = e.status === 'OK' ? 'Success' : e.status === 'DENIED' ? 'Blocked' : (e.status || 'Notice');
-        return `
-          <tr>
-            <td class="adm-tabular" style="white-space:nowrap;font-size:12px;">
-              <div style="font-weight:600;color:var(--adm-ink);">${escapeHtml(e.timestamp_ist || '')}</div>
-              <div class="adm-text-muted" style="font-size:11px;">${escapeHtml(e.timestamp_utc || '')}</div>
-            </td>
-            <td style="font-weight:700;color:var(--adm-ink);">${escapeHtml(String(e.event || '').replace(/_/g, ' '))}</td>
-            <td><span class="adm-badge ${stCls}">${escapeHtml(stLabel)}</span></td>
-            <td class="adm-mono" style="font-weight:700;color:var(--adm-ink);">${escapeHtml(e.client_ip || 'unknown')}</td>
-            <td class="adm-mono adm-text-muted" style="font-size:12px;">${escapeHtml(e.x_forwarded_for || '—')}</td>
-            <td class="adm-mono adm-text-muted" style="font-size:11.5px;">${escapeHtml(e.session_ref || 'none')}</td>
-            <td style="max-width:280px;font-size:12px;">
-              <div class="adm-truncate" style="color:var(--adm-body);">${escapeHtml(e.detail || '')}</div>
-              <div class="adm-truncate adm-text-muted" style="font-size:11px;" title="${escapeHtml(e.user_agent || '')}">${escapeHtml(e.user_agent || '')}</div>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    async function refreshLiveEvents() {
-      try {
-        const res = await fetch('../api/admin_api.php?action=get_audit_events');
-        if (!res.ok) return;
-        const json = await res.json();
-        liveEvents = json.events || [];
-        document.getElementById('kpiLiveEvents').textContent = liveEvents.length;
-        document.getElementById('tabCountEvents').textContent = liveEvents.length;
-        renderAccessLog(liveEvents);
-        showToast('Access log refreshed');
-      } catch (e) {}
-    }
-
     function switchTab(name) {
-      ['beforeafter', 'timeline', 'gallery', 'accesslog'].forEach(t => {
+      ['beforeafter', 'timeline', 'gallery'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('adm-hidden', t !== name);
       });
       document.querySelectorAll('.adm-tab-btn').forEach(btn => {

@@ -20,6 +20,7 @@
   const timer=setTimeout(retry,20000);
   import('./account.js?v=desk3').catch(retry).finally(()=>clearTimeout(timer));
 </script>
+<script defer src="/shared/activity.js"></script>
 </head>
 <body>
 <header><nav><a class="brand" href="/nox/"><b>NOX</b> LegalDesk</a><a href="/nox/">← Back to NOX</a><button id="logout" hidden>Log out</button></nav></header>

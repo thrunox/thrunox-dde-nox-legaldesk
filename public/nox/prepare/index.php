@@ -18,6 +18,7 @@ $version = max(filemtime(__DIR__.'/court.js'), filemtime(__DIR__.'/rebuild.js'),
 <link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 <link rel="stylesheet" href="/shared/theme.css?v=1">
 <script src="/shared/theme.js?v=1"></script>
+<script defer src="/shared/activity.js"></script>
 </head>
 <body>
 <header><a href="/nox/">NOX <strong>LegalDesk</strong></a><a href="/nox/tools/">← PDF tools</a></header>

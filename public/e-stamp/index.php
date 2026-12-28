@@ -5,6 +5,7 @@
   <link rel="stylesheet" href="feature.css">
   <link rel="stylesheet" href="document-preview.css">
 <link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
+<script defer src="/shared/activity.js"></script>
 </head><body>
 <?php require __DIR__.'/header.php'; ?>
 <main class="document-flow">

@@ -289,6 +289,7 @@ function card(t,idx=0){
   const fav=button(liked.includes(t.id)?'★':'☆',()=>{
     const isLiked=liked.includes(t.id);
     liked=isLiked?liked.filter(id=>id!==t.id):[t.id,...liked];
+    traceTemplate(t,isLiked?'Unfavorite':'Favorite');
     storeIds('saved',liked);
     updateTabCounts();
     if(tab==='Saved'){gallery();return}
@@ -302,6 +303,10 @@ function card(t,idx=0){
   const info=node('span',undefined,'card-meta');
   info.append(node('span',fieldCount+' fields · English'));
   const actions=[button('Preview',()=>inspect(t)),button(allowed(t.id)?'Use':'Compare',()=>begin(t),'primary')];
+  if(publicIds.has(t.id)){
+    for(const control of [open,fav,actions[0]]) control.dataset.traced='';
+    if(allowed(t.id)) actions[1].dataset.traced='';
+  }
   if(t.custom)actions.push(button('Edit template',()=>uploadTemplate(t)),button('Delete',async()=>{
     try{
       const saved=await records('getAll'),linked=saved.filter(d=>d.template===t.id);
@@ -388,12 +393,19 @@ window.addEventListener('keydown',e=>{
 });
 $('more').onclick=()=>{if(tab==='Featured'){tab='All';$('heading').scrollIntoView({behavior:'smooth'})}else limit+=12;gallery()};
 const warning='Review this example for your state, institution and purpose. It may need additional clauses, witnesses, attestation, registration or other steps.';
+const publicIds = new Set(catalog.map(t=>t.id));
+function traceTemplate(t,action){
+  if(t && publicIds.has(t.id)) document.dispatchEvent(new CustomEvent('catalog-open',{detail:action+" · "+t.id}));
+}
 function inspect(t){
+  traceTemplate(t,'Preview');
   const d=createDraft(t);
   const sample=node('div',undefined,'sample');
   try{sample.append(...layout(d).map((lines,i)=>paper(lines,i)))}catch(e){sample.append(node('p',e.message))}
+  const use=button(allowed(t.id)?'Use this template':'Compare accounts',()=>begin(t),'primary wide');
+  if(publicIds.has(t.id)&&allowed(t.id)) use.dataset.traced='';
   dialog(t.title,...(t.source?[sourceNote(t)]:[]),node('p',t.summary),node('p','Bracketed text marks details you can fill in. '+warning,'note'),sample,
-    button(allowed(t.id)?'Use this template':'Compare accounts',()=>begin(t),'primary wide'));
+    use);
 }
 
 // Drafts are stored on this browser only after the user explicitly saves.
@@ -492,6 +504,7 @@ async function persist(auto=false){
     record.id=current.id||crypto.randomUUID();record.updated=Date.now();
     await records('put',{...record,versions});
     if(current===draft){
+      if(!auto)traceTemplate(template,'Save');
       const latest=snapshot(current);
       latest.id=record.id;latest.updated=record.updated;
       current.id=record.id;current.updated=record.updated;current.versions=versions;
@@ -520,6 +533,7 @@ function release(){
 }
 let starting=false;
 async function begin(t,saved){
+
   if(starting)return;
   if(!t&&saved)t={title:saved.title,id:saved.template,options:[]};
   if(!t)return;
@@ -538,6 +552,8 @@ async function begin(t,saved){
   storeIds('recent',recent);
   $('gallery').hidden=true;$('studio').hidden=false;
   $('current').textContent=t.title;
+  $('save').toggleAttribute('data-traced',publicIds.has(t.id));
+  traceTemplate(t,saved?.id?'Reopen':'Start');
   show('Fill details');
 }
 $('back').onclick=()=>{
@@ -908,7 +924,7 @@ async function review(panel){
     if(revision!==rev)return;
     const name=template.source?.replace(/\.docx?$/i,'')||draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
     pdfUrl=URL.createObjectURL(blob);
-    const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';
+    const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';if(publicIds.has(template.id))link.dataset.traced='';link.onclick=()=>traceTemplate(template,'Download PDF');
     status.textContent='Your PDF is ready. Check all pages before using it.';
     panel.append(link,button('Download editable Word',()=>download(exportWord(draft),name+'.docx')),
       node('p',template.source?'Editable Word includes your letterhead and logo when applied. Page breaks may vary by app.':'Word includes the text. Logos and page layout are PDF only.','muted'),

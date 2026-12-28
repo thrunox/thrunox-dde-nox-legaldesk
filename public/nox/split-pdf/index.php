@@ -40,6 +40,7 @@ $methods = [
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 <link rel="stylesheet" href="/shared/theme.css?v=1">
 <script src="/shared/theme.js?v=1"></script>
+<script defer src="/shared/activity.js"></script>
 </head>
 <body class="sp-body">
   <a class="sp-skip" href="#sp-main">Skip to Split PDF</a>

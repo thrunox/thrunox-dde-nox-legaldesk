@@ -698,6 +698,7 @@
   </script>
 <link rel="stylesheet" href="/shared/theme.css?v=1">
 <script src="/shared/theme.js?v=1"></script>
+<script defer src="/shared/activity.js"></script>
 </head>
 <body class="selection:bg-amber-500/20 selection:text-amber-900">
 
@@ -2855,7 +2856,10 @@
 
     function reportSectionDwell(sectionName) {
       const now = Date.now();
+      // pagehide and visibilitychange can both close the same visit.
+      if (sectionEnterTimestamp === null) return;
       const dwellSeconds = Math.round((now - sectionEnterTimestamp) / 1000);
+      sectionEnterTimestamp = null;
       if (dwellSeconds >= 2) {
         const deviceType = window.innerWidth < 768 ? 'mobile' : (window.innerWidth < 1024 ? 'tablet' : 'desktop');
         const payload = JSON.stringify({

@@ -73,6 +73,7 @@ $v = fn(string $rel): string => $rel . '?v=' . (@filemtime(__DIR__ . '/..' . $re
   </style>
 <link rel="stylesheet" href="/shared/theme.css?v=1">
 <script src="/shared/theme.js?v=1"></script>
+<script defer src="/shared/activity.js"></script>
 </head>
 <body class="thx-app-body">
 

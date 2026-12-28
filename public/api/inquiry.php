@@ -139,6 +139,8 @@ if (!empty($google_sheet_webhook)) {
     ]));
 }
 
+require_once __DIR__.'/activity-store.php';
+activityWrite($channel==='Enterprise Support Desk'?'Support':'Contact','Inquiry received');
 echo json_encode([
     'success' => true,
     'message' => 'Your test inquiry has been recorded on staging.',

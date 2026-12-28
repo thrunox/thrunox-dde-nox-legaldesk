@@ -35,6 +35,7 @@ $version = max(filemtime(__FILE__), filemtime(__DIR__ . '/organizer.js'), filemt
 <link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
 <link rel="stylesheet" href="/shared/theme.css?v=1">
 <script src="/shared/theme.js?v=1"></script>
+<script defer src="/shared/activity.js"></script>
 </head>
 <body class="sp-body org-body">
   <a class="sp-skip" href="#org-main">Skip to organizer</a>

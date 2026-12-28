@@ -9,6 +9,7 @@ $ready = preg_match('~^https://[a-z0-9-]+\.supabase\.co/?$~D', $url) && str_star
 <title>E-Stamp drafts | Thrunox</title>
 <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../feature.css"><link rel="stylesheet" href="../document-preview.css">
 <link rel="modulepreload" href="/nox/guide.js?v=welcome-1">
+<script defer src="/shared/activity.js"></script>
 </head><body><?php require dirname(__DIR__).'/header.php'; ?><main class="auth auth--wide">
 <p><a href="../">← E-Stamp overview</a></p><div class="card"><p class="eyebrow">Digital document execution</p><h1>E-Stamp drafts</h1>
 <p><a class="cta secondary" href="/nox/demo/?mode=upload">Continue without signing in</a></p>

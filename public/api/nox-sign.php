@@ -11,6 +11,10 @@ header('Content-Type: application/json');
 
 function respond(array $data, int $code = 200): never
 {
+    if (in_array($GLOBALS['action']??'', ['send','unlock','stampInventory'],true)) {
+        require_once __DIR__.'/activity-store.php';
+        activityWrite($GLOBALS['inventory']?'E-stamp':'E-sign',$GLOBALS['action'].' · HTTP '.$code);
+    }
     http_response_code($code);
     echo json_encode($data);
     exit;

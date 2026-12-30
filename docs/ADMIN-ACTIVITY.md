@@ -17,7 +17,7 @@ Choose NOX LegalDesk or Thrunox Systems. Today compares the rolling last 24 hour
 - LegalDesk counts browsers that started a public template and then saved the same template in the same window. It does not measure a completed legal transaction.
 - Thrunox counts browsers opening Contact or the quick inquiry form and subsequently sending an inquiry confirmed by the server. Enterprise support is separate.
 - The review flags one or more declined demo logins, three clicks on the same named control within five seconds, or fewer than 70% matching finishes after ten or more starts. These are initial heuristics. Review the evidence before assigning work.
-- Data Trust Centre reports collection status, storage, skipped records and possible duplicates. Identical actions from a browser in the same second are retained and flagged. A clean check cannot establish that unobserved events were delivered.
+- Data Trust Centre reports collection status, storage, skipped records and possible duplicates. Different event IDs identify separate actions, even within one second. The time-based duplicate warning remains for legacy actions without IDs. A clean check cannot establish that unobserved events were delivered.
 - Improvements are stored in a private append-only file alongside the audit logs. Assign an owner and choose a measure. Mark a release when the change goes live. The baseline covers the prior day. The result covers the last 24 hours when you save your review, at least a day later. These figures describe an association and do not establish causation.
 - All rules and reports run locally. AI is off and no AI integration is required.
 
@@ -47,3 +47,9 @@ The staging_records table accepts writes and reads through the server only. Row 
 The dashboard reads a rolling 48 hours, bounded at 10,000 recent records. Journey details read up to 3,000 records before removing heartbeats and showing the latest 2,000 steps within 24 hours. The activity list displays 500 per site. Dashboard CSV summaries read the latest 10,000 rows per stream. View limits do not delete older staging data. Agree a retention policy before using personal data outside the demo.
 
 For a cold-start test use a fresh THRUNOX_ACTIVITY_DIR with the same staging key. Verify the dashboard storage label, reopen a journey by browser ID and compare the downloaded PDF to its index hash. The local file backend remains available without a key outside Render staging. Public telemetry and activity endpoints still require request rate limits at the hosting edge before production traffic. Monitor function errors, object storage usage, database latency and PHP concurrency before increasing traffic. Test capacity with synthetic events in an isolated project.
+
+## Browser activity retries
+
+The shared tracker sends a fresh random eventId and matching Idempotency-Key for every browser action. It retries a network error, HTTP 408 or server error once with the same request. The staging API derives the database ID from that key, browser cookie, feature, action and tool. Supabase applies the unique event_id constraint atomically. A retry returns success without adding another journey step. Do not reuse a key for a different click. Requests without a key remain compatible but cannot be deduplicated reliably. A browser that closes before delivery can still lose an event.
+
+This mechanism only retries the tracking POST. It does not repeat orders, sign-ins, document operations or other business requests. No historical activity is rewritten. Local preview uses a locked daily log. Run node tests/activity-retry.cjs with Chrome and Playwright to verify lost acknowledgments, concurrent deliveries and distinct repeated actions on the map.

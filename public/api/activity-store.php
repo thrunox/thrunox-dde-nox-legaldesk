@@ -30,12 +30,14 @@ function activityIdentity(): array {
     return ['actor'=>$name,'city'=>$_SESSION['shared_city']??''];
 }
 
-function activityWrite(string $feature,string $action,string $source='Server',string $actor='',string $tool=''): bool {
+function activityWrite(string $feature,string $action,string $source='Server',string $actor='',string $tool='',?string $key=null): bool {
     $dir=activityRoot();
     $site=in_array($feature,DESK,true)?'LegalDesk':'Thrunox';
     $visitor=$_COOKIE['thx_visit']??'';
     if (!is_string($visitor)||!preg_match('/^[a-f0-9]{24}$/D',$visitor)) {
-        $visitor=bin2hex(random_bytes(12));
+        // A retry of the first page may arrive without the original Set-Cookie response.
+        $visitor=$key===null ? bin2hex(random_bytes(12)) :
+            substr(hash_hmac('sha256','first-visit:'.$key,getenv('THRUNOX_AUDIT_KEY')?:$dir),0,24);
         $_COOKIE['thx_visit']=$visitor;
         if (!headers_sent()) setcookie('thx_visit',$visitor,['httponly'=>true,'samesite'=>'Lax','path'=>'/','secure'=>!empty($_SERVER['HTTPS'])]);
     }
@@ -43,6 +45,12 @@ function activityWrite(string $feature,string $action,string $source='Server',st
     $now=time();
     $ip=$_SERVER['REMOTE_ADDR']??'';
     $row=['time'=>$now,'visitor'=>$ref]+compact('site','feature','action','source','actor');
+    $eventId=null;
+    if($key!==null){
+        // Namespace by browser and action. Never use timestamps as click identity.
+        $eventId=hash('sha256',json_encode(['activity-v1',$visitor,$source,$feature,$action,$tool,$key],JSON_THROW_ON_ERROR));
+        $row['eventId']=$eventId;
+    }
     if ($action!=='Heartbeat') {
         if ($tool!=='') $row['tool']=$tool;
         $identity=activityIdentity();
@@ -60,7 +68,7 @@ function activityWrite(string $feature,string $action,string $source='Server',st
     if(cloudEnabled()){
         try {
             if($source==='Browser'&&trackingPaused())return false;
-            return cloudAdd('activity',$row);
+            return cloudAdd('activity',$row,$eventId);
         }catch(Throwable $e){return false;}
     }
     $file=$dir.'/'.gmdate('Ymd').'.log';
@@ -68,6 +76,20 @@ function activityWrite(string $feature,string $action,string $source='Server',st
     if (random_int(1,200)===1) {
         foreach(glob($dir.'/????????.log')?:[] as $old)
             if (basename($old)<gmdate('Ymd',$now-6*86400).'.log') @unlink($old);
+    }
+    if($eventId!==null){
+        // Local preview only. Serialize the check and append across PHP workers.
+        $fp=@fopen($file,'a+');
+        if(!$fp)return false;
+        try{
+            if(!flock($fp,LOCK_EX))return false;
+            rewind($fp);
+            while(($line=fgets($fp))!==false){
+                if(str_contains($line,$eventId))return true;
+            }
+            $line=json_encode($row,JSON_THROW_ON_ERROR).PHP_EOL;
+            return fwrite($fp,$line)===strlen($line)&&fflush($fp);
+        }finally{fclose($fp);}
     }
     return @file_put_contents($file,json_encode($row)."\n",FILE_APPEND|LOCK_EX)!==false;
 }

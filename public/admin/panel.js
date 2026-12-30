@@ -1,5 +1,5 @@
 import {describe,journeyViewer} from './journey.js';
-import {updateDaily,setPage,reviewReport} from './daily.js?v=2';
+import {updateDaily,setPage,reviewReport} from './daily.js?v=3';
 import {preview} from './report.js?v=4';
 const $=id=>document.getElementById(id);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

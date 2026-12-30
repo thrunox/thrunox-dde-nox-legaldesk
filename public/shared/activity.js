@@ -37,8 +37,18 @@
     return routes[key] || key[0].toUpperCase()+key.slice(1);
   };
   function send(action,area=feature()) {
-    fetch('/api/activity.php',{method:'POST',keepalive:true,headers:{'X-Thrunox':'activity'},
-      body:JSON.stringify({feature:area,action,tool:tool()})}).catch(()=>{});
+    // Allocate once per UI action. A retry must reuse the exact request.
+    const key=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    const options={method:'POST',keepalive:true,headers:{'X-Thrunox':'activity','Idempotency-Key':key},
+      body:JSON.stringify({feature:area,action,tool:tool(),eventId:key})};
+    async function deliver(){
+      try{
+        const response=await fetch('/api/activity.php',options);
+        if(response.status<500 && response.status!==408)return;
+      }catch{ /* A lost response may follow a successful write. */ }
+      setTimeout(()=>fetch('/api/activity.php',options).catch(()=>{}),500+Math.random()*500);
+    }
+    deliver();
   }
   let last = feature();
   function view() {

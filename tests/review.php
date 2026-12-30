@@ -44,6 +44,13 @@ try{
     file_put_contents($dir.'/improvements.log',json_encode($release)."\n",FILE_APPEND);
     $closed=updateImprovement($release+['note'=>'No change']);
     verify($closed['stage']==='Reviewed' && count(improvements())===1,'Review persisted once');
+    $w=reviewWindow();
+    $click=['visitor'=>'v','feature'=>'Templates','action'=>'Click','time'=>$now,'source'=>'Browser'];
+    reviewEvent($w,$click+['eventId'=>'first']);
+    reviewEvent($w,$click+['eventId'=>'second']);
+    verify($w['possibleCopies']===0,'Separate clicks within one second');
+    reviewEvent($w,$click+['eventId'=>'second']);
+    verify($w['possibleCopies']===1,'Repeated event ID');
     echo "Review tests passed\n";
 } finally {
     foreach(glob($dir.'/*.log') as $file) unlink($file);

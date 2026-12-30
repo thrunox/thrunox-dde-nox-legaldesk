@@ -15,8 +15,9 @@ function reviewEvent(array &$w,array $r): void {
         $w['second']=$t;
         $w['seen']=[];
     }
-    if (isset($w['seen'][$key])) $w['possibleCopies']++;
-    $w['seen'][$key]=true;
+    $copyKey=$r['eventId']??$key;
+    if (isset($w['seen'][$copyKey])) $w['possibleCopies']++;
+    $w['seen'][$copyKey]=true;
     if(str_starts_with($a,'Page view')) $w['views']++;
     if ($browser && str_starts_with($a,'Click · ')) {
         if (($w['pruned']??0)<$t-5) {

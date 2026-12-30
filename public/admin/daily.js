@@ -40,7 +40,7 @@ function trustChecks(data,s,date){
  return [
   ['Activity collection',data.paused?'Browser tracking is paused. Open Controls to resume.':data.limited?'A daily file reached the collection limit. Check available storage.':w.browser?w.browser+' browser actions recorded. Last activity '+date(w.last)+'.':'Waiting for a browser to send its first action.',data.paused||data.limited?'Review':w.browser?'Ready':'Waiting'],
   ['Storage',data.writable?'The server can write to the activity folder.':'Activity cannot be saved. Ask the site administrator to check permissions.',data.writable?'Ready':'Review'],
-  ['Possible duplicates',w.possibleCopies?w.possibleCopies+' identical actions from the same browser in the same second. These may be retries. Both records are retained.':w.visitors?'No identical actions recorded in the same second.':'No activity to compare.',w.possibleCopies?'Review':w.visitors?'Ready':'Waiting'],
+  ['Possible duplicates',w.possibleCopies?w.possibleCopies+' possible duplicate records. Separate tracked clicks have distinct IDs.':w.visitors?'No possible duplicates detected.':'No activity to compare.',w.possibleCopies?'Review':w.visitors?'Ready':'Waiting'],
   ['Record format',data.invalid?data.invalid+' unreadable records were skipped across both sites.':'No unreadable records found in the files checked across both sites.',data.invalid?'Review':'Ready'],
   ['Journey coverage',w.started?w.done+' of '+w.started+' browsers reached the next step. '+missing+' have no matching finish yet. This can include people still working.':'No starts recorded. Completion cannot be estimated yet.',w.started>=10?'Measured':'Limited'],
   ['Evidence sources',w.server+' server records and '+w.browser+' browser reports. Server results verify actions such as sign-in. A click alone cannot verify a payment or signature.','Info'],
@@ -124,7 +124,7 @@ function explore(feature){
  context.select('events',feature);
 }
 function rules(){
- context.modal('How the rules work','<p>Review sign-in when there is at least one declined demo login. Check a control when one browser clicks it three times in five seconds.</p><p>When at least 10 browsers start and fewer than 70% finish, the journey is flagged for review. These starting thresholds are guides. They do not tell us why someone left.</p><p>Identical actions from the same browser and feature in the same second are possible duplicates. Data warnings take priority.</p>');
+ context.modal('How the rules work','<p>Review sign-in when there is at least one declined demo login. Check a control when one browser clicks it three times in five seconds.</p><p>When at least 10 browsers start and fewer than 70% finish, the journey is flagged for review. These starting thresholds are guides. They do not tell us why someone left.</p><p>Tracked clicks use event IDs. Older records without IDs are compared by browser, action and second. Data warnings take priority.</p>');
 }
 function explain(){
  const {desk}=context.details;

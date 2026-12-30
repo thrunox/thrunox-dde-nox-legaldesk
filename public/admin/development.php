@@ -34,7 +34,7 @@ dialog iframe{width:100%;height:68vh;border:0}#filter{max-width:100%}
 <p class="line">Running revision · <a href="https://github.com/thrunox/thrunox-dde-nox-legaldesk/commit/<?=getenv('RENDER_GIT_COMMIT')?>" target="_blank" rel="noopener"><?=substr(getenv('RENDER_GIT_COMMIT'),0,12)?> ↗</a></p>
 <?php endif; ?>
 <div class="bar line"><input type="search" id="search" aria-label="Search evidence" placeholder="Find a feature, check ID or commit…"><select id="filter" aria-label="Group"><option value="">All screenshots</option></select><span id="count"></span></div>
-<section id="evidence"></section>
+<details id="savedReports" hidden><summary>Saved reports and walkthroughs</summary><div id="savedList"></div></details><section id="evidence"></section>
 </main>
 <dialog id="viewer" class="wide"><div class="bar"><h2 id="title"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
-<script type="module" src="development.js"></script></body></html>
+<script type="module" src="development.js?v=2"></script></body></html>

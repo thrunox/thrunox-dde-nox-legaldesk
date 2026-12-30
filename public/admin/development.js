@@ -37,6 +37,23 @@ $('viewer').onkeydown=e=>{
  if(e.key==='ArrowLeft'&&index>0)display(index-1);
  if(e.key==='ArrowRight'&&index<found.length-1)display(index+1);
 };
+async function savedReports(){
+ const base='../api/admin_api.php?action=operations&';
+ const response=await fetch(base+'reports=1');
+ if(!response.ok)throw Error();
+ const rows=await response.json();
+ if(!Array.isArray(rows)||!rows.length)return;
+ $('savedReports').hidden=false;
+ $('savedList').replaceChildren(...rows.map(row=>{
+   const src=base+'saved='+row.hash;
+   const pdf=row.name.endsWith('.pdf');
+   return el('button',row.name,{onclick:()=>open(row.name,el(pdf?'iframe':'img','',{src,title:row.name,alt:row.name}),el('a','Download',{href:src,download:row.name.split('/').pop(),className:'button primary'}))});
+ }));
+}
+savedReports().catch(()=>{
+ $('savedReports').hidden=false;
+ $('savedList').textContent='Could not load saved reports. Refresh to retry.';
+});
 try{
  const response=await fetch(url+'index');
  if(response.status===401)location.href='./';
@@ -49,5 +66,5 @@ try{
  $('preview').onclick=()=>open('Development audit',el('iframe','',{src:url+'pdf',title:'PDF preview'}),el('a','Download PDF ↓',{className:'button primary',href:url+'download'}),el('p','File checksum · '+data.pdf));
  render();
 }catch{
- $('info').textContent='This server has no complete audit package. Restore the private backup or use Earlier changes.';
+ $('info').textContent='The archive did not load. Refresh to retry or check private storage availability.';
 }

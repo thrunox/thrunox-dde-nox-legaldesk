@@ -65,6 +65,11 @@ function improvementRows($fp): array {
     return array_reverse(array_values($items));
 }
 function improvements(): array {
+    if(cloudEnabled()){
+        $items=[];
+        foreach(cloudList('improvement',3000) as $row)$items[$row['id']]??=$row;
+        return array_values($items);
+    }
     $path=activityRoot().'/improvements.log';
     if(!file_exists($path))return [];
     $fp=fopen($path,'r');
@@ -77,7 +82,7 @@ function updateImprovement(array $input): array {
     $fp=@fopen(activityRoot().'/improvements.log','a+');
     if(!$fp || !flock($fp,LOCK_EX))rejectOperation(503);
     try {
-        $items=improvementRows($fp);
+        $items=cloudEnabled()?improvements():improvementRows($fp);
         $now=time();
         $id=$input['id']??'';
         if ($id===''){
@@ -109,6 +114,10 @@ function updateImprovement(array $input): array {
                 $row['stage']='Reviewed';
                 $row['reviewed']=$now;
             }
+        }
+        if(cloudEnabled()){
+            if(!cloudAdd('improvement',$row))rejectOperation(503);
+            return $row;
         }
         $line=json_encode($row,JSON_THROW_ON_ERROR)."\n";
         if(fwrite($fp,$line)!==strlen($line)||!fflush($fp))rejectOperation(503);

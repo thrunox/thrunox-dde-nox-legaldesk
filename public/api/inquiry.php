@@ -9,7 +9,7 @@
  * 
  * Primary Email: contact@thrunoxsystems.in
  * CC Email: thrunoxsystems@gmail.com
- * Canonical Data Persistence: inquiries_log.csv + Google Sheets Webhook Forwarding
+ * Private Supabase staging storage, optional Sheets forwarding and local test CSV
  */
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -85,7 +85,9 @@ $headers = [
 // 2. Canonical Persistence: Append to persistent CSV buffer
 $log_file = __DIR__ . '/inquiries_log.csv';
 $file_exists = file_exists($log_file);
-$fp = @fopen($log_file, 'a');
+require_once __DIR__.'/cloud.php';
+if(cloudEnabled()&&!cloudAdd('inquiry',[$timestamp,$channel,$name,$organization,$email,$phone,$interest,$preferred_method,$message]))cloudFail();
+$fp = cloudEnabled()?false:@fopen($log_file, 'a');
 if ($fp) {
     if (!$file_exists || filesize($log_file) === 0) {
         // Write canonical header row matching specification

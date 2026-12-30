@@ -1,5 +1,5 @@
 // The preview and the PDF share the same page images, including Unicode labels.
-export async function preview(snapshot,date,modal,back,log){
+export async function preview(snapshot,date,modal,back,log,cloud=false){
   const {PDFDocument}=await import('/nox/split-pdf/vendor/pdf-lib-1.17.1.js');
   const pdf=await PDFDocument.create();
   const {opts,site,filter,metrics,lists}=snapshot;
@@ -88,7 +88,14 @@ export async function preview(snapshot,date,modal,back,log){
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   $('download').href=url;
   $('download').download=site+'-activity.pdf';
-  $('download').onclick=()=>log().catch(()=>{});
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  $('download').parentNode.after(status);
+  $('download').onclick=async()=>{
+    status.textContent='Recording download…';
+    try{await log(bytes);status.textContent=cloud?'Saved to private reports.':'Download recorded.'}
+    catch{status.textContent='Downloaded locally. Archive save failed. Retry the download to save a copy.'}
+  };
   $('modal').addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
   $('edit').onclick=()=>{URL.revokeObjectURL(url);back();for(const input of $('options').querySelectorAll('input'))input.checked=!!opts[input.name]};
 }

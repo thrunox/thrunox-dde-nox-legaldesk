@@ -1,4 +1,13 @@
 <?php
+require_once __DIR__.'/cloud.php';
+function trackingPaused(): bool {
+    if(!cloudEnabled())return is_file(activityRoot().'/paused');
+    $path=activityRoot().'/tracking-cache';
+    if(is_file($path)&&filemtime($path)>time()-5)return file_get_contents($path)==='1';
+    $paused=cloudList('control',1)[0]['paused']??false;
+    @file_put_contents($path,$paused?'1':'0',LOCK_EX);
+    return $paused;
+}
 // A private directory outside the web root, shared by all PHP workers.
 function activityRoot(): string {
     $dir = getenv('THRUNOX_ACTIVITY_DIR') ?: sys_get_temp_dir().'/thrunox-'.substr(hash('sha256',__DIR__),0,16);
@@ -48,6 +57,12 @@ function activityWrite(string $feature,string $action,string $source='Server',st
         }
         if (filter_var($ip,FILTER_VALIDATE_IP)) $row['ip']=$ip;
     }
+    if(cloudEnabled()){
+        try {
+            if($source==='Browser'&&trackingPaused())return false;
+            return cloudAdd('activity',$row);
+        }catch(Throwable $e){return false;}
+    }
     $file=$dir.'/'.gmdate('Ymd').'.log';
     if ($source==='Browser' && (is_file($dir.'/paused') || @filesize($file)>16777216)) return false;
     if (random_int(1,200)===1) {
@@ -70,12 +85,25 @@ function activitySummary(?int $now=null,?string $visitor=null): array {
         $sites[$name]=['features'=>$features,'active'=>[],'events'=>[],'views'=>array_fill(0,15,0),'counts'=>[]];
         $windows[$name]=['today'=>reviewWindow(),'previous'=>reviewWindow()];
     }
-    for($i=$visitor===null?2:1;$i>=0;$i--){
+    $remote=cloudEnabled();
+    for($i=$remote?0:($visitor===null?2:1);$i>=0;$i--){
+        if($remote){
+            $query=['since'=>gmdate('c',$now-($visitor===null?172800:86400))];
+            if($visitor!==null)$query['visitor']=$visitor;
+            $cap=$visitor===null?10000:3000;
+            $rows=cloudList('activity',$cap,$query);
+            $limited=count($rows)===$cap;
+            $fp=fopen('php://temp','w+');
+            foreach(array_reverse($rows) as $record)fwrite($fp,json_encode($record).PHP_EOL);
+            unset($rows);
+            rewind($fp);
+        }else{
         $path=$dir.'/'.gmdate('Ymd',$now-86400*$i).'.log';
         if (!is_file($path)) continue;
         if(filesize($path)>16777216)$limited=true;
         $fp=@fopen($path,'r');
         if (!$fp) { $invalid++; continue; }
+        }
         while(($line=fgets($fp))!==false){
             $row=json_decode($line,true);
             if(!is_int($row['time']??null)||!is_string($row['site']??null)||!isset($sites[$row['site']])||
@@ -115,5 +143,5 @@ function activitySummary(?int $now=null,?string $visitor=null): array {
         foreach($windows[$site] as $key=>$window)$s[$key]=reviewTotals($window);
     }
     $load=function_exists('sys_getloadavg')?sys_getloadavg():false;
-    return compact('sites','invalid','limited')+['load'=>$load?:null,'paused'=>is_file($dir.'/paused'),'writable'=>is_writable($dir),'time'=>$now];
+    return compact('sites','invalid','limited')+['load'=>$load?:null,'paused'=>trackingPaused(),'writable'=>$remote||is_writable($dir),'storage'=>$remote?'Supabase':'Local','time'=>$now];
 }

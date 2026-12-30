@@ -19,6 +19,7 @@ if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
 }
 session_start();
 require_once __DIR__.'/activity-store.php';
+if(cloudEnabled())set_exception_handler(static function(Throwable $e){cloudFail();});
 
 header('Content-Type: application/json; charset=UTF-8');
 header('X-Content-Type-Options: nosniff');
@@ -105,11 +106,13 @@ function logAuditEvent(string $event, string $status, string $detail = ''): void
         'session_ref' => $sid !== '' ? substr(hash('sha256', $sid), 0, 12) : 'none',
         'detail' => substr($detail, 0, 240)
     ];
+    if(cloudEnabled()){cloudAdd('admin',$entry);return;}
     @file_put_contents($log_file, json_encode($entry, JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
 }
 
 function readAuditEvents(int $limit = 500): array {
     $log_file = activityRoot() . '/admin_audit_events.log';
+    if(cloudEnabled())return cloudList('admin',$limit);
     $lines=[];
     foreach ([__DIR__.'/admin_audit_events.log',$log_file] as $path) {
         if (!is_readable($path)) continue;
@@ -232,7 +235,11 @@ if ($action === 'export_csv') {
     $inq_file = __DIR__ . '/inquiries_log.csv';
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="thrunox_inquiries_' . date('Ymd_His') . '.csv"');
-    if (file_exists($inq_file)) {
+    if(cloudEnabled()){
+        $fp=cloudCsv('inquiry');
+        fpassthru($fp);
+        fclose($fp);
+    } elseif (file_exists($inq_file)) {
         readfile($inq_file);
     } else {
         echo "Timestamp,Source Channel,Full Name,Organisation,Business Email,Phone,Area of Interest,Preferred Method,Description\n";
@@ -249,8 +256,8 @@ if ($action === 'get_dashboard_data') {
     $category_counts = [];
     $inq_file = __DIR__ . '/inquiries_log.csv';
 
-    if (file_exists($inq_file)) {
-        $fp = fopen($inq_file, 'r');
+    if (cloudEnabled()||file_exists($inq_file)) {
+        $fp = cloudEnabled()?cloudCsv('inquiry'):fopen($inq_file, 'r');
         $header = fgetcsv($fp);
         while (($row = fgetcsv($fp)) !== false) {
             if (empty(array_filter($row))) continue;
@@ -294,8 +301,8 @@ if ($action === 'get_dashboard_data') {
     ];
     $devices = ['desktop' => 0, 'tablet' => 0, 'mobile' => 0];
 
-    if (file_exists($telem_file)) {
-        $fp = fopen($telem_file, 'r');
+    if (cloudEnabled()||file_exists($telem_file)) {
+        $fp = cloudEnabled()?cloudCsv('telemetry'):fopen($telem_file, 'r');
         $header = fgetcsv($fp);
         while (($row = fgetcsv($fp)) !== false) {
             if (empty(array_filter($row))) continue;
@@ -364,7 +371,7 @@ if ($action === 'get_dashboard_data') {
     }
 
     // Execute internal health status check
-    $storage_ok = is_writable(__DIR__);
+    $storage_ok = cloudEnabled() || is_writable(__DIR__);
     $php_version = phpversion();
     $is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? 80) == 443;
     $health_score = 100;
@@ -541,6 +548,14 @@ if ($action === 'audit_screenshot') {
         http_response_code(404);
         echo json_encode(['success' => false, 'error' => 'Screenshot evidence not found.']);
         exit;
+    }
+    if(cloudEnabled()||!is_file(dirname(__DIR__).'/'.$allowed[$file_key])){
+        $map=require __DIR__.'/legacy-hashes.php';
+        if(!isset($map[$file_key])){http_response_code(404);exit;}
+        require_once __DIR__.'/operations-helpers.php';
+        require_once __DIR__.'/audit-package.php';
+        session_write_close();
+        serveAuditPackage($map[$file_key]);
     }
     $public_root = realpath(dirname(__DIR__));
     $target = realpath(dirname(__DIR__) . '/' . $allowed[$file_key]);

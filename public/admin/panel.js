@@ -1,6 +1,6 @@
 import {describe,journeyViewer} from './journey.js';
 import {updateDaily,setPage,reviewReport} from './daily.js?v=2';
-import {preview} from './report.js?v=3';
+import {preview} from './report.js?v=4';
 const $=id=>document.getElementById(id);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const date=t=>new Date(t*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST';
@@ -91,7 +91,7 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 function render(){
   if(!data) return;
   const s=data.sites[site],total=sum(Object.values(s.counts));
-  $('status').textContent=(!data.writable?'Storage unavailable · ':data.paused?'Browser tracking paused · ':'Updated ')+date(data.time);
+  $('status').textContent=(!data.writable?'Storage unavailable · ':data.paused?'Browser tracking paused · ':'Updated ')+date(data.time)+(data.storage==='Supabase'?' · Supabase':'');
   document.querySelectorAll('[data-site]').forEach(b=>b.classList.toggle('on',site===b.dataset.site));
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',view===b.dataset.view));
   updateDaily({data,site,escape,date,select,modal,post,refresh});
@@ -189,7 +189,14 @@ function report(){
     try{
       await preview({opts,site,review:reviewReport(),filter:(feature||'All features')+' / '+$('period').selectedOptions[0].textContent+' / '+date(data.time),
         metrics:Object.keys(s.active).length+' active browsers (5 min)   /   '+sum(s.views)+' views (15 min)   /   '+sum(Object.values(s.counts))+' events (24 h)',
-        lists:[['events','User activity · latest 500 in 24h'],['changes','Commits and recorded pushes'],['admin','Admin audit · both sites']].map(([k,name])=>[k,name,records(k)])},date,modal,report,()=>post('report'));
+        lists:[['events','User activity · latest 500 in 24h'],['changes','Commits and recorded pushes'],['admin','Admin audit · both sites']].map(([k,name])=>[k,name,records(k)])},date,modal,report,bytes=>{
+          const body=new FormData();
+          if(data.storage==='Supabase'){
+            body.set('site',site);
+            body.set('pdf',new Blob([bytes],{type:'application/pdf'}),'activity.pdf');
+          }
+          return post('report',body);
+        },data.storage==='Supabase');
     }catch{if($('error')){$('error').textContent='Preview failed. Check screenshot availability or reduce the range.';e.submitter.disabled=false}}
   };
 }

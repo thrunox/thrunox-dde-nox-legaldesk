@@ -26,14 +26,18 @@ $telem_path = __DIR__ . '/analytics_log.csv';
 $api_dir_writable = is_writable(__DIR__);
 
 $storage_ok = $api_dir_writable && (!file_exists($inq_path) || is_writable($inq_path));
+require_once __DIR__.'/cloud.php';
+if(cloudEnabled()){
+    try{cloudList('control',1);$storage_ok=true;}catch(Throwable $e){$storage_ok=false;}
+}
 $checks['storage_integrity'] = [
     'title' => 'Lead & Telemetry Storage',
     'status' => $storage_ok ? 'PASS' : 'FAIL',
-    'detail' => $storage_ok ? 'Data storage directory is writable. CSV logs operational.' : 'Write permission issue on /api directory.'
+    'detail' => cloudEnabled()?($storage_ok?'Supabase connected':'Supabase unavailable'):($storage_ok ? 'Data storage directory is writable. CSV logs operational.' : 'Write permission issue on /api directory.')
 ];
 if (!$storage_ok) {
     $score -= 30;
-    $issues[] = 'Storage directory not writable';
+    $issues[] = 'Storage unavailable';
 }
 
 // 2. PHP Runtime Health & Memory

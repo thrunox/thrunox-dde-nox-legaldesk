@@ -8,7 +8,7 @@ In Activity, choose Visitor journeys or open any user activity row. Active now a
 
 A named row initially shows only events attributed to that demo sign-in on this browser. Whole browser includes guest steps and other sign-ins. Never assume the same person performed every step. The site reads the existing NOX demo session at event time and does not assign earlier guest actions retroactively.
 
-Signed-in visitors can optionally share a city from their account dashboard. Stopping sharing or signing out ends that association for future events. Previous entries remain until the activity logs expire. An optional server GEOIP_CITY value is labeled approximate. Neither source proves a physical address. Opening a journey is recorded in the admin audit.
+Signed-in visitors can optionally share a city from their account dashboard. Stopping sharing or signing out ends that association for future events. Previous entries remain in the private audit history. An optional server GEOIP_CITY value is labeled approximate. Neither source proves a physical address. Opening a journey is recorded in the admin audit.
 
 ## Daily review
 
@@ -37,3 +37,13 @@ Choose NOX LegalDesk or Thrunox Systems. Today compares the rolling last 24 hour
 Run php tests/review.php for the journey, duplicate, comparison and improvement lifecycle checks.
 
 With PHP 8.3, Chrome, Node and Playwright available, run node tests/admin-browser.cjs from the repository root with STAGING_ADMIN_PIN set to a disposable test value. PLAYWRIGHT_MODULE can point to playwright-core. The test starts a loopback server on port 18773 and uses a new temporary directory for test records.
+
+## Staging storage
+
+The PHP service uses THRUNOX_AUDIT_KEY to call the staging-audit Edge Function. Keep this random credential in the Render staging environment only. The matching digest is in the function. Never commit the key. Supabase service credentials stay in the function. Login and demo wallet sessions are unchanged.
+
+The staging_records table accepts writes and reads through the server only. Row level security and revoked browser grants block public access. The private thrunox-staging-private bucket stores the audit archive, additional walkthroughs, screenshots and saved PDFs. File chunks are verified against SHA-256 before serving. Legacy screenshot IDs resolve to the same private archive. Retain the offline backup independently. Removing tracked files does not remove them from old Git revisions.
+
+The dashboard reads a rolling 48 hours, bounded at 10,000 recent records. Journey details read up to 3,000 records before removing heartbeats and showing the latest 2,000 steps within 24 hours. The activity list displays 500 per site. Dashboard CSV summaries read the latest 10,000 rows per stream. View limits do not delete older staging data. Agree a retention policy before using personal data outside the demo.
+
+For a cold-start test use a fresh THRUNOX_ACTIVITY_DIR with the same staging key. Verify the dashboard storage label, reopen a journey by browser ID and compare the downloaded PDF to its index hash. The local file backend remains available without a key outside Render staging. Public telemetry and activity endpoints still require request rate limits at the hosting edge before production traffic. Monitor function errors, object storage usage, database latency and PHP concurrency before increasing traffic. Test capacity with synthetic events in an isolated project.

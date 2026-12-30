@@ -5,7 +5,7 @@
 <title>Product Intelligence Centre · Thrunox</title>
 <link rel="icon" href="/logo.png">
 <link rel="stylesheet" href="/shared/fonts.css"><link rel="stylesheet" href="panel.css?v=4"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="daily.css?v=2">
-<script type="module" src="panel.js?v=7"></script></head>
+<script type="module" src="panel.js?v=8"></script></head>
 <body>
 <header><div class="wrap bar"><strong><img src="/logo.png" alt="">Thrunox <span>Product Intelligence Centre</span></strong>
 <div id="sites" aria-label="Choose a website"><button data-site="LegalDesk" class="on">NOX LegalDesk</button><button data-site="Thrunox">Thrunox Systems</button></div>

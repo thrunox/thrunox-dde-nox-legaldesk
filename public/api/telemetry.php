@@ -4,7 +4,7 @@
  * 
  * Silently ingests client-side section visibility, dwell times, and device category.
  * Anonymizes visitor identification using daily cryptographic salt for privacy compliance.
- * Storage: Protected analytics_log.csv (Access denied via .htaccess)
+ * Storage: Supabase on staging, local CSV during development
  */
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -43,7 +43,9 @@ $visitor_id = substr(hash('sha256', $ip . $ua . $salt), 0, 16);
 // Persist to analytics_log.csv
 $log_file = __DIR__ . '/analytics_log.csv';
 $file_exists = file_exists($log_file);
-$fp = @fopen($log_file, 'a');
+require_once __DIR__.'/cloud.php';
+if(cloudEnabled()&&!cloudAdd('telemetry',[$timestamp,$visitor_id,$section,$dwell_time,$device,$referrer]))cloudFail();
+$fp = cloudEnabled()?false:@fopen($log_file, 'a');
 
 if ($fp) {
     if (!$file_exists || filesize($log_file) === 0) {

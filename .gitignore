@@ -1,0 +1,4 @@
+/public/admin/audit-evidence/
+/public/api/*.csv
+/public/api/*.log
+.env*

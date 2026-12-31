@@ -6,7 +6,7 @@
 <title>My dashboard · NOX LegalDesk</title>
 <link rel="icon" href="/logo.png">
 <link rel="stylesheet" href="/shared/fonts.css">
-<link rel="stylesheet" href="account.css?v=desk3">
+<link rel="stylesheet" href="account.css?v=dec31">
 <script type="module">
   const loading=document.getElementById('loading');
   function retry(){
@@ -18,8 +18,10 @@
     loading.append(button);
   }
   const timer=setTimeout(retry,20000);
-  import('./account.js?v=desk5').catch(retry).finally(()=>clearTimeout(timer));
+  import('./account.js?v=dec31').catch(retry).finally(()=>clearTimeout(timer));
 </script>
+<link rel="stylesheet" href="/shared/language.css">
+<script defer src="/shared/language.js"></script>
 <script defer src="/shared/activity.js"></script>
 </head>
 <body>
@@ -28,7 +30,16 @@
 <p id="loading" role="status">Loading account…</p>
 <section id="dashboard" hidden></section>
 <section id="welcome" class="card access" hidden>
-<div class="tag">TEST WORKSPACE</div>
+<form id="mobile">
+<h1>Sign in / Register</h1>
+<label for="phone">Mobile Number</label>
+<div class="phone"><span>IN +91</span><input id="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="Enter mobile number" autocomplete="off"></div>
+<button class="primary" id="getCode">Get OTP</button>
+<div id="verify" hidden><label for="code" id="codeHint"></label><input id="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" disabled><button class="primary">Verify OTP</button></div>
+<p>One account for all NOX LegalDesk services.</p>
+<small>Test only · Use a sample number. No SMS is sent.</small>
+</form>
+<details><summary>Use demo username instead</summary>
 <form id="login">
 <h1>Sign in to NOX</h1>
 <p>One account for your documents, credits and membership.</p>
@@ -36,12 +47,13 @@
 <input id="user" value="demo" required minlength="3" maxlength="24" autocomplete="off">
 <label for="pin">Demo PIN</label>
 <input id="pin" type="password" inputmode="numeric" required maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off" aria-describedby="hint">
-<p id="hint">Use <b>1234</b>. A new demo name starts on Normal.</p>
+<p id="hint">Use <b>1234</b>. A new demo name starts on Essential.</p>
 <button class="primary" id="enter">Sign in →</button>
 </form>
-<footer>Test mode only. Use sample data. Credits and memberships last for this browser session.</footer>
+<footer>Test mode only. Use sample data. Credits and memberships last for this browser session.</footer></details>
+<div class="help"><a href="/support/">Need Help?</a><p><a href="/privacy-policy.pdf">Privacy Policy</a> · <a href="/terms-and-conditions.pdf">Terms of Use</a></p></div>
 </section>
-<p id="error" role="alert"></p>
+<section id="roles" hidden><h2>How would you like to use NOX?</h2><div id="choices"></div></section><p id="error" role="alert"></p>
 <section id="membership" hidden class="card comparison">
 <div class="banner"><h2>Compare memberships</h2><p>Keep your wallet and drafts<br>when you upgrade.</p><img src="coins.svg" alt=""></div>
 <table aria-label="Account benefits"></table>

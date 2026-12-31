@@ -1,0 +1,138 @@
+@import url("gallery.css?v=v15") layer(albums);
+
+body:has(#gallery:not([hidden])),body:has(#studio:not([hidden])){background:#eef2f6;color:#24354b}
+body:has(#gallery:not([hidden])):before,body:has(#gallery:not([hidden])):after{display:none}
+#gallery,#studio{background:white;color:#24354b;box-shadow:0 4px 26px #14273a0b;--edge:#ccd7e2;--ink:#14253a;--gold:#f7efdc}
+.draftUI{font:15px/1.48 Manrope,system-ui,sans-serif;color:#23354c;text-align:left;overflow-wrap:anywhere}
+.draftUI *{min-width:0}
+.draftUI :is(h2,h3,p){margin:0;color:inherit;line-height:1.45}
+.draftUI h2{font-size:clamp(19px,2vw,24px);font-weight:800;letter-spacing:-.35px}
+.draftUI h3{font-size:17px}
+.draftUI :is(small,p){color:#52677f}
+.draftUI :is(input,textarea,select,button,summary),#gallery .openTemplate,#cards article .row button{background:white;border:1px solid #cad6e3;border-radius:7px;min-height:45px;padding:10px 13px;font:inherit;color:#162940;white-space:normal;box-shadow:none}
+.draftUI :is(button,summary),#gallery .openTemplate,#cards article .row button{font-weight:800;cursor:pointer;font-size:14px}
+.draftUI :is(button,summary):hover:not(:disabled),#gallery .openTemplate:hover,#cards article .row button:hover{border-color:#b98632;box-shadow:0 2px 6px #26395215}
+.draftUI button:disabled{opacity:.48;cursor:not-allowed}
+.draftUI :is(input:not([type=checkbox]),textarea,select),#gallery #filters select{display:block;width:100%;font-size:16px;resize:vertical;line-height:1.45;font-weight:500;color:#24354b;background:white}
+.draftUI label{display:block;font-size:14px;font-weight:750;color:#485c74}
+.draftUI label :is(textarea,input){margin-top:6px}
+.draftUI .solid,#gallery #cards article:first-child .primary{background:#14253a;color:white;border-color:#14253a}
+.draftUI .ribbon,.draftUI .spread,.draftUI .extras,.draftUI .format{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.draftUI .ribbon{padding:10px 18px;min-height:56px;color:white;background:#14253a;font-weight:800;font-size:16px}
+.draftUI .ribbon :is(small,button,select){border:0;background:transparent;color:#bbdfca;font-weight:700;padding:3px;min-height:36px;font-size:14px;width:auto}
+.draftUI .ribbon strong{flex:1}
+.draftUI .ribbon button:first-child{color:white}
+.draftUI .ribbon option{color:#14253a}
+.draftUI :is(.stages,.pair,.three,.columns){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.draftUI .three,.draftUI .stages{grid-template-columns:repeat(3,minmax(0,1fr))}
+.draftUI .stages{padding:8px;font-size:14px;color:#5a6e87;gap:5px;text-align:center}
+.draftUI .stages>*{padding:8px 3px;border-radius:6px}
+.draftUI .stages b,.draftUI .selected,.draftUI .highlight, .draftUI button[aria-pressed=true]{background:#f7f0df;color:#20324a}
+.draftUI :is(.surface,.form,.tile,.fields,.sheet,.sectionList,.live,.success){display:flex;flex-direction:column;gap:15px}
+.draftUI .surface{padding:20px;background:#f4f6f8}
+.draftUI .tile,.draftUI .sheet{background:white;padding:18px;border-radius:9px;border:1px solid #d5dfe8}
+.draftUI .tile.pair{display:grid;align-items:center}
+.draftUI .tile>button:last-child{margin-top:auto}
+.draftUI .tile>p{flex:1}
+.draftUI .tile h3,.draftUI .gold{color:#895b12}
+.draftUI .preferred,.draftUI button[aria-pressed=true]{background:#fffbf2;border-color:#d7ae62}
+.draftUI .danger{color:#9b3028;background:#fff6f5;border-color:#efc1be}
+.draftUI .accept{background:#2e7551;color:white}
+.draftUI .success,.draftUI .highlight{padding:13px;border-radius:7px}
+.draftUI .success{background:#e8f3ed;color:#226742}
+.draftUI .green,#percent{color:#247249}
+.draftUI #percent{font-size:24px}
+.draftUI .center{text-align:center}
+.draftUI .bottom,.draftUI .meter,.draftUI .extras{padding:14px 18px}
+.draftUI .meter progress{display:block;appearance:none;width:100%;height:9px;border:0;margin:9px 0;border-radius:6px;overflow:hidden;accent-color:#307553}
+.draftUI progress::-webkit-progress-bar{background:#e0e7eb}
+.draftUI progress::-webkit-progress-value{background:#307553}
+.draftUI .columns{grid-template-columns:minmax(180px,24%) 1fr;gap:22px}
+.draftUI .columns.triple{grid-template-columns:23% 1fr 28%}
+.draftUI .sectionList{gap:4px;max-height:60vh;overflow:auto}
+.draftUI .sections summary,.draftUI .sectionList button{border:0;background:transparent;text-align:left;font-size:14px;padding:9px;min-height:36px}
+.draftUI .sectionList button.selected{background:#f7efde}
+.draftUI .sheet{white-space:pre-wrap;font-size:14px;padding:14px;gap:10px}
+.draftUI .sheet img{max-width:130px}
+.draftUI .sheet h3{text-align:center;text-transform:uppercase}
+.draftUI .excerpt{max-height:54vh;overflow:auto;position:relative}
+.draftUI .format,.draftUI .extras{justify-content:flex-start;gap:6px;flex-wrap:wrap}
+.draftUI .format button,.draftUI .extras button{min-height:36px;padding:6px 10px}
+.draftUI .extras{padding-top:0}
+.draftUI .consent label{display:flex;align-items:center;flex-direction:row-reverse;justify-content:flex-end;gap:10px;padding:12px;background:white}
+.draftUI .consent input{width:20px;height:20px;min-height:0;flex-shrink:0;margin:0}
+#gallery #collections{background:#f4f6f8;padding:0 20px 12px;font-size:13px;color:#485f78}
+#collections summary{cursor:pointer}
+#gallery .albums-search{display:none}
+#gallery #collections[open]>div{background:#1a2b40;color:white;padding:10px}
+#gallery #tabs button{padding:8px 12px}
+#gallery #cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:0 20px 18px;margin:0;background:#f4f6f8}
+#gallery #cards[data-view=list]{grid-template-columns:1fr}
+#gallery #cards article{display:flex;flex-direction:column;position:relative;border-radius:9px;background:white;color:#20334b;border:1px solid #d4dfe9;padding:16px;animation:none}
+#gallery #cards article:first-child{border-color:#d1ab63;background:#fffaf0}
+#gallery #cards .cardOpen{display:block;background:none;border:none;text-align:left;padding:0}
+#gallery #cards .cardOpen small{display:block;color:#895b12;padding-right:36px;font-size:13px;font-weight:800}
+#gallery #cards h3{font-size:18px;margin:14px 0;line-height:1.4}
+#gallery #cards .cardOpen p{color:#52677f;font-size:14px;margin:0 0 18px}
+#gallery #cards .star{position:absolute;top:5px;right:6px;width:38px;padding:0;color:#905b07;background:transparent;border:0;font-size:23px}
+#gallery #cards .card-meta{display:none}
+#gallery #cards article .row{margin-top:auto;display:flex;flex-wrap:wrap}
+#gallery #cards article .row button{flex:1;font-size:13px;padding:8px}
+#gallery #cards article .row button.primary{flex:2}
+#gallery #cards .openTemplate{grid-column:1/-1;position:sticky;top:78px;z-index:3;box-shadow:0 2px 6px #11284112}
+#gallery #more{display:block;margin:15px auto;color:white;background:#14253a}
+#gallery .footnote{padding:15px;text-align:center;color:#556a82}
+#advanced #steps{display:none}
+@media(max-width:900px){
+.draftUI .columns,.draftUI .columns.triple{grid-template-columns:1fr;gap:10px}
+.draftUI .live{display:none}
+.draftUI .sections summary{color:#815717;padding:3px}
+}
+@media(max-width:740px){
+#gallery #cards,.draftUI .three,.draftUI .surface>.pair,.draftUI .tile.pair{grid-template-columns:1fr}
+#gallery #cards{padding:0 12px 12px}
+#gallery #collections{padding:0 12px 12px}
+.draftUI .surface,.draftUI .meter,.draftUI .bottom,.draftUI .tile{padding:12px}
+.draftUI .ribbon{padding:10px;gap:7px;flex-wrap:wrap;font-size:14px}
+.draftUI .ribbon strong,.draftUI .ribbon b{flex:1;min-width:95px}
+.draftUI .ribbon :is(small,button,select){font-size:12px;max-width:42%}
+.draftUI .stages{font-size:11px}
+.draftUI .pair,.draftUI .three{gap:8px}
+.draftUI .bottom.three,#library #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.draftUI .bottom.three button:nth-child(2){order:3;grid-column:1/-1}
+.draftUI :is(button,summary),#gallery #filters select{font-size:13px;padding:8px}
+.draftUI .spread{font-size:13px}
+.draftUI .form{gap:10px}
+.draftUI .tile:has(>h2){min-height:240px}
+#gallery #cards .openTemplate{top:8px}
+}
+
+#gallery #cards .cardOpen h3{display:block;max-width:none;min-height:0;color:#20334b;overflow-wrap:anywhere}
+#gallery #cards .cardOpen p{display:block}
+#gallery #cards article .row{max-width:none;opacity:1}
+#gallery #cards article .row button{background:white;color:#172a40;border:1px solid #cedbe6}
+#gallery #cards article:first-child .row .primary{background:#14253a;color:white}
+#gallery #cards .star[aria-pressed=true]{color:#885900;background:#f7efdc}
+#gallery #filters select{max-width:none}
+#gallery #cards article{align-items:stretch}
+.draftTools{display:flex;align-items:center;gap:12px}
+body:has(#studio:not([hidden])) nox-guide{display:none}
+@media(max-width:740px){
+.draftTools{flex-direction:column;align-items:flex-end;gap:0}
+.draftUI .draftTools :is(small,button){max-width:none;min-height:0;font-size:11px}
+.draftUI .ribbon{font-size:13px}
+body:has(#gallery:not([hidden])) nox-guide{display:none}
+body:has(#gallery:not([hidden])) #myDrafts,body:has(#studio:not([hidden])) #myDrafts{display:none}
+#gallery #cards .openTemplate{top:65px}
+}
+
+.draftUI .modes{grid-auto-rows:1fr}
+.draftUI .modes .tile>p{flex:1}
+.draftUI .modes .tile:nth-child(2) .highlight{background:#e9eef4}
+#message{pointer-events:none}
+@media(max-width:740px){
+#gallery #cards article .row{flex-direction:row;align-items:stretch}
+#gallery #cards article .row button{width:auto}
+#gallery #cards .cardOpen h3{margin:9px 0}
+#gallery #query::placeholder{font-size:13px}
+}

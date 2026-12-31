@@ -8,7 +8,7 @@ const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${office}/${type}" T
 const links=s=>`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${s}</Relationships>`;
 function run(l,text=l.text){
   const font=l.style==='Classic'?'Times New Roman':'Arial';
-  return `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/>${l.bold?'<w:b/>':''}<w:color w:val="${l.color.slice(1)}"/><w:sz w:val="${Math.round(l.size*2)}"/></w:rPr><w:t xml:space="preserve">${xml(text)}</w:t></w:r>`;
+  return `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/>${l.italic?'<w:i/>':''}${l.underline?'<w:u w:val="single"/>':''}${l.bold?'<w:b/>':''}<w:color w:val="${l.color.slice(1)}"/><w:sz w:val="${Math.round(l.size*2)}"/></w:rPr><w:t xml:space="preserve">${xml(text)}</w:t></w:r>`;
 }
 
 // Keep decorative elements behind the native Word paragraphs.

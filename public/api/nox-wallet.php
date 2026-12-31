@@ -14,9 +14,9 @@ if (!in_array($host, ['localhost','127.0.0.1','thrunox-website-staging.onrender.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_NOX'] ?? '') !== 'wallet') failWallet('Invalid request.',403);
 $data = json_decode(file_get_contents('php://input'), true);
 $plans = [
-    'normal'=>['name'=>'Normal','drafts'=>5,'custom'=>0,'batch'=>0,'price'=>0,'included'=>0,'bonus'=>0],
-    'premium'=>['name'=>'Premium','drafts'=>100,'custom'=>10,'batch'=>50,'price'=>299,'included'=>150,'bonus'=>15],
-    'agent'=>['name'=>'Agent','drafts'=>1000,'custom'=>100,'batch'=>500,'price'=>999,'included'=>600,'bonus'=>30],
+    'normal'=>['name'=>'Essential','drafts'=>5,'custom'=>0,'batch'=>0,'price'=>0,'included'=>0,'bonus'=>0],
+    'premium'=>['name'=>'Professional','drafts'=>100,'custom'=>10,'batch'=>50,'price'=>299,'included'=>150,'bonus'=>15],
+    'agent'=>['name'=>'Business Partner','drafts'=>1000,'custom'=>100,'batch'=>500,'price'=>999,'included'=>600,'bonus'=>30],
 ];
 $packs = [25=>49,100=>179,500=>799];
 $rates = ['docs'=>1,'ai'=>2,'batch'=>1];
@@ -24,6 +24,24 @@ session_name('NOXDEMO');
 session_set_cookie_params(['httponly'=>true,'secure'=>$host==='thrunox-website-staging.onrender.com','samesite'=>'Lax']);
 if (!session_start()) failWallet('Session unavailable.',503);
 $action = $data['action'] ?? '';
+unset($_SESSION['shared_city']);
+if ($action === 'test-code') {
+    $id = $data['user'] ?? '';
+    if (!is_string($id) || !preg_match('/^mobile_[a-f0-9]{16}$/D', $id)) failWallet('Invalid demo profile.');
+    $code = (string)random_int(100000,999999);
+    $_SESSION['challenge'] = [$id,$code,time()+180];
+    exit(json_encode(['testCode'=>$code]));
+}
+if ($action === 'verify-test') {
+    [$id,$code,$expires] = $_SESSION['challenge'] ?? ['', '', 0];
+    unset($_SESSION['challenge']);
+    if ($expires < time() || $id !== ($data['user']??null) || $code !== ($data['code']??null))
+        failWallet('Invalid or expired demo code. Request a new code.');
+    $action='login';
+    $data['pin']='1234';
+} elseif ($action === 'login' && is_string($data['user']??null) && str_starts_with(strtolower($data['user']), 'mobile_')) {
+    failWallet('Use the mobile sign-in option.');
+}
 if ($action === 'login') {
     $name = $data['user'] ?? '';
     if (!is_string($name) || !preg_match('/^[a-zA-Z][a-zA-Z0-9_-]{2,23}$/D',$name)) failWallet('Enter a demo name of 3–24 letters, digits, underscores or hyphens, starting with a letter.');
@@ -38,13 +56,6 @@ if ($action === 'login') {
 } elseif ($action === 'logout') {
     activityWrite('Login','Demo logout','Server',$_SESSION['user']??'');
     unset($_SESSION['user'],$_SESSION['order'],$_SESSION['shared_city']);
-} elseif ($action==='city') {
-    if (empty($_SESSION['user']) || $_SESSION['user']!==($data['user']??null)) failWallet('Sign in again.',409);
-    $value=$data['city']??null;
-    if (!is_string($value) || ($value!=='' && !preg_match("/^[\p{L}][\p{L}\p{M} .'-]{1,59}$/uD",$value)))
-        failWallet('Enter a city name only.');
-    $_SESSION['shared_city']=$value;
-    activityWrite('Login',$value===''?'Stopped sharing city':'Shared city','Server',$_SESSION['user']);
 } elseif (!in_array($action,['state','order','payment','buy','use'],true)) failWallet('Unknown action.');
 $user = $_SESSION['user'] ?? '';
 $role = $_SESSION['profiles'][$user]['role'] ?? '';

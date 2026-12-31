@@ -1,0 +1,20 @@
+#noxLanguage {
+  box-sizing:border-box; width:104px; min-width:0; height:36px;
+  flex:none; padding:0 8px; border:1px solid #92c7c3;
+  border-radius:18px; color:#095951; background:#edfcf8;
+  font:600 14px/1.4 "Nirmala UI",sans-serif; cursor:pointer;
+}
+#noxLanguage:focus-visible {outline:3px solid #1ab6a3;outline-offset:2px}
+#noxLanguage.nox-floating {position:fixed;bottom:12px;left:12px;z-index:100}
+#noxLanguageNote {color:#175449;background:#e3f6f0;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.6;margin:10px 0}
+html:is(:lang(hi),:lang(mr)) :is(#home h1,#home h1 em,.rev5-eyebrow,.rev5-nav a,#albumsTitle,#toolsApp h1,#welcome h1){
+  font-family:"Nirmala UI","Noto Sans Devanagari",sans-serif;
+  line-height:1.32;letter-spacing:normal
+}
+html:is(:lang(hi),:lang(mr)) #home h1 {font-size:clamp(30px,3.5vw,56px)}
+@media(max-width:800px){
+  #noxLanguage {width:82px;font-size:13px;padding:0 3px}
+  .rev5-head #noxLanguage {order:0;margin-left:auto}
+  .rev5-head .rev5-head-actions {order:1}
+  header nav:has(>#noxLanguage),header .bar:has(>#noxLanguage){flex-wrap:wrap}
+}

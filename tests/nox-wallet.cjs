@@ -5,7 +5,7 @@ let cookie='';
 async function call(action,data={},status=200){
   const response=await fetch(url,{method:'POST',headers:{'X-Nox':'wallet',Cookie:cookie},
     body:JSON.stringify({action,user:'demo',...data})});
-  cookie=response.headers.get('set-cookie')?.split(';')[0]||cookie;
+  cookie=response.headers.getSetCookie().find(c=>c.startsWith('NOXDEMO='))?.split(';')[0]||cookie;
   const result=await response.json();
   assert.equal(response.status,status,JSON.stringify(result));
   return result.order||result.account;

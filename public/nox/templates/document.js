@@ -17,7 +17,7 @@ export function fill(text,values) {
   return text.replace(tags,(match,key)=>Object.hasOwn(values,key) && values[key].trim() || match);
 }
 export function check(d) {
-  if(d.source&&d.footer&&/[\r\n\[\]]/.test(d.footer))return 'Use plain text in the footer.';
+  if(d.footer&&/[\r\n\[\]]/.test(d.footer))return 'Use plain text in the footer.';
   if(!d.title.trim()) return 'Add a document title under Edit.';
   if(!d.sections.some(s=>s.text.trim())) return 'Add document text under Edit.';
   const missing=fields(d).filter(key=>!Object.hasOwn(d.values,key)||!d.values[key].trim());
@@ -125,7 +125,7 @@ export function layout(d){
     if(chars>60000)throw Error('Document is too long. Limit the combined text to 60,000 characters.');
     return value;
   }
-  function block(text,{size=d.size,bold=false,align='left',gap=14,indent=0,face=style,color=ink,literal=false,after=0}={}){
+  function block(text,{size=d.size,bold=false,italic=false,underline=false,align='left',gap=14,indent=0,face=style,color=ink,literal=false,after=0}={}){
     const rows=wrap(resolve(text,literal),face,size,bold,inner-indent);
     const step=size*1.52;
     room(Math.min(2,rows.length)*step+after);
@@ -133,6 +133,7 @@ export function layout(d){
       room(step);
       const space=inner-indent-measure(row,face,size,bold);
       line(row,margin+indent+(align==='center'?space/2:align==='right'?space:0),y+size,size,bold,color,face);
+      Object.assign(pages.at(-1).at(-1),{italic,underline});
       y+=step;
     }
     y+=gap;
@@ -195,7 +196,7 @@ export function layout(d){
     if(caption){line('TO',margin,y+9,9,true,muted,'Modern');y+=15}
     block(pair?pair[2]:caption?raw.slice(3):raw,{
       size:meta?10.5:certificate?d.size+1:d.size,indent,bold:p.bold||(!pair&&raw==='Index of documents'),
-      face:meta?'Modern':style,align:certificate&&p.align==='left'?'center':p.align,
+      italic:p.italic,underline:p.underline,face:meta?'Modern':style,align:certificate&&p.align==='left'?'center':p.align,
       color:meta||verdict?muted:ink,gap:certificate?23:pair?11:15});
   }
   if(d.notes.trim())block(d.notes);
@@ -217,8 +218,8 @@ export function layout(d){
   }
   pages.forEach((lines,i)=>{
     const text='Page '+(i+1)+' of '+pages.length;
-    if(d.source){
-      const label=sourceFooter(d);
+    if(d.source||d.footer||d.drafting){
+      const label=d.source?sourceFooter(d):d.footer||"";
       const w=measure(label,'Modern',9,false);
       if(w>inner-85)throw Error('Shorten the footer in Customize to fit the page.');
       lines.push({text:label,x:margin,y:height-40,size:9,bold:false,style:'Modern',w,color:muted,footer:true});
@@ -229,8 +230,9 @@ export function layout(d){
   return pages;
 }
 function drawLine(c,line,x,y) {
-  c.font=canvasFont(line.style,line.size,line.bold);
+  c.font=(line.italic?'italic ':'')+canvasFont(line.style,line.size,line.bold);
   c.fillStyle=line.color||ink;
+  if(line.underline)c.fillRect(x,y+2,line.w,.7);
   c.fillText(line.text,x,y,Math.max(1,line.w));
 }
 export function paper(lines,i,scale=1.6){
@@ -270,7 +272,7 @@ export async function exportPdf(pages){
         continue;
       }
       if(!l.text)continue;
-      if(native(l.text)){
+      if(native(l.text)&&!l.italic&&!l.underline){
         page.drawText(l.text,{x:l.x,y:height-l.y,font:faces[l.style][Number(l.bold)],size:l.size,
           color:color(l.color||ink)});
       }else{
@@ -290,7 +292,7 @@ function sourceFooter(d){
   return [d.template,d.footer,d.template==='NOX-T000'?'Draft for legal review':''].filter(Boolean).join(' | ');
 }
 export function exportWord(d,brand=d.brand||{}){
-  if(d.source)return styledWord(layout({...d,brand}),{width,height,margin,logoRect});
+  if(d.source||d.footer||d.drafting)return styledWord(layout({...d,brand}),{width,height,margin,logoRect});
   const items=[d.heading,d.title,...d.sections.map(s=>s.text),d.notes,d.signature?'\n\n'+d.signature:''];
   const body=items.filter(s=>s.trim()).map(s=>fill(s,d.values));
   return makeWord([[brand.name,brand.contact,...body].filter(Boolean).join('\n\n')]);

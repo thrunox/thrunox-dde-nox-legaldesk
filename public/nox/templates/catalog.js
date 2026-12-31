@@ -36,8 +36,9 @@ const business='[First party and address] and [Second party and address] agree t
 const work='[Client and address] engages [Service provider and address] for the project described below.';
 
 group='Property & rental';
-contract('rent','Residential rent agreement','Set out rent, deposit, duration and upkeep.','[Owner and address] lets the property at [Property address] to [Tenant and address] for residential use.',
-  'Term — Occupancy runs from [Start date] through [End date].|Rent — The monthly rent is INR [Monthly rent], payable [Payment schedule and method].|Deposit — The deposit is INR [Deposit]. Return and deduction terms: [Deposit conditions].|Upkeep — [Maintenance and utility responsibilities]|Notice and return of possession — [Notice and handover terms]',
+add('rent','Residential Rent Agreement','Rental terms between owner and tenant.','Agreement',
+  '[Owner and address] and [Tenant and address] agree as follows.|Property Details — The owner lets [Property address] to the tenant for residential use.|Agreement Period — Effective [Effective date] at [Place], occupancy runs from [Start date] through [End date].|Rent & Payment — The monthly rent is INR [Monthly rent], payable on [Rent payment due date] by [Payment method].|Security Deposit — The deposit is INR [Deposit]. Return and deduction terms: [Deposit conditions].|Maintenance — [Maintenance and utility responsibilities]|Termination & Notice — Either party may terminate this agreement by providing [Notice period (days)] days’ prior written notice to the other party. Handover: [Handover terms]',
+  'Owner     Tenant',
   ['The parties will sign an inventory and record meter readings at handover.','The tenant will obtain written permission before subletting.']);
 record('rent-receipt','Rent receipt','Record the period, property and rent received.',
   'Receipt no. [Receipt number]|Received from [Tenant] the sum of INR [Amount] for the premises at [Property address].|Rental period: [Rental period]|Payment method and reference: [Payment details]|Received by [Owner]','[Owner]');

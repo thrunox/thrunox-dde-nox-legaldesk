@@ -10,15 +10,17 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
     const url=base+'/nox/login/?v=desk3';
     const shot=async name=>{if(process.env.NOX_SHOTS)await p.screenshot({path:process.env.NOX_SHOTS+'/'+name+'.png',fullPage:true})};
     await p.route(base+'/nox/plans.js',r=>r.fulfill({contentType:'text/javascript',body:'export const enabled=true;'}));
-    await p.route('**/account.js?v=desk3',r=>r.abort(),{times:1});
+    await p.route('**/account.js?v=dec31',r=>r.abort(),{times:1});
     await p.goto(url);
     await p.getByRole('button',{name:'Retry'}).click();
-    await p.waitForSelector('#enter');
+    await p.waitForSelector('#phone');
     await shot('signin');
     async function login(user){
+      await p.click('#welcome summary');
       await p.fill('#user',user);
       await p.fill('#pin','1234');
       await p.click('#enter');
+      await p.click('[data-role]:enabled');
       await p.waitForSelector('#compare');
     }
     async function balance(value){
@@ -39,7 +41,8 @@ const base=process.env.NOX_TEST_URL||'http://127.0.0.1:8000';
     await p.locator('.cardOpen').first().click();
     await p.getByText('Use this template',{exact:true}).click();
     p.once('dialog',dialog=>dialog.accept());
-    await p.click('#save');
+    await p.getByText('Start Guided Drafting →',{exact:true}).click();
+    await p.getByText('Save Draft',{exact:true}).first().click();
     await p.getByText('Saved locally. Automatic saving is on.').waitFor();
     await p.goto(url);
     await balance(24);

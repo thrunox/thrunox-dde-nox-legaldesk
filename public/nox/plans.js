@@ -17,7 +17,7 @@ export const allowed=id=>role!=='normal'||basic.includes(id);
 const path='/nox/login/?v=desk3';
 function refresh(){
   for(const a of document.querySelectorAll('[data-wallet-link]'))
-    a.textContent=plan?state.user+' · '+plan.name+' · '+state.account.balance+' credits':'Log in';
+    a.textContent=plan?(state.user.startsWith('mobile_')?'Mobile demo':state.user)+' · '+plan.name+' · '+state.account.balance+' credits':'Log in';
 }
 export function openPlans(message){
   const box=document.createElement('dialog');
@@ -52,6 +52,7 @@ if(enabled){
   const header=document.querySelector('#myDrafts')?.closest('header');
   if(header){
     const bar=document.createElement('div');
+    bar.className='nox-wallet-bar';
     bar.style.cssText='background:#fff6e5;color:#493411;text-align:center;padding:9px;font-size:13px';
     bar.innerHTML=`<a style="color:inherit;font-weight:800;text-decoration:underline" data-wallet-link href="${path}"></a> · Test mode · 1 credit per new draft · Reopen free`;
     header.after(bar);

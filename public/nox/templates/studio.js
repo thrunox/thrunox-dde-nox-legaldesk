@@ -1,7 +1,8 @@
+import {drafting,languagePicker} from './drafting.js';
 import {role,scope,plan,allowed,consume,openPlans} from '../plans.js';
 if(plan&&plan.batch)document.getElementById('batchIntro').textContent='Make up to '+plan.batch+' documents on this device. No files are uploaded, stamped or signed.';
 import {catalog,categories,featured} from './catalog.js?v=phase3';
-import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=corporate1';
+import {createDraft,fields,check,layout,paper} from './document.js?v=corporate1';
 import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';
 
@@ -51,7 +52,7 @@ function storeIds(key,items){
 let liked=ids('saved'),recent=ids('recent'),tab='Featured',limit=12,sortMode='default';
 let viewMode='grid';
 try{if(localStorage.getItem('nox-gallery-view')==='list')viewMode='list'}catch{}
-let draft,template,step,dirty=false,pdfUrl='',revision=0,timer,undo=[],redo=[];
+let draft,template,step,dirty=false,timer,undo=[],redo=[];
 let customTemplates=[],defaultBrand=null;
 const labels=['Featured','All','Thrunox','Saved','Recent','My templates'];
 for(const category of categories)$('category').add(new Option(category,category));
@@ -59,6 +60,7 @@ for(const label of labels)$('tabs').append(button(label,()=>{
   tab=label;limit=12;
   $('query').value='';$('category').value='';syncClear();gallery();
 }));
+for(const b of $('tabs').children)b.dataset.tab=b.textContent;
 
 // Curated visual icons & domain tints (all 20 categories + fallback)
 const ICON_PATHS={
@@ -152,7 +154,7 @@ function updateTabCounts(){
     'My templates':customTemplates.length
   };
   for(const b of $('tabs').children){
-    const n=counts[b.textContent];
+    const n=counts[b.dataset.tab];
     if(n>0)b.dataset.count=String(n);
     else delete b.dataset.count;
   }
@@ -181,30 +183,6 @@ function bindTilt(target,surface){
 }
 // Sync initial gallery theme attribute from shared /shared/theme.js
 $('gallery').dataset.theme = document.documentElement.dataset.theme || 'dark';
-function attachDocScroll(hoverTarget,reel,doc,scale){
-  if(!doc||!reel)return;
-  hoverTarget.addEventListener('pointerenter',()=>{
-    if(reel.dataset.loaded)return;
-    reel.dataset.loaded='1';
-    try{
-      const pages=layout(createDraft(doc));
-      if(pages.length>1){
-        for(const pLines of pages.slice(1,3)){
-          const c=paper(pLines,0,scale);
-          c.className='mini mini-next';
-          reel.append(c);
-        }
-        reel.dataset.scrollMode='multi';
-        reel.style.setProperty('--page-count',String(Math.min(pages.length,3)));
-      }else{
-        // Single-page doc still gets a gentle reading scroll movement
-        reel.dataset.scrollMode='single';
-      }
-    }catch{
-      reel.dataset.scrollMode='single';
-    }
-  },{passive:true});
-}
 function renderCategoryBento(show){
   const wrap=$('categoryBento'),grid=$('categoryBentoGrid');
   if(!wrap||!grid)return;
@@ -260,22 +238,6 @@ function renderCategoryBento(show){
     return tile;
   }));
 }
-function thumb(t){
-  const box=node('div',undefined,'thumb');
-  box.dataset.type=t.type;box.setAttribute('aria-hidden','true');
-  let page;try{page=paper(layout(createDraft(t))[0],0,.6)}catch{return node('p','Edit to shorten this document.')}
-  page.className='mini';
-  const reel=node('div',undefined,'doc-scroll-reel');
-  reel.append(page);
-  const rail=node('span',undefined,'scroll-rail');
-  rail.append(node('i',undefined,'scroll-thumb'));
-  const typeTag=node('span',t.id==='experience'?'Certificate':t.type,'thumb-type');
-  box.append(reel,rail,typeTag);
-  if(t.source)box.append(node('span',t.id,'thumb-code'));
-  box.append(node('span','Quick preview','thumb-peek'));
-  box._reel=reel;
-  return box;
-}
 function card(t,idx=0){
   const meta=domainMeta(t.group);
   const article=node('article',undefined,'anim-in');
@@ -283,11 +245,10 @@ function card(t,idx=0){
   article.style.setProperty('--cat-accent',meta.accent);
   article.style.setProperty('--cat-tint',meta.tint);
   const open=button('',()=>inspect(t),'cardOpen');
-  const eyebrow=node('small',t.source?shortCat(t.group):t.quick?t.group+' · Quick':t.group);
-  const th=thumb(t);
-  open.append(th,eyebrow,node('h3',t.title),node('p',t.summary));
-  bindTilt(article,th);
-  if(th._reel)attachDocScroll(article,th._reel,t,.6);
+  const eyebrow=node('small',({rent:'Property & Tenancy',nda:'Business & Venture Agreements',resolution:'Corporate Governance'})[t.id]||(t.source?shortCat(t.group):t.quick?t.group+' · Quick':t.group));
+  open.append(eyebrow,node('h3',t.title),node('p',t.summary));
+
+
   const fav=button(liked.includes(t.id)?'★':'☆',()=>{
     const isLiked=liked.includes(t.id);
     liked=isLiked?liked.filter(id=>id!==t.id):[t.id,...liked];
@@ -304,7 +265,13 @@ function card(t,idx=0){
   const fieldCount=fields(createDraft(t)).length;
   const info=node('span',undefined,'card-meta');
   info.append(node('span',fieldCount+' fields · English'));
-  const actions=[button('Preview',()=>inspect(t)),button(allowed(t.id)?'Use':'Compare',()=>begin(t),'primary')];
+  const explore=t.id==='resolution'&&tab==='Featured';
+  const use=button(explore?'Explore Templates':allowed(t.id)?'Use Template →':'Compare plans',()=>{
+    if(!explore)return begin(t);
+    $('query').value='Board Resolution';$('category').value='';tab='All';filter();
+    $('query').focus();
+  },'primary');
+  const actions=[button('Preview',()=>inspect(t)),use];
   if(publicIds.has(t.id)){
     for(const control of [open,fav,actions[0]]) control.dataset.traced='';
     if(allowed(t.id)) actions[1].dataset.traced='';
@@ -334,11 +301,11 @@ function gallery(){
   const rawQ=$('query').value.toLowerCase().trim();
   const q=rawQ?rawQ.split(/\s+/):[];
   const cat=$('category').value;
-  const baseFeatured=showcaseIds.map(find).filter(Boolean);
+  const baseFeatured=[...new Set(['rent','nda','resolution',...showcaseIds])].filter(id=>id!=='NOX-T000').map(find).filter(Boolean);
   const selected=tab==='Thrunox'?catalog.filter(t=>t.source):tab==='Featured'?(baseFeatured.length?baseFeatured:featured.map(find)):tab==='Saved'?liked.map(find):tab==='Recent'?recent.map(find):tab==='My templates'?customTemplates:catalog;
   const matches=applySort(selected.filter(Boolean).filter(t=>(!cat||cat===t.group)&&q.every(term=>
-    [t.id,t.source,t.title,t.group,t.type,t.summary,...t.blocks].join(' ').toLowerCase().includes(term))));
-  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===tab));
+    [t.id,t.source,t.title,t.group,t.type,t.summary,window.NoxLocale?.t(t.group),window.NoxLocale?.t(t.title),...t.blocks].join(' ').toLowerCase().includes(term))));
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   updateTabCounts();
   buildHero();
   renderCategoryShelf(cat);
@@ -348,13 +315,16 @@ function gallery(){
   if($('heroStats'))$('heroStats').textContent=showingAlbums
     ?catalog.length+' templates · '+categories.length+' albums · '+catalog.filter(t=>t.source).length+' Thrunox originals'
     :matches.length+' template'+(matches.length===1?'':'s')+(cat?' in this album':'');
-  renderCategoryBento(showingAlbums);
+  renderCategoryBento(showingAlbums&&$('collections').open);
   if($('cards'))$('cards').dataset.view=viewMode;
   if($('viewToggle'))for(const b of $('viewToggle').children)b.setAttribute('aria-pressed',String(b.dataset.view===viewMode));
   $('heading').textContent=cat||({Thrunox:'Thrunox Originals',Featured:'Featured templates',All:'All templates',Recent:'Recently opened',Saved:'Saved templates','My templates':'My templates'})[tab];
   $('count').textContent=matches.length+' template'+(matches.length===1?'':'s');
   $('cards').setAttribute('aria-busy','false');
   $('cards').replaceChildren(...matches.slice(0,limit).map((t,i)=>card(t,i)));
+  const start=button('+ Start with an Open Template',()=>begin(find('NOX-T000')),'openTemplate');
+  const firstRow=viewMode==='list'?1:3;
+  $('cards').insertBefore(start,$('cards').children[firstRow]||null);
   if(!matches.length&&tab==='My templates'&&!customTemplates.length){
     const start=node('div',undefined,'empty gallery-state');start.append(node('p','Create your first template or import Word or text.'),button('Create template',()=>uploadTemplate(),'primary'));$('cards').append(start);
   }else if(!matches.length){
@@ -521,25 +491,21 @@ async function persist(auto=false){
 $('save').onclick=()=>persist();
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 $('bulkOpen').onclick=async()=>{
-  if(role==='normal')return openPlans('Bulk generation is available with Premium and Agent.');
+  if(role==='normal')return openPlans('Bulk generation is available with Professional and Business Partner.');
   const current=draft;
   try{
     const {openBatch}=await import('./batch.js?v=plans1');
     if(current===draft)openBatch(current,download);
   }catch{tell('Bulk PDF could not load. Refresh the page and try again.')}
 };
-function release(){
-  clearTimeout(timer);revision++;
-  if(pdfUrl)URL.revokeObjectURL(pdfUrl);
-  pdfUrl='';
-}
-let starting=false;
+function release(){clearTimeout(timer)}
+let flow,starting=false;
 async function begin(t,saved){
 
   if(starting)return;
   if(!t&&saved)t={title:saved.title,id:saved.template,options:[]};
   if(!t)return;
-  if(!allowed(t.id))return openPlans('Choose Premium or Agent to use this template.');
+  if(!allowed(t.id))return openPlans('Choose Professional or Business Partner to use this template.');
   if(!saved?.id){
     starting=true;
     try{if(!await consume('docs'))return}finally{starting=false}
@@ -556,11 +522,19 @@ async function begin(t,saved){
   $('current').textContent=t.title;
   $('save').toggleAttribute('data-traced',publicIds.has(t.id));
   traceTemplate(t,saved?.id?'Reopen':'Start');
-  show('Fill details');
+  $('advanced').hidden=true;
+  flow?.dispose();
+  flow=drafting({draft,template,node,button,tell,changed,consume,plan,sourceNote,
+    save:()=>persist(),checkpoint:()=>persist(!!draft.id),status:()=>dirty?'Unsaved changes':draft.id?'✓ Saved on device':'New draft',
+    preview:()=>$('zoom').click(),back:()=>$('back').click(),
+    settings:()=>{$('advanced').hidden=false;show('Edit')},
+    library:()=>storeRecord('getAll',undefined,'clauses'),download,saveCopy,privacy,actions,
+    trace:()=>traceTemplate(template,'Download PDF')});
+  flow.start();
 }
 $('back').onclick=()=>{
   if(!canLeave())return;
-  clearTimeout(saveTimer);release();draft=null;dirty=false;undo=[];redo=[];
+  clearTimeout(saveTimer);release();flow?.dispose();flow=null;$('flow').replaceChildren();draft=null;dirty=false;undo=[];redo=[];
   $('paper').replaceChildren();$('panel').replaceChildren();$('dialogBody').replaceChildren();
   $('studio').hidden=true;$('gallery').hidden=false;gallery();window.scrollTo(0,0);
 };
@@ -573,13 +547,14 @@ function paint(){
   }catch(e){$('paper').replaceChildren(node('p',e.message))}
 }
 function progress(){
+  flow?.update();
   const keys=fields(draft),done=keys.filter(k=>Object.hasOwn(draft.values,k)&&draft.values[k].trim()).length;
-  $('progress').textContent='Step '+(steps.indexOf(step)+1)+' of 4 · '+done+' of '+keys.length+' fields filled · '+(dirty?'Unsaved changes':draft.id?'Saved on device':'New document');
+  $('progress').textContent='Document settings · '+done+' of '+keys.length+' fields filled · '+(dirty?'Unsaved changes':draft.id?'Saved on device':'New document');
   $('current').textContent=(draft.source?draft.template+' · ':'')+(draft.title==='[Document title]'?draft.values['Document title']||template.title:draft.title||'Untitled');
 }
 function changed(){
   dirty=true;release();progress();scheduleSave();
-  timer=setTimeout(paint,180);
+  if(!$('advanced').hidden)timer=setTimeout(paint,180);
 }
 function input(label,value,onchange,{multi=false,max=4000}={}){
   const wrap=node('label',label),control=node(multi?'textarea':'input');
@@ -588,8 +563,8 @@ function input(label,value,onchange,{multi=false,max=4000}={}){
   control.oninput=()=>{onchange(control.value);changed()};
   wrap.append(control);return wrap;
 }
-const steps=['Fill details','Edit','Review','Finish'];
-const titles=['Details','Customize','Review','Finish'];
+const steps=['Fill details','Edit','Review'];
+const titles=['Details','Customize','Review'];
 steps.forEach((label,i)=>$('steps').append(button(titles[i],()=>show(label))));
 // Source notices are UI-only. They never enter a draft, a batch row or an export.
 function sourceNote(t){
@@ -669,13 +644,17 @@ function clauseTools(panel){
   panel.append(box);
 }
 function show(label){
+  if(flow){
+    if(label==='Review'||label==='Finish')return flow.review();
+    $('advanced').hidden=false;
+    $('flow').replaceChildren(button('← Return to draft',()=>flow.resume(),'primary'));
+  }
   release();step=label;
   const index=steps.indexOf(label);
   const nav=$('navigation');
   nav.replaceChildren(button(index?'← '+titles[index-1]:'← Gallery',()=>index?show(steps[index-1]):$('back').click()),
     button('Preview',()=>$('zoom').click()));
-  if(index<3)nav.append(button(titles[index+1]+' →',()=>show(steps[index+1]),'primary'));
-  else nav.append(button('Save draft',()=>$('save').click(),'primary'));
+  nav.append(button(titles[index+1]+' →',()=>show(steps[index+1]),'primary'));
   progress();
   $('studio').dataset.view=label;
   [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
@@ -684,7 +663,7 @@ function show(label){
   if(label==='Fill details')details(panel);
   if(label==='Edit')edit(panel);
   paint();
-  if(label==='Review'||label==='Finish')void review(panel);
+
   window.scrollTo(0,0);
 }
 function details(panel){
@@ -742,7 +721,7 @@ function edit(panel){
   panel.append(node('h2','Edit document'),node('p','Keep [Field names] to reuse form values. Add new fields in brackets. Undo and redo apply to sections.','muted'),
     row(button('My clauses',()=>clausesDialog()),button('Company branding',()=>brandDialog())));
   clauseTools(panel);
-  if(template.source)panel.append(input('Footer (optional)',draft.footer||'',v=>draft.footer=v,{max:46}));
+  panel.append(input('Footer (optional)',draft.footer||'',v=>draft.footer=v,{max:46}));
   if(defaultBrand||draft.brand)panel.append(button(draft.brand?'Remove branding from this document':'Use saved branding',()=>{
     draft.brand=draft.brand?null:defaultBrand;changed();refresh();
   }));
@@ -752,7 +731,7 @@ function edit(panel){
   for(const n of [10,11,12,13,14])size.add(new Option(n+' pt',n,false,n===draft.size));
   style.onchange=()=>{draft.style=style.value;changed()};
   size.onchange=()=>{draft.size=Number(size.value);changed()};
-  panel.append(row(style,size),input('Letterhead (optional)',draft.heading,v=>draft.heading=v,{max:1000,multi:!!template.header}),
+  panel.append(row(style,size),input('Header (optional)',draft.heading,v=>draft.heading=v,{max:1000,multi:!!template.header}),
     input('Document title',draft.title,v=>draft.title=v,{max:140}),history);
   draft.sections.forEach((section,i)=>{
     const div=node('div',undefined,'block');
@@ -861,7 +840,7 @@ async function clausesDialog(insert=false){
   }catch{tell('Could not open the clause library.')}
 }
 async function brandDialog(){
-  if(role==='normal')return openPlans('Company branding is available with Premium and Agent.');
+  if(role==='normal')return openPlans('Company branding is available with Professional and Business Partner.');
   let brand={id:'profile',name:'',contact:'',logo:''};
   try{brand={...brand,...((await storeRecord('getAll',undefined,'brand')).find(x=>x.id==='profile')||{})}}catch{}
   const name=textField('Company or organization name',brand.name,false,150),contact=textField('Address, phone, email or website',brand.contact,true,500);
@@ -900,43 +879,11 @@ function download(blob,name){
   const a=node('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
-async function review(panel){
-  const rev=revision;
-  panel.append(node('h2',step==='Finish'?'Finish your document':'Review your document'));
-  const error=check(draft);
-  if(error){
-    $('navigation').lastChild.disabled=true;
-    panel.append(node('p',error,'note'),row(button('Fill details',()=>show('Fill details'),'primary'),button('Edit wording',()=>show('Edit'))));
-    return;
-  }
-  if(step==='Review'){
-    try{
-      const count=layout(draft).length;
-      panel.append(node('strong',count+(count===1?' page':' pages')+' · All fields complete'),
-        node('p','Check names, dates, amounts, signature spaces and page breaks.'),
-        node('p',draft.brand?'Company letterhead included on page one.':'No company branding applied.','muted'),
-        node('p',warning,'note'));
-    }catch(e){panel.append(node('p',e.message,'note'));$('navigation').lastChild.disabled=true}
-    return;
-  }
-  const status=node('p','Preparing PDF…');status.setAttribute('role','status');panel.append(status);
-  try{
-    const pages=layout(draft);
-    const blob=await exportPdf(pages);
-    if(revision!==rev)return;
-    const name=template.source?.replace(/\.docx?$/i,'')||draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
-    pdfUrl=URL.createObjectURL(blob);
-    const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';if(publicIds.has(template.id))link.dataset.traced='';link.onclick=()=>traceTemplate(template,'Download PDF');
-    status.textContent='Your PDF is ready. Check all pages before using it.';
-    panel.append(link,button('Download editable Word',()=>download(exportWord(draft),name+'.docx')),
-      node('p',template.source?'Editable Word includes your letterhead and logo when applied. Page breaks may vary by app.':'Word includes the text. Logos and page layout are PDF only.','muted'),
-      button('Save PDF to My Documents',async()=>{
-        if(!confirm(privacy+' Save the PDF here?'))return;
-        try{await saveCopy(blob,name+'.pdf');tell('PDF saved in My Documents.')}catch{tell('Storage unavailable. Download your PDF instead.')}
-      }));
-    actions(panel,blob,name+'.pdf');
-  }catch(e){status.textContent='Unable to prepare the PDF. '+e.message}
-}
+$('collections').ontoggle=()=>renderCategoryBento($('collections').open&&tab==='Featured'&&!$('category').value&&!$('query').value.trim());
+$('query').placeholder='Search agreements, notices, resolutions and more';
+$('searchArea').append($('query'));
+$('filters').append($('category'),languagePicker());
+$('draftList').onclick=listDrafts;
 const initialControls=[$('cards'),$('createTemplate'),$('brandProfile'),$('myDrafts')];
 initialControls.forEach(control=>{control.inert=true});
 const initialCat=new URLSearchParams(location.search).get('category');
@@ -968,7 +915,7 @@ guidedTemplate();
 window.addEventListener('hashchange',guidedTemplate);
 
 
-function actions(panel,blob,name){
+function actions(panel,blob,name,includeExecution=true){
   const edit=node('details'),tools=node('div',undefined,'choices');
   edit.append(node('summary','Edit PDF'),tools);
   tools.append(node('p','Open a tool in a new tab. Save and return to keep a separate PDF copy.','muted'),
@@ -995,7 +942,7 @@ function actions(panel,blob,name){
   const select=node('select');select.setAttribute('aria-label','Stamping and signing options');
   for(const [key,label] of [['stamp','eStamp preview'],['sign','eSign sandbox'],['both','eStamp + eSign preview']])select.add(new Option(label,key));
   const consent=node('label',undefined,'consent'),box=node('input');box.type='checkbox';
-  consent.append(box,draft.source||/^NOX-T\d{3}/.test(name)
+  consent.append(box,draft?.source||/^NOX-T\d{3}/.test(name)
     ?'I reviewed this PDF, resolved the alternatives and confirmed applicable stamp duty, signing eligibility, formalities and legal approval.'
     :'I reviewed this PDF.');
   const next=button('Continue in a new tab ↗',()=>sendPdf(blob,name,select.value),'primary');
@@ -1005,7 +952,7 @@ function actions(panel,blob,name){
   reviewTools.append(node('summary','Review & verify'),reviewList);
   reviewList.append(button('Compare with another PDF ↗',()=>sendPdf(blob,name,'','compare')),
     button('Verify SHA-256 ↗',()=>sendPdf(blob,name,'','hash')));
-  panel.append(edit,reviewTools,execute);
+  panel.append(edit,reviewTools);if(includeExecution)panel.append(execute);
 }
 async function openCopy(file){
   if(!file)throw Error('Missing copy');

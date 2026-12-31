@@ -20,9 +20,12 @@
 <link rel="modulepreload" href="/nox/guide.js?v=quiet-ui1">
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 <link rel="stylesheet" href="/shared/theme.css?v=2">
-<link rel="stylesheet" href="gallery.css?v=v15">
+
 <script src="/shared/theme.js?v=1"></script>
+<link rel="stylesheet" href="/shared/language.css">
+<script defer src="/shared/language.js"></script>
 <script defer src="/shared/activity.js"></script>
+<link rel="stylesheet" href="drafting.css?v=dec31">
 </head>
 <body>
 <header><div class="bar">
@@ -88,6 +91,12 @@
 </div></header>
 <main>
 <section id="gallery">
+  <div class="draftUI" id="library">
+    <div class="ribbon"><b>Contract Management / Templates</b><button id="draftList">My Drafts</button></div>
+    <div class="stages"><b>Select Template</b><span>Prepare Document</span><span>Review &amp; Proceed</span></div>
+    <div class="surface"><h2>What would you like to prepare?</h2>
+    <div id="searchArea"></div><div class="pair" id="filters"></div></div>
+  </div><details id="collections"><summary>Collections, favourites &amp; template tools</summary>
   <div class="albums-toolbar" id="galleryHero">
     <div class="albums-bar-top">
       <label class="albums-search">
@@ -129,11 +138,13 @@
   <div class="row results-bar" id="resultsBar">
     <div class="results-title-wrap"><h2 id="heading">Featured templates</h2><span id="count" role="status"></span></div>
   </div>
+  </details>
   <div id="cards" data-view="grid" aria-busy="true"><p class="gallery-state" role="status">Loading templates…</p></div>
   <button id="more" hidden>Show more</button>
   <p class="footnote">These editable examples are starting points. Check the wording and local requirements before use. No signing or stamping occurs in the gallery.</p>
 </section>
 <section id="studio" hidden>
+  <div id="flow" class="draftUI"></div><div id="advanced" hidden>
   <div class="toolbar">
     <button id="back">← Gallery</button>
     <strong id="current"></strong>
@@ -149,7 +160,7 @@
       <div id="paper"></div>
     </div>
   </div>
-  <div id="navigation" class="row"></div>
+  <div id="navigation" class="row"></div></div>
 </section>
 <p id="message" role="status" hidden></p>
 <noscript><style>#cards[aria-busy="true"]{display:none}</style>Enable JavaScript to open the gallery.</noscript>
@@ -190,7 +201,7 @@
   <p class="note">Every row replaces all guided answers. Text entered directly in Edit, including names or notes, repeats in every PDF. Review it before generating.</p>
 </dialog>
 <script type="module">
-  import('./studio.js?v=desk3').catch(() => {
+  import('./studio.js?v=dec31').catch(() => {
     const cards = document.getElementById('cards');
     if (cards.getAttribute('aria-busy') === 'true') {
       cards.setAttribute('aria-busy', 'false');

@@ -20,9 +20,36 @@ async function auth(action,button){
   button.disabled=true;
   try{
     await request(action,{user:$('user').value.trim(),pin:$('pin').value});
+    if(action==='login')sessionStorage.setItem('choosePlan','1');
     reload();
   }catch(e){$('error').textContent=e.message;button.disabled=false}
 }
+const code=$('code'),phone=$('phone');
+function resetCode(){
+  code.value='';code.disabled=true;$('verify').hidden=true;$('getCode').textContent='Get OTP';
+}
+phone.oninput=resetCode;
+code.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('mobile').requestSubmit($('verify').querySelector('button'))}};
+$('mobile').onsubmit=async e=>{
+  e.preventDefault();
+  const verify=!code.disabled && e.submitter!==$('getCode');
+  $('error').textContent='';
+  const field=phone.value;
+  phone.readOnly=true;
+  for(const b of $('mobile').querySelectorAll('button'))b.disabled=true;
+  try{
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nox-demo:'+field));
+    const user='mobile_'+Array.from(new Uint8Array(bytes,0,8),n=>n.toString(16).padStart(2,'0')).join('');
+    if(verify){
+      await request('verify-test',{user,code:code.value});
+      sessionStorage.setItem('choosePlan','1');reload();return;
+    }
+    const {testCode}=await request('test-code',{user});
+    $('codeHint').textContent='Demo OTP · '+testCode+' (valid for 3 minutes)';
+    code.value='';code.disabled=false;$('verify').hidden=false;$('getCode').textContent='Resend OTP';code.focus();
+  }catch(err){resetCode();$('error').textContent=err.message}
+  finally{phone.readOnly=false;for(const b of $('mobile').querySelectorAll('button'))b.disabled=false}
+};
 $('login').onsubmit=e=>{e.preventDefault();auth('login',$('enter'))};
 $('logout').onclick=()=>auth('logout',$('logout'));
 $('rates').innerHTML=[['Template start',rates.docs],['Successful AI request',rates.ai],['Each bulk PDF',rates.batch]].map(([label,n])=>`<div>${label}<b>${n} credit${n===1?'':'s'}</b></div>`).join('');
@@ -41,11 +68,33 @@ $('loading').hidden=true;
 $('welcome').hidden=!!plan;
 $('logout').hidden=!plan;
 $('membership').hidden=!!plan;
-if(plan)dashboard();
-else document.querySelector('main').classList.add('signin');
+const cards=[
+ ['One-time or occasional use','Prepare, stamp or sign documents whenever you need. Pay only for the services you use.','Continue with Essential','M5 3h10l4 4v14H5zM9 11h6M9 15h4'],
+ ['Regular & professional use','For advocates, consultants and businesses that regularly prepare and manage documents.','Explore Professional','M3 7h18v14H3zM8 7V3h8v4M3 13h18M12 12v3'],
+ ['Serve customers & earn','Offer digital documentation services to your customers as an approved NOX partner.','Explore Partnership','M2 5l5 1 5-2 5 2 5-1v11l-4 3-3 1-4-1-9-6zM7 6l-2 5 3 1 4-3 7 7']
+];
+function choose(){
+  $('roles').hidden=false;document.querySelector('main').classList.add('choosing');
+  ids.forEach((id,i)=>{
+    const [tag,desc,label,path]=cards[i],card=document.createElement('article');
+    card.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><h3>${plans[id].name}</h3><strong>${tag}</strong><p>${desc}</p><button data-role="${id}"></button>`;
+    const b=card.querySelector('button');
+    b.textContent=plan&&role===id?'Continue with '+plan.name:label;
+    if(plan&&plans[id].price<plan.price){b.disabled=true;b.textContent='Included in '+plan.name}
+    b.onclick=()=>{
+      if(!plan){$('phone').focus();$('error').textContent='Sign in first to choose your membership.';return}
+      if(plans[id].price>plan.price)return checkout(id);
+      $('roles').hidden=true;document.querySelector('main').classList.remove('choosing');dashboard();
+    };
+    $('choices').append(card);
+  });
+}
+if(plan&&sessionStorage.getItem('choosePlan')){sessionStorage.removeItem('choosePlan');choose()}
+else if(plan)dashboard();
+else {document.querySelector('main').classList.add('signin');choose()}
 
 function dashboard(){
-  const heading={normal:'Personal dashboard',premium:'Professional dashboard',agent:'Agent dashboard'}[role];
+  const heading={normal:'Essential dashboard',premium:'Professional dashboard',agent:'Business Partner dashboard'}[role];
   const tools=[
     ['Create document',count(role)+' templates',studio,'M5 3h10l4 4v14H5zM12 9v8M8 13h8'],
     ['My documents','Resume a saved draft',studio+'#drafts','M3 5h7l2 3h9v12H3z'],
@@ -73,27 +122,8 @@ function dashboard(){
       <section class="card workspace"><div class="top"><h2>Recent drafts</h2><a href="${studio}#drafts">View all →</a></div><div id="recent"></div></section>
       <section class="card workspace"><h2>Wallet activity</h2><div id="history"></div></section>
     </div>
-    <details class="card workspace" style="margin-top:16px"><summary style="cursor:pointer">City sharing · optional</summary>
-    <p class="note">Share only your city with the service team for this sign-in. It appears with your username on activity across NOX and Thrunox. Stopping sharing affects future activity. Past activity remains in the private service audit history.</p>
-    <label>City <input id="sharedCity" type="text" maxlength="60" autocomplete="address-level2" placeholder="City only"></label>
-    <button data-traced id="shareCity">Share city</button> <button data-traced id="clearCity">Stop sharing</button>
-    <p id="cityStatus" role="status"></p></details>
     <p class="note">Session-only test wallet · No live billing. Drafts and job records stay on this device. Use sample data only.</p>`;
-  $('identity').textContent=user;
-  function showCity(city){
-    $('sharedCity').value=city;
-    $('cityStatus').textContent=city?'Sharing '+city:'City sharing is off';
-    $('clearCity').hidden=!city;
-  }
-  showCity(state.city||'');
-  async function shareCity(city){
-    $('shareCity').disabled=$('clearCity').disabled=true;
-    try{showCity((await request('city',{user,city})).city)}
-    catch(e){$('cityStatus').textContent=e.message}
-    finally{$('shareCity').disabled=$('clearCity').disabled=false}
-  }
-  $('shareCity').onclick=()=>{const city=$('sharedCity').value.trim();if(city)shareCity(city);else $('cityStatus').textContent='Enter a city first.'};
-  $('clearCity').onclick=()=>shareCity('');
+  $('identity').textContent=user.startsWith('mobile_')?'Mobile demo':user;
   $('dashboard').after($('membership'));
   $('compare').onclick=()=>{
     $('membership').hidden=!$('membership').hidden;
@@ -103,7 +133,7 @@ function dashboard(){
   for(const id of ids.filter(id=>plans[id].price>plan.price)){
     const button=document.createElement('button');
     button.dataset.upgrade=id;
-    button.textContent=(id==='agent'?'Become an Agent':'Upgrade to Premium')+' · ₹'+plans[id].price;
+    button.textContent=(id==='agent'?'Become a Business Partner':'Upgrade to Professional')+' · ₹'+plans[id].price;
     button.onclick=()=>checkout(id);
     $('upgrades').append(button);
   }
@@ -184,7 +214,7 @@ async function checkout(target){
     try{
       order=(await request('order',{...guard,target})).order;
       const next=plans[order.target];
-      $('recipient').textContent='₹'+order.price+' for one simulated month · '+next.included+' included credits. '+(target==='agent'?'Agent approval is automatic after payment confirmation.':'Your upgrade starts after payment confirmation.');
+      $('recipient').textContent='₹'+order.price+' for one simulated month · '+next.included+' included credits. '+(target==='agent'?'Partner approval is automatic after payment confirmation.':'Your upgrade starts after payment confirmation.');
       $('total').textContent='New balance · '+(state.account.balance+next.included)+' credits';
     }catch(e){dialog.close();$('error').textContent=e.message}
     finally{lock(false)}

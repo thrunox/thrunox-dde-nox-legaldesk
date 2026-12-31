@@ -1,4 +1,4 @@
-import {drafting,languagePicker} from './drafting.js';
+import {drafting,languagePicker} from './drafting.js?v=field1';
 import {role,scope,plan,allowed,consume,openPlans} from '../plans.js';
 if(plan&&plan.batch)document.getElementById('batchIntro').textContent='Make up to '+plan.batch+' documents on this device. No files are uploaded, stamped or signed.';
 import {catalog,categories,featured} from './catalog.js?v=phase3';
@@ -29,6 +29,7 @@ function tell(text){
     info.textContent=text;info.scrollIntoView({block:'nearest'});return;
   }
   clearTimeout(notice);
+    $('message').classList.toggle('saveSuccess',text==='Saved locally. Automatic saving is on.');
   $('message').textContent=text;$('message').hidden=false;
   notice=setTimeout(()=>$('message').hidden=true,5000);
 }
@@ -528,12 +529,13 @@ async function begin(t,saved){
     save:()=>persist(),checkpoint:()=>persist(!!draft.id),status:()=>dirty?'Unsaved changes':draft.id?'✓ Saved on device':'New draft',
     preview:()=>$('zoom').click(),back:()=>$('back').click(),
     settings:()=>{$('advanced').hidden=false;show('Edit')},
-    library:()=>storeRecord('getAll',undefined,'clauses'),download,saveCopy,privacy,actions,
+    library:()=>storeRecord('getAll',undefined,'clauses'),savedDrafts:()=>records('getAll'),download,saveCopy,privacy,actions,
     trace:()=>traceTemplate(template,'Download PDF')});
   flow.start();
 }
 $('back').onclick=()=>{
   if(!canLeave())return;
+  clearTimeout(notice);$('message').hidden=true;
   clearTimeout(saveTimer);release();flow?.dispose();flow=null;$('flow').replaceChildren();draft=null;dirty=false;undo=[];redo=[];
   $('paper').replaceChildren();$('panel').replaceChildren();$('dialogBody').replaceChildren();
   $('studio').hidden=true;$('gallery').hidden=false;gallery();window.scrollTo(0,0);

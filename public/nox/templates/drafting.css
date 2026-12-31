@@ -136,3 +136,26 @@ body:has(#gallery:not([hidden])) #myDrafts,body:has(#studio:not([hidden])) #myDr
 #gallery #cards .cardOpen h3{margin:9px 0}
 #gallery #query::placeholder{font-size:13px}
 }
+
+/* Field-level help stays next to its answer in both drafting views. */
+.draftUI .answerWrap{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.draftUI .answerHeader,.draftUI .answerOption,.draftUI .answerControls{display:flex;align-items:center;gap:7px}
+.draftUI .answerHeader,.draftUI .answerOption{justify-content:space-between;flex-wrap:wrap}
+.draftUI .answerHeader label{flex:1 1 128px}
+.draftUI .answerControls{flex:none;margin-left:auto}
+.draftUI .answerWrap button{font-size:13px;min-height:36px;padding:6px 10px}
+.draftUI .answerToggle,.draftUI .answerToggle[aria-expanded=true]{background:#fcf4e4;border-color:#e3c890;color:#734c0d}
+.draftUI .answerPanel{padding:12px;display:grid;gap:9px;border:1px solid #dfcba4;border-radius:9px;background:#fffbf3}
+.draftUI .answerPanel strong{font-size:13px;color:#725019}
+.draftUI .answerOption{background:white;border:1px solid #d6e1e7;border-radius:7px;padding:9px}
+.draftUI .answerText{font-size:14px;flex:1 1 130px;white-space:pre-wrap;user-select:text;max-height:10em;overflow:auto}
+.draftUI .answerOption .useAnswer{background:#17304b;color:white;border-color:#17304b;min-width:58px}
+.draftUI .answerPanel select{font-size:14px}
+.draftUI .answerStatus{color:#24694b}
+.draftUI .answerStatus:empty,.draftUI .answerSource:empty{display:none}
+#studio:has(.answerToggle[aria-expanded=true]) ~ #message.saveSuccess{display:none}
+@media(max-width:740px){
+  .draftUI .answerWrap button{min-height:42px}
+  .draftUI .answerPanel{padding:9px}
+  .draftUI .answerControls{gap:5px}
+}

@@ -22,7 +22,7 @@ try{
  await p.getByText(/Invalid or expired demo code/).waitFor();
  await click('Get OTP');await p.waitForSelector('#code');
  await p.fill('#code',(await p.innerText('#codeHint')).match(/\d{6}/)[0]);await click('Verify OTP');
- await p.waitForSelector('[data-role=normal]');await snap('roles');
+ await p.waitForSelector('#logout:visible');await p.waitForSelector('[data-role=normal]');await snap('roles');
  await click('Explore Professional');await p.click('#confirm');await p.waitForSelector('#buy');
  await p.goto(base+'templates/');await p.waitForSelector('#cards article',{state:'attached'});await snap('gallery');
  await p.setViewportSize({width:1280,height:850});await snap('wide');
@@ -70,7 +70,7 @@ try{
   assert.equal(await file.failure(),null);
  }
  await click('← Back to Draft');await click('Save Draft');await p.waitForSelector('text=✓ Saved on device');
- await p.reload();await click('My Drafts');await click('Open');assert.equal(await p.innerText('#percent'),'100%');
+ await p.reload();await p.waitForSelector('#cards:not([inert]) article');await click('My Drafts');await click('Open');assert.equal(await p.innerText('#percent'),'100%');
  assert.deepEqual(errors,[]);console.log('PASS')
 } catch(e){console.error(e.message);if(p)console.log((await p.innerText('body')).slice(-800));process.exitCode=1}
 finally{await browser?.close();}

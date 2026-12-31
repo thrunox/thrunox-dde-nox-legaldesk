@@ -1,6 +1,7 @@
 import {check,fill,layout,exportPdf,exportWord} from './document.js?v=corporate1';
 import {sendPdf} from '../handoff.js';
 import {sampleSeries} from '../demo/model.js';
+import {fieldGuide} from './field-guide.js';
 
 const $=id=>document.getElementById(id);
 export function languagePicker(){
@@ -29,7 +30,7 @@ const num=i=>String(i+1).padStart(2,'0');
 const guided='Guided Drafting',full='Full Document Editor';
 
 export function drafting({draft:d,template:t,node:n,button:b,tell,changed,consume,plan,sourceNote,
-  save,checkpoint,status,preview,back,settings,library,download,saveCopy,privacy,actions,trace}){
+  save,checkpoint,status,preview,back,settings,library,savedDrafts,download,saveCopy,privacy,actions,trace}){
   const root=$('flow');
   const state=d.drafting??={index:0,mode:guided};
   let live=true,screen='',refresh=()=>{},pdf,askedToSave=false;
@@ -145,21 +146,14 @@ export function drafting({draft:d,template:t,node:n,button:b,tell,changed,consum
     form.append(block('spread',n('strong','Section '+(i+1)+' of '+list.length,'gold'),n('small',state.mode)),
       n('h2',(simple?'':num(i)+'. ')+title));
     const fieldsBox=block('fields');
+    const assist=fieldGuide({draft:d,template:t,savedDrafts,node:n,button:b,block});
     function renderFields(){
       fieldsBox.replaceChildren();
       for(const key of sections()[i].fields){
         const el=field(value(d,key),/address|terms|details|responsibilities|description/i.test(key)||key.length>42);
         el.required=true;
-        if(t.id==='rent'&&['Rent payment due date','Payment method'].includes(key)){
-          const suggestions=n('datalist');suggestions.id='rent-'+(key==='Payment method'?'methods':'dates');
-          const options=key==='Payment method'?['Bank Transfer','UPI','Cheque','Cash']:['1st of every month','5th of every month','10th of every month'];
-          for(const opt of options)suggestions.append(new Option(opt,opt));
-          el.setAttribute('list',suggestions.id);fieldsBox.append(suggestions);
-        }
         el.oninput=()=>{d.values={...d.values,[key]:el.value};s.done=false;changed()};
-        const wrap=label(t.id==='rent'&&key==='Monthly rent'?'Monthly rent amount (₹)':key,el);
-        if(typeof t.hints?.[key]==='string')wrap.append(n('small',t.hints[key]));
-        fieldsBox.append(wrap);
+        fieldsBox.append(assist(key,el,fieldsBox.childElementCount));
       }
     }
     renderFields();form.append(fieldsBox);

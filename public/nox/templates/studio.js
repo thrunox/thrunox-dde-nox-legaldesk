@@ -1,7 +1,7 @@
 import {role,scope,plan,allowed,consume,openPlans} from '../plans.js';
 if(plan&&plan.batch)document.getElementById('batchIntro').textContent='Make up to '+plan.batch+' documents on this device. No files are uploaded, stamped or signed.';
-import {catalog,categories,featured} from './catalog.js?v=corporate1';
-import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=corporate1';
+import {catalog,categories,featured,languages,loadLanguage,limited} from './localization.js';
+import {createDraft,fields,check,layout,paper,exportPdf,exportWord} from './document.js?v=languages1';
 import {copies,saveCopy} from '../copies.js';
 import {sendPdf} from '../handoff.js';
 
@@ -57,7 +57,50 @@ for(const label of labels)$('tabs').append(button(label,()=>{
   tab=label;limit=12;
   $('query').value='';$('category').value='';gallery();
 }));
-function find(id){return catalog.find(t=>t.id===id)}
+let language='en',localized=await loadLanguage('en');
+const reviewNotice='Machine translation pending legal review. Have a native speaker and a qualified lawyer check the wording before use.';
+const preference='nox.templateLanguage';
+function find(id){return localized.get(id)||customTemplates.find(t=>t.id===id)}
+function languageStatus(){
+  $('language').value=language;
+  $('languageStatus').textContent=(limited?'Limited catalog. Reload to retry. ':'')+(language==='en'?'':reviewNotice);
+  $('draftLanguage').value=draft?.language||'en';
+  $('draftLanguages').hidden=!!template?.custom;
+  $('draftStatus').textContent=(draft?.language&&draft.language!=='en'?reviewNotice+' ':'')+'Changing language starts a new draft. Entries and edits stay in saved drafts only.';
+}
+async function switchLanguage(code,editing=false){
+  const current=draft;
+  const control=$(editing?'draftLanguage':'language');
+  const status=$(editing?'draftStatus':'languageStatus');
+  control.disabled=true;
+  status.textContent='Loading '+languages[code]+'…';
+  try{
+    const pack=await loadLanguage(code);
+    if(current!==draft)return;
+    if(editing){
+      const next=pack.get(current.template);
+      if(!next)throw Error('Template unavailable');
+      if(!canLeave())return;
+      begin(next);
+      if(current===draft)return;
+    }
+    language=code;localized=pack;
+    try{localStorage.setItem(preference,code)}catch{}
+    if(!editing){limit=12;gallery()}
+  }catch{tell('Could not load this language. Check your connection and try again.')}
+  finally{control.disabled=false;languageStatus()}
+}
+for(const control of [$('language'),$('draftLanguage')]){
+  for(const [code,name] of Object.entries(languages))control.add(new Option(name,code));
+  control.onchange=()=>switchLanguage(control.value,control.id==='draftLanguage');
+}
+async function openDraft(saved){
+  const current=draft;
+  let t;
+  try{t=(await loadLanguage(saved.language||'en')).get(saved.template)||customTemplates.find(x=>x.id===saved.template)}
+  catch{tell('Translation unavailable. Opening saved text only.')}
+  if(current===draft&&$('modal').open&&canLeave())begin(t,saved);
+}
 function thumb(t){
   const box=node('div',undefined,'thumb');
   box.dataset.type=t.type;box.setAttribute('aria-hidden','true');
@@ -79,7 +122,7 @@ function card(t){
   },'star');
   fav.setAttribute('aria-label','Favourite '+t.title);
   fav.setAttribute('aria-pressed',String(liked.includes(t.id)));
-  const info=node('span',fields(createDraft(t)).length+' fields · English');
+  const info=node('span',fields(createDraft(t)).length+' fields · '+(t.custom?'Custom':languages[t.language||'en']));
   const actions=[button('Preview',()=>inspect(t)),button(allowed(t.id)?'Use template':'Pro · View plans',()=>begin(t),'primary')];
   if(t.custom)actions.push(button('Edit template',()=>uploadTemplate(t)),button('Delete',async()=>{
     try{
@@ -100,10 +143,10 @@ function gallery(){
   const q=$('query').value.toLowerCase().trim().split(/\s+/);
   const cat=$('category').value;
   const selected=tab==='Thrunox'?catalog.filter(t=>t.source):tab==='Featured'?featured.map(find):tab==='Saved'?liked.map(find):tab==='Recent'?recent.map(find):tab==='My templates'?customTemplates:catalog;
-  const matches=selected.filter(t=>(!cat||cat===t.group)&&q.every(term=>
-    [t.id,t.source,t.title,t.group,t.type,t.summary,...t.blocks].join(' ').toLowerCase().includes(term)));
+  const matches=selected.filter(Boolean).map(t=>t.custom?t:find(t.id)).filter(t=>(!cat||cat===t.group)&&q.every(term=>
+    [t.id,t.source,t.englishTitle,t.title,t.group,t.type,t.summary,...t.blocks].join(' ').toLowerCase().includes(term)));
   for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===tab));
-  $('heading').textContent=cat||({Thrunox:'Thrunox · Phase 1A',Featured:'Featured templates',All:'All templates',Recent:'Recently opened',Saved:'Saved templates','My templates':'My templates'})[tab];
+  $('heading').textContent=cat||({Thrunox:'Thrunox templates',Featured:'Featured templates',All:'All templates',Recent:'Recently opened',Saved:'Saved templates','My templates':'My templates'})[tab];
   $('count').textContent=matches.length+' template'+(matches.length===1?'':'s');
   $('cards').setAttribute('aria-busy','false');
   $('cards').replaceChildren(...matches.slice(0,limit).map(card));
@@ -182,11 +225,11 @@ async function listDrafts(){
     if(!docs.length)list.append(node('p','No drafts saved here yet. Choose a template and select Save draft.'));
     for(const d of docs.sort((a,b)=>b.updated-a.updated)){
       const entry=node('div',undefined,'draft');
-      entry.append(node('strong',d.title||'Untitled'),node('small',new Date(d.updated).toLocaleString()),
-        row(button('Open',()=>{if(canLeave())begin(find(d.template),d)},'primary'),
-          button('Duplicate',()=>{if(canLeave())begin(find(d.template),{...d,id:null})}),
+      entry.append(node('strong',d.title||'Untitled'),node('small',languages[d.language||'en']+' · '+new Date(d.updated).toLocaleString()),
+        row(button('Open',()=>{openDraft(d)},'primary'),
+          button('Duplicate',()=>{openDraft({...d,id:null})}),
           button('Reuse layout',()=>{
-            if(canLeave())begin(find(d.template),{...d,id:null,values:{}});
+            openDraft({...d,id:null,values:{}});
           }),
           button('Delete',async()=>{
             if(saving)return tell('Wait for the current save to finish.');
@@ -201,7 +244,7 @@ async function listDrafts(){
       if(d.versions?.length){
         const history=node('details');history.append(node('summary','Previous versions ('+d.versions.length+')'));
         for(const v of d.versions)history.append(button('Open copy · '+new Date(v.updated).toLocaleString(),()=>{
-          if(canLeave())begin(find(v.template),{...v,id:null});
+          openDraft({...v,id:null});
         },'wide'));
         entry.append(history);
       }
@@ -291,7 +334,7 @@ function begin(t,saved){
   recent=[t.id,...recent.filter(id=>id!==t.id)].slice(0,12);
   storeIds('recent',recent);
   $('gallery').hidden=true;$('studio').hidden=false;
-  $('current').textContent=t.title;
+  $('current').textContent=t.title;languageStatus();
   show('Fill details');
 }
 $('back').onclick=()=>{
@@ -430,7 +473,7 @@ function details(panel){
   }
   for(const key of keys){
     const value=Object.hasOwn(draft.values,key)?draft.values[key]:'';
-    const multi=!!template.source&&(key.length>36||/statement|signature|particulars|procedure|terms/i.test(key))||/page ranges|charges|rates|address|description|schedule|details|terms|conditions|items|entries|grounds|notes|duties|reference list|events|itemised|facts|scope|process|responsibilities/i.test(key);
+    const multi=!!template?.language||!!template.source&&(key.length>36||/statement|signature|particulars|procedure|terms/i.test(key))||/page ranges|charges|rates|address|description|schedule|details|terms|conditions|items|entries|grounds|notes|duties|reference list|events|itemised|facts|scope|process|responsibilities/i.test(key);
     const field=input(key,value,v=>{draft.values={...draft.values,[key]:v}}, {multi,max:multi?2500:500});
     field.lastChild.required=true;
     const hint=template.hints?.[key];
@@ -486,8 +529,8 @@ function edit(panel){
   for(const n of [10,11,12,13,14])size.add(new Option(n+' pt',n,false,n===draft.size));
   style.onchange=()=>{draft.style=style.value;changed()};
   size.onchange=()=>{draft.size=Number(size.value);changed()};
-  panel.append(row(style,size),input('Letterhead (optional)',draft.heading,v=>draft.heading=v,{max:1000,multi:!!template.header}),
-    input('Document title',draft.title,v=>draft.title=v,{max:140}),history);
+  panel.append(row(style,size),input('Letterhead (optional)',draft.heading,v=>draft.heading=v,{multi:true,max:4000}),
+    input('Document title',draft.title,v=>draft.title=v,{max:500}),history);
   draft.sections.forEach((section,i)=>{
     const div=node('div',undefined,'block');
     const text=input('Section '+(i+1),section.text,v=>{section.text=v;redo=[];history.lastChild.disabled=true},{multi:true});
@@ -658,7 +701,7 @@ async function review(panel){
     const pages=layout(draft);
     const blob=await exportPdf(pages);
     if(revision!==rev)return;
-    const name=template.source?.replace(/\.docx?$/i,'')||draft.title.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,90)||'Document';
+    const name=template.source?.replace(/\.docx?$/i,'')||draft.title.trim().replace(/[^\p{L}\p{M}\p{N} _-]/gu,'').slice(0,90)||'Document';
     pdfUrl=URL.createObjectURL(blob);
     const link=node('a','Download PDF','primary wide');link.href=pdfUrl;link.download=name+'.pdf';
     status.textContent='Your PDF is ready. Check all pages before using it.';
@@ -673,6 +716,10 @@ async function review(panel){
 }
 const initialControls=[$('cards'),$('createTemplate'),$('brandProfile'),$('myDrafts')];
 initialControls.forEach(control=>{control.inert=true});
+languageStatus();
+let preferred;
+try{preferred=localStorage.getItem(preference)}catch{}
+if(preferred&&preferred!=='en'&&Object.hasOwn(languages,preferred))await switchLanguage(preferred);
 gallery();
 $('count').textContent+=' · Loading local drafts…';
 try{await refreshTemplates()}finally{initialControls.forEach(control=>{control.inert=false})}

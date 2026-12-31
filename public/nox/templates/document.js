@@ -3,7 +3,7 @@ import {PDFDocument, StandardFonts, rgb} from '../split-pdf/vendor/pdf-lib-1.17.
 import {makeWord} from '../convert/word.js';
 
 export function createDraft(template) {
-  return {template:template.id, kind:template.type, title:template.id==='NOX-T000'?'[Document title]':template.title,
+  return {template:template.id, language:template.language||'en', kind:template.type, title:template.id==='NOX-T000'?(template.draftTitle||'[Document title]'):template.title,
     ...(template.source?{source:template.source,footer:''}:{}), heading:template.header||'', style:['Record','Letter'].includes(template.type)&&template.id!=='experience'?'Modern':'Classic', size:12,
     sections:template.blocks.map(text=>({text,bold:!!template.source&&/^(?:\d+\. [^.\[]+$|Signatures$|Statement and purpose$|Supporting records$|Authentication$|Schedule A —)/.test(text),align:'left'})),
     signature:template.signing, values:{}, notes:'', id:null};
@@ -108,7 +108,7 @@ export function layout(d){
     if(account){rect(margin,y,inner,4,accent);y+=19}
     else if(!centered){rect(margin,y,25,3,accent);y+=16}
     else {rect(width/2-20,y,40,2,accent);y+=18}
-    const label=(Object.hasOwn(editions,id)?editions[id]:'').toUpperCase();
+    const label=d.language&&d.language!=='en'?'':(Object.hasOwn(editions,id)?editions[id]:'').toUpperCase();
     if(label){
       line(label,centered?(width-measure(label,'Modern',9,true))/2:margin,y,9,true,account?accent:muted,'Modern');
       y+=14;
@@ -216,7 +216,7 @@ export function layout(d){
     }
   }
   pages.forEach((lines,i)=>{
-    const text='Page '+(i+1)+' of '+pages.length;
+    const text=d.language&&d.language!=='en'?(i+1)+' / '+pages.length:'Page '+(i+1)+' of '+pages.length;
     if(d.source){
       const label=sourceFooter(d);
       const w=measure(label,'Modern',9,false);

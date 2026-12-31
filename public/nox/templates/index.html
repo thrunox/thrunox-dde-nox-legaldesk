@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/shared/fonts.css">
 <link rel="stylesheet" href="/shared/tokens.css">
 <link rel="stylesheet" href="/shared/nox-brand.css">
-<link rel="stylesheet" href="studio.css?v=phase1a">
+<link rel="stylesheet" href="studio.css?v=languages1">
 <link rel="modulepreload" href="/nox/guide.js?v=quiet-ui1">
 <link rel="stylesheet" href="/nox/ui-polish.css?v=1">
 </head>
@@ -32,6 +32,10 @@
     <p>Choose a document, fill in the details and edit the wording.</p>
     <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="Search rent, NDA, job offer…" aria-label="Search templates" autocomplete="off"></label>
   </div>
+  <div class="languageRow">
+    <label>Template language <select id="language"></select></label>
+    <span id="languageStatus" role="status"></span>
+  </div>
   <div class="filters">
     <div id="tabs" role="group" aria-label="Template collections"></div>
     <div class="galleryActions"><select id="category" aria-label="Category"><option value="">All categories</option></select>
@@ -48,6 +52,10 @@
     <strong id="current"></strong>
     <button id="bulkOpen" aria-haspopup="dialog">Bulk PDF</button>
     <button id="save">Save draft</button>
+  </div>
+  <div class="languageRow" id="draftLanguages">
+    <label>Template language <select id="draftLanguage" aria-describedby="draftStatus"></select></label>
+    <span id="draftStatus" role="status"></span>
   </div>
   <div id="steps" role="group" aria-label="Document steps"></div>
   <div id="progress" role="status"></div>
@@ -99,7 +107,7 @@
   <p class="note">Every row replaces all guided answers. Text entered directly in Edit, including names or notes, repeats in every PDF. Review it before generating.</p>
 </dialog>
 <script type="module">
-  import('./studio.js?v=corporate1').catch(() => {
+  import('./studio.js?v=languages1').catch(() => {
     const cards = document.getElementById('cards');
     if (cards.getAttribute('aria-busy') === 'true') {
       cards.setAttribute('aria-busy', 'false');
